@@ -45,12 +45,9 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider defaultOpen={true}>
-      {/* 1. COMPONENTE SIDEBAR LEÍDO DE TU ARCHIVO */}
       <Sidebar variant="sidebar" collapsible="icon" side="left">
-        {/* HEADER: Nombre del software con la estética de Radar */}
         <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
           <div className="flex items-center gap-2 font-semibold">
-            {/* Círculo dorado que emula tu nuevo logo */}
             <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse" />
             <span className="tracking-wider text-amber-500 font-bold">
               RADAR
@@ -59,7 +56,6 @@ export default function DashboardLayout({
           </div>
         </SidebarHeader>
 
-        {/* 2. CONTENIDO INTERMEDIO: SECCIONES MOCKEADAS */}
         <SidebarContent>
           {/* Grupo: Dashboard principal */}
           <SidebarGroup>
@@ -130,7 +126,6 @@ export default function DashboardLayout({
               {/* Círculo vacío que representa la foto del usuario de Shadcn */}
               <div className="size-8 rounded-full border border-sidebar-border bg-muted shrink-0" />
 
-              {/* Textos del usuario truncados para que no rompan la UI colapsada */}
               <div className="flex flex-col min-w-0 text-left">
                 <span className="text-sm font-semibold truncate text-foreground">
                   ehaden
@@ -153,7 +148,6 @@ export default function DashboardLayout({
 
       {/* 4. CONTENEDOR DE PÁGINAS (RIEL DERECHO) */}
       <SidebarInset className="flex flex-col min-h-svh bg-black">
-        {/* Contenedor dinámico donde Next.js va a inyectar app/dashboard/page.tsx */}
         <div className="flex-1 p-6 overflow-y-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>

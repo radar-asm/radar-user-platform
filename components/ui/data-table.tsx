@@ -72,7 +72,7 @@ export const schema = z.object({
   scanId: z.number(),
   target: z.string(), // Lo usamos como ID único para dnd-kit
   ip: z.string().nullable().optional(),
-  status: z.string(), // "process" | "success" | "failed"
+  status: z.string(), 
   priority: z.number().or(z.string()), // 3 = High/Critical, etc.
   total_stages_executed: z.number().optional(),
   webserver: z.string().nullable().optional(),
@@ -132,14 +132,17 @@ const columns: ColumnDef<Asset>[] = [
     header: "Stage Status",
     cell: ({ row }) => {
       const status = row.original.status;
+      console.log("row.original",row.original, row)
       if (status === "success" || status === "completed") {
+        console.log(status)
         return (
           <Badge variant="outline" className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5">
-            <ShieldCheck className="size-3" /> Success
+            <ShieldCheck className="size-3" /> Completed
           </Badge>
         );
       }
       if (status === "process" || status === "processing") {
+          console.log(status)
         return (
           <Badge variant="outline" className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-400 px-2 py-0.5">
             <RefreshCw className="size-3 animate-spin" /> Scanning
@@ -273,7 +276,7 @@ export function DataTable({ data: initialData }: { data: Asset[] }) {
         <DndContext
           collisionDetection={closestCenter}
           modifiers={[restrictToVerticalAxis]}
-          onDragEnd={handleDragEnd}
+          // onDragEnd={handleDragEnd}
           sensors={sensors}
           id={sortableId}
         >

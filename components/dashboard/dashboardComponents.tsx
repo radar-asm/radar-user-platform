@@ -23,8 +23,8 @@ export function DashboardClientComponent({initialHosts}) {
 
 
 useEffect(() => {
-    const eventSource = new EventSource("http://localhost:8080/api/events");
-      console.log("eventSource",eventSource)
+  const eventSource = new EventSource("http://localhost:8080/api/events");
+   console.log("eventSource",eventSource)
    eventSource.onmessage = (event) => {
   try {
     const parsed = JSON.parse(event.data);
@@ -53,14 +53,15 @@ useEffect(() => {
     }
 
     if (eventType === "host:updated") {
+      console.log(parsed.status)
       setCurrentPhase("phase-3");
       setCurrentProgress(85);
       setHosts((prev) =>
-        prev.map((h) => (h.target === payload.target ? { ...h, ...payload } : h))
+        prev.map((h) => (h.target === payload.target ? { ...h, ...payload, status: parsed.status } : h))
       );
     }
 
-    if (eventType === "scan:finished") {
+    if (eventType === "scan:finished" || parsed.status==="completed") {
       setCurrentPhase("completed");
       setCurrentProgress(100);
       setLoading(false);
@@ -71,12 +72,13 @@ useEffect(() => {
 };
 
     return () => eventSource.close();
-  }, [currentPhase]);
+  }, []);
 
 
 const handleStartScan = async (target: string) => {
     setLoading(true);
     setCurrentProgress(10);
+    setHosts([])
     setCurrentPhase("phase-1");
     try {
       const response = await fetch("http://localhost:8080/api/scan", {

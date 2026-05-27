@@ -1,5 +1,4 @@
 "use client";
-
 import { Input } from "@/components/ui/input";
 import {
   Card,
@@ -12,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
 import {
   FormControl,
   FormField,
@@ -21,41 +19,10 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-// Importamos los componentes del Form de shadcn que instalaste
-
-// Proveedores públicos prohibidos para el SaaS B2B
-const PUBLIC_PROVIDERS = [
-  "gmail.com",
-  "yahoo.com",
-  "hotmail.com",
-  "outlook.com",
-];
-
-const formSchema = z.object({
-  email: z
-    .string()
-    .email("Ingresa un correo electrónico válido")
-    .min(5, "El correo es demasiado corto")
-    .max(90, "El correo no puede superar los 50 caracteres")
-    .refine(
-      (val) => {
-        const domain = val.split("@")[1];
-        if (!domain) return false;
-        return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
-      },
-      {
-        message:
-          "Se requiere un correo corporativo. Proveedores gratuitos no permitidos.",
-      },
-    ),
-  password: z
-    .string()
-    .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .max(32, "La contraseña no puede superar los 32 caracteres"),
-});
+import { formSchema } from "@/lib/utils";
+import * as z from "zod";
 
 export default function AuthForm() {
-  // 1. Inicializar el hook useForm con el tipado de Zod
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,13 +31,13 @@ export default function AuthForm() {
     },
   });
 
-  // 2. Handler del Submit (Acá llegará la data limpia si pasa las validaciones)
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log("Data validada y limpia:", values);
     const domain = values.email.split("@")[1];
     console.log("Target domain para el SaaS:", domain);
-    // El Leo del futuro meterá el fetch a la API de Bun acá
+    //fetch aca
   }
+
 
   return (
     <Card className="w-full max-w-md border-zinc-800 bg-zinc-950 text-white">
@@ -81,7 +48,6 @@ export default function AuthForm() {
         </CardDescription>
       </CardHeader>
 
-      {/* 3. Envolver todo en el proveedor Context de Shadcn/React-Hook-Form */}
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <CardContent className="space-y-4">
@@ -90,9 +56,9 @@ export default function AuthForm() {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
+                <FormItem >
                   <FormLabel className="text-zinc-300">
-                    Email Corporativo
+                    Email
                   </FormLabel>
                   <FormControl>
                     <Input
@@ -114,10 +80,10 @@ export default function AuthForm() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-zinc-300">Contraseña</FormLabel>
+                  <FormLabel className="text-zinc-300">Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="••••••••"
+                      placeholder="**************"
                       type="password"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
@@ -134,10 +100,10 @@ export default function AuthForm() {
               type="submit"
               className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a]"
             >
-              Iniciar Sesión
+              Log In
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              Protección de infraestructura en tiempo real.
+            Real Time infrastructure protection.
             </CardDescription>
           </CardFooter>
         </form>

@@ -15,8 +15,45 @@ export type MetricCard = {
   color: string;
 };
 
-export function DashboardClientComponent({initialHosts}) {
-  const [hosts, setHosts] = useState<any[]>(initialHosts);
+export interface InitialHosts {
+
+scanId:number; 
+targetRoot:string; 
+previousAssetsCount:number; 
+hosts:HostAsset[];
+}
+
+
+export interface HostAsset {
+  scanId: number;
+  status: string;
+  target: string;
+  ip: string;
+  priority: number;
+  webserver: string;
+  open_ports: Array<{
+    port: number;
+    service: string;
+    version: string;
+  }>;
+  http_intel: Array<{
+    protocol: number;
+    status: number;
+    security: {
+      "strict-transport-security": boolean;
+      "content-security-policy": boolean;
+      "x-frame-options": boolean;
+      "x-content-type-options": boolean;
+    };
+    server: string;
+    poweredBy: string | null;
+  }>;
+}
+
+
+export function DashboardClientComponent({initialHosts}:{initialHosts:InitialHosts}) {
+  console.log("initialhost",initialHosts,initialHosts.hosts)
+  const [hosts, setHosts] = useState<HostAsset[]>(initialHosts.hosts);
   const [loading, setLoading] = useState(false);
   const [currentProgress, setCurrentProgress] = useState(0);
   const [currentPhase, setCurrentPhase] = useState<"idle" | "phase-1" | "phase-2" | "phase-3" | "completed">("idle");
@@ -97,16 +134,86 @@ const handleStartScan = async (target: string) => {
     }
   };
 
+console.log("hosts",hosts)
 
-   const totalAssets = hosts.length;
-   const criticalVulns = hosts.filter(h => h.priority === "CRITICAL" || h.priority === 3).length;
-   const verifiedServers = hosts.filter(h => h.webserver && h.webserver !== "Desconocido").length;
-   const cardsData = [
-    { id: 1, title: "global risk score", bigNumber: criticalVulns > 0 ? "HIGH" : "SAFE", greyText: "Based on active targets", icon: <ShieldCheck />, color: criticalVulns > 0 ? "text-amber-500" : "text-emerald-500" },
-    { id: 2, title: "total assets discovered", bigNumber: totalAssets, greyText: "Live infrastructure targets", icon: <Plus />, color: "text-blue-400" },
-    { id: 3, title: "critical vulnerabilities", bigNumber: criticalVulns, greyText: "Requires immediate isolation", icon: <AlertTriangle />, color: criticalVulns > 0 ? "text-red-500" : "text-zinc-600" },
-    { id: 4, title: "server identity verification", bigNumber: verifiedServers, greyText: "Hosts with fingerprint active", icon: <ShieldCheck />, color: "text-purple-400" },
-  ];
+// --- CÓMPUTOS DERIVADOS ---
+const totalAssets = hosts.length;
+
+// Cantidad de servidores cuya criticidad estática es alta (prioridad 3)
+const criticalHosts = hosts.filter(h => h.priority === 3).length;
+
+// Servidores con fingerprint de software activo e identificado
+const verifiedServers = hosts.filter(h => h.webserver && h.webserver !== "Desconocido").length;
+
+// Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)
+const totalVulnerabilities = hosts.reduce((sum, h) => {
+  console.log("h crudo",h)
+   const intel = Array.isArray(h.http_intel) ? h.http_intel[0] : h.http_intel;
+
+  console.log("intel vulnt",intel)
+  if (!intel) {
+    return sum + (h.open_ports?.length || 0);
+  }
+
+  const sec = intel.security || {};
+
+// Chequeamos las cabeceras tolerando tanto las keys de red nativas como las simplificadas del radar
+  const hasHSTS = sec["strict-transport-security"] !== undefined ? sec["strict-transport-security"] : sec.hsts;
+  const hasCSP = sec["content-security-policy"] !== undefined ? sec["content-security-policy"] : sec.csp;
+  const hasXFO = sec["x-frame-options"] !== undefined ? sec["x-frame-options"] : sec.xfo;
+  const hasNosniff = sec["x-content-type-options"] !== undefined ? sec["x-content-type-options"] : sec.nosniff;
+
+  // Contamos cuántas de las configuraciones fundamentales están explícitamente en false
+  const missingHeaders = [hasHSTS, hasCSP, hasXFO, hasNosniff]
+    .filter(status => status === false).length;
+
+  // 3. Sumamos los puertos abiertos detectados en este host
+  const openPortsCount = h.open_ports?.length || 0;
+
+  // Retornamos el acumulado total hacia la siguiente iteración
+  return sum + missingHeaders + openPortsCount;
+}, 0);
+
+
+// --- REARMADO ESTRICTO DE CARDS DATA ---
+const cardsData = [
+  { 
+    id: 1, 
+    title: "global risk score", 
+    // El estado global pasa a ser HIGH si hay hosts críticos expuestos en prioridad 3
+    bigNumber: criticalHosts > 0 ? "HIGH" : "SAFE", 
+    greyText: "Perimetral exposure rating", 
+    icon: <ShieldCheck />, 
+    color: criticalHosts > 0 ? "text-red-500" : "text-emerald-500" 
+  },
+  { 
+    id: 2, 
+    title: "total assets discovered", 
+    bigNumber: totalAssets, 
+    greyText: "Live infrastructure targets", 
+    icon: <Plus />, 
+    color: "text-blue-400" 
+  },
+  { 
+    id: 3, 
+    title: "attack surface alerts", 
+    // Mostramos la sumatoria total de fallas (métrica real de brechas encontradas)
+    bigNumber: totalVulnerabilities, 
+    // Agregamos en el texto chico el contexto de cuántos hosts físicos están comprometidos
+    greyText: `${criticalHosts} hosts require urgent isolation`, 
+    icon: <AlertTriangle />, 
+    color: totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-600" 
+  },
+  { 
+    id: 4, 
+    title: "server identity verification", 
+    bigNumber: verifiedServers, 
+    greyText: "Hosts with active fingerprints", 
+    icon: <ShieldCheck />, 
+    color: "text-amber-400" 
+  },
+];
+
 
 return (
     <section className="space-y-6">
@@ -202,7 +309,7 @@ export function MiddleDashboardPanel({ onStartScan, loading, progress, phase }: 
               />
               <Button 
                 type="submit"
-                disabled={loading || !inputTarget}
+                disabled={loading || inputTarget?false:true}
                 className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
               >
                 {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}

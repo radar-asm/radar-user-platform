@@ -38,7 +38,6 @@ export default function AuthForm() {
     //fetch aca
   }
 
-
   return (
     <Card className="w-full max-w-md border-zinc-800 bg-zinc-950 text-white">
       <CardHeader>
@@ -56,10 +55,8 @@ export default function AuthForm() {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem >
-                  <FormLabel className="text-zinc-300">
-                    Email
-                  </FormLabel>
+                <FormItem>
+                  <FormLabel className="text-zinc-300">Email</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="tu@empresa.com"
@@ -103,7 +100,7 @@ export default function AuthForm() {
               Log In
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-            Real Time infrastructure protection.
+              Real Time infrastructure protection.
             </CardDescription>
           </CardFooter>
         </form>

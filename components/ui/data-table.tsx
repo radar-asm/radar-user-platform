@@ -9,17 +9,13 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type DragEndEvent,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
-  arrayMove,
   SortableContext,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import {
   flexRender,
   getCoreRowModel,
@@ -28,13 +24,7 @@ import {
   type Row,
 } from "@tanstack/react-table";
 import { z } from "zod";
-import {
-  MoreVertical,
-  GripVertical,
-  ShieldCheck,
-  RefreshCw,
-  Terminal,
-} from "lucide-react";
+import { ShieldCheck, RefreshCw, Terminal } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "@/components/ui/badge";
@@ -49,13 +39,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -66,53 +50,35 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { InitialHosts } from "../dashboard/dashboardComponents";
 
 // 1. NUEVO ESQUEMA REALISTA DE RADAR
 export const schema = z.object({
   scanId: z.number(),
   target: z.string(), // Lo usamos como ID único para dnd-kit
   ip: z.string().nullable().optional(),
-  status: z.string(), 
+  status: z.string(),
   priority: z.number().or(z.string()), // 3 = High/Critical, etc.
   total_stages_executed: z.number().optional(),
   webserver: z.string().nullable().optional(),
-  open_ports: z.array(
-    z.object({
-      port: z.number(),
-      protocol: z.number().or(z.string()),
-      transport: z.number().or(z.string()),
-      service: z.string(),
-      version: z.string(),
-    })
-  ).optional().default([]),
+  open_ports: z
+    .array(
+      z.object({
+        port: z.number(),
+        protocol: z.number().or(z.string()),
+        transport: z.number().or(z.string()),
+        service: z.string(),
+        version: z.string(),
+      }),
+    )
+    .optional()
+    .default([]),
 });
 
 type Asset = z.infer<typeof schema>;
 
-function DragHandle({ id }: { id: string }) {
-  const { attributes, listeners } = useSortable({ id });
-
-  return (
-    <Button
-      {...attributes}
-      {...listeners}
-      variant="ghost"
-      size="icon"
-      className="size-7 cursor-grab active:cursor-grabbing text-zinc-500 hover:text-zinc-300 hover:bg-transparent"
-    >
-      <GripVertical className="size-4" />
-      <span className="sr-only">Drag to reorder</span>
-    </Button>
-  );
-}
-
 // 2. COLUMNAS CON LAS ENTRAÑAS DE NMAP MAPPED
 const columns: ColumnDef<Asset>[] = [
-  {
-    id: "drag",
-    header: () => null,
-    cell: ({ row }) => <DragHandle id={row.original.target} />,
-  },
   {
     accessorKey: "target",
     header: "Asset Target",
@@ -132,25 +98,34 @@ const columns: ColumnDef<Asset>[] = [
     header: "Stage Status",
     cell: ({ row }) => {
       const status = row.original.status;
-      console.log("row.original",row.original, row)
+      console.log("row.original", row.original, row);
       if (status === "success" || status === "completed") {
-        console.log(status)
+        console.log(status);
         return (
-          <Badge variant="outline" className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5">
+          <Badge
+            variant="outline"
+            className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5"
+          >
             <ShieldCheck className="size-3" /> Completed
           </Badge>
         );
       }
       if (status === "process" || status === "processing") {
-          console.log(status)
+        console.log(status);
         return (
-          <Badge variant="outline" className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-400 px-2 py-0.5">
+          <Badge
+            variant="outline"
+            className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-400 px-2 py-0.5"
+          >
             <RefreshCw className="size-3 animate-spin" /> Scanning
           </Badge>
         );
       }
       return (
-        <Badge variant="outline" className="gap-1 border-zinc-700 bg-zinc-900 text-zinc-400 px-2 py-0.5">
+        <Badge
+          variant="outline"
+          className="gap-1 border-zinc-700 bg-zinc-900 text-zinc-400 px-2 py-0.5"
+        >
           Idle
         </Badge>
       );
@@ -161,11 +136,15 @@ const columns: ColumnDef<Asset>[] = [
     header: "Open Ports",
     cell: ({ row }) => {
       const ports = row.original.open_ports || [];
-      if (ports.length === 0) return <span className="text-zinc-600 text-xs">—</span>;
+      if (ports.length === 0)
+        return <span className="text-zinc-600 text-xs">—</span>;
       return (
         <div className="flex flex-wrap gap-1 max-w-[200px]">
           {ports.map((p) => (
-            <span key={p.port} className="font-mono text-[10px] bg-zinc-900 border border-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">
+            <span
+              key={p.port}
+              className="font-mono text-[10px] bg-zinc-900 border border-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded"
+            >
               {p.port}/{p.service}
             </span>
           ))}
@@ -178,51 +157,25 @@ const columns: ColumnDef<Asset>[] = [
     header: "Risk Priority",
     cell: ({ row }) => {
       const priority = Number(row.original.priority);
-      const isCritical = priority >= 3 || row.original.priority === "CRITICAL";
+      const isCritical = priority === 3;
+      const isHigh = priority === 2;
+      const isLow = priority < 2;
       return (
-        <span className={`font-mono font-bold text-xs ${isCritical ? "text-red-400" : "text-zinc-500"}`}>
-          {isCritical ? "CRITICAL (Level 3)" : `LOW (Level ${priority || 0})`}
+        <span
+          className={`font-mono font-bold text-xs ${isCritical || isHigh ? "text-red-400" : "text-zinc-500"}`}
+        >
+          {isCritical && "CRITICAL"}
+          {isHigh && "HIGH"}
+          {isLow && "LOW"}
         </span>
       );
     },
   },
-  {
-    id: "actions",
-    cell: () => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="flex size-8 text-zinc-400 data-[state=open]:bg-zinc-800 hover:bg-zinc-900" size="icon">
-            <MoreVertical className="size-4" />
-            <span className="sr-only">Open menu</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-36 bg-zinc-900 border-zinc-800 text-zinc-200">
-          <DropdownMenuItem className="focus:bg-zinc-800 focus:text-white cursor-pointer">Force Scan</DropdownMenuItem>
-          <DropdownMenuItem className="focus:bg-zinc-800 focus:text-white cursor-pointer">Copy Target</DropdownMenuItem>
-          <DropdownMenuSeparator className="bg-zinc-800" />
-          <DropdownMenuItem variant="destructive" className="cursor-pointer">Delete Target</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-  },
 ];
 
 function DraggableRow({ row }: { row: Row<Asset> }) {
-  const { transform, transition, setNodeRef, isDragging } = useSortable({
-    id: row.original.target, // Enlazado al target estable
-  });
-
   return (
-    <TableRow
-      ref={setNodeRef}
-      data-state={row.getIsSelected() && "selected"}
-      data-dragging={isDragging}
-      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors"
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition: transition,
-      }}
-    >
+    <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
       {row.getVisibleCells().map((cell) => (
         <TableCell key={cell.id} className="py-3 px-4">
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -233,7 +186,7 @@ function DraggableRow({ row }: { row: Row<Asset> }) {
 }
 
 // 3. COMPONENTE PRINCIPAL DATA TABLE
-export function DataTable({ data: initialData }: { data: Asset[] }) {
+export function DataTable({ data: initialData }: { data: InitialHosts }) {
   const [data, setData] = React.useState(() => initialData);
   const sortableId = React.useId();
   const sensors = useSensors(
@@ -259,34 +212,33 @@ export function DataTable({ data: initialData }: { data: Asset[] }) {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (active && over && active.id !== over.id) {
-      setData((currentData) => {
-        const oldIndex = dataIds.indexOf(active.id);
-        const newIndex = dataIds.indexOf(over.id);
-        return arrayMove(currentData, oldIndex, newIndex);
-      });
-    }
-  }
-
   return (
     <div className="w-full flex flex-col gap-4">
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
         <DndContext
           collisionDetection={closestCenter}
           modifiers={[restrictToVerticalAxis]}
-          // onDragEnd={handleDragEnd}
           sensors={sensors}
           id={sortableId}
         >
           <Table>
             <TableHeader className="bg-zinc-900/40 border-zinc-800">
               {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id} className="border-zinc-800 hover:bg-transparent">
+                <TableRow
+                  key={headerGroup.id}
+                  className="border-zinc-800 hover:bg-transparent"
+                >
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="text-zinc-400 font-medium h-10 px-4">
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    <TableHead
+                      key={header.id}
+                      className="text-zinc-400 font-medium h-10 px-4"
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -294,14 +246,20 @@ export function DataTable({ data: initialData }: { data: Asset[] }) {
             </TableHeader>
             <TableBody className="border-zinc-800">
               {table.getRowModel().rows?.length ? (
-                <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
+                <SortableContext
+                  items={dataIds}
+                  strategy={verticalListSortingStrategy}
+                >
                   {table.getRowModel().rows.map((row) => (
                     <DraggableRow key={row.id} row={row} />
                   ))}
                 </SortableContext>
               ) : (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="h-24 text-center text-zinc-500">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center text-zinc-500"
+                  >
                     No active targets in execution trace.
                   </TableCell>
                 </TableRow>
@@ -322,7 +280,10 @@ function TableCellViewer({ item }: { item: Asset }) {
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
-        <Button variant="link" className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors">
+        <Button
+          variant="link"
+          className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
+        >
           {item.target}
         </Button>
       </DrawerTrigger>
@@ -332,25 +293,43 @@ function TableCellViewer({ item }: { item: Asset }) {
             <Terminal className="size-5 text-sky-400" /> {item.target}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
-            Huella tecnológica profunda recolectada en vivo por el scanner.
+            Detalle Técnico encontrado por el Scanner
           </DrawerDescription>
         </DrawerHeader>
 
         <div className="flex flex-col gap-5 overflow-y-auto p-6 text-sm flex-1">
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label className="text-zinc-500 text-xs uppercase tracking-wider">IPv4 Target</Label>
-              <Input readOnly value={item.ip || "Scanning..."} className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs" />
+              <Label className="text-zinc-500 text-xs uppercase tracking-wider">
+                IPv4 Target
+              </Label>
+              <Input
+                readOnly
+                value={item.ip || "Scanning..."}
+                className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
+              />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label className="text-zinc-500 text-xs uppercase tracking-wider">Scan ID Reference</Label>
-              <Input readOnly value={`#${item.scanId}`} className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs" />
+              <Label className="text-zinc-500 text-xs uppercase tracking-wider">
+                Scan ID Reference
+              </Label>
+              <Input
+                readOnly
+                value={`#${item.scanId}`}
+                className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
+              />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-zinc-500 text-xs uppercase tracking-wider">Server Banner Fingerprint</Label>
-            <Input readOnly value={item.webserver || "Unknown / Pending Discovery"} className="bg-zinc-900/50 border-zinc-800 text-emerald-400 font-mono text-xs" />
+            <Label className="text-zinc-500 text-xs uppercase tracking-wider">
+              Server Banner Fingerprint
+            </Label>
+            <Input
+              readOnly
+              value={item.webserver || "Unknown / Pending Discovery"}
+              className="bg-zinc-900/50 border-zinc-800 text-emerald-400 font-mono text-xs"
+            />
           </div>
 
           {/* LISTADO DINÁMICO DE PUERTOS CON BANNER DE SERVICIO */}
@@ -361,10 +340,18 @@ function TableCellViewer({ item }: { item: Asset }) {
             <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
               {ports.length > 0 ? (
                 ports.map((p, index) => (
-                  <div key={index} className="flex flex-col gap-1 p-2.5 rounded-lg border border-zinc-800 bg-zinc-900/30 font-mono text-xs">
+                  <div
+                    key={index}
+                    className="flex flex-col gap-1 p-2.5 rounded-lg border border-zinc-800 bg-zinc-900/30 font-mono text-xs"
+                  >
                     <div className="flex justify-between items-center">
-                      <span className="text-[#deff9a] font-bold">PORT {p.port}</span>
-                      <Badge variant="outline" className="bg-zinc-950 text-zinc-400 border-zinc-800 px-1.5 py-0">
+                      <span className="text-[#deff9a] font-bold">
+                        PORT {p.port}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="bg-zinc-950 text-zinc-400 border-zinc-800 px-1.5 py-0"
+                      >
                         {p.service}
                       </Badge>
                     </div>
@@ -386,7 +373,10 @@ function TableCellViewer({ item }: { item: Asset }) {
 
         <DrawerFooter className="border-t border-zinc-800 gap-2 p-6 mt-auto">
           <DrawerClose asChild>
-            <Button variant="outline" className="w-full border-zinc-800 text-zinc-300 hover:bg-zinc-900 font-mono text-xs">
+            <Button
+              variant="outline"
+              className="w-full border-zinc-800 text-zinc-300 hover:bg-zinc-900 font-mono text-xs"
+            >
               DISMISS INSPECTOR
             </Button>
           </DrawerClose>

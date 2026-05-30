@@ -3,10 +3,11 @@ import { RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
-import { DataTable } from "../ui/data-table";
+import { DataTable } from "./data-table";
 import { useState } from "react";
-import { UseAsyncScannerLogic } from "./useScanner";
-import { UseScannerVulnMetrics } from "./useScanner";
+import { useAsyncScannerLogic } from "./useScanner";
+import { useScannerVulnMetrics } from "./useScanner";
+import { HostAsset } from "./utils";
 
 type MetricCard = {
   id: number;
@@ -24,35 +25,7 @@ export interface InitialHosts {
   hosts: HostAsset[];
 }
 
-export interface HostAsset {
-  scanId: number;
-  status: string;
-  target: string;
-  ip: string;
-  priority: number;
-  webserver: string;
-  open_ports: Array<{
-    port: number;
-    service: string;
-    version: string;
-  }>;
-  http_intel: Array<{
-    protocol: number;
-    status: number;
-    security: {
-      hsts:boolean,
-      csp:boolean,
-      nosniff:boolean,
-      xfo:boolean,
-      "strict-transport-security": boolean;
-      "content-security-policy": boolean;
-      "x-frame-options": boolean;
-      "x-content-type-options": boolean;
-    };
-    server: string;
-    poweredBy: string | null;
-  }>;
-}
+
 
 interface MiddleDashboardPanelProps {
   onStartScan: (target: string) => Promise<void>;
@@ -66,10 +39,9 @@ export function DashboardClientComponent({
 }: {
   initialHosts: InitialHosts;
 }) {
-  console.log("initialhost", initialHosts, initialHosts.hosts);
   const { loading, currentPhase, currentProgress, hosts, handleStartScan } =
-    UseAsyncScannerLogic(initialHosts);
-  const { cardsData } = UseScannerVulnMetrics(hosts);
+    useAsyncScannerLogic(initialHosts);
+  const { cardsData } = useScannerVulnMetrics(hosts);
 
   return (
     <section className="space-y-6">

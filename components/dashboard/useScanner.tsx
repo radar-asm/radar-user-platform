@@ -1,8 +1,16 @@
 import { useEffect, useState } from "react";
-import { HostAsset, InitialHosts } from "./dashboardComponents";
+import {  InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
+import { HostAsset } from "./utils";
 
-export function UseAsyncScannerLogic(initialHosts: InitialHosts) {
+interface UseAsyncScannerLogicReturn {
+  loading: boolean;
+  currentPhase: "idle" | "phase-1" | "phase-2" | "phase-3" | "completed";
+  currentProgress: number;
+  hosts: HostAsset[]; // <-- Acá obligás a que herede tu tipo
+  handleStartScan: (target: string) => Promise<void>;
+}
+export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScannerLogicReturn {
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts.hosts);
   const [loading, setLoading] = useState(false);
   const [currentProgress, setCurrentProgress] = useState(0);
@@ -100,7 +108,7 @@ export function UseAsyncScannerLogic(initialHosts: InitialHosts) {
   };
 }
 
-export function UseScannerVulnMetrics(hosts: HostAsset[]) {
+export function useScannerVulnMetrics(hosts: HostAsset[]) {
   const totalAssets = hosts.length;
   const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
   const verifiedServers = hosts.filter(

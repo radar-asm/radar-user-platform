@@ -40,6 +40,10 @@ export interface HostAsset {
     protocol: number;
     status: number;
     security: {
+      hsts:boolean,
+      csp:boolean,
+      nosniff:boolean,
+      xfo:boolean,
       "strict-transport-security": boolean;
       "content-security-policy": boolean;
       "x-frame-options": boolean;
@@ -100,10 +104,10 @@ export function DashboardCard({ item }: { item: MetricCard }) {
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold tracking-tight text-white flex flex-row items-center justify-between space-y-0">
-          <div>{item.bigNumber}</div>
+          <div className={item.color}>{item.bigNumber}</div>
           <span className={item.color}>{item.icon}</span>
         </div>
-        <p className="text-xs text-muted-foreground mt-1">{item.greyText}</p>
+        <p className={item.color}>{item.greyText}</p>
       </CardContent>
     </Card>
   );
@@ -197,7 +201,6 @@ export function MiddleDashboardPanel({
                 {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}
               </Button>
             </form>
-            {/* Panel de Estado de Fases Dinámico */}
             <div className="space-y-4 pt-2">
               <Phases
                 title={"Phase 1: Domain Ingest"}

@@ -101,13 +101,8 @@ export function UseAsyncScannerLogic(initialHosts: InitialHosts) {
 }
 
 export function UseScannerVulnMetrics(hosts: HostAsset[]) {
-  // --- CÓMPUTOS DERIVADOS ---
   const totalAssets = hosts.length;
-
-  // Cantidad de servidores cuya criticidad estática es alta (prioridad 3)
   const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
-
-  // Servidores con fingerprint de software activo e identificado
   const verifiedServers = hosts.filter(
     (h) => h.webserver && h.webserver !== "Desconocido",
   ).length;
@@ -124,7 +119,6 @@ export function UseScannerVulnMetrics(hosts: HostAsset[]) {
 
     const sec = intel.security || {};
 
-    // Chequeamos las cabeceras tolerando tanto las keys de red nativas como las simplificadas del radar
     const hasHSTS =
       sec["strict-transport-security"] !== undefined
         ? sec["strict-transport-security"]

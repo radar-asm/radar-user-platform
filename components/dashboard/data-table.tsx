@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   closestCenter,
@@ -23,7 +22,6 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { z } from "zod";
 import { ShieldCheck, RefreshCw, Terminal } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -50,35 +48,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { InitialHosts } from "../dashboard/dashboardComponents";
+import { HostAsset } from "./utils";
 
-// 1. NUEVO ESQUEMA REALISTA DE RADAR
-export const schema = z.object({
-  scanId: z.number(),
-  target: z.string(), // Lo usamos como ID único para dnd-kit
-  ip: z.string().nullable().optional(),
-  status: z.string(),
-  priority: z.number().or(z.string()), // 3 = High/Critical, etc.
-  total_stages_executed: z.number().optional(),
-  webserver: z.string().nullable().optional(),
-  open_ports: z
-    .array(
-      z.object({
-        port: z.number(),
-        protocol: z.number().or(z.string()),
-        transport: z.number().or(z.string()),
-        service: z.string(),
-        version: z.string(),
-      }),
-    )
-    .optional()
-    .default([]),
-});
 
-type Asset = z.infer<typeof schema>;
 
-// 2. COLUMNAS CON LAS ENTRAÑAS DE NMAP MAPPED
-const columns: ColumnDef<Asset>[] = [
+
+const columns: ColumnDef<HostAsset>[] = [
   {
     accessorKey: "target",
     header: "Asset Target",
@@ -98,7 +73,6 @@ const columns: ColumnDef<Asset>[] = [
     header: "Stage Status",
     cell: ({ row }) => {
       const status = row.original.status;
-      console.log("row.original", row.original, row);
       if (status === "success" || status === "completed") {
         console.log(status);
         return (
@@ -111,7 +85,6 @@ const columns: ColumnDef<Asset>[] = [
         );
       }
       if (status === "process" || status === "processing") {
-        console.log(status);
         return (
           <Badge
             variant="outline"
@@ -171,9 +144,25 @@ const columns: ColumnDef<Asset>[] = [
       );
     },
   },
-];
+]; 
 
-function DraggableRow({ row }: { row: Row<Asset> }) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DraggableRow({ row }: { row: Row<HostAsset> }) {
   return (
     <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
       {row.getVisibleCells().map((cell) => (
@@ -186,7 +175,7 @@ function DraggableRow({ row }: { row: Row<Asset> }) {
 }
 
 // 3. COMPONENTE PRINCIPAL DATA TABLE
-export function DataTable({ data: initialData }: { data: InitialHosts }) {
+export function DataTable({ data:initialData }: { data: HostAsset[] }) {
   const [data, setData] = React.useState(() => initialData);
   const sortableId = React.useId();
   const sensors = useSensors(
@@ -272,8 +261,23 @@ export function DataTable({ data: initialData }: { data: InitialHosts }) {
   );
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
-function TableCellViewer({ item }: { item: Asset }) {
+function TableCellViewer({ item }: { item: HostAsset }) {
   const isMobile = useIsMobile();
   const ports = item.open_ports || [];
 
@@ -339,7 +343,7 @@ function TableCellViewer({ item }: { item: Asset }) {
             </Label>
             <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
               {ports.length > 0 ? (
-                ports.map((p, index) => (
+                ports.map((p,index) => (
                   <div
                     key={index}
                     className="flex flex-col gap-1 p-2.5 rounded-lg border border-zinc-800 bg-zinc-900/30 font-mono text-xs"

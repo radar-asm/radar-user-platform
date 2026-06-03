@@ -24,15 +24,15 @@ const NAV_ITEMS = {
   main: [
     { title: "Dashboard", url: "/dashboard" },
     { title: "Delta Log", url: "/dashboard/delta-log" },
-    { title: "Integrations / API", url: "/dashboard/integrations" },
+    // { title: "Integrations / API", url: "/dashboard/integrations" },
   ],
   config: [
     { title: "Organization", url: "/dashboard/organization" },
-    { title: "Billing", url: "/dashboard/billing" },
+    // { title: "Billing", url: "/dashboard/billing" },
   ],
   footer: [
-    { title: "Settings", url: "/dashboard/settings" },
-    { title: "Get Help", url: "/dashboard/support" },
+    { title: "Settings", url: "/dashboard" },
+    { title: "Get Help", url: "/dashboard" },
   ],
 };
 

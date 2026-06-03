@@ -71,7 +71,6 @@ return(
 }
 
 interface DeltaDetailItem {
-  id:number;
   host: string;
   changeType: number;
   field: string | null;
@@ -81,7 +80,7 @@ interface DeltaDetailItem {
 }
 
 
-export function DeltaDetails({data}:{data:DeltaDetailItem}) {
+export function DeltaDetails({data}:{data:DeltaDetailItem[]}) {
   console.log("data....",data)
  if (!data || data.length === 0) {
     return (
@@ -101,8 +100,8 @@ export function DeltaDetails({data}:{data:DeltaDetailItem}) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {data.map((item, index) => (
-          <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-lg bg-zinc-900/50 border border-zinc-800/60 gap-2">
+        {data.map((item:DeltaDetailItem, index:number) => (
+          <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-lg bg-zinc-900/50 border border-zinc-800/60 gap-2">
             
             {/* Lado Izquierdo: Tipo de cambio + Host */}
             <div className="flex items-center gap-3">

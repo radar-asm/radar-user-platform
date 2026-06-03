@@ -74,7 +74,6 @@ const columns: ColumnDef<HostAsset>[] = [
     cell: ({ row }) => {
       const status = row.original.status;
       if (status === "success" || status === "completed") {
-        console.log(status);
         return (
           <Badge
             variant="outline"
@@ -162,7 +161,7 @@ const columns: ColumnDef<HostAsset>[] = [
 
 
 
-function DraggableRow({ row }: { row: Row<HostAsset> }) {
+function InfoRow({ row }: { row: Row<HostAsset> }) {
   return (
     <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
       {row.getVisibleCells().map((cell) => (
@@ -177,6 +176,7 @@ function DraggableRow({ row }: { row: Row<HostAsset> }) {
 // 3. COMPONENTE PRINCIPAL DATA TABLE
 export function DataTable({ data:initialData }: { data: HostAsset[] }) {
   const [data, setData] = React.useState(() => initialData);
+
   const sortableId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
@@ -193,7 +193,6 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
     () => data?.map(({ target }) => target) || [],
     [data],
   );
-
   const table = useReactTable({
     data,
     columns,
@@ -240,7 +239,7 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
                   strategy={verticalListSortingStrategy}
                 >
                   {table.getRowModel().rows.map((row) => (
-                    <DraggableRow key={row.id} row={row} />
+                    <InfoRow key={row.id} row={row} />
                   ))}
                 </SortableContext>
               ) : (
@@ -297,7 +296,7 @@ function TableCellViewer({ item }: { item: HostAsset }) {
             <Terminal className="size-5 text-sky-400" /> {item.target}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
-            Detalle Técnico encontrado por el Scanner
+          Details
           </DrawerDescription>
         </DrawerHeader>
 
@@ -308,6 +307,7 @@ function TableCellViewer({ item }: { item: HostAsset }) {
                 IPv4 Target
               </Label>
               <Input
+                disabled
                 readOnly
                 value={item.ip || "Scanning..."}
                 className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
@@ -318,24 +318,24 @@ function TableCellViewer({ item }: { item: HostAsset }) {
                 Scan ID Reference
               </Label>
               <Input
+                disabled
                 readOnly
                 value={`#${item.scanId}`}
                 className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
               />
             </div>
           </div>
-
           <div className="flex flex-col gap-1.5">
             <Label className="text-zinc-500 text-xs uppercase tracking-wider">
               Server Banner Fingerprint
             </Label>
             <Input
+              disabled
               readOnly
               value={item.webserver || "Unknown / Pending Discovery"}
               className="bg-zinc-900/50 border-zinc-800 text-emerald-400 font-mono text-xs"
             />
           </div>
-
           {/* LISTADO DINÁMICO DE PUERTOS CON BANNER DE SERVICIO */}
           <div className="flex flex-col gap-2 mt-2">
             <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold">

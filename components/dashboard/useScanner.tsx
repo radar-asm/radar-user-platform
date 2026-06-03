@@ -20,7 +20,6 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
 
   useEffect(() => {
     const eventSource = new EventSource("http://localhost:8080/api/events");
-    console.log("eventSource", eventSource);
     eventSource.onmessage = (event) => {
       try {
         const parsed = JSON.parse(event.data);
@@ -28,11 +27,9 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
         // Guardián para el colazo inicial de conexión
         if (parsed.status === "connected") return;
 
-        console.log("parsed", parsed);
         const eventType = parsed.event;
         const payload = parsed.payload;
 
-        console.log("eventype", eventType);
         if (eventType === "host:discovered") {
           setCurrentPhase("phase-1");
           setCurrentProgress(30);
@@ -52,7 +49,6 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
         }
 
         if (eventType === "host:updated") {
-          console.log(parsed.status);
           setCurrentPhase("phase-3");
           setCurrentProgress(85);
           setHosts((prev) =>
@@ -88,9 +84,7 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target }),
       });
-      console.log("response", response);
       if (!response.ok) throw new Error("Falló el disparo de infraestructura");
-      console.log("response", response);
     } catch (err) {
       console.log("fallo el handle Start Scan");
       console.error(err);
@@ -117,10 +111,8 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
 
   // Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)
   const totalVulnerabilities = hosts.reduce((sum, h) => {
-    console.log("h crudo", h);
     const intel = Array.isArray(h.http_intel) ? h.http_intel[0] : h.http_intel;
 
-    console.log("intel vulnt", intel);
     if (!intel) {
       return sum + (h.open_ports?.length || 0);
     }

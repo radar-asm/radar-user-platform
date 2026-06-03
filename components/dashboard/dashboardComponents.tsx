@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { DataTable } from "./data-table";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
@@ -34,7 +34,7 @@ interface MiddleDashboardPanelProps {
   phase: string;
 }
 
-export function DashboardClientComponent({
+export function DashboardClientComponentContainer({
   initialHosts,
 }: {
   initialHosts: InitialHosts;
@@ -42,25 +42,38 @@ export function DashboardClientComponent({
   const { loading, currentPhase, currentProgress, hosts, handleStartScan } =
     useAsyncScannerLogic(initialHosts);
   const { cardsData } = useScannerVulnMetrics(hosts);
-
-  return (
-    <section className="space-y-6">
-      {/* 1. Tarjetas reciben data calculada en caliente */}
+return (
+  <>
+ {/* 1. Tarjetas reciben data calculada en caliente */}
       <div
         className={`grid grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
           <DashboardCard item={item} key={item.id} />
         ))}
+      
       </div>
-
-      <MiddleDashboardPanel
+   <MiddleDashboardPanel
         onStartScan={handleStartScan}
         loading={loading}
         progress={currentProgress}
         phase={currentPhase}
       />
+      </>
+   )
+}
 
+export function DashboardClientComponent({
+  initialHosts,children
+}: {
+  initialHosts: InitialHosts;
+  children:any;
+}) {
+  const { hosts } =
+    useAsyncScannerLogic(initialHosts);
+return (
+    <section className="space-y-6">    
+      {children}
       <DataTable data={hosts} />
     </section>
   );

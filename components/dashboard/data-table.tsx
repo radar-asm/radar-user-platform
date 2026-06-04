@@ -22,24 +22,9 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { ShieldCheck, RefreshCw, Terminal } from "lucide-react";
+import { ShieldCheck, RefreshCw} from "lucide-react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -49,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { HostAsset } from "./utils";
-
+import TableCellViewer from "../drawer/drawer";
 
 
 
@@ -57,7 +42,7 @@ const columns: ColumnDef<HostAsset>[] = [
   {
     accessorKey: "target",
     header: "Asset Target",
-    cell: ({ row }) => <TableCellViewer item={row.original} />,
+    cell: ({ row }) => <TableCellViewer  item={row.original} />,
   },
   {
     accessorKey: "ip",
@@ -260,132 +245,3 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
   );
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
-function TableCellViewer({ item }: { item: HostAsset }) {
-  const isMobile = useIsMobile();
-  const ports = item.open_ports || [];
-
-  return (
-    <Drawer direction={isMobile ? "bottom" : "right"}>
-      <DrawerTrigger asChild>
-        <Button
-          variant="link"
-          className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
-        >
-          {item.target}
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent className="bg-zinc-950 border-zinc-800 text-white md:max-w-md ml-auto h-full">
-        <DrawerHeader className="gap-1 border-b border-zinc-800 pb-4">
-          <DrawerTitle className="text-xl font-mono text-zinc-100 flex items-center gap-2">
-            <Terminal className="size-5 text-sky-400" /> {item.target}
-          </DrawerTitle>
-          <DrawerDescription className="text-zinc-400">
-          Details
-          </DrawerDescription>
-        </DrawerHeader>
-
-        <div className="flex flex-col gap-5 overflow-y-auto p-6 text-sm flex-1">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-zinc-500 text-xs uppercase tracking-wider">
-                IPv4 Target
-              </Label>
-              <Input
-                disabled
-                readOnly
-                value={item.ip || "Scanning..."}
-                className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-zinc-500 text-xs uppercase tracking-wider">
-                Scan ID Reference
-              </Label>
-              <Input
-                disabled
-                readOnly
-                value={`#${item.scanId}`}
-                className="bg-zinc-900/50 border-zinc-800 text-zinc-300 font-mono text-xs"
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label className="text-zinc-500 text-xs uppercase tracking-wider">
-              Server Banner Fingerprint
-            </Label>
-            <Input
-              disabled
-              readOnly
-              value={item.webserver || "Unknown / Pending Discovery"}
-              className="bg-zinc-900/50 border-zinc-800 text-emerald-400 font-mono text-xs"
-            />
-          </div>
-          {/* LISTADO DINÁMICO DE PUERTOS CON BANNER DE SERVICIO */}
-          <div className="flex flex-col gap-2 mt-2">
-            <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold">
-              Detected Network Services ({ports.length})
-            </Label>
-            <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
-              {ports.length > 0 ? (
-                ports.map((p,index) => (
-                  <div
-                    key={index}
-                    className="flex flex-col gap-1 p-2.5 rounded-lg border border-zinc-800 bg-zinc-900/30 font-mono text-xs"
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="text-[#deff9a] font-bold">
-                        PORT {p.port}
-                      </span>
-                      <Badge
-                        variant="outline"
-                        className="bg-zinc-950 text-zinc-400 border-zinc-800 px-1.5 py-0"
-                      >
-                        {p.service}
-                      </Badge>
-                    </div>
-                    {p.version && (
-                      <div className="text-zinc-400 text-[11px] mt-1 bg-zinc-950/60 p-1.5 rounded border border-zinc-900/40 text-left overflow-x-auto whitespace-pre-wrap">
-                        {p.version}
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-6 text-zinc-600 font-mono text-xs border border-dashed border-zinc-800 rounded-lg">
-                  No open ports mapped yet for this scope.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <DrawerFooter className="border-t border-zinc-800 gap-2 p-6 mt-auto">
-          <DrawerClose asChild>
-            <Button
-              variant="outline"
-              className="w-full border-zinc-800 text-zinc-300 hover:bg-zinc-900 font-mono text-xs"
-            >
-              DISMISS INSPECTOR
-            </Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  );
-}

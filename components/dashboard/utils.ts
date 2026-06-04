@@ -32,6 +32,7 @@ export const OpenPortSchema = z.object({
 
 // 4. ESQUEMA CORE DEL RADAR (Mastica los eventos del Orchestrator)
 export const HostAssetSchema = z.object({
+  id:z.number(),
   scanId: z.number(),
   target: z.string(),
   status: z.string(),

@@ -12,7 +12,6 @@ export interface DeltaPageProps {
   history: History[]; // <--- Un array de hitos
 }
 export default function TopDeltaDashboardComponent({history}:DeltaPageProps) {
-console.log(history)
   const formatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit" });
 
 return(     
@@ -81,7 +80,6 @@ interface DeltaDetailItem {
 
 
 export function DeltaDetails({data}:{data:DeltaDetailItem[]}) {
-  console.log("data....",data)
  if (!data || data.length === 0) {
     return (
       <Card className="bg-zinc-950 border-zinc-800 mb-6">

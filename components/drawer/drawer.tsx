@@ -84,7 +84,7 @@ export interface HostDetailPayload {
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-zinc-500 text-[10px] uppercase tracking-wider flex items-center gap-1 font-mono">
+      <Label className="text-zinc-500 text-[1px] uppercase tracking-wider flex items-center gap-1 font-mono">
         {icon} {label}
       </Label>
       <Input
@@ -303,15 +303,15 @@ console.log(payload)
           {/* BLOQUE 3: HUELLA TECNOLÓGICA (WEB STACK) */}
           <div className="grid grid-cols-2 gap-4">
             <Field 
-              label="Server Banner Fingerprint" 
-              value={target.webserver || "Unknown / Obfuscated"}
+              label="Server Banner " 
+              value={target.webserver || "Unkn/ Obfuscated"}
               icon={<Server className="size-3 text-zinc-600" />}
             />
             <div className="flex flex-col gap-1.5">
               <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
                 Software Stack
               </Label>
-              <div className="flex flex-wrap gap-1 border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
+              <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
                 {httpStack.length > 0 ? (
                   httpStack.map((tech, i) => (
                     <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[10px] font-mono py-0 px-1.5">

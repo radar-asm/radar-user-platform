@@ -1,5 +1,7 @@
 "use client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRouter, useSearchParams } from "next/navigation";
+
 
 export interface History{
     id:number,
@@ -13,9 +15,17 @@ export interface DeltaPageProps {
 }
 export default function TopDeltaDashboardComponent({history}:DeltaPageProps) {
   const formatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit" });
+// Adentro de tu componente:
+const router = useRouter();
+const searchParams = useSearchParams();
 
-return(     
+const handleSelectTarget = (id: number) => {
+  const params = new URLSearchParams(searchParams.toString());
+  params.set("targetId", id.toString());
+  router.push(`?${params.toString()}`, { scroll: false });
+};
 
+return(
        <Card className="bg-zinc-950 border-zinc-800 w-full">
         <CardHeader>
           <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
@@ -33,7 +43,7 @@ return(
 
             return (
               /* Quitamos el 'min-w-[200px]' rígido y dejamos 'w-full' para que el grid controle el ancho */
-              <Card className="bg-zinc-900 rounded-xl border border-zinc-800 w-full" key={e.id || index}>
+              <Card className="bg-zinc-900 rounded-xl border border-zinc-800 w-full cursor-pointer hover:bg-zinc-800" key={e.id || index} onClick={()=>handleSelectTarget(e.id)}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <span className="text-xs font-bold text-zinc-400">Scan #{e.id}</span>
                   <span className="text-xs text-zinc-500">
@@ -62,7 +72,7 @@ return(
                   </div>
                 </CardContent>
               </Card>
-            );         
+            );
           })}
         </CardContent>
       </Card>

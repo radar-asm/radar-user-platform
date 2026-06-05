@@ -153,7 +153,6 @@ const getDetailById = async (id: number) => {
     }
 
     const targetData = await response.json();
-    console.log("Payload recibido:", targetData);
 
     setPayload(targetData.data);
 
@@ -164,8 +163,6 @@ const getDetailById = async (id: number) => {
     setLoading(false); 
   }
 };
-
-console.log(payload)
   if (!payload ) return (
  
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -301,7 +298,6 @@ console.log(payload)
           <Separator className="bg-zinc-900" />
 
           {/* BLOQUE 3: HUELLA TECNOLÓGICA (WEB STACK) */}
-          <div className="grid grid-cols-2 gap-4">
             <Field 
               label="Server Banner " 
               value={target.webserver || "Unkn/ Obfuscated"}
@@ -311,10 +307,10 @@ console.log(payload)
               <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
                 Software Stack
               </Label>
-              <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
+              <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center ">
                 {httpStack.length > 0 ? (
                   httpStack.map((tech, i) => (
-                    <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[10px] font-mono py-0 px-1.5">
+                    <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[9px] font-mono py-0 px-1.5">
                       {tech.name} {tech.version ? `v${tech.version}` : ""}
                     </Badge>
                   ))
@@ -322,7 +318,6 @@ console.log(payload)
                   <span className="text-zinc-600 text-[11px] font-mono pl-1">Generic HTTP Framework</span>
                 )}
               </div>
-            </div>
           </div>
 
           <Separator className="bg-zinc-900" />

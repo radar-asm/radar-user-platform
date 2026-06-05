@@ -142,10 +142,6 @@ const columns: ColumnDef<HostAsset>[] = [
 
 
 
-
-
-
-
 function InfoRow({ row }: { row: Row<HostAsset> }) {
   return (
     <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
@@ -185,6 +181,7 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
     getCoreRowModel: getCoreRowModel(),
   });
 
+
   return (
     <div className="w-full flex flex-col gap-4">
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
@@ -218,7 +215,7 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
               ))}
             </TableHeader>
             <TableBody className="border-zinc-800">
-              {table.getRowModel().rows?.length ? (
+              {table?.getRowModel().rows?.length ? (
                 <SortableContext
                   items={dataIds}
                   strategy={verticalListSortingStrategy}

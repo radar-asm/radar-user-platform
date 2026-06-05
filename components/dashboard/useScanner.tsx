@@ -7,7 +7,7 @@ interface UseAsyncScannerLogicReturn {
   loading: boolean;
   currentPhase: "idle" | "phase-1" | "phase-2" | "phase-3" | "completed";
   currentProgress: number;
-  hosts: HostAsset[]; // <-- Acá obligás a que herede tu tipo
+  hosts: HostAsset[]; 
   handleStartScan: (target: string) => Promise<void>;
 }
 export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScannerLogicReturn {
@@ -24,7 +24,6 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
       try {
         const parsed = JSON.parse(event.data);
 
-        // Guardián para el colazo inicial de conexión
         if (parsed.status === "connected") return;
 
         const eventType = parsed.event;
@@ -34,7 +33,6 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
           setCurrentPhase("phase-1");
           setCurrentProgress(30);
           setHosts((prev) => {
-            // Evitamos duplicados usando el target real del payload
             if (prev.some((h) => h.target === payload.target)) return prev;
             return [payload, ...prev];
           });

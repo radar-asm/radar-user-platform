@@ -1,4 +1,5 @@
 import { DashboardClientComponent } from "@/components/dashboard/dashboardComponents";
+import { DataTable } from "@/components/dashboard/data-table";
 import TopDeltaDashboardComponent, { DeltaDetails } from "@/components/delta-log/deltalogComponents";
 
 async function getDeltaDashboardData(scanId?: string) {
@@ -70,9 +71,10 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   const { hosts, history, deltaDetails } = await getDeltaDashboardData(scanId);
 
   return (
-    <DashboardClientComponent initialHosts={hosts} key={scanId}>
+    <DashboardClientComponent  key={scanId}>
       <TopDeltaDashboardComponent history={history}/>
       <DeltaDetails data={deltaDetails}/>
+      <DataTable data={hosts.hosts}/>
     </DashboardClientComponent>
   );
 }

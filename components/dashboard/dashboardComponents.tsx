@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { DataTable } from "./data-table";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
@@ -44,7 +44,6 @@ export function DashboardClientComponentContainer({
   const { cardsData } = useScannerVulnMetrics(hosts);
 return (
   <>
- {/* 1. Tarjetas reciben data calculada en caliente */}
       <div
         className={`grid grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
@@ -53,28 +52,26 @@ return (
         ))}
       
       </div>
-   <MiddleDashboardPanel
+     <MiddleDashboardPanel
         onStartScan={handleStartScan}
         loading={loading}
         progress={currentProgress}
         phase={currentPhase}
       />
-      </>
+      <DataTable data={hosts} />
+    </>
    )
 }
 
 export function DashboardClientComponent({
-  initialHosts,children
+  children
 }: {
-  initialHosts: InitialHosts;
   children:any;
 }) {
-  const { hosts } =
-    useAsyncScannerLogic(initialHosts);
+
 return (
     <section className="space-y-6">    
-      {children}
-      <DataTable data={hosts} />
+    {children}
     </section>
   );
 }

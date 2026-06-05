@@ -16,7 +16,7 @@ async function getLatestHosts() {
 export default async function DashboardPage() {
   const initialHosts = await getLatestHosts();
   return( 
-    <DashboardClientComponent initialHosts={initialHosts} > 
+    <DashboardClientComponent> 
         <DashboardClientComponentContainer initialHosts={initialHosts}/>
     </DashboardClientComponent>
     );

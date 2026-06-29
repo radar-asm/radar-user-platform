@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { DataTable } from "./data-table";
-import React, { useEffect, useState } from "react";
+import React, {  useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
@@ -39,6 +39,7 @@ export function DashboardClientComponentContainer({
 }: {
   initialHosts: InitialHosts;
 }) {
+
   const { loading, currentPhase, currentProgress, hosts, handleStartScan } =
     useAsyncScannerLogic(initialHosts);
   const { cardsData } = useScannerVulnMetrics(hosts);
@@ -50,7 +51,7 @@ return (
         {cardsData.map((item: MetricCard) => (
           <DashboardCard item={item} key={item.id} />
         ))}
-      
+
       </div>
      <MiddleDashboardPanel
         onStartScan={handleStartScan}
@@ -61,6 +62,7 @@ return (
       <DataTable data={hosts} />
     </>
    )
+
 }
 
 export function DashboardClientComponent({

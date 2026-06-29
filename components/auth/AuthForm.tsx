@@ -21,8 +21,13 @@ import {
 } from "../ui/form";
 import { formSchema } from "@/lib/utils";
 import * as z from "zod";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AuthForm() {
+  const router=useRouter()
+  const [loading,setLoading]=useState(false)
+  const [error,setError]=useState("")
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -31,11 +36,31 @@ export default function AuthForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+ async function onSubmit(values: z.infer<typeof formSchema>) {
+   setLoading(false)
+   setError("")
     console.log("Data validada y limpia:", values);
-    const domain = values.email.split("@")[1];
-    console.log("Target domain para el SaaS:", domain);
-    //fetch aca
+try {
+  setLoading(true)
+    const url="http://localhost:8080/api/user/login"
+    const data= await fetch(url,{
+      method: "POST",
+      credentials: "include",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:values.email,password:values.password})
+    })
+    setLoading(false)
+    if (data.ok) {
+        router.push("/dashboard");
+      } else {
+        setError("Credenciales inválidas");
+      }
+} catch (e) {
+  /* handle error */
+  setError("Something went wrong")
+  setLoading(false)
+  console.error(e)
+}
   }
 
   return (
@@ -60,6 +85,7 @@ export default function AuthForm() {
                   <FormControl>
                     <Input
                       placeholder="tu@empresa.com"
+
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
@@ -91,13 +117,13 @@ export default function AuthForm() {
               )}
             />
           </CardContent>
-
+          {error && error}
           <CardFooter className="flex flex-col space-y-4">
             <Button
               type="submit"
               className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a]"
             >
-              Log In
+            {loading? "Loading...":  "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
               Real Time infrastructure protection.

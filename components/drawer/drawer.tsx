@@ -144,6 +144,7 @@ const getDetailById = async (id: number) => {
     
     const response = await fetch(api, {
       method: "GET",
+      credentials:"include"
     });
 
     console.log("Response Status:", response.status);
@@ -426,7 +427,7 @@ const getDetailById = async (id: number) => {
                   recentChanges.map((ch, idx) => (
                     <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1.5 last:border-0 space-y-0.5">
                       <div className="flex justify-between text-[9px] text-zinc-600">
-                        <span>FIELD: {ch.fieldChanged.toUpperCase()}</span>
+                        <span>FIELD: {ch?.fieldChanged?.toUpperCase()}</span>
                         <span>{ch.createdAt.split(" ")[0]}</span>
                       </div>
                       <div className="truncate">

@@ -23,16 +23,22 @@ import {
 const NAV_ITEMS = {
   main: [
     { title: "Dashboard", url: "/dashboard" },
-    { title: "Delta Log", url: "/dashboard/delta-log" },
-    // { title: "Integrations / API", url: "/dashboard/integrations" },
+     { title: "Delta Log", url: "/dashboard/delta-log" },
+     {title: "Filters",url:"/dashboard/filters"}
   ],
   config: [
-    { title: "Organization", url: "/dashboard/organization" },
-    // { title: "Billing", url: "/dashboard/billing" },
+    { title: "Organization", url: "/config/organization" },
+    { title: "Billing", url: "/config/billing" },
+    { title: "Integrations / API", url: "/config/integrations" },
+  ],
+  user: [
+    { title: "My Profile", url: "/user/profile" },
+    { title: "My Domains", url: "/user/actives-domains" },
+    // { title: "Integrations / API", url: "/config/integrations" },
   ],
   footer: [
-    { title: "Settings", url: "/dashboard" },
-    { title: "Get Help", url: "/dashboard" },
+    { title: "Settings", url: "/setting" },
+    { title: "Get Help", url: "/help" },
   ],
 };
 
@@ -94,7 +100,26 @@ export default function DashboardLayout({
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+                 <SidebarSeparator />
+          {/* Grupo: Configuración */}
+          <SidebarGroup>
+            <SidebarGroupLabel>User</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {NAV_ITEMS.user.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild isActive={pathname === item.url}>
+                      <a href={item.url} className="font-medium">
+                        {item.title}
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
         </SidebarContent>
+
 
         {/* 3. FOOTER: ACCIONES Y PERFIL DE USUARIO */}
         <SidebarFooter className="gap-4 p-4 border-t border-sidebar-border">

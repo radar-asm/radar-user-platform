@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
   console.log("session",session)
   const { pathname } = request.nextUrl;
 
-  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isAuthPage = pathname === "/login" || pathname === "/signup"|| pathname==="/" ;
 
   if (session && isAuthPage) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
@@ -28,6 +28,7 @@ export const config = {
     "/dashboard/:path*", 
     "/login", 
     "/signup", 
-    "/api/scan/:path*"
+    "/api/scan/:path*",
+    "/"
   ],
 };

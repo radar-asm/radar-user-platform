@@ -41,9 +41,29 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-slate-100 font-sans selection:bg-emerald-500 selection:text-slate-950">
-      
       {/* --- HERO SECTION --- */}
-      <header className="relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 py-24 lg:py-32">
+    <header className="relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 pt-6 pb-24 lg:pb-32">      <nav className="container max-w-6xl mx-auto px-4 mb-16 flex items-center justify-between">
+    <div className="flex items-center gap-2">
+      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+        <Terminal className="w-4 h-4 text-emerald-400" />
+      </div>
+      <span className="font-bold text-slate-200 tracking-wider text-sm uppercase">RADAR</span>
+    </div>
+    
+    <div className="flex items-center gap-6">
+      <a href="features" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Funcionalidades</a>
+      <a href="pricing" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Precios</a>
+         <a href="signup" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Registrarse</a>
+      <Button 
+        variant="ghost" 
+        size="sm" 
+        onClick={() => window.location.href = '/login'}
+        className="text-slate-400 hover:text-slate-100 hover:bg-slate-900 text-xs font-medium"
+      >
+        Iniciar Sesión
+      </Button>
+    </div>
+  </nav>
         <div className="container max-w-6xl mx-auto px-4 text-center relative z-10">
           <Badge variant="outline" className="mb-4 border-emerald-500/30 text-emerald-400 bg-emerald-500/5 px-3 py-1">
             <Terminal className="w-3.5 h-3.5 mr-2 inline" /> Motor OSINT en paralelo activo

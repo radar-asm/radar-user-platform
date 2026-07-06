@@ -96,3 +96,28 @@ export const formSchema = z.object({
     .min(8, "La contraseña debe tener al menos 8 caracteres")
     .max(32, "La contraseña no puede superar los 32 caracteres"),
 });
+
+export const AuthformSchema = z.object({
+  email: z
+    .string()
+    .email("Ingresa un correo electrónico válido")
+    .min(5, "El correo es demasiado corto")
+    .max(90, "El correo no puede superar los 50 caracteres")
+    .refine(
+      (val) => {
+        const domain = val.split("@")[1];
+        if (!domain) return false;
+        return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
+      },
+      {
+        message:
+          "Se requiere un correo corporativo. Proveedores gratuitos no permitidos.",
+      },
+    ),
+  password: z
+    .string()
+    .min(8, "La contraseña debe tener al menos 8 caracteres")
+    .max(32, "La contraseña no puede superar los 32 caracteres"),
+    tenantType:z.string(),
+    companyName:z.string().max(32,"El nombre no puede superar los 32 carateres")
+});

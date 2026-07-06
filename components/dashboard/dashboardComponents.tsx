@@ -80,7 +80,7 @@ return (
 
 export function DashboardCard({ item }: { item: MetricCard }) {
   return (
-    <Card className="border-zinc-800 bg-zinc-950">
+    <Card className="border-zinc-800 bg-zinc-900">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
           {item.title}
@@ -142,7 +142,7 @@ export function MiddleDashboardPanel({
   const [inputTarget, setInputTarget] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+    // e.preventDefault();
     if (!inputTarget.trim() || loading) return;
     onStartScan(inputTarget.trim());
   }

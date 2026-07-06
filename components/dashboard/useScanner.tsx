@@ -25,18 +25,23 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
     eventSource.onmessage = (event) => {
       try {
         const parsed = JSON.parse(event.data);
-
+console.log("host",hosts)
         if (parsed.status === "connected") return;
-
+console.log("parsed",parsed)
         const eventType = parsed.event;
         const payload = parsed.payload;
-
+console.log("payload",payload)
         if (eventType === "host:discovered") {
           setCurrentPhase("phase-1");
           setCurrentProgress(30);
           setHosts((prev) => {
-            if (prev.some((h) => h.target === payload.target)) return prev;
-            return [payload, ...prev];
+            if (prev.some((h) => h.target=== payload.host)) return prev;
+         const normalizedPayload = {
+      ...payload,
+      target: payload.host // 🟢 Forzamos que 'target' exista y tenga el dominio
+    };
+
+    return [normalizedPayload, ...prev];
           });
         }
 

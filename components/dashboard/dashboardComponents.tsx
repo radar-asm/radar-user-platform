@@ -46,7 +46,7 @@ export function DashboardClientComponentContainer({
 return (
   <>
       <div
-        className={`grid grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
+className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
           <DashboardCard item={item} key={item.id} />
@@ -62,7 +62,6 @@ return (
       <DataTable data={hosts} />
     </>
    )
-
 }
 
 export function DashboardClientComponent({

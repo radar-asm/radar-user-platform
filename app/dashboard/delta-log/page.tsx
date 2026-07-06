@@ -39,7 +39,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     }
 
     // 2. Fetch de Delta Histórico
-    const deltaRes = await fetch(`http://localhost:8080/api/delta/historic?scanId=${activeScanId}`, {
+    const deltaRes = await fetch(`http://localhost:8080/api/delta/historic`, {
       method: "GET",
       headers: { 
         "Cookie": cookieString, // Es buena práctica pasar la cookie a todo el ecosistema si está protegido

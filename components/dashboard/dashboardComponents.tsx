@@ -8,6 +8,8 @@ import React, {  useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
+import { startScanAction } from "@/app/actions";
+import { useRouter } from "next/navigation"; // Asegurate de usar el de next/navigation
 
 type MetricCard = {
   id: number;
@@ -139,14 +141,24 @@ export function MiddleDashboardPanel({
   phase,
 }: MiddleDashboardPanelProps) {
   const [inputTarget, setInputTarget] = useState("");
-
-  function handleSubmit(e: React.FormEvent) {
-    // e.preventDefault();
-    if (!inputTarget.trim() || loading) return;
-    onStartScan(inputTarget.trim());
+const router = useRouter();
+async function handleSubmit(e: React.FormEvent) {
+  e.preventDefault()
+  
+  if (!inputTarget.trim() || loading) return;
+  
+const res = await startScanAction(); 
+  console.log(res)
+  // 2. Si el servidor te rebotó, redirigimos limpiamente sin romper la red
+  if (!res.authorized) {
+    console.warn("Sesión inválida. Redirigiendo...");
+    router.push("/login");
+    return; // Frenamos la ejecución del onStartScan
   }
+  onStartScan(inputTarget.trim());
+}
 
-  return (
+return (
     <Card className="bg-zinc-950 border-zinc-800">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">

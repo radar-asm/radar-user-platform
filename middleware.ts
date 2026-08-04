@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  // 1. Extraemos la cookie de sesión (ajustá "session_cookie" al nombre real de tu cookie)
-  console.log("requests",request)
+  if (request.headers.has("next-action")) {
+    return NextResponse.next();
+  }
+
   const session = request.cookies.get("auth_token")?.value;
-  console.log("session",session)
   const { pathname } = request.nextUrl;
 
-  const isAuthPage = pathname === "/login" || pathname === "/signup"|| pathname==="/" ;
+  const isAuthPage = pathname === "/login" || pathname === "/signup" || pathname === "/";
 
   if (session && isAuthPage) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
@@ -22,13 +23,3 @@ export function middleware(request: NextRequest) {
 
   return NextResponse.next();
 }
-
-export const config = {
-  matcher: [
-    "/dashboard/:path*", 
-    "/login", 
-    "/signup", 
-    "/api/scan/:path*",
-    "/"
-  ],
-};

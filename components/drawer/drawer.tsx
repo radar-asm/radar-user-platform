@@ -139,7 +139,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     }
 
     try {
-      setErr(null);
+      setErr("");
       setLoading(true);
       const api = `${apiUrl}/api/scan/host?scanId=${id}`;
 

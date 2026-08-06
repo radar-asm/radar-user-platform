@@ -190,7 +190,7 @@ return (
               />
               <Button
                 type="submit"
-                disabled={loading || inputTarget ? false : true}
+                disabled={loading  || !inputTarget ? true :false}
                 className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
               >
                 {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}

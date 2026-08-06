@@ -133,7 +133,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const getDetailById = async (id: number) => {
     console.log("Fetch para Target ID:", id);
 
-    if (!id) {
+    if (!id || typeof id !== "number") {
       console.error("No se proporcionó un ID válido");
       return;
     }
@@ -141,21 +141,20 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     try {
       setErr("");
       setLoading(true);
-      const api = `${apiUrl}/api/scan/host?scanId=${id}`;
 
-      const response = await fetch(api, {
+      // 💡 Aca le pegás pasando el ID por query param
+      const response = await fetch(`/api/scanById?scanId=${id}`, {
         method: "GET",
-        credentials: "include"
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
-
-      console.log("Response Status:", response.status);
 
       if (!response.ok) {
         throw new Error(`Error en el servidor: ${response.status}`);
       }
 
       const targetData = await response.json();
-
       setPayload(targetData.data);
 
     } catch (e) {
@@ -165,6 +164,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
       setLoading(false);
     }
   };
+
   if (!payload) return (
 
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -174,13 +174,13 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           variant="link"
           className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
         >
-          {item.target}
+          {item.host}
         </Button>
       </DrawerTrigger>
       <DrawerContent className="bg-zinc-950 border-zinc-800 text-white md:max-w-md ml-auto h-full">
         <DrawerHeader className="gap-1 border-b border-zinc-800 pb-4">
           <DrawerTitle className="text-xl font-mono text-zinc-100 flex items-center gap-2">
-            <Terminal className="size-5 text-sky-400" /> {item.target}
+            <Terminal className="size-5 text-sky-400" /> {item.host}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             Details

@@ -1,16 +1,17 @@
 import { DashboardClientComponent } from "@/components/dashboard/dashboardComponents";
 import { DataTable } from "@/components/dashboard/data-table";
 import TopDeltaDashboardComponent, { DeltaDetails } from "@/components/delta-log/deltalogComponents";
+import { apiUrl } from '@/helpers/api';
 // import PremiumLockOverlay from "@/components/auth/PremiumLockOverlay"; // Tu nuevo overlay
 import { cookies } from "next/headers";
 
 async function getDeltaDashboardData(cookieString: string, scanId?: string) {
   try {
-    
+
     // 1. Fetch de Scan
-    const scanUrl = scanId 
-      ? `http://localhost:8080/api/scan?scanId=${scanId}` 
-      : "http://localhost:8080/api/scan/last";
+    const scanUrl = scanId
+      ? `${apiUrl}/api/scan?scanId=${scanId}`
+      : `${apiUrl}/api/scan/last`;
 
     const res = await fetch(scanUrl, {
       cache: "no-store",
@@ -29,8 +30,8 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
       console.warn(`[Scan Fetch] Status: ${res.status}`);
       return { hosts: [], history: [], deltaDetails: [], isError: true };
     }
-    
-  const  latestScan = await res.json();
+
+    const latestScan = await res.json();
 
     // Determinar el ID para los siguientes requests de forma segura
     const activeScanId = scanId ? scanId : latestScan?.scanId;
@@ -39,29 +40,29 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     }
 
     // 2. Fetch de Delta Histórico
-    const deltaRes = await fetch(`http://localhost:8080/api/delta/historic`, {
+    const deltaRes = await fetch(`${apiUrl}/api/delta/historic`, {
       method: "GET",
-      headers: { 
+      headers: {
         "Cookie": cookieString, // Es buena práctica pasar la cookie a todo el ecosistema si está protegido
-        "Content-Type": "application/json" 
+        "Content-Type": "application/json"
       },
       // body: JSON.stringify({ scanId: activeScanId }),
       cache: "no-store",
     });
-    
+
     const historicDelta = deltaRes.ok ? await deltaRes.json() : { data: [] };
-    
+
     // 3. Fetch de Delta Details
-    const detailsDeltaByScanId = await fetch("http://localhost:8080/api/delta", {
+    const detailsDeltaByScanId = await fetch(`${apiUrl}/api/delta`, {
       method: "POST",
-      headers: { 
+      headers: {
         "Cookie": cookieString,
-        "Content-Type": "application/json" 
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({ currentScanId: activeScanId }),
       cache: "no-store",
     });
-    console.log({detailsDeltaByScanId})
+    console.log({ detailsDeltaByScanId })
     const details = detailsDeltaByScanId.ok ? await detailsDeltaByScanId.json() : { data: [] };
 
     // Normalización segura de hosts para evitar romper el árbol de propiedades
@@ -75,7 +76,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     }
 
     return {
-      hosts: normalizedHostsData, 
+      hosts: normalizedHostsData,
       history: historicDelta.data || [],
       deltaDetails: details.data || [],
       isPremiumLocked: false
@@ -84,7 +85,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
   } catch (error) {
     console.error("❌ Error crítico en Server Side Fetch:", error);
     // Devolvemos estructuras vacías pero seguras para que el frontend no intente leer de undefined
-    return { hosts: [], history: [], deltaDetails: [], isError: true }; 
+    return { hosts: [], history: [], deltaDetails: [], isError: true };
   }
 }
 
@@ -93,11 +94,11 @@ interface PageProps {
 }
 
 export default async function DeltaPage({ searchParams }: PageProps) {
-  const cookieStore = await cookies(); 
+  const cookieStore = await cookies();
   const allCookies = cookieStore.toString();
   const resolvedParams = await searchParams;
   const scanId = resolvedParams.targetId as string | undefined;
-  
+
   const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(allCookies, scanId);
 
   // Si hubo un error de conexión o caída total del backend (no relacionado con planes)
@@ -114,10 +115,10 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   return (
     <DashboardClientComponent key={scanId}>
       {/* El overlay se activa basándose en la respuesta real de tu API del backend */}
-        <TopDeltaDashboardComponent history={history}/>
-        <DeltaDetails data={deltaDetails}/>
-        {/* Pasamos directamente el array "hosts" sanitizado, evitando el .hosts del undefined */}
-        <DataTable data={hosts}/>
+      <TopDeltaDashboardComponent history={history} />
+      <DeltaDetails data={deltaDetails} />
+      {/* Pasamos directamente el array "hosts" sanitizado, evitando el .hosts del undefined */}
+      <DataTable data={hosts} />
     </DashboardClientComponent>
   );
 }

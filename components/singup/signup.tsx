@@ -19,66 +19,59 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-import { AuthformSchema  as formSchema} from "@/lib/utils";
+import { AuthformSchema as formSchema } from "@/lib/utils";
 import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiUrl } from '@/helpers/api';
 
 export default function SignupForm() {
-  const router=useRouter()
-  const [loading,setLoading]=useState(false)
-  const [error,setError]=useState("")
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+  const [sucess, setSuccess] = useState(false)
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
-      tenantType:"mssp_auditor",
-      companyName:""
+      tenantType: "company_internal",
+      companyName: ""
     },
   });
 
- async function onSubmit(values: z.infer<typeof formSchema>) {
-   setLoading(false)
-   setError("")
-    console.log("Data validada y limpia:", values);
-try {
-  setLoading(true)
-    const url="http://localhost:8080/api/user/signup"
-    const data= await fetch(url,{
-      method: "POST",
-      credentials: "include",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({email:values.email,password:values.password,tenantType:values.tenantType,companyName:values.companyName})
-    })
-   
-    if (data.ok) {
-        const loginurl="http://localhost:8080/api/user/login"
-    const login= await fetch(loginurl,{
-      method: "POST",
-      credentials: "include",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({email:values.email,password:values.password})
-    })
+  const tenantType = form.watch("tenantType");
+  const isAuditor = tenantType === "mssp_auditor";
 
-    if (login.ok) {
-      
-        router.push("/dashboard");
-    }else{
-       setLoading(false)
-      setError("Fallo el intento de inicio de sesión")
-    }
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setError("")
+    console.log("Data validada y limpia:", values);
+    try {
+      setLoading(true)
+      const url = `${apiUrl}/api/user/signup`
+      const data = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: values.email, password: values.password, tenantType: values.tenantType, companyName: values.companyName })
+      })
+      const resData = await data.json().catch(() => null);
+
+      if (data.ok) {
+        setSuccess(true)
       } else {
-         setLoading(false)
-        setError("Credenciales inválidas");
+        setError(resData?.error || resData?.message || "Error al registrar usuario");
       }
-       setLoading(false)
-} catch (e) {
-  /* handle error */
-  setError("Algo Salio mal")
-  setLoading(false)
-  console.error(e)
-}
+
+    } catch (e) {
+      /* handle error */
+      setError("Algo Salio mal")
+
+      console.error(e)
+    }
+    finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -103,10 +96,13 @@ try {
                   <FormControl>
                     <Input
                       placeholder="tu@empresa.com"
-
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        setError("");
+                      }}
                     />
                   </FormControl>
                   {/* FormMessage renderiza automáticamente el string de error de Zod si falla */}
@@ -128,42 +124,92 @@ try {
                       type="password"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        setError("");
+                      }}
                     />
                   </FormControl>
                   <FormMessage className="text-red-400 text-xs" />
                 </FormItem>
               )}
             />
-                        {/* Campo: PASSWORD */}
-            <FormField
-              control={form.control}
-              name="companyName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-zinc-300">Company Name</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="My Company Name SRL"
-                      type="text"
-                      className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage className="text-red-400 text-xs" />
-                </FormItem>
-              )}
-            />
+            <FormItem className="space-y-2">
+              <div className="flex items-center gap-3">
+                <FormControl>
+                  <input
+                    id="msspAuditor"
+                    type="checkbox"
+                    checked={isAuditor}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      form.setValue(
+                        "tenantType",
+                        checked ? "mssp_auditor" : "company_internal",
+                      );
+                      if (checked) {
+                        form.setValue("companyName", "");
+                      }
+                    }}
+                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-[#deff9a] focus:ring-[#deff9a]"
+                  />
+                </FormControl>
+                <FormLabel htmlFor="msspAuditor" className="text-zinc-300 cursor-pointer mb-0">
+                  Soy auditor MSSP
+                </FormLabel>
+              </div>
+              <p className="text-xs text-zinc-500">
+                Marca para registrarte como auditor MSSP. Si no, registra tu compañía interna.
+              </p>
+            </FormItem>
+            {!isAuditor && (
+              <FormField
+                control={form.control}
+                name="companyName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-zinc-300">Company Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="My Company Name SRL"
+                        type="text"
+                        className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
+                        {...field}
+                        onChange={(event) => {
+                          field.onChange(event);
+                          setError("");
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-red-400 text-xs" />
+                  </FormItem>
+                )}
+              />
+            )}
+            {sucess && (
+              <div className="mx-auto w-full rounded-md border border-green-500/30 bg-green-950/30 px-4 py-3 text-center text-sm font-medium text-green-300 shadow-sm shadow-green-950/20">
+                Registro exitoso! Por favor revisa tu correo para verificar tu cuenta.
+              </div>
+            )}
+            {error && error && (
+              <div className="mx-auto w-full rounded-md border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
+                {error}
+              </div>
+            )}
           </CardContent>
-          {error && error}
+
           <CardFooter className="flex flex-col space-y-4">
             <Button
               type="submit"
               className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a]"
             >
-            {loading? "Loading...":  "Log In"}
+              {loading ? "Loading..." : "Registrarse"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
               Al registrarse acepta nuestros terminos y condiciones.
+            </CardDescription>
+            <CardDescription className="text-center text-xs text-zinc-500">
+              ¿Ya tienes una cuenta? <a href="/login" className="text-[#deff9a] hover:underline">Inicia sesión</a>
             </CardDescription>
           </CardFooter>
         </form>

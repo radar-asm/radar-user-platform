@@ -118,6 +118,14 @@ export const AuthformSchema = z.object({
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres")
     .max(32, "La contraseña no puede superar los 32 caracteres"),
-    tenantType:z.string(),
-    companyName:z.string().max(32,"El nombre no puede superar los 32 carateres")
+  tenantType: z.enum(["company_internal", "mssp_auditor"]),
+  companyName: z.string().max(32, "El nombre no puede superar los 32 carateres"),
+}).superRefine((data, ctx) => {
+  if (data.tenantType === "company_internal" && !data.companyName?.trim()) {
+    ctx.addIssue({
+      path: ["companyName"],
+      code: z.ZodIssueCode.custom,
+      message: "El nombre de la compañía es requerido para clientes internos",
+    });
+  }
 });

@@ -1,6 +1,6 @@
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HostAsset } from "../dashboard/utils";
-import { DrawerContent,Drawer, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerFooter, DrawerClose } from "../ui/drawer";
+import { DrawerContent, Drawer, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerFooter, DrawerClose } from "../ui/drawer";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 
@@ -9,6 +9,7 @@ import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-re
 import { Badge } from "../ui/badge";
 import { useState } from "react";
 import { Separator } from "../ui/separator";
+import { apiUrl } from '@/helpers/api';
 
 
 // ==========================================
@@ -123,53 +124,53 @@ function CardDetail({ p }: { p: NetworkPort }) {
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
 export default function TableCellViewer({ item }: { item: HostAsset }) {
-  const [loading,setLoading]=useState(false)
-  const [err,setErr]=useState("")
-  const  [payload,setPayload]=useState<HostDetailPayload|null>(null)
-  const isMobile = useIsMobile(); 
+  const [loading, setLoading] = useState(false)
+  const [err, setErr] = useState("")
+  const [payload, setPayload] = useState<HostDetailPayload | null>(null)
+  const isMobile = useIsMobile();
 
 
-const getDetailById = async (id: number) => {
-  console.log("Fetch para Target ID:", id);
-  
-  if (!id) {
-    console.error("No se proporcionó un ID válido");
-    return;
-  }
+  const getDetailById = async (id: number) => {
+    console.log("Fetch para Target ID:", id);
 
-  try {
-    setErr(null);
-    setLoading(true);     
-    const api = `http://localhost:8080/api/scan/host?scanId=${id}`;
-    
-    const response = await fetch(api, {
-      method: "GET",
-      credentials:"include"
-    });
-
-    console.log("Response Status:", response.status);
-
-    if (!response.ok) {
-      throw new Error(`Error en el servidor: ${response.status}`);
+    if (!id) {
+      console.error("No se proporcionó un ID válido");
+      return;
     }
 
-    const targetData = await response.json();
+    try {
+      setErr(null);
+      setLoading(true);
+      const api = `${apiUrl}/api/scan/host?scanId=${id}`;
 
-    setPayload(targetData.data);
+      const response = await fetch(api, {
+        method: "GET",
+        credentials: "include"
+      });
 
-  } catch (e) {
-    console.error("Error en getDetailById:", e);
-    setErr("Ups, no se pudieron cargar los detalles del objetivo");
-  } finally {
-    setLoading(false); 
-  }
-};
-  if (!payload ) return (
- 
+      console.log("Response Status:", response.status);
+
+      if (!response.ok) {
+        throw new Error(`Error en el servidor: ${response.status}`);
+      }
+
+      const targetData = await response.json();
+
+      setPayload(targetData.data);
+
+    } catch (e) {
+      console.error("Error en getDetailById:", e);
+      setErr("Ups, no se pudieron cargar los detalles del objetivo");
+    } finally {
+      setLoading(false);
+    }
+  };
+  if (!payload) return (
+
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
         <Button
-        onClick={()=>getDetailById(item.id)}
+          onClick={() => getDetailById(item.id)}
           variant="link"
           className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
         >
@@ -182,12 +183,12 @@ const getDetailById = async (id: number) => {
             <Terminal className="size-5 text-sky-400" /> {item.target}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
-          Details
+            Details
           </DrawerDescription>
         </DrawerHeader>
-     </DrawerContent> 
-   </Drawer>
-)
+      </DrawerContent>
+    </Drawer>
+  )
   const { target, ports = [], httpStack = [], infra, recentChanges = [], sharedInfra = [] } = payload;
 
   // Cálculo dinámico de cabeceras defensivas faltantes
@@ -200,11 +201,11 @@ const getDetailById = async (id: number) => {
   const activeMutation = recentChanges.find(c => c.changeType === 3);
 
   // Inferencia inteligente de infraestructura si viene en 0 de la DB pero el ISP delata Cloud
-  const isCloudProvider = infra?.isCloud === 1 || 
+  const isCloudProvider = infra?.isCloud === 1 ||
     !!infra?.asnOwner?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) ||
     !!infra?.asname?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/);
 
-  const isProxyActive = infra?.isProxy === 1 || target.cdn === 1; 
+  const isProxyActive = infra?.isProxy === 1 || target.cdn === 1;
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -216,9 +217,9 @@ const getDetailById = async (id: number) => {
           {target.host}
         </Button>
       </DrawerTrigger>
-      
+
       <DrawerContent className="bg-zinc-950 border-zinc-900 text-white md:max-w-xl ml-auto h-full flex flex-col">
-        
+
         {/* BLOQUE 1: IDENTIDAD Y ALERTA DE RIESGO */}
         <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
           <div className="flex justify-between items-start">
@@ -230,9 +231,8 @@ const getDetailById = async (id: number) => {
                 IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}
               </DrawerDescription>
             </div>
-            <Badge className={`font-mono text-[10px] border uppercase ${
-              target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
-            }`}>
+            <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
+              }`}>
               Priority {target.priority >= 2 ? "High Risk" : "Standard"}
             </Badge>
           </div>
@@ -240,9 +240,8 @@ const getDetailById = async (id: number) => {
           {/* Estado HTTP Dinámico */}
           <div className="flex items-center gap-2 mt-2 font-mono text-xs">
             <span className="text-zinc-500 text-[11px]">HTTP STATUS:</span>
-            <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${
-              target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
-            }`}>
+            <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
+              }`}>
               {target.statusCode || "No Response"} - {target.title || "Unknown Title"}
             </Badge>
           </div>
@@ -277,7 +276,7 @@ const getDetailById = async (id: number) => {
 
         {/* CONTAINER CON SCROLL INTERNO PARA EL CONTENIDO */}
         <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
-          
+
           {/* BLOQUE 2: SUPERFICIE DE EXPOSICIÓN (PUERTOS) */}
           <div className="flex flex-col gap-2.5">
             <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
@@ -299,26 +298,26 @@ const getDetailById = async (id: number) => {
           <Separator className="bg-zinc-900" />
 
           {/* BLOQUE 3: HUELLA TECNOLÓGICA (WEB STACK) */}
-            <Field 
-              label="Server Banner " 
-              value={target.webserver || "Unkn/ Obfuscated"}
-              icon={<Server className="size-3 text-zinc-600" />}
-            />
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
-                Software Stack
-              </Label>
-              <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center ">
-                {httpStack.length > 0 ? (
-                  httpStack.map((tech, i) => (
-                    <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[9px] font-mono py-0 px-1.5">
-                      {tech.name} {tech.version ? `v${tech.version}` : ""}
-                    </Badge>
-                  ))
-                ) : (
-                  <span className="text-zinc-600 text-[11px] font-mono pl-1">Generic HTTP Framework</span>
-                )}
-              </div>
+          <Field
+            label="Server Banner "
+            value={target.webserver || "Unkn/ Obfuscated"}
+            icon={<Server className="size-3 text-zinc-600" />}
+          />
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
+              Software Stack
+            </Label>
+            <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center ">
+              {httpStack.length > 0 ? (
+                httpStack.map((tech, i) => (
+                  <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[9px] font-mono py-0 px-1.5">
+                    {tech.name} {tech.version ? `v${tech.version}` : ""}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-zinc-600 text-[11px] font-mono pl-1">Generic HTTP Framework</span>
+              )}
+            </div>
           </div>
 
           <Separator className="bg-zinc-900" />
@@ -328,7 +327,7 @@ const getDetailById = async (id: number) => {
             <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
               <Globe className="size-3.5 text-zinc-500" /> Network Intelligence & BGP
             </Label>
-            
+
             {infra ? (
               <div className="bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono text-xs space-y-3">
                 <div className="grid grid-cols-2 gap-4">

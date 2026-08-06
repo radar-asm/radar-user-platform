@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import {  InitialHosts } from "./dashboardComponents";
+import { InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
+import { apiUrl } from '@/helpers/api';
 
 interface UseAsyncScannerLogicReturn {
   loading: boolean;
   currentPhase: "idle" | "phase-1" | "phase-2" | "phase-3" | "completed";
   currentProgress: number;
-  hosts: HostAsset[]; 
+  hosts: HostAsset[];
   handleStartScan: (target: string) => Promise<void>;
 }
-export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScannerLogicReturn {
-  const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts||[]);
+export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScannerLogicReturn {
+  const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [loading, setLoading] = useState(false);
   const [currentProgress, setCurrentProgress] = useState(0);
   const [currentPhase, setCurrentPhase] = useState<
@@ -19,29 +20,29 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts):UseAsyncScanner
   >("idle");
 
   useEffect(() => {
-    const eventSource = new EventSource("http://localhost:8080/api/events",{
-  withCredentials: true,
-});
+    const eventSource = new EventSource("/api/events", {
+      withCredentials: true,
+    });
     eventSource.onmessage = (event) => {
       try {
         const parsed = JSON.parse(event.data);
-console.log("host",hosts)
+        console.log("host", hosts)
         if (parsed.status === "connected") return;
-console.log("parsed",parsed)
+        console.log("parsed", parsed)
         const eventType = parsed.event;
         const payload = parsed.payload;
-console.log("payload",payload)
+        console.log("payload", payload)
         if (eventType === "host:discovered") {
           setCurrentPhase("phase-1");
           setCurrentProgress(30);
           setHosts((prev) => {
-            if (prev.some((h) => h.target=== payload.host)) return prev;
-         const normalizedPayload = {
-      ...payload,
-      target: payload.host // 🟢 Forzamos que 'target' exista y tenga el dominio
-    };
+            if (prev.some((h) => h.target === payload.host)) return prev;
+            const normalizedPayload = {
+              ...payload,
+              target: payload.host // 🟢 Forzamos que 'target' exista y tenga el dominio
+            };
 
-    return [normalizedPayload, ...prev];
+            return [normalizedPayload, ...prev];
           });
         }
 
@@ -84,7 +85,7 @@ console.log("payload",payload)
     setHosts([]);
     setCurrentPhase("phase-1");
     try {
-      const response = await fetch("http://localhost:8080/api/scan", {
+      const response = await fetch(`${apiUrl}/api/scan`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -153,42 +154,42 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
     return sum + missingHeaders + openPortsCount;
   }, 0);
 
-const cardsData = [
-  {
-    id: 1,
-    title: "global risk score",
-    bigNumber: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "HIGH" : "SAFE") : "NONE",
-    greyText: "Perimetral exposure rating",
-    icon: <ShieldCheck />,
-    color: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "text-red-500" : "text-emerald-500") : "text-zinc-500",
-  },
-  {
-    id: 2,
-    title: "total assets discovered",
-    bigNumber: totalAssets ?? "—",
-    greyText: "Live infrastructure targets",
-    icon: <Plus />,
-    color: totalAssets ? "text-blue-400" : "text-zinc-500",
-  },
-  {
-    id: 3,
-    title: "attack surface alerts",
-    bigNumber: totalVulnerabilities ?? "—",
-    greyText: typeof criticalHosts === "number" 
-      ? `${criticalHosts} hosts require urgent isolation` 
-      : "No infrastructure scanned yet",
-    icon: <AlertTriangle />,
-    color: totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500"
-  },
-  {
-    id: 4,
-    title: "server identity verification",
-    bigNumber: verifiedServers ?? "—",
-    greyText: "Hosts with active fingerprints",
-    icon: <ShieldCheck />,
-    color: verifiedServers ? "text-amber-400" : "text-zinc-500",
-  },
-];
+  const cardsData = [
+    {
+      id: 1,
+      title: "global risk score",
+      bigNumber: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "HIGH" : "SAFE") : "NONE",
+      greyText: "Perimetral exposure rating",
+      icon: <ShieldCheck />,
+      color: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "text-red-500" : "text-emerald-500") : "text-zinc-500",
+    },
+    {
+      id: 2,
+      title: "total assets discovered",
+      bigNumber: totalAssets ?? "—",
+      greyText: "Live infrastructure targets",
+      icon: <Plus />,
+      color: totalAssets ? "text-blue-400" : "text-zinc-500",
+    },
+    {
+      id: 3,
+      title: "attack surface alerts",
+      bigNumber: totalVulnerabilities ?? "—",
+      greyText: typeof criticalHosts === "number"
+        ? `${criticalHosts} hosts require urgent isolation`
+        : "No infrastructure scanned yet",
+      icon: <AlertTriangle />,
+      color: totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500"
+    },
+    {
+      id: 4,
+      title: "server identity verification",
+      bigNumber: verifiedServers ?? "—",
+      greyText: "Hosts with active fingerprints",
+      icon: <ShieldCheck />,
+      color: verifiedServers ? "text-amber-400" : "text-zinc-500",
+    },
+  ];
 
   return { cardsData };
 }

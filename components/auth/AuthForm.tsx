@@ -23,11 +23,12 @@ import { formSchema } from "@/lib/utils";
 import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiUrl } from '@/helpers/api';
 
 export default function AuthForm() {
-  const router=useRouter()
-  const [loading,setLoading]=useState(false)
-  const [error,setError]=useState("")
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -36,31 +37,33 @@ export default function AuthForm() {
     },
   });
 
- async function onSubmit(values: z.infer<typeof formSchema>) {
-   setLoading(false)
-   setError("")
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setError("")
     console.log("Data validada y limpia:", values);
-try {
-  setLoading(true)
-    const url="http://localhost:8080/api/user/login"
-    const data= await fetch(url,{
-      method: "POST",
-      credentials: "include",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({email:values.email,password:values.password})
-    })
-    setLoading(false)
-    if (data.ok) {
+    try {
+      setLoading(true)
+      const url = `${apiUrl}/api/user/login`
+      console.log("URL de login:", url)
+      const data = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", },
+        body: JSON.stringify({ email: values.email, password: values.password })
+      })
+      console.log("Respuesta del servidor:", data)
+      if (data.ok) {
         router.push("/dashboard");
       } else {
         setError("Credenciales inválidas");
+        setLoading(false)
       }
-} catch (e) {
-  /* handle error */
-  setError("Something went wrong")
-  setLoading(false)
-  console.error(e)
-}
+    } catch (e) {
+      /* handle error */
+      setError("Something went wrong")
+      setLoading(false)
+      console.error(e)
+    }
+
   }
 
   return (
@@ -85,10 +88,13 @@ try {
                   <FormControl>
                     <Input
                       placeholder="tu@empresa.com"
-
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        setError("");
+                      }}
                     />
                   </FormControl>
                   {/* FormMessage renderiza automáticamente el string de error de Zod si falla */}
@@ -110,20 +116,30 @@ try {
                       type="password"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        setError("");
+                      }}
                     />
                   </FormControl>
                   <FormMessage className="text-red-400 text-xs" />
                 </FormItem>
               )}
             />
+            {error && (
+              <div className="mx-auto w-full rounded-md border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
+                {error}
+              </div>
+            )}
           </CardContent>
-          {error && error}
+
           <CardFooter className="flex flex-col space-y-4">
             <Button
               type="submit"
-              className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a]"
+              disabled={loading}
+              className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400"
             >
-            {loading? "Loading...":  "Log In"}
+              {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
               Real Time infrastructure protection.

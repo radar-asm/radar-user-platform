@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
-import { apiUrl } from '@/helpers/api';
 
 interface UseAsyncScannerLogicReturn {
   loading: boolean;
@@ -79,27 +78,36 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
     return () => eventSource.close();
   }, []);
 
-  const handleStartScan = async (target: string) => {
-    setLoading(true);
-    setCurrentProgress(10);
-    setHosts([]);
-    setCurrentPhase("phase-1");
-    try {
-      const response = await fetch(`${apiUrl}/api/scan`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ target }),
-      });
-      console.error(JSON.stringify(response))
-      if (!response.ok) throw new Error("Falló el disparo de infraestructura");
-    } catch (err) {
-      console.log("fallo el handle Start Scan");
-      console.error(err);
-      setLoading(false);
-      setCurrentPhase("idle");
+const handleStartScan = async (target: string) => {
+  setLoading(true);
+  setCurrentProgress(10);
+  setHosts([]);
+  setCurrentPhase("phase-1");
+
+  try {
+    // 1. Le pegamos al Route Handler de Next.js (mismo origen)
+    const response = await fetch("/api/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      console.error("Error retornado por la API:", errorData);
+      throw new Error("Falló el disparo de infraestructura");
     }
-  };
+
+    const data = await response.json();
+    console.log("Escaneo iniciado con éxito:", data);
+
+  } catch (err) {
+    console.log("Falló el handleStartScan");
+    console.error(err);
+    setLoading(false);
+    setCurrentPhase("idle");
+  }
+};
 
   return {
     loading,

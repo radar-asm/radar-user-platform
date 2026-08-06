@@ -23,7 +23,6 @@ import { formSchema } from "@/lib/utils";
 import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiUrl } from '@/helpers/api';
 
 export default function AuthForm() {
   const router = useRouter()
@@ -38,32 +37,36 @@ export default function AuthForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setError("")
-    console.log("Data validada y limpia:", values);
-    try {
-      setLoading(true)
-      const url = `${apiUrl}/api/user/login`
-      console.log("URL de login:", url)
-      const data = await fetch(url, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", },
-        body: JSON.stringify({ email: values.email, password: values.password })
-      })
-      console.log("Respuesta del servidor:", data)
-      if (data.ok) {
-        router.push("/dashboard");
-      } else {
-        setError("Credenciales inválidas");
-        setLoading(false)
-      }
-    } catch (e) {
-      /* handle error */
-      setError("Something went wrong")
-      setLoading(false)
-      console.error(e)
-    }
+    setError("");
+    setLoading(true);
 
+    try {
+      // 1. Petición HTTP al Route Handler de Next.js
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: values.email,
+          password: values.password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Credenciales inválidas");
+        setLoading(false);
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh(); // Fuerza a Next.js a revalidar el estado Server-Side con la nueva cookie
+    } catch (e) {
+      setError("Error al conectar con el servidor");
+      setLoading(false);
+      console.error(e);
+    }
   }
 
   return (

@@ -5,9 +5,11 @@ import { apiUrl } from '@/helpers/api';
 // import PremiumLockOverlay from "@/components/auth/PremiumLockOverlay"; // Tu nuevo overlay
 import { cookies } from "next/headers";
 
-async function getDeltaDashboardData(cookieString: string, scanId?: string) {
+async function getDeltaDashboardData(scanId?: string) {
+  console.log("delta dashboard sse")
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
   try {
-
     // 1. Fetch de Scan
     const scanUrl = scanId
       ? `${apiUrl}/api/scan?scanId=${scanId}`
@@ -16,7 +18,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     const res = await fetch(scanUrl, {
       cache: "no-store",
       headers: {
-        "Cookie": cookieString,
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json",
       }
     });
@@ -43,7 +45,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     const deltaRes = await fetch(`${apiUrl}/api/delta/historic`, {
       method: "GET",
       headers: {
-        "Cookie": cookieString, // Es buena práctica pasar la cookie a todo el ecosistema si está protegido
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json"
       },
       // body: JSON.stringify({ scanId: activeScanId }),
@@ -56,7 +58,7 @@ async function getDeltaDashboardData(cookieString: string, scanId?: string) {
     const detailsDeltaByScanId = await fetch(`${apiUrl}/api/delta`, {
       method: "POST",
       headers: {
-        "Cookie": cookieString,
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ currentScanId: activeScanId }),
@@ -94,12 +96,11 @@ interface PageProps {
 }
 
 export default async function DeltaPage({ searchParams }: PageProps) {
-  const cookieStore = await cookies();
-  const allCookies = cookieStore.toString();
+
   const resolvedParams = await searchParams;
   const scanId = resolvedParams.targetId as string | undefined;
 
-  const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(allCookies, scanId);
+  const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
 
   // Si hubo un error de conexión o caída total del backend (no relacionado con planes)
   if (isError) {

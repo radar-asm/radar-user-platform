@@ -2,12 +2,16 @@ import { DashboardClientComponent, DashboardClientComponentContainer } from "@/c
 import { apiUrl } from '@/helpers/api';
 import { cookies } from "next/headers"
 
-async function getLatestHosts(cookieString: string) {
+async function getLatestHosts() {
   try {
+    console.log("dashboard")
+    const cookieStore = await cookies();
+    const token = cookieStore.get("auth_token")?.value;
+
     const res = await fetch(`${apiUrl}/api/scan/last`, {
       cache: "no-store",
       headers: {
-        "Cookie": cookieString,
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json",
       }
     });
@@ -22,10 +26,7 @@ async function getLatestHosts(cookieString: string) {
 }
 
 export default async function DashboardPage() {
-  const cookieStore = await cookies();
-  const allCookies = cookieStore.toString();
-
-  const initialHosts = await getLatestHosts(allCookies);
+  const initialHosts = await getLatestHosts();
   console.log(initialHosts)
   return (
     <DashboardClientComponent>

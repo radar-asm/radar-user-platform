@@ -1,25 +1,46 @@
+// middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { jwtVerify } from "jose";
 
-export function middleware(request: NextRequest) {
-  if (request.headers.has("next-action")) {
-    return NextResponse.next();
-  }
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
-  const session = request.cookies.get("auth_token")?.value;
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isAuthPage = pathname === "/login" || pathname === "/signup" || pathname === "/";
+  // Extraemos la cookie httpOnly
+  const token = request.cookies.get("auth_token")?.value;
 
-  if (session && isAuthPage) {
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+
+  let isValidToken = false;
+
+  if (token && JWT_SECRET.length > 0) {
+    try {
+      // Verificación nativa, rápida y segura en Edge Runtime
+      await jwtVerify(token, JWT_SECRET);
+      isValidToken = true;
+    } catch {
+      isValidToken = false;
+    }
+  }
+
+  // Redirecciones
+  if (isAuthPage && isValidToken) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/api/scan");
-  
-  if (!session && isProtectedPage) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (isProtectedPage && !isValidToken) {
+    // Si la cookie expiró o la manipularon, limpiamos la cookie y mandamos a login
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    response.cookies.delete("auth_token");
+    return response;
   }
 
   return NextResponse.next();
 }
+
+export const config = {
+  matcher: ["/dashboard/:path*", "/login", "/signup"],
+};

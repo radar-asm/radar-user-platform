@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { DataTable } from "./data-table";
-import React, {  useState } from "react";
+import React, { useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
@@ -45,17 +45,17 @@ export function DashboardClientComponentContainer({
   const { loading, currentPhase, currentProgress, hosts, handleStartScan } =
     useAsyncScannerLogic(initialHosts);
   const { cardsData } = useScannerVulnMetrics(hosts);
-return (
-  <>
+  return (
+    <>
       <div
-className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
+        className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
           <DashboardCard item={item} key={item.id} />
         ))}
 
       </div>
-     <MiddleDashboardPanel
+      <MiddleDashboardPanel
         onStartScan={handleStartScan}
         loading={loading}
         progress={currentProgress}
@@ -63,18 +63,18 @@ className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opac
       />
       <DataTable data={hosts} />
     </>
-   )
+  )
 }
 
 export function DashboardClientComponent({
   children
 }: {
-  children:any;
+  children: React.ReactNode;
 }) {
 
-return (
-    <section className="space-y-6">    
-    {children}
+  return (
+    <section className="space-y-6">
+      {children}
     </section>
   );
 }
@@ -141,24 +141,24 @@ export function MiddleDashboardPanel({
   phase,
 }: MiddleDashboardPanelProps) {
   const [inputTarget, setInputTarget] = useState("");
-const router = useRouter();
-async function handleSubmit(e: React.FormEvent) {
-  e.preventDefault()
-  
-  if (!inputTarget.trim() || loading) return;
-  
-const res = await startScanAction(); 
-  console.log(res)
-  // 2. Si el servidor te rebotó, redirigimos limpiamente sin romper la red
-  if (!res.authorized) {
-    console.warn("Sesión inválida. Redirigiendo...");
-    router.push("/login");
-    return; // Frenamos la ejecución del onStartScan
-  }
-  onStartScan(inputTarget.trim());
-}
+  const router = useRouter();
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
 
-return (
+    if (!inputTarget.trim() || loading) return;
+
+    const res = await startScanAction();
+    console.log(res)
+    // 2. Si el servidor te rebotó, redirigimos limpiamente sin romper la red
+    if (!res.authorized) {
+      console.warn("Sesión inválida. Redirigiendo...");
+      router.push("/login");
+      return; // Frenamos la ejecución del onStartScan
+    }
+    onStartScan(inputTarget.trim());
+  }
+
+  return (
     <Card className="bg-zinc-950 border-zinc-800">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
@@ -190,7 +190,7 @@ return (
               />
               <Button
                 type="submit"
-                disabled={loading  || !inputTarget ? true :false}
+                disabled={loading || !inputTarget ? true : false}
                 className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
               >
                 {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}

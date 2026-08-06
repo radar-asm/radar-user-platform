@@ -34,7 +34,7 @@ export const OpenPortSchema = z.object({
 export const HostAssetSchema = z.object({
   id:z.number(),
   scanId: z.number(),
-  target: z.string(),
+  host: z.string(),
   status: z.string(),
   ip: z.string().nullable().optional().transform((val) => val ?? "—"), 
   

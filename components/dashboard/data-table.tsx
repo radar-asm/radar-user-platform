@@ -22,7 +22,7 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { ShieldCheck, RefreshCw} from "lucide-react";
+import { ShieldCheck, RefreshCw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -40,9 +40,9 @@ import TableCellViewer from "../drawer/drawer";
 
 const columns: ColumnDef<HostAsset>[] = [
   {
-    accessorKey: "target",
+    accessorKey: "host",
     header: "Asset Target",
-    cell: ({ row }) => <TableCellViewer  item={row.original} />,
+    cell: ({ row }) => <TableCellViewer item={row.original} />,
   },
   {
     accessorKey: "ip",
@@ -128,7 +128,7 @@ const columns: ColumnDef<HostAsset>[] = [
       );
     },
   },
-]; 
+];
 
 
 
@@ -143,6 +143,7 @@ const columns: ColumnDef<HostAsset>[] = [
 
 
 function InfoRow({ row }: { row: Row<HostAsset> }) {
+  console.log("Rendering row for host:", row);
   return (
     <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
       {row.getVisibleCells().map((cell) => (
@@ -155,7 +156,7 @@ function InfoRow({ row }: { row: Row<HostAsset> }) {
 }
 
 // 3. COMPONENTE PRINCIPAL DATA TABLE
-export function DataTable({ data:initialData }: { data: HostAsset[] }) {
+export function DataTable({ data: initialData }: { data: HostAsset[] }) {
   const [data, setData] = React.useState(() => initialData);
 
   const sortableId = React.useId();
@@ -171,13 +172,13 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
   }, [initialData]);
 
   const dataIds = React.useMemo<UniqueIdentifier[]>(
-    () => data?.map(({ target }) => target) || [],
+    () => data?.map(({ host }) => host) || [],
     [data],
   );
   const table = useReactTable({
     data,
     columns,
-    getRowId: (row) => row.target,
+    getRowId: (row) => row.host,
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -206,9 +207,9 @@ export function DataTable({ data:initialData }: { data: HostAsset[] }) {
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                     </TableHead>
                   ))}
                 </TableRow>

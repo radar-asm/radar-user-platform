@@ -35,7 +35,7 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
           setCurrentPhase("phase-1");
           setCurrentProgress(30);
           setHosts((prev) => {
-            if (prev.some((h) => h.target === payload.host)) return prev;
+            if (prev.some((h) => h.host === payload.host)) return prev;
             const normalizedPayload = {
               ...payload,
               target: payload.host // 🟢 Forzamos que 'target' exista y tenga el dominio
@@ -58,7 +58,7 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
           setCurrentProgress(85);
           setHosts((prev) =>
             prev.map((h) =>
-              h.target === payload.target
+              h.host === payload.target
                 ? { ...h, ...payload, status: parsed.status }
                 : h,
             ),
@@ -78,36 +78,36 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
     return () => eventSource.close();
   }, []);
 
-const handleStartScan = async (target: string) => {
-  setLoading(true);
-  setCurrentProgress(10);
-  setHosts([]);
-  setCurrentPhase("phase-1");
+  const handleStartScan = async (target: string) => {
+    setLoading(true);
+    setCurrentProgress(10);
+    setHosts([]);
+    setCurrentPhase("phase-1");
 
-  try {
-    // 1. Le pegamos al Route Handler de Next.js (mismo origen)
-    const response = await fetch("/api/scan", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ target }),
-    });
+    try {
+      // 1. Le pegamos al Route Handler de Next.js (mismo origen)
+      const response = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target }),
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error("Error retornado por la API:", errorData);
-      throw new Error("Falló el disparo de infraestructura");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error("Error retornado por la API:", errorData);
+        throw new Error("Falló el disparo de infraestructura");
+      }
+
+      const data = await response.json();
+      console.log("Escaneo iniciado con éxito:", data);
+
+    } catch (err) {
+      console.log("Falló el handleStartScan");
+      console.error(err);
+      setLoading(false);
+      setCurrentPhase("idle");
     }
-
-    const data = await response.json();
-    console.log("Escaneo iniciado con éxito:", data);
-
-  } catch (err) {
-    console.log("Falló el handleStartScan");
-    console.error(err);
-    setLoading(false);
-    setCurrentPhase("idle");
-  }
-};
+  };
 
   return {
     loading,

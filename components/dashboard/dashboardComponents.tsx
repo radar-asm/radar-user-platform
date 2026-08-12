@@ -123,8 +123,7 @@ export function MiddleDashboardPanel({
     if (!inputTarget.trim() || loading) return;
 
     const res = await startScanAction();
-    console.log(res)
-    // 2. Si el servidor te rebotó, redirigimos limpiamente sin romper la red
+
     if (!res.authorized) {
       console.warn("Sesión inválida. Redirigiendo...");
       router.push("/login");

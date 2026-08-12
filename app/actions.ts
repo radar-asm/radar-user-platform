@@ -13,7 +13,7 @@ export async function startScanAction() {
   try {
    const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
-console.log(cookieStore,token)
+
   if (!token) {
     return { authorized: false };
   }

@@ -112,44 +112,24 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
   }
 
   return (
-    <Card className="bg-zinc-950 border-zinc-800 mb-6">
-      <CardHeader>
-        <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-          Changes Detected in this Scan ({data.length})
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <CardContent className="p-3 max-h-[380px] overflow-y-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {data.map((item: DeltaDetailItem, index: number) => (
-          <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-lg bg-zinc-900/50 border border-zinc-800/60 gap-2">
+          <div key={index} className="flex items-center justify-between p-2.5 rounded bg-zinc-900/40 border border-zinc-800/50 gap-2 text-xs font-mono">
+            <div className="flex items-center gap-2 truncate">
+              {/* Badge pequeño */}
+              {item.changeType === 1 && <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" title="Nuevo" />}
+              {item.changeType === 2 && <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Eliminado" />}
+              {item.changeType === 3 && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Mutación" />}
 
-            {/* Lado Izquierdo: Tipo de cambio + Host */}
-            <div className="flex items-center gap-3">
-              {item.changeType === 1 && <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/20">🟢 NUEVO</span>}
-              {item.changeType === 2 && <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">🔴 ELIMINADO</span>}
-              {item.changeType === 3 && <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">🟡 MUTACIÓN</span>}
-
-              <span className="text-xs font-mono text-zinc-200">{item.host}</span>
+              <span className="text-zinc-200 truncate">{item.host}</span>
             </div>
-
-            {/* Lado Derecho: La explicación del cambio basada en los campos */}
-            <div className="text-xs text-zinc-400 font-mono bg-zinc-950 px-3 py-1.5 rounded border border-zinc-900 min-w-[200px] text-right">
-              {item.changeType === 3 ? (
-                <>
-                  <span className="text-zinc-500 mr-2">{item.field}:</span>
-                  <span className="text-red-400 line-through mr-2">{item.oldValue}</span>
-                  <span className="text-zinc-500 mr-2">──►</span>
-                  <span className="text-green-400 font-bold">{item.newValue}</span>
-                </>
-              ) : item.changeType === 1 ? (
-                <span className="text-green-500/80 text-[11px]">New Subdomain Discovered</span>
-              ) : (
-                <span className="text-red-500/80 text-[11px]">Offline</span>
-              )}
-            </div>
-
+            <span className="text-[10px] text-zinc-500 uppercase tracking-wider ">
+              {item.changeType === 1 ? 'Discovered' : item.changeType === 2 ? 'Offline' : 'Modified'}
+            </span>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </CardContent>
   );
 }

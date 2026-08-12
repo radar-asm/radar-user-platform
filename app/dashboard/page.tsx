@@ -16,7 +16,7 @@ async function getLatestHosts() {
       }
     });
 
-    console.log("Status de respuesta de Bun:", res.status);
+
     if (!res.ok) throw new Error("Error al traer hosts");
     return res.json();
   } catch (error) {
@@ -27,7 +27,7 @@ async function getLatestHosts() {
 
 export default async function DashboardPage() {
   const initialHosts = await getLatestHosts();
-  console.log(initialHosts)
+
   return (
     <DashboardClientComponent>
       <DashboardClientComponentContainer initialHosts={initialHosts} />

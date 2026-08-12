@@ -36,55 +36,140 @@ import {
 import { HostAsset } from "./utils";
 import TableCellViewer from "../drawer/drawer";
 
+const cloudProviders = [
+  "cloudflare",
+  "akamai",
+  "fastly",
+  "aws",
+  "amazon",
+  "google",
+  "gcp",
+  "azure",
+  "microsoft",
+  "digitalocean",
+  "linode",
+  "ovh",
+  "hetzner",
+];
 
+const statusLabels: Record<number, string> = {
+  100: "Continue",
+  101: "Switching Protocols",
+  102: "Processing",
+  200: "OK",
+  201: "Created",
+  202: "Accepted",
+  204: "No Content",
+  301: "Moved Permanently",
+  302: "Found",
+  303: "See Other",
+  304: "Not Modified",
+  307: "Temporary Redirect",
+  308: "Permanent Redirect",
+  400: "Bad Request",
+  401: "Unauthorized",
+  403: "Forbidden",
+  404: "Not Found",
+  408: "Request Timeout",
+  429: "Too Many Requests",
+  500: "Internal Server Error",
+  502: "Bad Gateway",
+  503: "Service Unavailable",
+  504: "Gateway Timeout",
+};
+
+const getHttpIntel = (item: HostAsset) => {
+  const intel = Array.isArray(item.http_intel) ? item.http_intel[0] : item.http_intel;
+  return intel || null;
+};
+
+const getStatusText = (status?: number | null) => {
+  if (!status) return "No Response";
+  return statusLabels[status] || "Unknown";
+};
+
+const getCloudProvider = (item: HostAsset) => {
+  const intel = getHttpIntel(item);
+  const haystack = [item.webserver, intel?.server, intel?.poweredBy]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  for (const provider of cloudProviders) {
+    if (haystack.includes(provider)) {
+      return provider.charAt(0).toUpperCase() + provider.slice(1);
+    }
+  }
+
+  return null;
+};
+
+const getWebTechBadges = (item: HostAsset) => {
+  const intel = getHttpIntel(item);
+  const items = new Set<string>();
+
+  if (item.webserver) items.add(item.webserver);
+  if (intel?.server) items.add(intel.server);
+  if (intel?.poweredBy) items.add(intel.poweredBy);
+
+  return Array.from(items).filter(Boolean);
+};
 
 const columns: ColumnDef<HostAsset>[] = [
   {
     accessorKey: "host",
     header: "Asset Target",
-    cell: ({ row }) => <TableCellViewer item={row.original} />,
+    cell: ({ row }) => {
+      const httpIntel = getHttpIntel(row.original);
+      const statusCode = httpIntel?.status;
+      const statusText = getStatusText(statusCode);
+      const statusColor = statusCode && statusCode < 400 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/10" : "text-amber-300 border-amber-500/20 bg-amber-500/10";
+
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <TableCellViewer item={row.original} />
+            <Badge className={`text-[10px] uppercase px-1.5 py-0.5 border ${statusCode ? statusColor : "text-zinc-400 border-zinc-700 bg-zinc-900/60"}`}>
+              {statusCode ? `${statusCode} ${statusText}` : "No HTTP"}
+            </Badge>
+          </div>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "ip",
     header: "IP Address",
-    cell: ({ row }) => (
-      <span className="font-mono text-xs text-zinc-300">
-        {row.original.ip || "—"}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const provider = getCloudProvider(row.original);
+      return (
+        <div className="flex flex-col gap-1 text-xs">
+          <span className="font-mono text-xs text-zinc-300">{row.original.ip || "—"}</span>
+          {provider ? (
+            <Badge className="text-[10px] uppercase px-1.5 py-0.5 border border-sky-500/20 bg-sky-500/10 text-sky-300">
+              {provider}
+            </Badge>
+          ) : null}
+        </div>
+      );
+    },
   },
   {
-    accessorKey: "status",
-    header: "Stage Status",
+    accessorKey: "webserver",
+    header: "Web Tech / Stack",
     cell: ({ row }) => {
-      const status = row.original.status;
-      if (status === "success" || status === "completed") {
-        return (
-          <Badge
-            variant="outline"
-            className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5"
-          >
-            <ShieldCheck className="size-3" /> Completed
-          </Badge>
-        );
-      }
-      if (status === "process" || status === "processing") {
-        return (
-          <Badge
-            variant="outline"
-            className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-400 px-2 py-0.5"
-          >
-            <RefreshCw className="size-3 animate-spin" /> Scanning
-          </Badge>
-        );
+      const badges = getWebTechBadges(row.original);
+      if (!badges.length) {
+        return <span className="text-zinc-500 text-xs">Unknown stack</span>;
       }
       return (
-        <Badge
-          variant="outline"
-          className="gap-1 border-zinc-700 bg-zinc-900 text-zinc-400 px-2 py-0.5"
-        >
-          Idle
-        </Badge>
+        <div className="flex flex-wrap gap-1 max-w-[220px]">
+          {badges.map((tech) => (
+            <Badge key={tech} className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300">
+              {tech}
+            </Badge>
+          ))}
+        </div>
       );
     },
   },
@@ -95,16 +180,20 @@ const columns: ColumnDef<HostAsset>[] = [
       const ports = row.original.open_ports || [];
       if (ports.length === 0)
         return <span className="text-zinc-600 text-xs">—</span>;
+      const display = ports.slice(0, 4);
+      const remaining = ports.length - display.length;
       return (
-        <div className="flex flex-wrap gap-1 max-w-[200px]">
-          {ports.map((p) => (
-            <span
-              key={p.port}
-              className="font-mono text-[10px] bg-zinc-900 border border-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded"
-            >
-              {p.port}/{p.service}
-            </span>
+        <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
+          {display.map((p) => (
+            <Badge key={p.port} className="font-mono text-[10px] border border-zinc-800 bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded">
+              {p.port}
+            </Badge>
           ))}
+          {remaining > 0 && (
+            <Badge className="text-[10px] border border-zinc-700 bg-zinc-900 text-zinc-500 px-1.5 py-0.5 rounded">
+              +{remaining}
+            </Badge>
+          )}
         </div>
       );
     },
@@ -114,17 +203,10 @@ const columns: ColumnDef<HostAsset>[] = [
     header: "Risk Priority",
     cell: ({ row }) => {
       const priority = Number(row.original.priority);
-      const isCritical = priority === 3;
-      const isHigh = priority === 2;
-      const isLow = priority < 2;
+      const label = priority >= 2 ? "HIGH" : priority === 1 ? "MED" : "LOW";
+      const colorClass = priority >= 2 ? "text-red-400" : priority === 1 ? "text-amber-300" : "text-zinc-500";
       return (
-        <span
-          className={`font-mono font-bold text-xs ${isCritical || isHigh ? "text-red-400" : "text-zinc-500"}`}
-        >
-          {isCritical && "CRITICAL"}
-          {isHigh && "HIGH"}
-          {isLow && "LOW"}
-        </span>
+        <span className={`font-mono font-bold text-xs ${colorClass}`}>{label}</span>
       );
     },
   },
@@ -143,7 +225,7 @@ const columns: ColumnDef<HostAsset>[] = [
 
 
 function InfoRow({ row }: { row: Row<HostAsset> }) {
-  console.log("Rendering row for host:", row);
+
   return (
     <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
       {row.getVisibleCells().map((cell) => (

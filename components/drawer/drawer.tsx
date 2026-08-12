@@ -187,7 +187,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
 
   const getDetailById = async (id: number) => {
-    console.log("Fetch para Target ID:", id);
+
 
     if (!id || typeof id !== "number") {
       console.error("No se proporcionó un ID válido");
@@ -239,16 +239,13 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   )
   const { target, ports = [], httpStack = [], infra, recentChanges = [], sharedInfra = [] } = payload;
 
-  // Cálculo dinámico de cabeceras defensivas faltantes
   const missingHeaders: string[] = [];
   if (target?.csp === 0) missingHeaders.push("CSP");
   if (target.xfo === 0) missingHeaders.push("X-Frame-Options");
   if (target.nosniff === 0) missingHeaders.push("X-Content-Type-Options");
 
-  // Alerta inmediata del último Delta vivo si mutó en este escaneo
   const activeMutation = recentChanges.find(c => c.changeType === 3);
 
-  // Inferencia inteligente de infraestructura si viene en 0 de la DB pero el ISP delata Cloud
   const isCloudProvider = infra?.isCloud === 1 ||
     !!infra?.asnOwner?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) ||
     !!infra?.asname?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/);

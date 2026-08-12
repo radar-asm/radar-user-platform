@@ -6,7 +6,6 @@ import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   try {
-    // 💡 1. Extraemos los searchParams de la URL de la request entrante
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("scanId");
 

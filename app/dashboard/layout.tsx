@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Sidebar,
@@ -19,40 +20,97 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { logoutAction } from "../actions";
+import { useEffect } from 'react';
 
-const NAV_ITEMS = {
-  main: [
-    { title: "Dashboard", url: "/dashboard" },
-    { title: "Delta Log", url: "/dashboard/delta-log" },
-    //  {title: "Filters",url:"/dashboard/filters"}
-  ],
-  // config: [
-  //   // { title: "Organization", url: "/config/organization" },
-  //   // { title: "Billing", url: "/config/billing" },
-  //   // { title: "Integrations / API", url: "/config/integrations" },
-  // ],
-  user: [
-    // { title: "My Profile", url: "/user/profile" },
-    { title: "My Domains", url: "/user/actives-domains" },
-    // { title: "Integrations / API", url: "/config/integrations" },
-  ],
-  footer: [
-    // { title: "Settings", url: "/setting" },
-    { title: "Get Help", url: "/help" },
-  ],
-};
+interface Organizations {
+  data: [
+    {
+      organization_id: number
+      organization_name: string,
+      root_domain: string,
+      verified: number,
+      granted_role: string
+    }
+  ]
+}
+
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [myOrganizations, setMyOrganizations] = React.useState<Organizations['data'] | []>([]);
+
+  const fetchMyOrganizations = React.useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/organizations", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error fetching organizations: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      setMyOrganizations(data.data || []);
+    } catch (error) {
+      console.error("Error fetching organizations:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMyOrganizations();
+  }, [fetchMyOrganizations]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-lg font-semibold text-gray-500">Loading...</p>
+      </div>
+    );
+  }
+
+
+  const NAV_ITEMS = {
+    main: [
+      { title: "Dashboard", url: "/dashboard" },
+      { title: "Last Scan Details", url: "/dashboard/delta-log" },
+
+    ],
+    // config: [
+    //   // { title: "Organization", url: "/config/organization" },
+    //   // { title: "Billing", url: "/config/billing" },
+    //   // { title: "Integrations / API", url: "/config/integrations" },
+    // ],
+    Domains: [
+      ...myOrganizations.map((org) => ({
+        title: org.organization_name,
+        url: `/dashboard/delta-log/?targetId=${org.organization_id}`,
+      })),
+    ],
+    footer: [
+
+      { title: "Get Help", url: "/help" },
+    ],
+  };
+
   const pathname = usePathname();
 
   const onSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
     await logoutAction();
   };
+
+  console.log("myOrganizations:", myOrganizations);
+
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -75,47 +133,29 @@ export default function DashboardLayout({
                 {NAV_ITEMS.main.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url}>
-                      <a href={item.url} className="font-medium">
+                      <Link href={item.url} className="font-medium">
                         {item.title}
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-
           <SidebarSeparator />
-
-          {/* Grupo: Configuración */}
-          {/* <SidebarGroup>
-            <SidebarGroupLabel>Config</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.config.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={pathname === item.url}>
-                      <a href={item.url} className="font-medium">
-                        {item.title}
-                      </a>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup> */}
           <SidebarSeparator />
-          {/* Grupo: Configuración */}
           <SidebarGroup>
-            <SidebarGroupLabel>User</SidebarGroupLabel>
+            <SidebarGroupLabel>
+              Details By Organization
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {NAV_ITEMS.user.map((item) => (
+                {NAV_ITEMS.Domains.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url}>
-                      <a href={item.url} className="font-medium">
+                      <Link href={item.url} className="font-medium">
                         {item.title}
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

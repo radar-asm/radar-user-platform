@@ -22,6 +22,7 @@ import {
 import { AuthformSchema as formSchema } from "@/lib/utils";
 import * as z from "zod";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiUrl } from '@/helpers/api';
 
@@ -45,7 +46,7 @@ export default function SignupForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError("")
-    console.log("Data validada y limpia:", values);
+
     try {
       setLoading(true)
       const url = `${apiUrl}/api/user/signup`
@@ -208,7 +209,7 @@ export default function SignupForm() {
               Al registrarse acepta nuestros terminos y condiciones.
             </CardDescription>
             <CardDescription className="text-center text-xs text-zinc-500">
-              ¿Ya tienes una cuenta? <a href="/login" className="text-[#deff9a] hover:underline">Inicia sesión</a>
+              ¿Ya tienes una cuenta? <Link href="/login" className="text-[#deff9a] hover:underline">Inicia sesión</Link>
             </CardDescription>
           </CardFooter>
         </form>

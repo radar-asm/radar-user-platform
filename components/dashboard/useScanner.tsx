@@ -1,73 +1,81 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
 
 interface UseAsyncScannerLogicReturn {
   loading: boolean;
-  currentPhase: "idle" | "phase-1" | "phase-2" | "phase-3" | "completed";
-  currentProgress: number;
   hosts: HostAsset[];
   handleStartScan: (target: string) => Promise<void>;
 }
 export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScannerLogicReturn {
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [loading, setLoading] = useState(false);
-  const [currentProgress, setCurrentProgress] = useState(0);
-  const [currentPhase, setCurrentPhase] = useState<
-    "idle" | "phase-1" | "phase-2" | "phase-3" | "completed"
-  >("idle");
+
+  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Función para reiniciar el contador de inactividad de datos
+  const resetInactivityTimer = () => {
+    if (inactivityTimerRef.current) {
+      clearTimeout(inactivityTimerRef.current);
+    }
+    // Si pasan 12 segundos sin que llegue NINGÚN evento SSE nuevo, apagamos el loading
+    inactivityTimerRef.current = setTimeout(() => {
+      setLoading(false);
+    }, 12000);
+  };
 
   useEffect(() => {
     const eventSource = new EventSource("/api/events", {
       withCredentials: true,
     });
+
     eventSource.onmessage = (event) => {
       try {
         const parsed = JSON.parse(event.data);
-        console.log("host", hosts)
         if (parsed.status === "connected") return;
-        console.log("parsed", parsed)
+
+        // Cada vez que llega un evento relevante, mantenemos el spinner vivo
+        setLoading(true);
+        resetInactivityTimer();
+
         const eventType = parsed.event;
         const payload = parsed.payload;
-        console.log("payload", payload)
-        if (eventType === "host:discovered") {
-          setCurrentPhase("phase-1");
-          setCurrentProgress(30);
-          setHosts((prev) => {
-            if (prev.some((h) => h.host === payload.host)) return prev;
-            const normalizedPayload = {
-              ...payload,
-              target: payload.host // 🟢 Forzamos que 'target' exista y tenga el dominio
-            };
 
-            return [normalizedPayload, ...prev];
+        if (eventType === "host:discovered") {
+          setHosts((prev) => {
+            const hostName = payload.host || payload.target;
+            if (prev.some((h) => h.host === hostName)) return prev;
+
+            return [
+              {
+                ...payload,
+                host: hostName,
+                target: hostName,
+              },
+              ...prev,
+            ];
           });
         }
 
-        if (
-          eventType === "phase-2" ||
-          (eventType === "host:updated" && currentPhase === "phase-1")
-        ) {
-          setCurrentPhase("phase-2");
-          setCurrentProgress(60);
-        }
-
         if (eventType === "host:updated") {
-          setCurrentPhase("phase-3");
-          setCurrentProgress(85);
           setHosts((prev) =>
-            prev.map((h) =>
-              h.host === payload.target
-                ? { ...h, ...payload, status: parsed.status }
-                : h,
-            ),
+            prev.map((h) => {
+              const targetHost = payload.host || payload.target;
+              return h.host === targetHost
+                ? { ...h, ...payload, status: parsed.status || h.status }
+                : h;
+            })
           );
         }
 
-        if (eventType === "scan:finished" || parsed.status === "completed") {
-          setCurrentPhase("completed");
-          setCurrentProgress(100);
+        // CONDICIÓN DE CORTE 1: El servidor manda señal explícita de fin
+        if (
+          eventType === "scan:finished" ||
+          eventType === "scan:completed" ||
+          parsed.status === "completed"
+        ) {
+          if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
           setLoading(false);
         }
       } catch (err) {
@@ -75,14 +83,21 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
       }
     };
 
-    return () => eventSource.close();
+    eventSource.onerror = (err) => {
+      console.error("[SSE Proxy Error]:", err);
+      // Si el stream se corta por error, frenamos el loader
+      setLoading(false);
+    };
+
+    return () => {
+      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
+      eventSource.close();
+    };
   }, []);
 
   const handleStartScan = async (target: string) => {
     setLoading(true);
-    setCurrentProgress(10);
     setHosts([]);
-    setCurrentPhase("phase-1");
 
     try {
       // 1. Le pegamos al Route Handler de Next.js (mismo origen)
@@ -99,20 +114,15 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
       }
 
       const data = await response.json();
-      console.log("Escaneo iniciado con éxito:", data);
-
     } catch (err) {
       console.log("Falló el handleStartScan");
       console.error(err);
       setLoading(false);
-      setCurrentPhase("idle");
     }
   };
 
   return {
     loading,
-    currentPhase,
-    currentProgress,
     hosts,
     handleStartScan,
   };

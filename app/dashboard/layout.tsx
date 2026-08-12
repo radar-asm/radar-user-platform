@@ -23,21 +23,21 @@ import { logoutAction } from "../actions";
 const NAV_ITEMS = {
   main: [
     { title: "Dashboard", url: "/dashboard" },
-     { title: "Delta Log", url: "/dashboard/delta-log" },
-     {title: "Filters",url:"/dashboard/filters"}
+    { title: "Delta Log", url: "/dashboard/delta-log" },
+    //  {title: "Filters",url:"/dashboard/filters"}
   ],
-  config: [
-    { title: "Organization", url: "/config/organization" },
-    { title: "Billing", url: "/config/billing" },
-    // { title: "Integrations / API", url: "/config/integrations" },
-  ],
+  // config: [
+  //   // { title: "Organization", url: "/config/organization" },
+  //   // { title: "Billing", url: "/config/billing" },
+  //   // { title: "Integrations / API", url: "/config/integrations" },
+  // ],
   user: [
     // { title: "My Profile", url: "/user/profile" },
     { title: "My Domains", url: "/user/actives-domains" },
     // { title: "Integrations / API", url: "/config/integrations" },
   ],
   footer: [
-    { title: "Settings", url: "/setting" },
+    // { title: "Settings", url: "/setting" },
     { title: "Get Help", url: "/help" },
   ],
 };
@@ -49,10 +49,10 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
 
-const onSubmit=async(e:Event)=>{
-  e.preventDefault()
-  await logoutAction(); 
-  }; 
+  const onSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    await logoutAction();
+  };
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -67,7 +67,7 @@ const onSubmit=async(e:Event)=>{
         </SidebarHeader>
 
         <SidebarContent>
-        
+
           <SidebarGroup>
             <SidebarGroupLabel>Dashboard</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -88,7 +88,7 @@ const onSubmit=async(e:Event)=>{
           <SidebarSeparator />
 
           {/* Grupo: Configuración */}
-          <SidebarGroup>
+          {/* <SidebarGroup>
             <SidebarGroupLabel>Config</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -103,8 +103,8 @@ const onSubmit=async(e:Event)=>{
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>
-          </SidebarGroup>
-                 <SidebarSeparator />
+          </SidebarGroup> */}
+          <SidebarSeparator />
           {/* Grupo: Configuración */}
           <SidebarGroup>
             <SidebarGroupLabel>User</SidebarGroupLabel>
@@ -146,12 +146,12 @@ const onSubmit=async(e:Event)=>{
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
-          <SidebarMenuButton onClick={(e)=>onSubmit(e)}>Exit</SidebarMenuButton>
+          <SidebarMenuButton onClick={(e) => onSubmit(e)}>Exit</SidebarMenuButton>
           <SidebarSeparator />
 
           {/* Información de la sesión del usuario (Mockeado) */}
           <div className="flex items-center justify-between w-full p-1 rounded-lg hover:bg-sidebar-accent transition-colors duration-200">
-             <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="size-8 rounded-full border border-sidebar-border bg-muted shrink-0" />
               <div className="flex flex-col min-w-0 text-left">
                 <span className="text-sm font-semibold truncate text-foreground">
@@ -170,7 +170,7 @@ const onSubmit=async(e:Event)=>{
       {/* 4. CONTENEDOR DE PÁGINAS (RIEL DERECHO) */}
 
       <SidebarInset className="flex flex-col min-h-svh bg-black">
-    <SidebarTrigger className="ml-3 md:hidden" />
+        <SidebarTrigger className="ml-3 md:hidden" />
         <div className="flex-1 p-6 overflow-y-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>

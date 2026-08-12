@@ -51,6 +51,7 @@ async function getDeltaDashboardData(scanId?: string) {
       // body: JSON.stringify({ scanId: activeScanId }),
       cache: "no-store",
     });
+    console.log({ deltaRes })
 
     const historicDelta = deltaRes.ok ? await deltaRes.json() : { data: [] };
 
@@ -81,7 +82,7 @@ async function getDeltaDashboardData(scanId?: string) {
       hosts: normalizedHostsData,
       history: historicDelta.data || [],
       deltaDetails: details.data || [],
-      isPremiumLocked: false
+      isPremiumLocked: deltaRes.status === 403 ? true : false,
     };
 
   } catch (error) {
@@ -115,10 +116,18 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   console.log(isPremiumLocked)
   return (
     <DashboardClientComponent key={scanId}>
-      {/* El overlay se activa basándose en la respuesta real de tu API del backend */}
-      <TopDeltaDashboardComponent history={history} />
-      <DeltaDetails data={deltaDetails} />
-      {/* Pasamos directamente el array "hosts" sanitizado, evitando el .hosts del undefined */}
+      {isPremiumLocked ? (
+        <div className="flex  w-full flex-col items-center justify-center bg-zinc-950 text-white p-4 border border-zinc-800 rounded-lg  ">
+          <h2 className="text-xl font-bold text-yellow-400">Historics Delta requires a premium subscription</h2>
+          <p className="text-zinc-400 text-sm mt-1">Please upgrade your plan to access this feature.</p>
+          <a href="/pricing" className="mt-4 px-4 py-2 bg-yellow-500 text-zinc-950 rounded hover:bg-yellow-600 transition">Upgrade Now</a>
+        </div>
+      ) : (
+        <>
+          <TopDeltaDashboardComponent history={history} />
+          <DeltaDetails data={deltaDetails} />
+        </>)}
+
       <DataTable data={hosts} />
     </DashboardClientComponent>
   );

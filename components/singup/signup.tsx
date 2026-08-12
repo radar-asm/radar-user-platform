@@ -66,7 +66,6 @@ export default function SignupForm() {
     } catch (e) {
       /* handle error */
       setError("Algo Salio mal")
-
       console.error(e)
     }
     finally {

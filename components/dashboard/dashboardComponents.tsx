@@ -32,8 +32,6 @@ export interface InitialHosts {
 interface MiddleDashboardPanelProps {
   onStartScan: (target: string) => Promise<void>;
   loading: boolean;
-  progress: number;
-  phase: string;
 }
 
 export function DashboardClientComponentContainer({
@@ -42,26 +40,25 @@ export function DashboardClientComponentContainer({
   initialHosts: InitialHosts;
 }) {
 
-  const { loading, currentPhase, currentProgress, hosts, handleStartScan } =
+  const { loading, hosts, handleStartScan } =
     useAsyncScannerLogic(initialHosts);
   const { cardsData } = useScannerVulnMetrics(hosts);
+
   return (
     <>
       <div
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
-          <DashboardCard item={item} key={item.id} />
+          <DashboardCard item={item} key={item.id} loading={loading} />
         ))}
 
       </div>
       <MiddleDashboardPanel
         onStartScan={handleStartScan}
         loading={loading}
-        progress={currentProgress}
-        phase={currentPhase}
       />
-      <DataTable data={hosts} />
+      <DataTable data={hosts} loading={loading} />
     </>
   )
 }
@@ -79,7 +76,22 @@ export function DashboardClientComponent({
   );
 }
 
-export function DashboardCard({ item }: { item: MetricCard }) {
+export function DashboardCard({ item, loading }: { item: MetricCard; loading: boolean }) {
+  if (loading) {
+    return (
+      <Card className="border-zinc-800 bg-zinc-900/50 animate-pulse">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            {item.title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-6 bg-zinc-800 rounded w-1/3 mb-2"></div>
+          <div className="h-4 bg-zinc-800 rounded w-1/2"></div>
+        </CardContent>
+      </Card>
+    );
+  }
   return (
     <Card className="border-zinc-800 bg-zinc-900">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -98,47 +110,10 @@ export function DashboardCard({ item }: { item: MetricCard }) {
   );
 }
 
-function Phases({
-  title,
-  condition,
-  fallback,
-  fallbacktitle,
-}: {
-  title: string;
-  condition: boolean;
-  fallback: boolean;
-  fallbacktitle: string;
-}) {
-  return (
-    <div className="flex justify-between text-sm text-zinc-300">
-      {title}
-      {condition ? (
-        <Badge
-          variant="outline"
-          className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5"
-        >
-          <ShieldCheck className="size-3" /> Done
-        </Badge>
-      ) : fallback ? (
-        <Badge
-          variant="outline"
-          className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-400 px-2 py-0.5 animate-pulse"
-        >
-          <RefreshCw className="size-3 animate-spin" />
-          {fallbacktitle}
-        </Badge>
-      ) : (
-        <span className="text-zinc-600 text-xs">Off...</span>
-      )}
-    </div>
-  );
-}
 
 export function MiddleDashboardPanel({
   onStartScan,
   loading,
-  progress,
-  phase,
 }: MiddleDashboardPanelProps) {
   const [inputTarget, setInputTarget] = useState("");
   const router = useRouter();
@@ -171,11 +146,6 @@ export function MiddleDashboardPanel({
             <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
               SCAN INITIATION
             </CardTitle>
-            {loading && (
-              <CardTitle className="text-xs font-bold tracking-wider text-[#deff9a] uppercase">
-                {progress}%
-              </CardTitle>
-            )}
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Formulario de control integrado */}
@@ -188,6 +158,7 @@ export function MiddleDashboardPanel({
                 disabled={loading}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded p-2 text-sm font-mono text-white focus:outline-none focus:border-zinc-700 disabled:opacity-50"
               />
+
               <Button
                 type="submit"
                 disabled={loading || !inputTarget ? true : false}
@@ -196,26 +167,6 @@ export function MiddleDashboardPanel({
                 {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}
               </Button>
             </form>
-            <div className="space-y-4 pt-2">
-              <Phases
-                title={"Phase 1: Domain Ingest"}
-                condition={phase !== "idle" && phase !== "phase-1"}
-                fallback={phase === "phase-1"}
-                fallbacktitle={"Ingesting"}
-              />
-              <Phases
-                title={"Phase 2: DNS Map"}
-                condition={phase === "phase-3"}
-                fallback={phase === "phase-2"}
-                fallbacktitle={"Mapping"}
-              />
-              <Phases
-                title={"Phase 3: Fingerprinting"}
-                condition={phase === "completed"}
-                fallback={phase === "phase-3"}
-                fallbacktitle={"Scanning"}
-              />
-            </div>
           </CardContent>
         </Card>
         <Card className="bg-zinc-900/50 border-zinc-800">

@@ -1,29 +1,43 @@
-"use client"
-import React, { useState } from 'react';
+"use client";
+
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Terminal, ShieldAlert, Cpu, CheckCircle2, Search, ArrowRight, Lock, Building, Zap } from "lucide-react";
+import {
+  Terminal,
+  Cpu,
+  ArrowRight,
+  Mail,
+  ExternalLink,
+  Layers,
+  Database,
+  Activity,
+  Code2,
+} from "lucide-react";
 
 export default function Home() {
-  const [domain, setDomain] = useState('');
+  const [domain, setDomain] = useState("");
   const [isScanning, setIsScanning] = useState(false);
-  const [scanStep, setScanStep] = useState('');
-  const [showTeaser, setShowTeaser] = useState(false);
+  const [scanStep, setScanStep] = useState("");
 
-  const handleFakeScan = (e: React.FormEvent) => {
+  const handleLiveDemoScan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!domain) return;
-    
+
     setIsScanning(true);
-    setShowTeaser(false);
-    
-    // Simulación de fases de escaneo para generar engagement/curiosidad
+
     const steps = [
-      "Fase 1: Extrayendo registros DNS...",
-      "Fase 2: Enumerando subdominios en paralelo...",
-      "Fase 3: Analizando puertos expuestos preliminares..."
+      "Iniciando socket / SSE conexión con el backend (Bun)...",
+      "Ejecutando resolución DNS y enumeración en paralelo...",
+      "Indexando puertos activos y estructurando payload TanStack...",
     ];
 
     steps.forEach((step, index) => {
@@ -32,112 +46,108 @@ export default function Home() {
         if (index === steps.length - 1) {
           setTimeout(() => {
             setIsScanning(false);
-            setShowTeaser(true);
-          }, 1500);
+            // Redirigir directamente al Dashboard de la demo con el target cargado
+            window.location.href = `/dashboard?target=${encodeURIComponent(domain)}`;
+          }, 1200);
         }
-      }, (index + 1) * 1200);
+      }, (index + 1) * 1000);
     });
   };
 
   return (
     <div className="min-h-screen bg-black text-slate-100 font-sans selection:bg-emerald-500 selection:text-slate-950">
       {/* --- HERO SECTION --- */}
-    <header className="relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 pt-6 pb-24 lg:pb-32">      <nav className="container max-w-6xl mx-auto px-4 mb-16 flex items-center justify-between">
-    <div className="flex items-center gap-2">
-      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-        <Terminal className="w-4 h-4 text-emerald-400" />
-      </div>
-      <span className="font-bold text-slate-200 tracking-wider text-sm uppercase">RADAR</span>
-    </div>
-    
-    <div className="flex items-center gap-6">
-      <a href="features" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Funcionalidades</a>
-      <a href="pricing" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Precios</a>
-         <a href="signup" className="text-xs text-slate-400 hover:text-slate-200 transition-colors hidden sm:block">Registrarse</a>
-      <Button 
-        variant="ghost" 
-        size="sm" 
-        onClick={() => window.location.href = '/login'}
-        className="text-slate-400 hover:text-slate-100 hover:bg-slate-900 text-xs font-medium"
-      >
-        Iniciar Sesión
-      </Button>
-    </div>
-  </nav>
+      <header className="relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 pt-6 pb-20">
+        <nav className="container max-w-6xl mx-auto px-4 mb-12 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-emerald-400" />
+            </div>
+            <span className="font-bold text-slate-200 tracking-wider text-sm uppercase">
+              RADAR
+            </span>
+            <Badge
+              variant="outline"
+              className="border-emerald-500/40 text-emerald-400 bg-emerald-500/10 text-[10px] ml-2"
+            >
+              Portfolio Demo
+            </Badge>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/tu-usuario/tu-repo" // 👈 Poné tu repo acá
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+            >
+              <Terminal className="w-4 h-4" />
+              <span className="hidden sm:inline">Código Fuente</span>
+            </a>
+            <Button
+              size="sm"
+              onClick={() => (window.location.href = "/dashboard")}
+              className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs"
+            >
+              Ingresar al App <ArrowRight className="w-3 h-3 ml-1" />
+            </Button>
+          </div>
+        </nav>
+
         <div className="container max-w-6xl mx-auto px-4 text-center relative z-10">
-          <Badge variant="outline" className="mb-4 border-emerald-500/30 text-emerald-400 bg-emerald-500/5 px-3 py-1">
-            <Terminal className="w-3.5 h-3.5 mr-2 inline" /> Motor OSINT en paralelo activo
+          <Badge
+            variant="outline"
+            className="mb-4 border-amber-500/30 text-amber-400 bg-amber-500/5 px-3 py-1 font-mono text-xs"
+          >
+            Fullstack Tech Showcase • Next.js + Bun + SSE + SQLite
           </Badge>
-          
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-400 max-w-3xl mx-auto leading-tight">
-            Descubre la superficie de ataque de tu empresa antes que un atacante
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-400 max-w-4xl mx-auto leading-tight">
+            Plataforma de Reconocimiento y Monitoreo de Infraestructura en Tiempo Real
           </h1>
-          
+
           <p className="mt-6 text-lg text-slate-400 max-w-2xl mx-auto">
-            Escaneos OSINT automáticos y reconocimiento en paralelo. Mapea subdominios, DNS y puertos abiertos en minutos, sin configuraciones complejas.
+            Demostración técnica de un motor de escaneo asíncrono con streaming Server-Sent Events (SSE), reactividad en cliente y gestión de estado avanzada.
           </p>
 
-          {/* Formulario de Escáner Falso/Parcial */}
-          <div className="mt-10 max-w-md mx-auto">
-            {!showTeaser ? (
-              <form onSubmit={handleFakeScan} className="flex flex-col sm:flex-row gap-2">
-                <Input 
-                  type="text" 
-                  placeholder="Introduce el dominio (ej: miempresa.com)" 
-                  value={domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  disabled={isScanning}
-                  className="bg-slate-900 border-slate-800 text-slate-100 placeholder:text-slate-500 focus-visible:ring-emerald-500 h-12"
-                />
-                <Button 
-                  type="submit" 
-                  disabled={isScanning}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold h-12 px-6 shadow-lg shadow-emerald-600/20 transition-all"
-                >
-                  {isScanning ? (
-                    <span className="flex items-center gap-2">
-                      <span className="animate-spin inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full"></span>
-                      Escaneando...
-                    </span>
-                  ) : "Iniciar Escaneo"}
-                </Button>
-              </form>
-            ) : null}
+          {/* Formulario de Live Demo Playground */}
+          <div className="mt-10 max-w-lg mx-auto">
+            <form
+              onSubmit={handleLiveDemoScan}
+              className="flex flex-col sm:flex-row gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800"
+            >
+              <Input
+                type="text"
+                placeholder="Ingresá un dominio de prueba (ej: example.com)"
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                disabled={isScanning}
+                className="bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-500 focus-visible:ring-emerald-500 h-11"
+              />
+              <Button
+                type="submit"
+                disabled={isScanning}
+                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold h-11 px-5 transition-all shrink-0"
+              >
+                {isScanning ? (
+                  <span className="flex items-center gap-2">
+                    <span className="animate-spin inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full" />
+                    Procesando...
+                  </span>
+                ) : (
+                  "Probar en Vivo"
+                )}
+              </Button>
+            </form>
 
-            {/* Animación de Carga */}
+            {/* Animación de Carga de la Demo */}
             {isScanning && (
-              <div className="mt-4 p-4 bg-slate-900/50 border border-slate-800 rounded-lg text-left">
-                <p className="text-xs font-mono text-emerald-400 animate-pulse">{scanStep}</p>
+              <div className="mt-4 p-4 bg-slate-900/90 border border-slate-800 rounded-lg text-left">
+                <p className="text-xs font-mono text-emerald-400 animate-pulse">
+                  {scanStep}
+                </p>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-emerald-500 h-full animate-infinite-loading rounded-full"></div>
-                </div>
-              </div>
-            )}
-
-            {/* Gancho / Teaser Anti-Abuso post-escaneo */}
-            {showTeaser && (
-              <div className="mt-4 p-6 bg-slate-900 border border-amber-500/30 rounded-xl text-left bg-gradient-to-br from-slate-900 to-amber-950/20 shadow-xl">
-                <div className="flex items-start gap-3">
-                  <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-sm font-semibold text-slate-200">¡Resultados preliminares encontrados para {domain}!</h4>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Hemos detectado <span className="text-amber-400 font-bold">múltiples subdominios</span> y <span className="text-amber-400 font-bold">puertos sospechosos</span> expuestos en este activo.
-                    </p>
-                    
-                    {/* Lista borrosa simulando datos */}
-                    <div className="mt-3 space-y-1.5 opacity-30 select-none blur-[2px] font-mono text-[11px]">
-                      <div>[+] vpn.{domain} - IP Expuesta (Puerto 443 open)</div>
-                      <div>[+] staging.{domain} - Registro DNS detectado</div>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <span className="text-[11px] text-slate-400">Regístrate para ejecutar el escaneo profundo </span>
-                      <Button size="sm" className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium text-xs gap-1">
-                        Ver reporte completo <ArrowRight className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  </div>
+                  <div className="bg-emerald-500 h-full animate-pulse rounded-full w-3/4" />
                 </div>
               </div>
             )}
@@ -145,142 +155,129 @@ export default function Home() {
         </div>
       </header>
 
-      {/* --- SECCIÓN CASOS DE USO (3 PÚBLICOS) --- */}
-      <section className="py-24 bg-black container max-w-6xl mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold tracking-tight">Diseñado para la velocidad. Construido para la precisión.</h2>
-          <p className="text-slate-400 mt-2 max-w-xl mx-auto">Una sola interfaz, tres formas distintas de explotar la inteligencia de fuentes abiertas.</p>
+      {/* --- SECCIÓN ARQUITECTURA TÉCNICA (Sustituye a los Casos de Uso) --- */}
+      <section className="py-20 bg-black container max-w-6xl mx-auto px-4">
+        <div className="text-center mb-14">
+          <h2 className="text-3xl font-bold tracking-tight">
+            Decisiones de Arquitectura e Ingeniería
+          </h2>
+          <p className="text-slate-400 mt-2 max-w-xl mx-auto">
+            Diseñado para manejar alto flujo I/O en tiempo real con bajo consumo de memoria.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Tarjeta 1: Empresas */}
-          <Card className="bg-slate-900 border-slate-800 text-slate-100 hover:border-slate-700 transition-colors">
+          {/* Tarjeta 1: Streaming SSE */}
+          <Card className="bg-slate-900/60 border-slate-800 text-slate-100">
             <CardHeader>
-              <Building className="w-8 h-8 text-emerald-500 mb-2" />
-              <CardTitle className="text-xl">Para Empresas</CardTitle>
-              <CardDescription className="text-slate-400">Protege tu infraestructura shadow IT.</CardDescription>
+              <Activity className="w-8 h-8 text-emerald-400 mb-2" />
+              <CardTitle className="text-xl">Server-Sent Events (SSE)</CardTitle>
+              <CardDescription className="text-slate-400">
+                Streaming unidireccional de baja latencia.
+              </CardDescription>
             </CardHeader>
             <CardContent className="text-sm text-slate-400 leading-relaxed">
-              Monitorea activos que tus desarrolladores u operadores olvidaron en producción. Encuentra subdominios obsoletos, buckets expuestos y credenciales indexadas antes de que lo haga un atacante.
+              Comunicación constante entre el motor de escaneo y el cliente Next.js sin el overhead de conexiones bi-direccionales de WebSockets.
             </CardContent>
           </Card>
 
-          {/* Tarjeta 2: Consultoras */}
-          <Card className="bg-slate-900 border-slate-800 text-slate-100 hover:border-slate-700 transition-colors">
+          {/* Tarjeta 2: Bun Runtime & Parallel Processing */}
+          <Card className="bg-slate-900/60 border-slate-800 text-slate-100">
             <CardHeader>
-              <Zap className="w-8 h-8 text-blue-500 mb-2" />
-              <CardTitle className="text-xl">Para Consultoras</CardTitle>
-              <CardDescription className="text-slate-400">Automatiza la fase de reconocimiento.</CardDescription>
+              <Cpu className="w-8 h-8 text-amber-400 mb-2" />
+              <CardTitle className="text-xl">Bun Async Backend</CardTitle>
+              <CardDescription className="text-slate-400">
+                Concurrencia nativa a nivel de sistema.
+              </CardDescription>
             </CardHeader>
             <CardContent className="text-sm text-slate-400 leading-relaxed">
-              Optimiza tus auditorías de ciberseguridad y Pentests. Ahorra horas persiguiendo subdominios manualmente con scripts que se rompen en la nube. Ejecuta escaneos masivos en paralelo listos para auditar.
+              Resolución de subdominios y escaneo de puertos ejecutados en paralelo.
             </CardContent>
           </Card>
 
-          {/* Tarjeta 3: Investigadores OSINT */}
-          <Card className="bg-slate-900 border-slate-800 text-slate-100 hover:border-slate-700 transition-colors">
+          {/* Tarjeta 3: React Table & Drag-and-Drop */}
+          <Card className="bg-slate-900/60 border-slate-800 text-slate-100">
             <CardHeader>
-              <Cpu className="w-8 h-8 text-purple-500 mb-2" />
-              <CardTitle className="text-xl">Para Investigadores e Independentes</CardTitle>
-              <CardDescription className="text-slate-400">Velocidad extrema sin configuraciones.</CardDescription>
+              <Layers className="w-8 h-8 text-blue-400 mb-2" />
+              <CardTitle className="text-xl">TanStack Table & DnD Kit</CardTitle>
+              <CardDescription className="text-slate-400">
+                UI reactiva y ordenamiento dinámico.
+              </CardDescription>
             </CardHeader>
             <CardContent className="text-sm text-slate-400 leading-relaxed">
-              El poder del reconocimiento masivo en la nube por el precio de una suscripción básica. Lanza tus tareas de Bug Bounty sin consumir los recursos de tu propia máquina ni configurar complejas APIs externas.
+              Renderizado eficiente de datos estructurados, drag-and-drop vertical seguro con DnD Kit y vistas detalladas por drawer.
             </CardContent>
           </Card>
         </div>
       </section>
 
-      {/* --- SECCIÓN PRECIOS (PRICING) --- */}
-      <section className="py-24 bg-black  border-t border-b border-slate-900 container max-w-6xl mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold tracking-tight">Planes claros. Sin contratos abusivos.</h2>
-          <p className="text-slate-400 mt-2">La potencia del reconocimiento corporativo accesible para todos.</p>
-        </div>
+      {/* --- SECCIÓN RECRUITER / CALL TO ACTION DE CONTRATACIÓN (Sustituye a Precios) --- */}
+      <section className="py-16 bg-slate-950 border-t border-b border-slate-900 container max-w-6xl mx-auto px-4">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 p-8 sm:p-12 rounded-2xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="space-y-3 text-center md:text-left">
+            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+              Disponible para Incorporación Inmediata
+            </Badge>
+            <h3 className="text-2xl sm:text-3xl font-bold text-white">
+              ¿Buscás un Desarrollador Fullstack ?
+            </h3>
+            <p className="text-slate-400 text-sm max-w-xl">
+              Passionate Full-Stack developer with 2 years of experience.
+              Recognized for attention to detail and a commitment to surpassing client expectations. A quick learner dedicated to delivering high-quality work.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
-          {/* Plan Free */}
-          <Card className="bg-grey-950 border-slate-800 text-slate-100 relative flex flex-col justify-between">
-            <CardHeader>
-              <CardTitle className="text-lg">Plan Free</CardTitle>
-              <CardDescription className="text-slate-400">Para probar el motor en entornos controlados.</CardDescription>
-              <div className="mt-4">
-                <span className="text-4xl font-extrabold">$0</span>
-                <span className="text-sm text-slate-500"> / siempre</span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm text-slate-300">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Hasta 3 objetivos (dominios) al mes</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Límite de 100 subdominios por escaneo</span>
-              </div>
-              <div className="flex items-center gap-2 text-slate-500">
-                <Lock className="w-4 h-4 shrink-0" />
-                <span>Sin escaneo profundo de puertos </span>
-              </div>
-            </CardContent>
-            <CardFooter className="pt-6">
-              <Button variant="outline" className="w-full border-slate-800 hover:bg-slate-900 text-slate-100">Crear cuenta gratis</Button>
-            </CardFooter>
-          </Card>
-
-          {/* Plan Pro */}
-          <Card className="bg-gray-950 border-emerald-500/50 text-slate-100 relative flex flex-col justify-between shadow-2xl shadow-emerald-950/20">
-            <div className="absolute top-3 right-4">
-              <Badge className="bg-emerald-600 text-slate-950 font-bold hover:bg-emerald-600">RECOMENDADO</Badge>
-            </div>
-            <CardHeader>
-              <CardTitle className="text-lg">Plan Pro</CardTitle>
-              <CardDescription className="text-slate-400">Para auditores e infraestructura en crecimiento.</CardDescription>
-              <div className="mt-4">
-                <span className="text-4xl font-extrabold">$29</span>
-                <span className="text-sm text-slate-500"> / mes</span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm text-slate-300">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="font-medium">Objetivos ilimitados</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Motor en paralelo sin límite de subdominios</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Escaneo profundo de puertos e infraestructura</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Exportación de reportes preliminares</span>
-              </div>
-            </CardContent>
-            <CardFooter className="pt-6">
-              <Button className="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold">Adquirir Plan Pro</Button>
-            </CardFooter>
-          </Card>
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
+            <Button
+              onClick={() => (window.location.href = "mailto:tu-email@gmail.com")} // 👈 Tu mail
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 h-12"
+            >
+              <Mail className="w-4 h-4 mr-2" />
+              Contactar por Email
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                window.open("https://github.com/tu-usuario/tu-repo", "_blank")
+              }
+              className="border-slate-700 hover:bg-slate-800 text-slate-200 h-12"
+            >
+              <Code2 className="w-4 h-4 mr-2" />
+              Ver Código en GitHub
+            </Button>
+          </div>
         </div>
       </section>
 
       {/* --- FOOTER --- */}
-      <footer className="border-t border-slate-900 bg-grey-950 text-slate-500 py-8 text-xs">
+      <footer className="border-t border-slate-900 bg-black text-slate-500 py-8 text-xs">
         <div className="container max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div>
-            <span className="font-bold text-slate-400 text-sm tracking-wider uppercase">RADAR</span>
-            <p className="mt-1">© {new Date().getFullYear()} Radar OSINT. Todos los derechos reservados.</p>
+            <span className="font-bold text-slate-400 text-sm tracking-wider uppercase">
+              RADAR
+            </span>
+            <p className="mt-1">
+              Technical Showcase • Desarrollado con Next.js, Bun y Tailwind CSS.
+            </p>
           </div>
           <div className="flex gap-6">
-            <a href="#terms" className="hover:text-slate-300 transition-colors">Términos de Servicio</a>
-            <a href="#privacy" className="hover:text-slate-300 transition-colors">Política de Privacidad</a>
-            <a href="#osint-policy" className="hover:text-slate-300 transition-colors">Uso Responsable</a>
+            <a
+              href="mailto:tu-email@gmail.com"
+              className="hover:text-slate-300 transition-colors"
+            >
+              Contacto Directo
+            </a>
+            <a
+              href="https://github.com/tu-usuario"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-slate-300 transition-colors"
+            >
+              GitHub Profile
+            </a>
           </div>
         </div>
       </footer>
-
     </div>
   );
 }

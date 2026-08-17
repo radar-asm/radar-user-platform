@@ -22,9 +22,10 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { ShieldCheck, RefreshCw } from "lucide-react";
+import { Search, ShieldCheck, RefreshCw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -123,7 +124,7 @@ const columns: ColumnDef<HostAsset>[] = [
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
       const statusText = getStatusText(statusCode);
-      const statusColor = statusCode && statusCode < 400 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/10" : "text-amber-300 border-amber-500/20 bg-amber-500/10";
+      const statusColor = statusCode && statusCode < 400 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/10" : "text-red-300 border-red-500/20 bg-red-500/10";
 
       return (
         <div className="flex flex-col gap-1">
@@ -238,8 +239,9 @@ function InfoRow({ row }: { row: Row<HostAsset> }) {
 }
 
 // 3. COMPONENTE PRINCIPAL DATA TABLE
-export function DataTable({ data: initialData, loading }: { data: HostAsset[]; loading: boolean }) {
+export function DataTable({ data: initialData }: { data: HostAsset[] }) {
   const [data, setData] = React.useState(() => initialData);
+  const [searchTerm, setSearchTerm] = React.useState("");
 
   const sortableId = React.useId();
   const sensors = useSensors(
@@ -253,12 +255,18 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[]; l
     setData(initialData);
   }, [initialData]);
 
+  const filteredData = React.useMemo(() => {
+    const normalized = searchTerm.trim().toLowerCase();
+    if (!normalized) return data;
+    return data.filter((item) => item.host.toLowerCase().includes(normalized));
+  }, [data, searchTerm]);
+
   const dataIds = React.useMemo<UniqueIdentifier[]>(
-    () => data?.map(({ host }) => host) || [],
-    [data],
+    () => filteredData?.map(({ host }) => host) || [],
+    [filteredData],
   );
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     getRowId: (row) => row.host,
     getCoreRowModel: getCoreRowModel(),
@@ -267,6 +275,17 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[]; l
 
   return (
     <div className="w-full flex flex-col gap-4">
+      <div className="flex flex-col gap-3 p-4">
+        <div className="relative max-w-lg w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Input
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Buscar URL / host..."
+            className="pl-10 pr-3 bg-zinc-950 border border-zinc-800"
+          />
+        </div>
+      </div>
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
         <DndContext
           collisionDetection={closestCenter}
@@ -308,48 +327,16 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[]; l
                   ))}
                 </SortableContext>
               ) : (
-                loading ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center text-zinc-500"
-                    >
-                      <div className="flex items-center justify-center gap-2">
-                        <svg
-                          className="animate-spin h-5 w-5 text-zinc-500"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        <span className="text-zinc-500">Loading...</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center text-zinc-500"
-                    >
-                      No active targets in execution trace.
-                    </TableCell>
-                  </TableRow>
-                )
-              )}
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center text-zinc-500"
+                  >
+                    No active targets in execution trace.
+                  </TableCell>
+                </TableRow>
+              )
+              }
             </TableBody>
           </Table>
         </DndContext>

@@ -14,10 +14,10 @@ export interface DeltaPageProps {
   history: History[]; // <--- Un array de hitos
 }
 export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) {
-  const formatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit" });
-  // Adentro de tu componente:
+  const formatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit", year: "2-digit" });
   const router = useRouter();
   const searchParams = useSearchParams();
+  const selectedId = searchParams.get("targetId") ? parseInt(searchParams.get("targetId") as string) : null;
 
   const handleSelectTarget = (id: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -52,10 +52,15 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
 
           return (
             /* Quitamos el 'min-w-[200px]' rígido y dejamos 'w-full' para que el grid controle el ancho */
-            <Card className="bg-zinc-900 rounded-xl border border-zinc-800 w-full cursor-pointer hover:bg-zinc-800" key={e.id || index} onClick={() => handleSelectTarget(e.id)}>
+            <Card
+              className={`bg-zinc-900 rounded-xl border border-zinc-800 w-full cursor-pointer hover:bg-zinc-800 transition-colors ${selectedId === e.id ? 'bg-green-500/10 border-green-500/30' : ''
+                }`}
+              key={e.id || index}
+              onClick={() => handleSelectTarget(e.id)}
+            >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <span className="text-xs font-bold text-zinc-400">Scan #{e.id}</span>
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs font-bold text-green-400">Scan: {e.id}</span>
+                <span className="text-xs text-zinc-400">
                   {e.createdAt && formatter.format(new Date(e.createdAt))}
                 </span>
               </CardHeader>
@@ -69,7 +74,7 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
                     <div style={{ width: `${pctRemoved}%` }} className="bg-red-500 h-full" />
                   </div>
                 ) : (
-                  <div className="w-full h-2 rounded-full bg-zinc-800" />
+                  <div className="w-full h-2 rounded-full bg-zinc-700" />
                 )}
 
                 {/* Textos compactos informativos */}
@@ -77,7 +82,7 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
                   {e.added > 0 && <span>🟢 {e.added}/added</span>}
                   {e.mutated > 0 && <span>🟡 {e.mutated}/mutated</span>}
                   {e.removed > 0 && <span>🔴 {e.removed}/removed</span>}
-                  {total === 0 && <span className="text-zinc-600">Stable</span>}
+                  {total === 0 && <span className="text-zinc-600">No Changes</span>}
                 </div>
               </CardContent>
             </Card>

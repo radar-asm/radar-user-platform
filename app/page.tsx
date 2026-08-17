@@ -22,37 +22,14 @@ import {
   Activity,
   Code2,
 } from "lucide-react";
+import { useAuth } from '@/context/AuthContext';
 
 export default function Home() {
   const [domain, setDomain] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [scanStep, setScanStep] = useState("");
+  const { user, logout } = useAuth();
 
-  const handleLiveDemoScan = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!domain) return;
-
-    setIsScanning(true);
-
-    const steps = [
-      "Iniciando socket / SSE conexión con el backend (Bun)...",
-      "Ejecutando resolución DNS y enumeración en paralelo...",
-      "Indexando puertos activos y estructurando payload TanStack...",
-    ];
-
-    steps.forEach((step, index) => {
-      setTimeout(() => {
-        setScanStep(step);
-        if (index === steps.length - 1) {
-          setTimeout(() => {
-            setIsScanning(false);
-            // Redirigir directamente al Dashboard de la demo con el target cargado
-            window.location.href = `/dashboard?target=${encodeURIComponent(domain)}`;
-          }, 1200);
-        }
-      }, (index + 1) * 1000);
-    });
-  };
 
   return (
     <div className="min-h-screen bg-black text-slate-100 font-sans selection:bg-emerald-500 selection:text-slate-950">
@@ -76,7 +53,7 @@ export default function Home() {
 
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com/tu-usuario/tu-repo" // 👈 Poné tu repo acá
+              href="https://github.com/Chmod351/radar-service" // 👈 Poné tu repo acá
               target="_blank"
               rel="noreferrer"
               className="text-xs text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5"
@@ -84,6 +61,7 @@ export default function Home() {
               <Terminal className="w-4 h-4" />
               <span className="hidden sm:inline">Código Fuente</span>
             </a>
+
             <Button
               size="sm"
               onClick={() => (window.location.href = "/dashboard")}
@@ -91,6 +69,7 @@ export default function Home() {
             >
               Ingresar al App <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
+
           </div>
         </nav>
 
@@ -113,7 +92,7 @@ export default function Home() {
           {/* Formulario de Live Demo Playground */}
           <div className="mt-10 max-w-lg mx-auto">
             <form
-              onSubmit={handleLiveDemoScan}
+              // onSubmit={}
               className="flex flex-col sm:flex-row gap-2 bg-slate-900/80 p-2 rounded-xl border border-slate-800"
             >
               <Input
@@ -229,7 +208,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
             <Button
-              onClick={() => (window.location.href = "mailto:tu-email@gmail.com")} // 👈 Tu mail
+              onClick={() => (window.location.href = "mailto:8634t0djp@mozmail.com")} // 👈 Tu mail
               className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 h-12"
             >
               <Mail className="w-4 h-4 mr-2" />
@@ -238,7 +217,7 @@ export default function Home() {
             <Button
               variant="outline"
               onClick={() =>
-                window.open("https://github.com/tu-usuario/tu-repo", "_blank")
+                window.open("https://github.com/Chmod351/radar-service", "_blank")
               }
               className="border-slate-700 hover:bg-slate-800 text-slate-200 h-12"
             >
@@ -262,13 +241,13 @@ export default function Home() {
           </div>
           <div className="flex gap-6">
             <a
-              href="mailto:tu-email@gmail.com"
+              href="mailto:8634t0djp@mozmail.com"
               className="hover:text-slate-300 transition-colors"
             >
               Contacto Directo
             </a>
             <a
-              href="https://github.com/tu-usuario"
+              href="https://github.com/Chmod351"
               target="_blank"
               rel="noreferrer"
               className="hover:text-slate-300 transition-colors"

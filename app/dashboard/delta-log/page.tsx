@@ -132,7 +132,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
           <DeltaDetails data={deltaDetails} />
         </>)}
 
-      <DataTable data={hosts} loading={false} />
+      <DataTable data={hosts} />
     </DashboardClientComponent>
   );
 }

@@ -10,7 +10,7 @@ import { Badge } from "../ui/badge";
 import { useState } from "react";
 import { Separator } from "../ui/separator";
 import { apiUrl } from '@/helpers/api';
-import CardDetail from './CardDetail';
+import CardDetail, { NetworkPort } from './CardDetail';
 
 
 // ==========================================
@@ -78,9 +78,10 @@ export interface HostDetailPayload {
 
 // Componente helper para inputs de solo lectura estilizados
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
+  console.log(label)
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-zinc-500 text-[1px] uppercase tracking-wider flex items-center gap-1 font-mono">
+      <Label className="text-zinc-500 text-xs uppercase tracking-wider flex items-center gap-1 font-mono">
         {icon} {label}
       </Label>
       <Input
@@ -122,59 +123,66 @@ function LoadingSpinner() {
   );
 }
 
-function DrawerDetail({ target, missingHeaders, activeMutation }: { target: TargetData, missingHeaders: string[], activeMutation: RecentChange | undefined }) {
-  return (<DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
-    <div className="flex justify-between items-start">
-      <div className="space-y-1">
-        <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight">
-          <Terminal className="size-4 text-sky-400" /> {target.host}
-        </DrawerTitle>
-        <DrawerDescription className="text-zinc-500 font-mono text-xs">
-          IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}
-        </DrawerDescription>
-      </div>
+function DrawerDetail({ target, missingHeaders, activeMutation }:
+  {
+    target: TargetData,
+    missingHeaders: string[],
+    activeMutation: RecentChange | undefined
+  }) {
+  return (
+    <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
       <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
         }`}>
         Priority {target.priority >= 2 ? "High Risk" : "Standard"}
       </Badge>
-    </div>
-
-    {/* Estado HTTP Dinámico */}
-    <div className="flex items-center gap-2 mt-2 font-mono text-xs">
-      <span className="text-zinc-500 text-[11px]">HTTP STATUS:</span>
-      <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
-        }`}>
-        {target.statusCode || "No Response"} - {target.title || "Unknown Title"}
-      </Badge>
-    </div>
-
-    {/* ⚠️ Alerta de cambio instantáneo (Delta Vivo) */}
-    {activeMutation && (
-      <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
-        <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
-          Field <span className="text-white underline">{activeMutation.fieldChanged}</span> shifted from{" "}
-          <span className="text-red-400 font-bold line-through">{activeMutation.oldValue}</span> ➔{" "}
-          <span className="text-emerald-400 font-bold">{activeMutation.newValue}</span>
+      <div className="flex justify-between items-start">
+        <div className="space-y-1">
+          <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
+            <Terminal className="size-4 text-sky-400 shrink-0" />
+            <span className="truncate">{target.host}</span>
+          </DrawerTitle>
+          <DrawerDescription className="text-zinc-500 font-mono text-xs">
+            IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}
+          </DrawerDescription>
         </div>
       </div>
-    )}
 
-    {/* Defensas Gaps (Missing Headers) */}
-    {missingHeaders.length > 0 && (
-      <div className="mt-2 flex flex-wrap gap-1 items-center">
-        <span className="text-zinc-500 font-mono text-[10px] uppercase mr-1 flex items-center gap-0.5">
-          <ShieldAlert className="size-3 text-red-400" /> Gaps:
-        </span>
-        {missingHeaders.map((h, idx) => (
-          <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-[9px] font-mono px-1.5 py-0">
-            ⚠️ {h}
-          </Badge>
-        ))}
+      {/* Estado HTTP Dinámico */}
+      <div className="flex items-center gap-2 mt-2 font-mono text-xs">
+        <span className="text-zinc-500 text-[11px]">HTTP STATUS:</span>
+        <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
+          }`}>
+          {target.statusCode || "No Response"} - {target.title || "Unknown Title"}
+        </Badge>
       </div>
-    )}
-  </DrawerHeader>)
+
+      {/* ⚠️ Alerta de cambio instantáneo (Delta Vivo) */}
+      {activeMutation && (
+        <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
+          <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
+            Field <span className="text-white underline">{activeMutation.fieldChanged}</span> shifted from{" "}
+            <span className="text-red-400 font-bold line-through">{activeMutation.oldValue}</span> ➔{" "}
+            <span className="text-emerald-400 font-bold">{activeMutation.newValue}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Defensas Gaps (Missing Headers) */}
+      {missingHeaders.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1 items-center">
+          <span className="text-zinc-500 font-mono text-[10px] uppercase mr-1 flex items-center gap-0.5">
+            <ShieldAlert className="size-3 text-red-400" /> Gaps:
+          </span>
+          {missingHeaders.map((h, idx) => (
+            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-[9px] font-mono px-1.5 py-0">
+              {h}
+            </Badge>
+          ))}
+        </div>
+      )}
+    </DrawerHeader>)
 }
 
 
@@ -252,6 +260,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const isProxyActive = infra?.isProxy === 1 || target.cdn === 1;
 
+  console.log(recentChanges)
+
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
@@ -296,9 +306,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
               </div>
               <Separator className="bg-zinc-900" />
 
-              {/* BLOQUE 3: HUELLA TECNOLÓGICA (WEB STACK) */}
               <Field
-                label="Server Banner "
+                label="Server Banner"
                 value={target.webserver || "Unkn/ Obfuscated"}
                 icon={<Server className="size-3 text-zinc-600" />}
               />
@@ -369,7 +378,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                             🛡️ Active Proxy / CDN
                           </Badge>
                         ) : (
-                          <Badge className="bg-zinc-900 text-zinc-500 border-zinc-800 text-[9px] mt-1">
+                          <Badge className="bg-zinc-900 text-[#deff9a] border-zinc-800 text-[9px] mt-1">
                             Direct Routing
                           </Badge>
                         )}
@@ -429,8 +438,15 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                             <span>{ch.createdAt.split(" ")[0]}</span>
                           </div>
                           <div className="truncate">
-                            <span className="text-red-500/80 line-through">{ch.oldValue || "null"}</span> ➔{" "}
-                            <span className="text-emerald-500">{ch.newValue || "null"}</span>
+                            {
+                              ch.newValue ?
+                                <>
+                                  <span className="text-red-500/80 line-through">{ch.oldValue || "N/A"}</span> ➔{" "}
+                                  <span className="text-emerald-500">{ch.newValue}</span>
+                                </> : <span className='text-emerald-500'>
+                                  No Mutations Avaliable
+                                </span>
+                            }
                           </div>
                         </div>
                       ))
@@ -454,7 +470,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                 </Button>
               </DrawerClose>
             </DrawerFooter>
-          </>)}
+          </>
+        )}
       </DrawerContent>
     </Drawer>
   );

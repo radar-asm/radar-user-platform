@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
+import OrgValidationModal from "./OrgValidationModal";
 import { startScanAction } from "@/app/actions";
 import { useRouter } from "next/navigation"; // Asegurate de usar el de next/navigation
 
@@ -30,7 +31,7 @@ export interface InitialHosts {
 
 
 interface MiddleDashboardPanelProps {
-  onStartScan: (target: string) => Promise<void>;
+  onStartScan: (target: string) => Promise<{ success: boolean; requiresVerification?: boolean }>;
   loading: boolean;
 }
 
@@ -40,8 +41,11 @@ export function DashboardClientComponentContainer({
   initialHosts: InitialHosts;
 }) {
 
-  const { loading, hosts, handleStartScan } =
-    useAsyncScannerLogic(initialHosts);
+  const [validationRequest, setValidationRequest] = useState<{ domain: string; message: string } | null>(null);
+  const { loading, hosts, handleStartScan } = useAsyncScannerLogic(
+    initialHosts,
+    (domain, message) => setValidationRequest({ domain, message }),
+  );
   const { cardsData } = useScannerVulnMetrics(hosts);
 
   return (
@@ -50,7 +54,7 @@ export function DashboardClientComponentContainer({
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
-          <DashboardCard item={item} key={item.id} loading={loading} />
+          <DashboardCard item={item} key={item.id} />
         ))}
 
       </div>
@@ -58,7 +62,16 @@ export function DashboardClientComponentContainer({
         onStartScan={handleStartScan}
         loading={loading}
       />
-      <DataTable data={hosts} loading={loading} />
+      <DataTable data={hosts} />
+      <OrgValidationModal
+        open={Boolean(validationRequest)}
+        onOpenChange={(open: boolean) => {
+          if (!open) setValidationRequest(null);
+        }}
+        domain={validationRequest?.domain ?? ""}
+        message={validationRequest?.message ?? ""}
+        onValidated={() => setValidationRequest(null)}
+      />
     </>
   )
 }
@@ -76,22 +89,7 @@ export function DashboardClientComponent({
   );
 }
 
-export function DashboardCard({ item, loading }: { item: MetricCard; loading: boolean }) {
-  if (loading) {
-    return (
-      <Card className="border-zinc-800 bg-zinc-900/50 animate-pulse">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            {item.title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-6 bg-zinc-800 rounded w-1/3 mb-2"></div>
-          <div className="h-4 bg-zinc-800 rounded w-1/2"></div>
-        </CardContent>
-      </Card>
-    );
-  }
+export function DashboardCard({ item }: { item: MetricCard; }) {
   return (
     <Card className="border-zinc-800 bg-zinc-900">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

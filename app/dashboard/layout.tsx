@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation"; // <-- Sumamos useSearchParams
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { logoutAction } from "../actions";
 import { useEffect } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
 interface Organizations {
   data: [
@@ -30,18 +31,23 @@ interface Organizations {
       root_domain: string,
       verified: number,
       granted_role: string
+      last_scan_id: number
     }
   ]
 }
-
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+
   const [isLoading, setIsLoading] = React.useState(false);
   const [myOrganizations, setMyOrganizations] = React.useState<Organizations['data'] | []>([]);
+  const { user, logout } = useAuth();
+
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const fetchMyOrganizations = React.useCallback(async () => {
     setIsLoading(true);
@@ -70,6 +76,18 @@ export default function DashboardLayout({
     fetchMyOrganizations();
   }, [fetchMyOrganizations]);
 
+
+  const checkIsActive = (itemUrl: string) => {
+    const [itemPath, itemQuery] = itemUrl.split("?");
+    if (pathname !== itemPath) return false;
+    if (itemQuery) {
+      const itemParams = new URLSearchParams(itemQuery);
+      const targetId = itemParams.get("targetId");
+      return searchParams.get("targetId") === targetId;
+    }
+    return !searchParams.has("targetId");
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -78,42 +96,33 @@ export default function DashboardLayout({
     );
   }
 
-
   const NAV_ITEMS = {
     main: [
       { title: "Dashboard", url: "/dashboard" },
       { title: "Last Scan Details", url: "/dashboard/delta-log" },
-
     ],
-    // config: [
-    //   // { title: "Organization", url: "/config/organization" },
-    //   // { title: "Billing", url: "/config/billing" },
-    //   // { title: "Integrations / API", url: "/config/integrations" },
-    // ],
+    config: [
+      { title: "API", url: "/config/integrations" },
+    ],
     Domains: [
       ...myOrganizations.map((org) => ({
         title: org.organization_name,
-        url: `/dashboard/delta-log/?targetId=${org.organization_id}`,
+        url: `/dashboard/delta-log?targetId=${org.last_scan_id}`,
       })),
     ],
     footer: [
-
-      { title: "Get Help", url: "/help" },
+      { title: "About this Project", url: "/about" },
     ],
   };
 
-  const pathname = usePathname();
-
   const onSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
+    e.preventDefault();
+    logout();
     await logoutAction();
   };
 
-  console.log("myOrganizations:", myOrganizations);
-
-
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={true} >
       <Sidebar variant="sidebar" collapsible="icon" side="left">
         <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
           <div className="flex items-center gap-2 font-semibold">
@@ -125,14 +134,13 @@ export default function DashboardLayout({
         </SidebarHeader>
 
         <SidebarContent>
-
           <SidebarGroup>
-            <SidebarGroupLabel>Dashboard</SidebarGroupLabel>
+            <SidebarGroupLabel>Control Panel</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {NAV_ITEMS.main.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={pathname === item.url}>
+                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
                       <Link href={item.url} className="font-medium">
                         {item.title}
                       </Link>
@@ -143,7 +151,7 @@ export default function DashboardLayout({
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarSeparator />
-          <SidebarSeparator />
+
           <SidebarGroup>
             <SidebarGroupLabel>
               Details By Organization
@@ -152,7 +160,25 @@ export default function DashboardLayout({
               <SidebarMenu>
                 {NAV_ITEMS.Domains.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={pathname === item.url}>
+                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                      <Link href={item.url} className="font-medium">
+                        {item.title}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarSeparator />
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Integrations</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {NAV_ITEMS.config.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
                       <Link href={item.url} className="font-medium">
                         {item.title}
                       </Link>
@@ -164,50 +190,27 @@ export default function DashboardLayout({
           </SidebarGroup>
         </SidebarContent>
 
-
-        {/* 3. FOOTER: ACCIONES Y PERFIL DE USUARIO */}
-        <SidebarFooter className="gap-4 p-4 border-t border-sidebar-border">
-          {/* Menú plano superior del footer (Settings, Help, Search) */}
-          <SidebarMenu>
-            {NAV_ITEMS.footer.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  size="sm"
-                  isActive={pathname === item.url}
-                >
-                  <a
-                    href={item.url}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    {item.title}
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-          <SidebarMenuButton onClick={(e) => onSubmit(e)}>Exit</SidebarMenuButton>
+        <SidebarFooter className=" border-t border-sidebar-border">
+          <SidebarGroupLabel>About</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {NAV_ITEMS.footer.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                    <Link href={item.url} className="font-medium">
+                      {item.title}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
           <SidebarSeparator />
-
-          {/* Información de la sesión del usuario (Mockeado) */}
-          <div className="flex items-center justify-between w-full p-1 rounded-lg hover:bg-sidebar-accent transition-colors duration-200">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-8 rounded-full border border-sidebar-border bg-muted shrink-0" />
-              <div className="flex flex-col min-w-0 text-left">
-                <span className="text-sm font-semibold truncate text-foreground">
-                  ehaden
-                </span>
-                <span className="text-xs text-muted-foreground truncate">
-                  m@example.com
-                </span>
-              </div>
-            </div>
-
-          </div>
+          <SidebarMenuButton onClick={(e) => onSubmit(e)}>
+            {user?.email}
+          </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
-
-      {/* 4. CONTENEDOR DE PÁGINAS (RIEL DERECHO) */}
 
       <SidebarInset className="flex flex-col min-h-svh bg-black">
         <SidebarTrigger className="ml-3 md:hidden" />

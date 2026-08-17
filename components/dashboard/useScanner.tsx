@@ -6,9 +6,12 @@ import { HostAsset } from "./utils";
 interface UseAsyncScannerLogicReturn {
   loading: boolean;
   hosts: HostAsset[];
-  handleStartScan: (target: string) => Promise<void>;
+  handleStartScan: (target: string) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
-export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScannerLogicReturn {
+export function useAsyncScannerLogic(
+  initialHosts: InitialHosts,
+  onRequiresValidation?: (domain: string, message: string) => void,
+): UseAsyncScannerLogicReturn {
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [loading, setLoading] = useState(false);
 
@@ -107,17 +110,29 @@ export function useAsyncScannerLogic(initialHosts: InitialHosts): UseAsyncScanne
         body: JSON.stringify({ target }),
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("Error retornado por la API:", errorData);
-        throw new Error("Falló el disparo de infraestructura");
+        if (response.status === 403 && data?.requiresVerification) {
+          onRequiresValidation?.(
+            target,
+            data.message ||
+            "La organización no existe o no ha sido verificada mediante Ownership Challenge.",
+          );
+          setLoading(false);
+          return { success: false, requiresVerification: true };
+        }
+
+        console.error("Error retornado por la API:", data);
+        setLoading(false);
+        return { success: false };
       }
 
-      const data = await response.json();
+      return { success: true };
     } catch (err) {
       console.log("Falló el handleStartScan");
       console.error(err);
       setLoading(false);
+      return { success: false };
     }
   };
 

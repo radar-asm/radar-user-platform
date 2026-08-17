@@ -23,11 +23,13 @@ import { formSchema } from "@/lib/utils";
 import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from '@/context/AuthContext';
 
 export default function AuthForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const { login } = useAuth();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -60,6 +62,7 @@ export default function AuthForm() {
         setLoading(false);
         return;
       }
+      login(data.user.email);
       router.push("/dashboard");
       router.refresh(); // Fuerza a Next.js a revalidar el estado Server-Side con la nueva cookie
     } catch (e) {

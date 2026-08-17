@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
-
+const isGuestOnlyPage = pathname === "/" || pathname === "/login" || pathname === "/signup";
   let isValidToken = false;
 
   if (token && JWT_SECRET.length > 0) {
@@ -30,6 +30,10 @@ export async function middleware(request: NextRequest) {
   if (isAuthPage && isValidToken) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
+  // Redirección: Si está logueado e intenta entrar a /, /login o /signup -> al Dashboard
+  if (isGuestOnlyPage && isValidToken) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
 
   if (isProtectedPage && !isValidToken) {
     // Si la cookie expiró o la manipularon, limpiamos la cookie y mandamos a login
@@ -42,5 +46,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/","/dashboard/:path*", "/login", "/signup"],
 };

@@ -152,7 +152,7 @@ export default function DashboardLayout({
           </SidebarGroup>
           <SidebarSeparator />
 
-          <SidebarGroup>
+          <SidebarGroup className="max-h-60 overflow-y-auto">
             <SidebarGroupLabel>
               Details By Organization
             </SidebarGroupLabel>

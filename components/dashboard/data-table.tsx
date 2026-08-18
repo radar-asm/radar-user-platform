@@ -243,6 +243,7 @@ export function DataTable({ data: initialData }: { data: HostAsset[] }) {
   const [data, setData] = React.useState(() => initialData);
   const [searchTerm, setSearchTerm] = React.useState("");
 
+  console.log({ initialData })
   const sortableId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),

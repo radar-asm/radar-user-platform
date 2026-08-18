@@ -11,7 +11,7 @@ import { useState } from "react";
 import { Separator } from "../ui/separator";
 import { apiUrl } from '@/helpers/api';
 import CardDetail, { NetworkPort } from './CardDetail';
-
+import { toast } from 'sonner';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -32,8 +32,6 @@ export interface TargetData {
   xfo: number;
   nosniff: number;
 }
-
-
 
 export interface TechStackItem {
   name: string;
@@ -129,6 +127,17 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
     missingHeaders: string[],
     activeMutation: RecentChange | undefined
   }) {
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(target.host);
+      toast.success("url copiada")
+    } catch (err) {
+      console.error("Error al copiar:", err);
+      toast.error("no se pudo copiar la url")
+    }
+  };
+
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
       <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
@@ -139,7 +148,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
-            <span className="truncate">{target.host}</span>
+            <button className="truncate" onClick={handleCopy} title='copiar'>{target.host}</button>
           </DrawerTitle>
           <DrawerDescription className="text-zinc-500 font-mono text-xs">
             IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}

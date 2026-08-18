@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
+import { toast } from 'sonner';
 
 interface UseAsyncScannerLogicReturn {
   loading: boolean;
@@ -118,11 +119,11 @@ export function useAsyncScannerLogic(
             data.message ||
             "La organización no existe o no ha sido verificada mediante Ownership Challenge.",
           );
-          setLoading(false);
+
           return { success: false, requiresVerification: true };
         }
-
-        console.error("Error retornado por la API:", data);
+        toast.error(data.message)
+        // console.error("Error retornado por la API:", data);
         setLoading(false);
         return { success: false };
       }
@@ -131,8 +132,11 @@ export function useAsyncScannerLogic(
     } catch (err) {
       console.log("Falló el handleStartScan");
       console.error(err);
+      toast.error("Algo salió mal")
       setLoading(false);
       return { success: false };
+    } finally {
+      setLoading(false)
     }
   };
 

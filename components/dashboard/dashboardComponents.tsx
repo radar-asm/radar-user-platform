@@ -1,10 +1,10 @@
 "use client";
-import { RefreshCw, ShieldCheck } from "lucide-react";
+import { LoaderCircle, LoaderIcon, LoaderPinwheel, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { DataTable } from "./data-table";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { HostAsset } from "./utils";
@@ -40,12 +40,17 @@ export function DashboardClientComponentContainer({
 }: {
   initialHosts: InitialHosts;
 }) {
-
   const [validationRequest, setValidationRequest] = useState<{ domain: string; message: string } | null>(null);
+
+  const handleRequiresValidation = useCallback((domain: string, message: string) => {
+    setValidationRequest({ domain, message });
+  }, []);
+
   const { loading, hosts, handleStartScan } = useAsyncScannerLogic(
     initialHosts,
-    (domain, message) => setValidationRequest({ domain, message }),
+    handleRequiresValidation
   );
+
   const { cardsData } = useScannerVulnMetrics(hosts);
 
   return (
@@ -54,15 +59,15 @@ export function DashboardClientComponentContainer({
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
-          <DashboardCard item={item} key={item.id} />
+          <DashboardCard item={item} key={item.id} loading={loading} />
         ))}
-
       </div>
       <MiddleDashboardPanel
         onStartScan={handleStartScan}
         loading={loading}
       />
-      <DataTable data={hosts} />
+      <DataTable data={hosts} loading={loading} />
+
       <OrgValidationModal
         open={Boolean(validationRequest)}
         onOpenChange={(open: boolean) => {
@@ -72,8 +77,9 @@ export function DashboardClientComponentContainer({
         message={validationRequest?.message ?? ""}
         onValidated={() => setValidationRequest(null)}
       />
+
     </>
-  )
+  );
 }
 
 export function DashboardClientComponent({
@@ -89,7 +95,7 @@ export function DashboardClientComponent({
   );
 }
 
-export function DashboardCard({ item }: { item: MetricCard; }) {
+export function DashboardCard({ item, loading }: { item: MetricCard, loading: boolean }) {
   return (
     <Card className="border-zinc-800 bg-zinc-900">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -100,7 +106,7 @@ export function DashboardCard({ item }: { item: MetricCard; }) {
       <CardContent>
         <div className="text-2xl font-bold tracking-tight text-white flex flex-row items-center justify-between space-y-0">
           <div className={item.color}>{item.bigNumber}</div>
-          <span className={item.color}>{item.icon}</span>
+          <span className={item.color}>{loading ? <LoaderCircle className="animate-spin" /> : item.icon}</span>
         </div>
         <p className={item.color}>{item.greyText}</p>
       </CardContent>
@@ -125,7 +131,7 @@ export function MiddleDashboardPanel({
     if (!res.authorized) {
       console.warn("Sesión inválida. Redirigiendo...");
       router.push("/login");
-      return; // Frenamos la ejecución del onStartScan
+      return;
     }
     onStartScan(inputTarget.trim());
   }

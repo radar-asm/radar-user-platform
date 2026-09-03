@@ -16,20 +16,17 @@ export function useAsyncScannerLogic(
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [loading, setLoading] = useState(false);
 
-  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Bandera para evitar que un evento tardío re-active el loading si ya finalizó
+  const streamEndedRef = useRef(false);
 
-  // Función para reiniciar el contador de inactividad de datos
-  const resetInactivityTimer = () => {
-    if (inactivityTimerRef.current) {
-      clearTimeout(inactivityTimerRef.current);
-    }
-    // Si pasan 12 segundos sin que llegue NINGÚN evento SSE nuevo, apagamos el loading
-    inactivityTimerRef.current = setTimeout(() => {
-      setLoading(false);
-    }, 12000);
+  const finishScanLoading = () => {
+    streamEndedRef.current = true;
+    setLoading(false);
   };
 
   useEffect(() => {
+    streamEndedRef.current = false;
+
     const eventSource = new EventSource("/api/events", {
       withCredentials: true,
     });
@@ -39,9 +36,9 @@ export function useAsyncScannerLogic(
         const parsed = JSON.parse(event.data);
         if (parsed.status === "connected") return;
 
-        // Cada vez que llega un evento relevante, mantenemos el spinner vivo
-        setLoading(true);
-        resetInactivityTimer();
+        if (!streamEndedRef.current) {
+          setLoading(true);
+        }
 
         const eventType = parsed.event;
         const payload = parsed.payload;
@@ -73,14 +70,14 @@ export function useAsyncScannerLogic(
           );
         }
 
-        // CONDICIÓN DE CORTE 1: El servidor manda señal explícita de fin
+        // CONDICIÓN DE FIN EXPLÍCITA
         if (
           eventType === "scan:finished" ||
           eventType === "scan:completed" ||
           parsed.status === "completed"
         ) {
-          if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
-          setLoading(false);
+          console.log(`[eventype]:${eventType},[parsed.status]:${parsed.status}`)
+          finishScanLoading();
         }
       } catch (err) {
         console.error("Error procesando SSE:", err);
@@ -89,54 +86,57 @@ export function useAsyncScannerLogic(
 
     eventSource.onerror = (err) => {
       console.error("[SSE Proxy Error]:", err);
-      // Si el stream se corta por error, frenamos el loader
-      setLoading(false);
+      eventSource.close();
+      if (eventSource.readyState === EventSource.CLOSED) {
+        toast.error("Algo salió mal durante la conexión con el escaneo");
+        finishScanLoading();
+      }
     };
 
     return () => {
-      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
       eventSource.close();
     };
   }, []);
 
   const handleStartScan = async (target: string) => {
+    streamEndedRef.current = false;
     setLoading(true);
+    toast.success("Iniciando Escaneo");
     setHosts([]);
 
     try {
-      // 1. Le pegamos al Route Handler de Next.js (mismo origen)
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target }),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data: { requiresVerification: boolean, error: string, message: string } = await response.json().catch(() => ({}));
+      console.log({ data, response })
       if (!response.ok) {
-        if (response.status === 403 && data?.requiresVerification) {
+        console.log("estoy en el response ok false")
+        if (data?.requiresVerification) {
+          console.log("organizacion no verificada")
           onRequiresValidation?.(
             target,
             data.message ||
             "La organización no existe o no ha sido verificada mediante Ownership Challenge.",
           );
-
+          finishScanLoading(); // Liberar botón si rebotó por verificación
           return { success: false, requiresVerification: true };
         }
-        toast.error(data.message)
-        // console.error("Error retornado por la API:", data);
-        setLoading(false);
+
+        toast.error(data.message || "Error al iniciar escaneo");
+        finishScanLoading();
         return { success: false };
       }
 
       return { success: true };
     } catch (err) {
-      console.log("Falló el handleStartScan");
-      console.error(err);
-      toast.error("Algo salió mal")
-      setLoading(false);
+      console.error("Falló el handleStartScan:", err);
+      toast.error("Algo salió mal al conectar con el servidor");
+      finishScanLoading(); // Liberar botón si falló la red
       return { success: false };
-    } finally {
-      setLoading(false)
     }
   };
 

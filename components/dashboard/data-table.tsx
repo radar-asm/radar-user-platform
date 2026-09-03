@@ -22,7 +22,7 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { Search, ShieldCheck, RefreshCw } from "lucide-react";
+import { LoaderCircle, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -115,7 +115,6 @@ const getWebTechBadges = (item: HostAsset) => {
 
   return Array.from(items).filter(Boolean);
 };
-
 const columns: ColumnDef<HostAsset>[] = [
   {
     accessorKey: "host",
@@ -216,15 +215,6 @@ const columns: ColumnDef<HostAsset>[] = [
 
 
 
-
-
-
-
-
-
-
-
-
 function InfoRow({ row }: { row: Row<HostAsset> }) {
 
   return (
@@ -239,11 +229,10 @@ function InfoRow({ row }: { row: Row<HostAsset> }) {
 }
 
 // 3. COMPONENTE PRINCIPAL DATA TABLE
-export function DataTable({ data: initialData }: { data: HostAsset[] }) {
+export function DataTable({ data: initialData, loading }: { data: HostAsset[], loading: boolean }) {
   const [data, setData] = React.useState(() => initialData);
   const [searchTerm, setSearchTerm] = React.useState("");
 
-  console.log({ initialData })
   const sortableId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
@@ -276,17 +265,22 @@ export function DataTable({ data: initialData }: { data: HostAsset[] }) {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      <div className="flex flex-col gap-3 p-4">
+      <div className="py-2">
         <div className="relative max-w-lg w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
           <Input
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar URL / host..."
-            className="pl-10 pr-3 bg-zinc-950 border border-zinc-800"
+            className="pl-10  bg-zinc-950 border border-zinc-800"
           />
         </div>
       </div>
+      {loading && (
+        <div className="absolute top-0 left-0 right-0 h-[2px] w-full bg-zinc-800 overflow-hidden z-20">
+          <div className="h-full bg-[#deff9a] animate-[scan_1.5s_ease-in-out_infinite]" />
+        </div>
+      )}
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
         <DndContext
           collisionDetection={closestCenter}
@@ -331,7 +325,7 @@ export function DataTable({ data: initialData }: { data: HostAsset[] }) {
                 <TableRow>
                   <TableCell
                     colSpan={columns.length}
-                    className="h-24 text-center text-zinc-500"
+                    className="h-24 text-center text-zinc-500 w-full"
                   >
                     No active targets in execution trace.
                   </TableCell>

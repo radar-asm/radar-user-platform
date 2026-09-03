@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiUrl } from "@/helpers/api";
 import { XIcon } from "lucide-react";
+import { toast } from 'sonner';
 
 interface OrgValidationModalProps {
     open: boolean;
@@ -71,6 +72,7 @@ export default function OrgValidationModal({
             setSuccess(data?.message || "Validación solicitada correctamente.");
             onValidated();
             onOpenChange(false);
+            toast.success("Organización validada")
         } catch (err) {
             console.error(err);
             setError("Error al enviar la validación. Intenta nuevamente.");

@@ -90,7 +90,7 @@ export default function OrgValidationModal({
                 <div className="space-y-4 px-4 ">
                     <div className="rounded-lg ">
                         <Label className="text-xs text-zinc-400 uppercase tracking-wider">
-                            Dominio a validar
+                            Domain to Validate
                         </Label>
                         <div className="mt-2 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100">
                             {domain || "N/A"}
@@ -98,7 +98,7 @@ export default function OrgValidationModal({
                     </div>
 
                     <div className="space-y-2">
-                        <Label className="text-xs text-zinc-400 uppercase tracking-wider">Método de validación</Label>
+                        <Label className="text-xs text-zinc-400 uppercase tracking-wider">Validation Method</Label>
                         <div className="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
@@ -132,7 +132,7 @@ export default function OrgValidationModal({
                             disabled={submitting}
                             className="w-full bg-[#deff9a] text-black hover:bg-sky-400"
                         >
-                            {submitting ? "Enviando validación..." : "Enviar validación"}
+                            {submitting ? "Validating" : "Validate"}
                         </Button>
                         <Button
                             type="button"

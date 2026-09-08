@@ -22,6 +22,8 @@ import { logoutAction } from "../actions";
 import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Organizations } from '../types';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 
 
@@ -144,44 +146,73 @@ export default function DashboardLayout({
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarSeparator />
+          {user?.tenant_type === "company_internal" ?
+            <SidebarGroup className="max-h-60 overflow-y-auto">
+              <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-xs  font-semibold tracking-wider uppercase text-amber-400">
+                    Ownership Challenge
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 pt-1">
+                  <p className="text-xs leading-relaxed text-zinc-300">
+                    To unlock member management, external audits, and deep passive surface scanning, you must verify technical ownership of this domain.
+                  </p>
 
-          <SidebarGroup className="max-h-60 overflow-y-auto">
-            <SidebarGroupLabel>
-              Details By Organization
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.Domains.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                      <Link href={item.url} className="font-medium">
-                        {item.title}
-                      </Link>
+                  <Button
+                    size="sm"
+                    className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors"
+                    onClick={() => {
 
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          <SidebarSeparator />
+                    }}
+                  >
+                    Reclaim Ownership
+                  </Button>
+                </CardContent>
+              </Card>
+            </SidebarGroup> :
+            <SidebarGroup className="max-h-60 overflow-y-auto">
+              <SidebarGroupLabel>
+                Details By Organization
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {NAV_ITEMS.Domains.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                        <Link href={item.url} className="font-medium">
+                          {item.title}
+                        </Link>
 
-          <SidebarGroup>
-            <SidebarGroupLabel>Integrations</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.config.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                      <Link href={item.url} className="font-medium">
-                        {item.title}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          }
+
+          {user?.tenant_type === "company_internal" ??
+            <>
+              <SidebarSeparator />
+              <SidebarGroup>
+                <SidebarGroupLabel>Integrations</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {NAV_ITEMS.config.map((item) => (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                          <Link href={item.url} className="font-medium">
+                            {item.title}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </>
+          }
         </SidebarContent>
 
         <SidebarFooter className=" border-t border-sidebar-border">

@@ -15,12 +15,20 @@ export interface GetOrganizationsResponse {
   data: OrganizationDTO[];
 }
 
+export interface OrganizationValidationRequest {
+  domain: string;
+  message: string;
+}
+
 interface OrganizationContextValue {
   organizations: OrganizationDTO[];
   activeOrg: OrganizationDTO | null;
   setActiveOrgId: React.Dispatch<React.SetStateAction<number | null>>;
   isLoading: boolean;
   refreshOrganizations: () => Promise<void>;
+  validationRequest: OrganizationValidationRequest | null;
+  requestValidation: (domain: string, message: string) => void;
+  closeValidation: () => void;
 }
 
 const OrganizationContext = createContext<OrganizationContextValue | undefined>(undefined);
@@ -29,6 +37,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
   const [activeOrgId, setActiveOrgId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
 
   const fetchMyOrganizations = useCallback(async () => {
     try {
@@ -60,6 +69,12 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   }, [fetchMyOrganizations]);
 
   const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) || null;
+  const requestValidation = useCallback((domain: string, message: string) => {
+    setValidationRequest({ domain, message });
+  }, []);
+  const closeValidation = useCallback(() => {
+    setValidationRequest(null);
+  }, []);
 
   return (
     <OrganizationContext.Provider
@@ -69,6 +84,9 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
         setActiveOrgId,
         isLoading,
         refreshOrganizations: fetchMyOrganizations,
+        validationRequest,
+        requestValidation,
+        closeValidation,
       }}
     >
       {children}

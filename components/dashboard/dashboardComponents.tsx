@@ -1,26 +1,23 @@
 "use client"
 import { DataTable } from "./data-table";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
 import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
-import OrgValidationModal from "./OrgValidationModal";
-import { useAuth } from "@/context/AuthContext";
 import { MiddleDashboardPanel } from './middleDashboardPanel';
 import { DashboardCard } from './container';
 import { InitialHosts, MetricCard } from '@/app/types';
+import { useOrganization } from '@/hooks/organizationProvider';
 
 export function DashboardClientComponentContainer({
   initialHosts,
 }: {
   initialHosts: InitialHosts;
 }) {
-  const { user } = useAuth();
-  const [validationRequest, setValidationRequest] = useState<{ domain: string; message: string } | null>(null);
-  const isMsspAuditor = user?.tenant_type === "mssp_auditor";
+  const { requestValidation } = useOrganization();
 
   const handleRequiresValidation = useCallback((domain: string, message: string) => {
-    setValidationRequest({ domain, message });
-  }, []);
+    requestValidation(domain, message);
+  }, [requestValidation]);
 
   const { loading, hosts, handleStartScan } = useAsyncScannerLogic(
     initialHosts,
@@ -43,18 +40,6 @@ export function DashboardClientComponentContainer({
         loading={loading}
       />
       <DataTable data={hosts} loading={loading} />
-
-      {!isMsspAuditor && (
-        <OrgValidationModal
-          open={Boolean(validationRequest)}
-          onOpenChange={(open: boolean) => {
-            if (!open) setValidationRequest(null);
-          }}
-          domain={validationRequest?.domain ?? ""}
-          message={validationRequest?.message ?? ""}
-          onValidated={() => setValidationRequest(null)}
-        />
-      )}
 
     </>
   );

@@ -24,6 +24,8 @@ import { useAuth } from '@/context/AuthContext';
 import { Organizations } from '../types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import OrgValidationModal from '@/components/dashboard/OrgValidationModal';
+import { useOrganization } from '@/hooks/organizationProvider';
 
 
 
@@ -36,6 +38,7 @@ export default function DashboardLayout({
   const [isLoading, setIsLoading] = React.useState(false);
   const [myOrganizations, setMyOrganizations] = React.useState<Organizations['data'] | []>([]);
   const { user, logout } = useAuth();
+  const { activeOrg, validationRequest, requestValidation, closeValidation } = useOrganization();
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -146,7 +149,7 @@ export default function DashboardLayout({
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarSeparator />
-          {user?.tenant_type === "company_internal" ?
+          {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 ?
             <SidebarGroup className="max-h-60 overflow-y-auto">
               <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -163,7 +166,12 @@ export default function DashboardLayout({
                     size="sm"
                     className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors"
                     onClick={() => {
-
+                      if (activeOrg) {
+                        requestValidation(
+                          activeOrg.root_domain,
+                          "Valida la propiedad técnica de esta organización para habilitar sus funciones.",
+                        );
+                      }
                     }}
                   >
                     Reclaim Ownership
@@ -241,6 +249,17 @@ export default function DashboardLayout({
         <SidebarTrigger className="ml-3 md:hidden" />
         <div className="flex-1 p-6 overflow-y-auto">{children}</div>
       </SidebarInset>
+      {user?.tenant_type !== "mssp_auditor" && (
+        <OrgValidationModal
+          open={Boolean(validationRequest)}
+          onOpenChange={(open) => {
+            if (!open) closeValidation();
+          }}
+          domain={validationRequest?.domain ?? ""}
+          message={validationRequest?.message ?? ""}
+          onValidated={closeValidation}
+        />
+      )}
     </SidebarProvider>
   );
 }

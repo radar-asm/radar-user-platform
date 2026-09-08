@@ -24,6 +24,7 @@ import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/context/AuthContext';
+import Link from 'next/link';
 
 export default function AuthForm() {
   const router = useRouter()
@@ -62,9 +63,14 @@ export default function AuthForm() {
         setLoading(false);
         return;
       }
-      login(data.user.email);
+      if (!data.user || !data.token) {
+        setError("La respuesta del servidor no incluye información de sesión válida");
+        setLoading(false);
+        return;
+      }
+      login(data.user, data.token);
       router.push("/dashboard");
-      router.refresh(); // Fuerza a Next.js a revalidar el estado Server-Side con la nueva cookie
+      router.refresh();
     } catch (e) {
       setError("Error al conectar con el servidor");
       setLoading(false);
@@ -148,7 +154,7 @@ export default function AuthForm() {
               {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              Real Time infrastructure protection.
+              <Link href="/signup" className="text-[#deff9a] hover:underline">Click here to Sign Up</Link>
             </CardDescription>
           </CardFooter>
         </form>

@@ -1,9 +1,12 @@
-import { DashboardClientComponent } from "@/components/dashboard/dashboardComponents";
 import { DataTable } from "@/components/dashboard/data-table";
-import TopDeltaDashboardComponent, { DeltaDetails } from "@/components/delta-log/deltalogComponents";
+import TopDeltaDashboardComponent from "@/components/delta-log/deltalogComponents";
 import { apiUrl } from '@/helpers/api';
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { Badge } from '@/components/ui/badge';
+import { DashboardClientComponent } from '@/components/dashboard/container';
+import { PageProps } from '@/app/types';
+import { DeltaDetails } from '@/components/delta-log/deltaHistoricsChanges';
 
 async function getDeltaDashboardData(scanId?: string) {
   console.log("delta dashboard sse")
@@ -96,9 +99,7 @@ async function getDeltaDashboardData(scanId?: string) {
   }
 }
 
-interface PageProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
+
 
 export default async function DeltaPage({ searchParams }: PageProps) {
 
@@ -122,6 +123,12 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     <DashboardClientComponent key={scanId}>
       {isPremiumLocked ? (
         <div className="flex  w-full flex-col items-center justify-center bg-zinc-950 text-white p-4 border border-zinc-800 rounded-lg  ">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
+          >
+            ENTERPRISE FEATURE
+          </Badge>
           <h2 className="text-xl font-bold text-yellow-400">Historics Delta requires a premium subscription</h2>
           <p className="text-zinc-400 text-sm mt-1">Please upgrade your plan to access this feature.</p>
           <Link href="/pricing" className="mt-4 px-4 py-2 bg-yellow-500 text-zinc-950 rounded hover:bg-yellow-600 transition">Upgrade Now</Link>

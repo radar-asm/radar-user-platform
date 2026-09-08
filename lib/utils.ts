@@ -1,3 +1,4 @@
+import { InitialData } from '@/app/types';
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import * as z from "zod";
@@ -6,14 +7,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export interface InitialData {
-  id: number;
-  url: string;
-  ipAddress: string;
-  status: "Clean" | "Vulnerable" | "Scanning";
-  ports: string;
-  vulnerabilities: number;
-}
 
 export const initialData: InitialData[] = [
   {

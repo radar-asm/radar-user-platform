@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { InitialHosts } from "./dashboardComponents";
 import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
 import { toast } from 'sonner';
+import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
 
-interface UseAsyncScannerLogicReturn {
-  loading: boolean;
-  hosts: HostAsset[];
-  handleStartScan: (target: string) => Promise<{ success: boolean; requiresVerification?: boolean }>;
-}
+
 export function useAsyncScannerLogic(
   initialHosts: InitialHosts,
   onRequiresValidation?: (domain: string, message: string) => void,
@@ -70,7 +66,6 @@ export function useAsyncScannerLogic(
           );
         }
 
-        // CONDICIÓN DE FIN EXPLÍCITA
         if (
           eventType === "scan:finished" ||
           eventType === "scan:completed" ||
@@ -101,41 +96,43 @@ export function useAsyncScannerLogic(
   const handleStartScan = async (target: string) => {
     streamEndedRef.current = false;
     setLoading(true);
-    toast.success("Iniciando Escaneo");
     setHosts([]);
 
     try {
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target }),
+        body: JSON.stringify({ target, isOsintMode: true }),
       });
 
       const data: { requiresVerification: boolean, error: string, message: string } = await response.json().catch(() => ({}));
       console.log({ data, response })
       if (!response.ok) {
-        console.log("estoy en el response ok false")
         if (data?.requiresVerification) {
-          console.log("organizacion no verificada")
           onRequiresValidation?.(
             target,
             data.message ||
             "La organización no existe o no ha sido verificada mediante Ownership Challenge.",
           );
-          finishScanLoading(); // Liberar botón si rebotó por verificación
+          finishScanLoading();
           return { success: false, requiresVerification: true };
         }
-
-        toast.error(data.message || "Error al iniciar escaneo");
-        finishScanLoading();
-        return { success: false };
+        console.log(data.message)
+        if (data.message === "No perteneces a esta organización o el objetivo no ha sido registrado.") {
+          finishScanLoading();
+          toast.error("This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link")
+        } else {
+          toast.error(data.message || "Error al iniciar escaneo");
+          finishScanLoading();
+          return { success: false };
+        }
       }
 
       return { success: true };
     } catch (err) {
       console.error("Falló el handleStartScan:", err);
       toast.error("Algo salió mal al conectar con el servidor");
-      finishScanLoading(); // Liberar botón si falló la red
+      finishScanLoading();
       return { success: false };
     }
   };
@@ -187,7 +184,6 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
     // 3. Sumamos los puertos abiertos detectados en este host
     const openPortsCount = h.open_ports?.length || 0;
 
-    // Retornamos el acumulado total hacia la siguiente iteración
     return sum + missingHeaders + openPortsCount;
   }, 0);
 

@@ -1,3 +1,4 @@
+"use client"
 import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,10 +7,18 @@ import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 // TopoJSON simplificado del mundo
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
-export function GeoDistributionSection({ geoData }: { geoData: Array<any> }) {
+export function GeoDistributionSection({ geoData, isLoading }: { geoData: Array<any>, isLoading: false }) {
     // Mapa de búsqueda rápida por nombre o código de país
     const targetCountries = new Set(geoData.map((d) => d.country));
 
+    if (isLoading) {
+        return (
+            <section>
+                Loading Global Data ...
+            </section>
+        )
+
+    }
     return (
         <section className="w-full max-w-6xl mx-auto py-8 px-4">
             {/* Header de Sección */}

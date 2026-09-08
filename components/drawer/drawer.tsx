@@ -10,69 +10,14 @@ import { Badge } from "../ui/badge";
 import { useState } from "react";
 import { Separator } from "../ui/separator";
 import { apiUrl } from '@/helpers/api';
-import CardDetail, { NetworkPort } from './CardDetail';
+import CardDetail from './CardDetail';
 import { toast } from 'sonner';
+import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
 // ==========================================
-export interface TargetData {
-  id: number;
-  host: string;
-  ip: string;
-  title: string | null;
-  statusCode: number | null;
-  webserver: string | null;
-  appStatus: number;
-  priority: number;
-  cdn: number;
-  rootDomain: string;
-  hsts: number;
-  csp: number;
-  xfo: number;
-  nosniff: number;
-}
 
-export interface TechStackItem {
-  name: string;
-  version: string | null;
-}
-
-export interface NetworkInfra {
-  asn: string | null;
-  asnOwner: string | null;
-  org: string | null;
-  country: string | null;
-  asname: string | null;
-  region: string | null;
-  isCloud: number;
-  isProxy: number;
-  reverse: string | null;
-  lastUpdated: string | null;
-}
-
-export interface RecentChange {
-  changeType: number;
-  fieldChanged: string;
-  oldValue: string;
-  newValue: string;
-  createdAt: string;
-}
-
-export interface SharedAsset {
-  host: string;
-}
-
-// Estructura raíz que devuelve tu endpoint
-export interface HostDetailPayload {
-  target: TargetData;
-  ports: NetworkPort[];
-  httpStack: TechStackItem[];
-  infra: NetworkInfra | null;
-  whois: any | null;
-  recentChanges: RecentChange[];
-  sharedInfra: SharedAsset[];
-}
 
 // Componente helper para inputs de solo lectura estilizados
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {

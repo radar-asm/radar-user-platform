@@ -77,9 +77,9 @@ export default function SignupForm() {
   return (
     <Card className="w-full max-w-md border-zinc-800 bg-zinc-950 text-white">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Registro</CardTitle>
+        <CardTitle className="text-2xl font-bold">Registration</CardTitle>
         <CardDescription className="text-zinc-400">
-          Ingresa tus credenciales corporativas para registrarte.
+          Enter your corporate credentials to sign up.
         </CardDescription>
       </CardHeader>
 
@@ -155,11 +155,11 @@ export default function SignupForm() {
                   />
                 </FormControl>
                 <FormLabel htmlFor="msspAuditor" className="text-zinc-300 cursor-pointer mb-0">
-                  Soy auditor MSSP
+                  MSSP Auditor
                 </FormLabel>
               </div>
               <p className="text-xs text-zinc-500">
-                Marca para registrarte como auditor MSSP. Si no, registra tu compañía interna.
+                Check to register as an MSSP auditor. Otherwise, register your internal company
               </p>
             </FormItem>
             {!isAuditor && (
@@ -203,13 +203,14 @@ export default function SignupForm() {
               type="submit"
               className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a]"
             >
-              {loading ? "Loading..." : "Registrarse"}
+              {loading ? "Loading..." : "Sign Up"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              Al registrarse acepta nuestros terminos y condiciones.
+
+              <Link href="/terms" className="text-[#deff9a] hover:underline">By signing up, you agree to our Terms and Conditions.</Link>
             </CardDescription>
             <CardDescription className="text-center text-xs text-zinc-500">
-              ¿Ya tienes una cuenta? <Link href="/login" className="text-[#deff9a] hover:underline">Inicia sesión</Link>
+              Already have an account? <Link href="/login" className="text-[#deff9a] hover:underline">Login</Link>
             </CardDescription>
           </CardFooter>
         </form>

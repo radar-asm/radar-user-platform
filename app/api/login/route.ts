@@ -22,7 +22,10 @@ export async function POST(request: Request) {
   const token = data.token;
 
   // 3. Creamos la respuesta y seteamos la Cookie HTTP-Only en el navegador
-  const response = NextResponse.json({ user: data.user });
+  const response = NextResponse.json({
+    user: data.user,
+    token,
+  });
 
   response.cookies.set("auth_token", token, {
     httpOnly: true,                                // Inaccesible desde JavaScript

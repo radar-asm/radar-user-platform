@@ -1,12 +1,7 @@
+import { NetworkPort } from '@/app/types';
 import { Badge } from "../ui/badge";
 
-export interface NetworkPort {
-  port: number;
-  service: string;
-  version: string | null;
-  protocol: string | number;
-  transport: string | number;
-}
+
 
 function CardDetail({ p }: { p: NetworkPort }) {
   return (

@@ -3,10 +3,12 @@
 import { apiUrl } from "@/helpers/api";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { jwtVerify } from "jose";
+
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 export async function POST(request: Request) {
   try {
-    // 1. Obtenemos las cookies en Next.js Server Side
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
 
@@ -17,16 +19,43 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Extraemos el body enviado desde el cliente (target)
     const body = await request.json();
+    let requestBody = { ...body };
+
+    if (JWT_SECRET.length > 0) {
+      try {
+        const { payload } = await jwtVerify(token, JWT_SECRET);
+        const jwtPayload = payload as Record<string, unknown>;
+        const tenantType = String(
+          jwtPayload.tenant_type ?? jwtPayload.tenantType ?? ""
+        );
+        const organizationDomain = String(
+          jwtPayload.organizationDomain ??
+          jwtPayload.organization_domain ??
+          (typeof jwtPayload.organization === "object" && jwtPayload.organization !== null
+            ? (jwtPayload.organization as Record<string, unknown>).domain ?? ""
+            : "") ??
+          ""
+        );
+
+        if (["company_internal", "internal_owner"].includes(tenantType) && organizationDomain) {
+          requestBody = {
+            ...requestBody,
+            target: organizationDomain,
+          };
+        }
+      } catch {
+        // Si el token no es válido, se usa el target original y el request sigue igual.
+      }
+    }
 
     const res = await fetch(`${apiUrl}/api/scan`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`, 
+        "Authorization": `Bearer ${token}`,
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(requestBody),
     });
 
     const data = await res.json();

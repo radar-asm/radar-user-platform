@@ -1,5 +1,4 @@
-"use client";
-
+"use client"
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation"; // <-- Sumamos useSearchParams
@@ -22,19 +21,9 @@ import {
 import { logoutAction } from "../actions";
 import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { Organizations } from '../types';
 
-interface Organizations {
-  data: [
-    {
-      organization_id: number
-      organization_name: string,
-      root_domain: string,
-      verified: number,
-      granted_role: string
-      last_scan_id: number
-    }
-  ]
-}
+
 
 export default function DashboardLayout({
   children,
@@ -52,7 +41,7 @@ export default function DashboardLayout({
   const fetchMyOrganizations = React.useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/organizations", {
+      const response = await fetch("/api/organization", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -60,13 +49,13 @@ export default function DashboardLayout({
       });
 
       if (!response.ok) {
-        throw new Error(`Error fetching organizations: ${response.statusText}`);
+        throw new Error(`Error fetching organization: ${response.statusText}`);
       }
 
       const data = await response.json();
       setMyOrganizations(data.data || []);
     } catch (error) {
-      console.error("Error fetching organizations:", error);
+      console.error("Error fetching organization:", error);
     } finally {
       setIsLoading(false);
     }
@@ -102,7 +91,11 @@ export default function DashboardLayout({
       { title: "Last Scan Details", url: "/dashboard/delta-log" },
     ],
     config: [
-      { title: "API", url: "/config/integrations" },
+      ...myOrganizations.map((org) => ({
+        title: org.organization_name,
+        url: `/dashboard/organization?orgId=${org.organization_id}`,
+      })),
+
     ],
     Domains: [
       ...myOrganizations.map((org) => ({
@@ -164,6 +157,7 @@ export default function DashboardLayout({
                       <Link href={item.url} className="font-medium">
                         {item.title}
                       </Link>
+
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

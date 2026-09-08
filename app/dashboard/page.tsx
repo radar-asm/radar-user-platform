@@ -1,4 +1,5 @@
-import { DashboardClientComponent, DashboardClientComponentContainer } from "@/components/dashboard/dashboardComponents";
+import { DashboardClientComponent } from '@/components/dashboard/container';
+import { DashboardClientComponentContainer } from "@/components/dashboard/dashboardComponents";
 import { apiUrl } from '@/helpers/api';
 import { cookies } from "next/headers"
 

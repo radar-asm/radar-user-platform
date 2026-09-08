@@ -1,37 +1,23 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Terminal,
-  Cpu,
-  ArrowRight,
-  Mail,
-  ExternalLink,
-  Layers,
-  Database,
-  Activity,
-  Code2,
-} from "lucide-react";
-import { useAuth } from '@/context/AuthContext';
+import { Terminal, ArrowRight } from "lucide-react";
 import { GeoDistributionSection } from '@/components/map/homeGeo';
 import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 
+import Link from 'next/link';
+import { LoginButton } from './login/button';
+
+// Petición directa ejecutada ÚNICAMENTE en el servidor
 async function fetchDeltaHomeData() {
   try {
-    const res = await fetch("/api/homeDelta"); // Endpoint correcto de la API
-    if (!res.ok) {
-      return null;
-    }
+    // Si tenés una función directa de DB o servicio (ej: `getDeltaData()`), llamala directamente acá.
+    // Si preferís usar fetch a tu propio endpoint, usá una URL absoluta:
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const res = await fetch(`${baseUrl}/api/homeDelta`, {
+      cache: 'no-store' // O { revalidate: 60 } según tu estrategia de caching
+    });
+
+    if (!res.ok) return null;
     const json = await res.json();
     return json.success ? json.data : null;
   } catch (error) {
@@ -39,27 +25,9 @@ async function fetchDeltaHomeData() {
     return null;
   }
 }
-export default function Home() {
 
-  // 2. Estado para almacenar la data y controlar el spinner/skeleton
-  const [telemetryData, setTelemetryData] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  // 3. useEffect asegura que el fetch se ejecute UNA SOLA VEZ cuando el componente se monta en el cliente
-  useEffect(() => {
-    let isMounted = true;
-
-    fetchDeltaHomeData().then((data) => {
-      if (isMounted) {
-        setTelemetryData(data);
-        setLoading(false);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+export default async function Home() {
+  const telemetryData = await fetchDeltaHomeData();
 
   return (
     <div className="min-h-screen bg-black text-slate-100 font-sans selection:bg-emerald-500 selection:text-slate-950">
@@ -91,14 +59,8 @@ export default function Home() {
               <span className="hidden sm:inline">Source Code</span>
             </a>
 
-            <Button
-              size="sm"
-              onClick={() => (window.location.href = "/dashboard")}
-              className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs"
-            >
-              Sign In <ArrowRight className="w-3 h-3 ml-1" />
-            </Button>
-
+            {/* Componente de cliente o Link directo */}
+            <LoginButton />
           </div>
         </nav>
 
@@ -118,40 +80,30 @@ export default function Home() {
             High-performance asynchronous scanning engine with Server-Sent Events (SSE) streaming, network state drift detection, and reactive state management.
           </p>
 
-          {/* Formulario de Live Demo Playground */}
           <div className="mt-10 max-w-lg mx-auto">
-            <form
-              className=""
+            <Button
+              asChild
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold h-11 px-5 transition-all shrink-0"
             >
-              <Button
-                type="submit"
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold h-11 px-5 transition-all shrink-0"
-              >
-                Sign In →
-              </Button>
-            </form>
+              <Link href="/dashboard">Sign In →</Link>
+            </Button>
           </div>
         </div>
       </header>
 
       <section className="py-12 space-y-12">
-        {loading ? (
-          <div className="text-center py-20 text-slate-500 text-sm font-mono animate-pulse">
-            Loading
-          </div>
-        ) : telemetryData ? (
+        {telemetryData ? (
           <>
-            <GeoDistributionSection geoData={telemetryData.infrastructure.geoDistribution} />
+            <GeoDistributionSection geoData={telemetryData.infrastructure.geoDistribution} isLoading={false} />
             <PublicTelemetrySection data={telemetryData} />
           </>
         ) : (
           <div className="text-center py-12 text-slate-600 text-xs font-mono">
-            Error while loading.
+            Error while loading telemetry data.
           </div>
         )}
       </section>
 
-      {/* --- FOOTER --- */}
       <footer className="border-t border-slate-900 bg-black text-slate-500 py-8 text-xs">
         <div className="container max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div>

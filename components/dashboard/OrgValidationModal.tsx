@@ -8,14 +8,9 @@ import { Label } from "@/components/ui/label";
 import { apiUrl } from "@/helpers/api";
 import { XIcon } from "lucide-react";
 import { toast } from 'sonner';
+import { OrgValidationModalProps } from '@/app/types';
 
-interface OrgValidationModalProps {
-    open: boolean;
-    domain: string;
-    message: string;
-    onOpenChange: (open: boolean) => void;
-    onValidated: () => void;
-}
+
 
 export default function OrgValidationModal({
     open,
@@ -25,7 +20,6 @@ export default function OrgValidationModal({
     onValidated,
 }: OrgValidationModalProps) {
     const [method, setMethod] = React.useState<"http" | "dns">("http");
-    const [demoBypass, setDemoBypass] = React.useState(false);
     const [submitting, setSubmitting] = React.useState(false);
     const [error, setError] = React.useState<string>("");
     const [success, setSuccess] = React.useState<string>("");
@@ -33,7 +27,6 @@ export default function OrgValidationModal({
     React.useEffect(() => {
         if (!open) {
             setMethod("http");
-            setDemoBypass(false);
             setSubmitting(false);
             setError("");
             setSuccess("");
@@ -59,13 +52,13 @@ export default function OrgValidationModal({
                 body: JSON.stringify({
                     domain,
                     method,
-                    demoBypass,
                 }),
             });
 
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
                 setError(data?.message || "No se pudo validar la organización.");
+                toast.error(error)
                 return;
             }
 
@@ -76,6 +69,7 @@ export default function OrgValidationModal({
         } catch (err) {
             console.error(err);
             setError("Error al enviar la validación. Intenta nuevamente.");
+            toast.error(error)
         } finally {
             setSubmitting(false);
         }
@@ -123,32 +117,11 @@ export default function OrgValidationModal({
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-                        <input
-                            id="demoBypass"
-                            type="checkbox"
-                            checked={demoBypass}
-                            onChange={(event) => setDemoBypass(event.target.checked)}
-                            className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-green-400 focus:ring-green-400"
-                        />
-                        <div>
-                            <Label htmlFor="demoBypass" className="text-sm font-medium text-zinc-200">
-                                Solicitud demo
-                            </Label>
-                            <p className="text-xs text-zinc-500">Simular la validación para la demo (bypass de flujo).</p>
-                        </div>
-                    </div>
-
-                    {error ? (
-                        <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-                            {error}
-                        </div>
-                    ) : null}
-                    {success ? (
+                    {success ?? (
                         <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
                             {success}
                         </div>
-                    ) : null}
+                    )}
                 </div>
 
                 <SheetFooter>

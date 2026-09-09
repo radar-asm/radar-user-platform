@@ -24,12 +24,10 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   const [activeOrgId, setActiveOrgId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
-
+  const { user } = useAuth()
 
 
   const fetchMyOrganizations = useCallback(async () => {
-
-
     try {
       setIsLoading(true);
       const response = await fetch("/api/organization", {
@@ -55,13 +53,17 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
-    fetchMyOrganizations();
-  }, [fetchMyOrganizations]);
+    if (user && user.email) {
+      fetchMyOrganizations();
+    }
+
+  }, [fetchMyOrganizations, user]);
 
   const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) || null;
   const requestValidation = useCallback((domain: string, message: string) => {
     setValidationRequest({ domain, message });
   }, []);
+
   const closeValidation = useCallback(() => {
     setValidationRequest(null);
   }, []);

@@ -6,7 +6,7 @@ import { useScannerVulnMetrics } from "./useScanner";
 import { MiddleDashboardPanel } from './middleDashboardPanel';
 import { DashboardCard } from './container';
 import { InitialHosts, MetricCard } from '@/app/types';
-import { useOrganization } from '@/hooks/organizationProvider';
+import { useOrganization } from '@/context/organizationProvider';
 
 export function DashboardClientComponentContainer({
   initialHosts,

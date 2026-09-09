@@ -1,24 +1,10 @@
 // context/OrganizationContext.tsx
 "use client"
+import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-export type GrantedRole = "internal_owner" | "company_internal" | "mssp_auditor" | string;
-export interface OrganizationDTO {
-  organization_id: number;
-  organization_name: string;
-  root_domain: string;
-  granted_role: GrantedRole;
-  last_scan_id: number | null;
-  verified: number; // 0 (false) o 1 (true) desde SQLite/MySQL
-}
+import { useAuth } from './AuthContext';
 
-export interface GetOrganizationsResponse {
-  data: OrganizationDTO[];
-}
 
-export interface OrganizationValidationRequest {
-  domain: string;
-  message: string;
-}
 
 interface OrganizationContextValue {
   organizations: OrganizationDTO[];
@@ -39,7 +25,11 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
 
+
+
   const fetchMyOrganizations = useCallback(async () => {
+
+
     try {
       setIsLoading(true);
       const response = await fetch("/api/organization", {
@@ -50,10 +40,10 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
       if (!response.ok) throw new Error("Error fetching orgs");
 
       const data = await response.json();
+
       const orgList: OrganizationDTO[] = data.data || [];
       setOrganizations(orgList);
 
-      // Si no hay organización seleccionada, toma la primera por defecto
       if (orgList.length > 0) {
         setActiveOrgId((currentOrgId) => currentOrgId ?? orgList[0].organization_id);
       }

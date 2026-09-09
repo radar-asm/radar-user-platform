@@ -14,8 +14,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const isCompanyInternal = ["company_internal", "internal_owner"].includes(user?.tenant_type ?? "");
-    const isMssp = user?.tenant_type === "mssp_auditor" || user?.tenant_type === "mssp";
+    const isCompanyInternal = user?.tenant_type === "company_internal";
+    const isMssp = user?.tenant_type === "mssp_auditor";
 
     useEffect(() => {
         const storedAuth = localStorage.getItem(AUTH_STORAGE_KEY);

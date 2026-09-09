@@ -1,31 +1,35 @@
 import { HostAsset } from '@/components/dashboard/utils';
+import type { ReactNode } from 'react';
+
+export type TenantType = "company_internal" | "mssp_auditor";
+export type GrantedRole = "internal_owner" | "external_auditor" | "viewer" | "banned";
+export type PlanTier = "free" | "premium";
+export type UserStatus = "active" | "unverified" | "suspended";
+export type UserRole = "user" | "platform_admin" | "support";
+export type BinaryFlag = 0 | 1;
+export type ISODateString = string;
+
+export enum ChangeType {
+  ADDED = 1,
+  REMOVED = 2,
+  MUTATION = 3,
+}
+
 
 export type MetricCard = {
   id: number;
   title: string;
   bigNumber: number | string;
   greyText: string;
-  icon: any;
+  icon: ReactNode;
   color: string;
 };
 
-export interface Organizations {
-  data: [
-    {
-      organization_id: number
-      organization_name: string,
-      root_domain: string,
-      verified: number,
-      granted_role: string
-      last_scan_id: number
-    }
-  ]
-}
 export interface PageProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 export interface MiddleDashboardPanelProps {
-  onStartScan: (target: string) => Promise<{ success: boolean; requiresVerification?: boolean }>;
+  onStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
   loading: boolean;
 }
 export interface OrgValidationModalProps {
@@ -38,27 +42,178 @@ export interface OrgValidationModalProps {
 export interface UseAsyncScannerLogicReturn {
   loading: boolean;
   hosts: HostAsset[];
-  handleStartScan: (target: string) => Promise<{ success: boolean; requiresVerification?: boolean }>;
+  handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
 export interface History {
-  id: number,
-  createdAt: string,
-  added: number,
-  mutated: number,
-  removed: number
+  id: number;
+  createdAt: ISODateString;
+  added: number;
+  mutated: number;
+  removed: number;
 }
 export interface DeltaPageProps {
   history: History[]; // <--- Un array de hitos
 }
 
 
-export interface NetworkPort {
-  port: number;
-  service: string;
+export interface Technology {
+  name: string;
   version: string | null;
-  protocol: string | number;
-  transport: string | number;
 }
+
+export interface BypassAttempt {
+  method: string;
+  header: string | null;
+  status: number;
+  size: number;
+  timestamp: ISODateString;
+}
+
+export interface OpenPort {
+  port: number;
+  service: string | null;
+  protocol: number;
+  version: string | null;
+  transport: number;
+}
+
+export type NetworkPort = OpenPort;
+
+export interface WhatWebPluginDetails {
+  version: string[] | null;
+  string: string[] | null;
+  module: string[] | null;
+  os: string[] | null;
+}
+
+export interface SecurityHeaders {
+  hsts: boolean;
+  csp: boolean;
+  xfo: boolean;
+  nosniff: boolean;
+}
+
+export interface HttpIntel {
+  protocol: number | null;
+  status: number;
+  security: SecurityHeaders;
+  server: string | null;
+  poweredBy: string | null;
+  cookies: boolean;
+  attempts: BypassAttempt[];
+  error?: string | null;
+}
+
+export interface Fingerprint {
+  server: string | null;
+  version: string | null;
+  product: string | null;
+}
+
+export interface Intelligence {
+  country: string | null;
+  query: string | null;
+  hosting: boolean;
+  proxy: boolean;
+  reverse: string | null;
+  asname: string | null;
+  as: string | null;
+  org: string | null;
+  regionName: string | null;
+  status: string | null;
+  message: string | null;
+  isProxy: boolean;
+  isCloud: boolean;
+}
+
+export interface ASNInAnalyzedTarget {
+  asn: string | null;
+  country: string | null;
+}
+
+export interface ASNIntel extends ASNInAnalyzedTarget, Intelligence {
+  asn_owner: string | null;
+}
+
+export interface ResolvedDomain {
+  host: string;
+  ip: string;
+}
+
+export interface WebMetadata {
+  url: string;
+  status_code: number;
+  title: string | null;
+  webserver: string | null;
+  cdn: number | null;
+}
+
+export interface DnsPhase extends WebMetadata, ASNIntel, ResolvedDomain {}
+
+export interface SearchSploitResult {
+  Title: string;
+  Path: string;
+}
+
+export interface SearchSploitOutput {
+  Results: SearchSploitResult[];
+}
+
+export interface Classifier extends DnsPhase {
+  priority: number;
+  infra_type: number;
+  action: number;
+}
+
+export interface WhoisIntel {
+  registrar: string | null;
+  creationDate: ISODateString | null;
+  expirationDate: ISODateString | null;
+  nameServers: string[];
+  status: string[];
+  emails: string | null;
+  raw: string;
+}
+
+export interface AnalyzedTarget extends Classifier, ASNInAnalyzedTarget, WebMetadata, ResolvedDomain {
+  scanId: number | bigint;
+  id: number | bigint;
+  asn_owner: string | null;
+  http_intel: HttpIntel;
+  http_stack: Technology[];
+  open_ports: OpenPort[];
+  vulnerabilities: SearchSploitResult[];
+  infra_status: number | null;
+  app_status: number;
+  whois: WhoisIntel;
+  whois_raw: string | null;
+}
+
+export interface FrontendAnalyzedTarget extends AnalyzedTarget {}
+
+export interface EventPhaseEnd {
+  scanId: number | bigint;
+  status: "completed";
+  total_stages_executed: number;
+  total_subdomains_found: number;
+}
+
+export interface EventSubdomainAnalysis extends AnalyzedTarget {
+  total_stages_executed?: number;
+}
+
+export interface RadarWebhookRequest {
+  event: string;
+  status: "process" | "completed";
+  payload: EventPhaseEnd | EventSubdomainAnalysis;
+}
+
+export interface ReconSource {
+  name: string;
+  cmd: string;
+  args: string[];
+}
+
 export interface InitialHosts {
   scanId: number;
   targetRoot: string;
@@ -101,11 +256,11 @@ export interface NetworkInfra {
 }
 
 export interface RecentChange {
-  changeType: number;
+  changeType: ChangeType;
   fieldChanged: string;
   oldValue: string;
   newValue: string;
-  createdAt: string;
+  createdAt: ISODateString;
 }
 
 export interface SharedAsset {
@@ -118,20 +273,100 @@ export interface HostDetailPayload {
   ports: NetworkPort[];
   httpStack: TechStackItem[];
   infra: NetworkInfra | null;
-  whois: any | null;
+  whois: WhoisIntel | null;
   recentChanges: RecentChange[];
   sharedInfra: SharedAsset[];
 }
 export interface User {
   email: string;
-  role: string;
-  tenant_type: string;
-  tenant_id?: number | null;
-  planTier?: string;
+  role: UserRole;
+  status: UserStatus;
+  tenant_type: TenantType;
+  tenant_id: number;
+  planTier: PlanTier;
 }
+
+export interface TenantRow {
+  id: number;
+  name: string;
+  plan_tier: PlanTier;
+  stripe_customer_id: string | null;
+  tenant_type: TenantType;
+  created_at: ISODateString;
+}
+
+export interface UserSessionPayload {
+  userId: number;
+  email: string;
+  userRole: UserRole;
+  userStatus: UserStatus;
+  tenantId: number;
+  tenantName: string;
+  tenantType: TenantType;
+  planTier: PlanTier;
+  associatedDomains: Array<{
+    organization_id: number;
+    organization_name: string;
+    root_domain: string;
+    verified: BinaryFlag;
+    granted_role: GrantedRole;
+  }>;
+}
+
+export interface UserRow {
+  id: number;
+  tenant_id: number;
+  email: string;
+  password_hash: string;
+  role: UserRole;
+  status: UserStatus;
+  tenant_type: TenantType;
+}
+
+export interface OrganizationRow {
+  id: number;
+  name: string;
+  rootDomain: string;
+  verification_token: string | null;
+  verified: BinaryFlag;
+}
+
+export interface InvitationRow {
+  id: number;
+  tenant_id: number;
+  organization_id: number;
+  email: string;
+  token: string;
+  role: Exclude<GrantedRole, "banned">;
+  invited_by: number | null;
+  status: InvitationStatus;
+  accepted: BinaryFlag;
+  accepted_by: number | null;
+  expires_at: ISODateString | null;
+  created_at: ISODateString;
+}
+
+export interface AuthContext {
+  userId: number;
+  tenantId: number;
+  role: UserRole;
+  planTier: PlanTier;
+  userStatus: UserStatus;
+  tenant_type: TenantType;
+}
+
+export type OrgAuthContext = AuthContext & {
+  orgId: number;
+  orgRole: GrantedRole;
+  orgDomain: string;
+};
+
+export type RequireOrgRoleResult =
+  | { errorResponse: Response; newContext?: never }
+  | { newContext: OrgAuthContext; errorResponse?: never };
 export interface DeltaDetailItem {
   host: string;
-  changeType: number;
+  changeType: ChangeType;
   field: string | null;
   oldValue: string | null;
   newValue: string | null;
@@ -148,7 +383,23 @@ export interface AuthContextType {
   isMssp: boolean;
 }
 
+export interface OrganizationDTO {
+  organization_id: number;
+  organization_name: string;
+  root_domain: string;
+  granted_role: GrantedRole;
+  verified: BinaryFlag;
+  last_scan_id?: number | null;
+}
 
+export interface GetOrganizationsResponse {
+  data: OrganizationDTO[];
+}
+
+export interface OrganizationValidationRequest {
+  domain: string;
+  message: string;
+}
 export interface InitialData {
   id: number;
   url: string;
@@ -157,8 +408,8 @@ export interface InitialData {
   ports: string;
   vulnerabilities: number;
 }
+export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED";
 
-export type GrantedRole = "internal_owner" | "external_auditor" | "viewer" | string;
 
 export interface MemberDTO {
   userId: number;
@@ -168,22 +419,20 @@ export interface MemberDTO {
   invitedByEmail: string | null;
 }
 
-export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED" | string;
-
 
 export interface InvitationDTO {
   id: number;
   tenant_id: number;
   organization_id: number;
   email: string;
-  role: GrantedRole;
+  role: Exclude<GrantedRole, "banned">;
   token: string;
   status: InvitationStatus;
-  accepted: number;
+  accepted: BinaryFlag;
   accepted_by: number | null;
-  invited_by: number;
+  invited_by: number | null;
   created_at: string;
-  expires_at: string;
+  expires_at: string | null;
 }
 
 export interface GetInvitationsResponse {
@@ -195,4 +444,60 @@ export interface OrganizationMembersTableProps {
 }
 export interface InviteMemberFormProps {
   onInviteSuccess?: () => void;
+}
+
+export interface SavedAnalyzedTarget {
+  id: number;
+  scanId: number;
+  target: string;
+  ip: string;
+  priority: number;
+  status: string;
+  asn: string | null;
+  country: string | null;
+  asn_owner: string | null;
+  protocol: number | null;
+  status_code: number;
+  title: string | null;
+  webserver: string | null;
+  cdn: number | null;
+  http_intel: HttpIntel;
+  http_stack_raw: string;
+  open_ports_raw: string;
+  vulnerabilities: SearchSploitResult[];
+  infra_status: number | null;
+  app_status: number;
+  whois: WhoisIntel;
+  whois_raw: string | null;
+  cookies: boolean;
+  hsts: boolean;
+  csp: boolean;
+  xfo: boolean;
+  nosniff: boolean;
+  createdAt: ISODateString;
+  updatedAt: ISODateString;
+}
+
+export interface LandingStatsDTO {
+  globalMetrics: {
+    totalScansExecuted: number;
+    totalDomainsAnalyzed: number;
+    totalIpsMapped: number;
+  };
+  securityPosture: {
+    missingSecurityHeadersPercentage: number;
+    exposedDatabasesPercentage: number;
+    unencryptedServicesPercentage: number;
+    proxyOrCloudHostedPercentage: number;
+  };
+  geoDistribution: Array<{
+    country: string;
+    totalIps: number;
+    proxyCount: number;
+  }>;
+  topExposedPorts: Array<{
+    port: number;
+    service: string;
+    count: number;
+  }>;
 }

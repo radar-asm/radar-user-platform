@@ -21,11 +21,11 @@ import {
 import { logoutAction } from "../actions";
 import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Organizations } from '../types';
+import { OrganizationDTO } from '../types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import OrgValidationModal from '@/components/dashboard/OrgValidationModal';
-import { useOrganization } from '@/hooks/organizationProvider';
+import { useOrganization } from '@/context/organizationProvider';
 
 
 
@@ -36,39 +36,12 @@ export default function DashboardLayout({
 }) {
 
   const [isLoading, setIsLoading] = React.useState(false);
-  const [myOrganizations, setMyOrganizations] = React.useState<Organizations['data'] | []>([]);
   const { user, logout } = useAuth();
-  const { activeOrg, validationRequest, requestValidation, closeValidation } = useOrganization();
+  console.log(user)
+  const { activeOrg, validationRequest, requestValidation, closeValidation, organizations } = useOrganization();
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const fetchMyOrganizations = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch("/api/organization", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error fetching organization: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      setMyOrganizations(data.data || []);
-    } catch (error) {
-      console.error("Error fetching organization:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchMyOrganizations();
-  }, [fetchMyOrganizations]);
 
 
   const checkIsActive = (itemUrl: string) => {
@@ -96,14 +69,14 @@ export default function DashboardLayout({
       { title: "Last Scan Details", url: "/dashboard/delta-log" },
     ],
     config: [
-      ...myOrganizations.map((org) => ({
+      ...organizations.map((org) => ({
         title: org.organization_name,
         url: `/dashboard/organization?orgId=${org.organization_id}`,
       })),
 
     ],
     Domains: [
-      ...myOrganizations.map((org) => ({
+      ...organizations.map((org) => ({
         title: org.organization_name,
         url: `/dashboard/delta-log?targetId=${org.last_scan_id}`,
       })),
@@ -118,6 +91,44 @@ export default function DashboardLayout({
     logout();
     await logoutAction();
   };
+
+  console.log(user, activeOrg)
+  if (!user) {
+    return (
+      <SidebarProvider defaultOpen={true} >
+        <Sidebar variant="sidebar" collapsible="icon" side="left">
+          <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
+            <div className="flex items-center gap-2 font-semibold">
+              <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse" />
+              <span className="tracking-wider text-amber-500 font-bold sm:display-none">
+                RADAR
+              </span>
+            </div>
+          </SidebarHeader>
+
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Control Panel</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {NAV_ITEMS.main.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                        <Link href={item.url} className="font-medium">
+                          {item.title}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            <SidebarSeparator />
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    )
+  }
 
   return (
     <SidebarProvider defaultOpen={true} >
@@ -149,6 +160,7 @@ export default function DashboardLayout({
             </SidebarGroupContent>
           </SidebarGroup>
           <SidebarSeparator />
+
           {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 ?
             <SidebarGroup className="max-h-60 overflow-y-auto">
               <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
@@ -180,27 +192,44 @@ export default function DashboardLayout({
               </Card>
             </SidebarGroup> :
             <SidebarGroup className="max-h-60 overflow-y-auto">
-              <SidebarGroupLabel>
-                Details By Organization
-              </SidebarGroupLabel>
+              {
+                NAV_ITEMS.Domains.length !== 0 &&
+                <SidebarGroupLabel>
+                  Details By Organization
+                </SidebarGroupLabel>
+              }
               <SidebarGroupContent>
-                <SidebarMenu>
-                  {NAV_ITEMS.Domains.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                        <Link href={item.url} className="font-medium">
-                          {item.title}
-                        </Link>
+                {NAV_ITEMS.Domains.length !== 0 ?
+                  <SidebarMenu>
+                    {NAV_ITEMS.Domains.map((item) => (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                          <Link href={item.url} className="font-medium">
+                            {item.title}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
 
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
+                  </SidebarMenu> :
+                  <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400">
+                        Assigned Organizations
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-1">
+                      <p className="text-xs leading-relaxed text-zinc-300">
+                        No active audit scope detected. Organizations will populate here automatically once an OSINT scan is executed or when an owner grants you access.
+                      </p>
+                    </CardContent>
+                  </Card>
+                }
               </SidebarGroupContent>
             </SidebarGroup>
           }
 
-          {user?.tenant_type === "company_internal" ??
+          {(user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner") ??
             <>
               <SidebarSeparator />
               <SidebarGroup>

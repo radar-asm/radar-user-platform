@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Lock } from 'lucide-react';
-import { MiddleDashboardPanelProps, Organizations } from '@/app/types';
+import { MiddleDashboardPanelProps } from '@/app/types';
 import { MiddleDashboardPanelClientComponent } from './middleDashboardClientcomponent';
 
 

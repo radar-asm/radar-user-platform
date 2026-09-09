@@ -93,7 +93,7 @@ export function useAsyncScannerLogic(
     };
   }, []);
 
-  const handleStartScan = async (target: string) => {
+  const handleStartScan = async (target: string, isOsintMode: boolean) => {
     streamEndedRef.current = false;
     setLoading(true);
     setHosts([]);
@@ -102,7 +102,7 @@ export function useAsyncScannerLogic(
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, isOsintMode: true }),
+        body: JSON.stringify({ target, isOsintMode }),
       });
 
       const data: { requiresVerification: boolean, error: string, message: string } = await response.json().catch(() => ({}));

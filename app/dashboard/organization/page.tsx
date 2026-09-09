@@ -1,9 +1,10 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO } from '@/app/types';
+import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
 import { RemoveMemberButton } from './RemoveMemberButton';
 import { InviteMemberForm } from './InvitationFormComponent';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 const getRoleBadge = (role: GrantedRole) => {
     switch (role) {
@@ -16,7 +17,9 @@ const getRoleBadge = (role: GrantedRole) => {
     }
 };
 
-const formatDate = (isoString: string) => {
+const formatDate = (isoString: string | null) => {
+    if (!isoString) return "-";
+
     try {
         return new Date(isoString).toLocaleDateString("es-AR", {
             year: "numeric",
@@ -28,7 +31,9 @@ const formatDate = (isoString: string) => {
     }
 };
 
-const getStatusBadge = (status: InvitationStatus) => {
+const getStatusBadge = (status: InvitationStatus | null) => {
+    if (!status) return <Badge variant="outline">-</Badge>;
+
     switch (status) {
         case "PENDING":
             return <Badge variant="outline" className="border-yellow-500 text-yellow-500">Pendiente</Badge>;
@@ -40,6 +45,36 @@ const getStatusBadge = (status: InvitationStatus) => {
             return <Badge variant="outline">{status}</Badge>;
     }
 };
+
+// Validar el rol del usuario para la organización seleccionada
+async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('auth_token')?.value;
+
+    if (!token) return null;
+
+    try {
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const res = await fetch(`${baseUrl}/api/organization`, {
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+                Cookie: `auth_token=${token}`,
+            },
+            cache: "no-store",
+        });
+
+        if (!res.ok) return null;
+
+        const data = await res.json();
+        const orgs: OrganizationDTO[] = data.data || [];
+        const currentOrg = orgs.find((org) => org.organization_id === orgId);
+
+        return currentOrg?.granted_role || null;
+    } catch {
+        return null;
+    }
+}
 
 // Fetchers ejecutados directo en el servidor
 async function getMembers(orgId: number): Promise<MemberDTO[]> {
@@ -176,7 +211,16 @@ export default async function OrganizationDetailsView({
     const resolvedSearchParams = await searchParams;
     const selectedId = resolvedSearchParams.orgId ? parseInt(resolvedSearchParams.orgId) : null;
 
-    if (!selectedId) return null;
+    if (!selectedId) {
+        redirect('/dashboard');
+    }
+
+    // Guardrail en el servidor: Verificar si el usuario es Owner
+    const role = await getUserOrgRole(selectedId);
+
+    if (role !== "internal_owner") {
+        redirect('/dashboard');
+    }
 
     return (
         <div className="flex flex-col gap-4">

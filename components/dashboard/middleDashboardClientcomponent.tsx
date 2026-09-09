@@ -1,12 +1,12 @@
 "use client"
-import { MiddleDashboardPanelProps, Organizations } from '@/app/types';
+import { MiddleDashboardPanelProps } from '@/app/types';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { useAuth } from '@/context/AuthContext';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from "next/navigation";
 import { startScanAction } from '@/app/actions';
 import { Button } from '../ui/button';
-import { useOrganization } from '@/hooks/organizationProvider';
+import { useOrganization } from '@/context/organizationProvider';
 
 export function MiddleDashboardPanelClientComponent({
     onStartScan,
@@ -15,41 +15,27 @@ export function MiddleDashboardPanelClientComponent({
     const { user } = useAuth();
     const isMsspAuditor = user?.tenant_type === "mssp_auditor";
     const [inputTarget, setInputTarget] = useState("");
-    const { organizations, activeOrg, setActiveOrgId, isLoading } = useOrganization();
+    const { organizations, activeOrg } = useOrganization();
     const router = useRouter();
 
-
-
-    async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault()
-        if (isMsspAuditor) {
-            if (!inputTarget.trim() || loading) return;
-
-            const res = await startScanAction();
-
-            if (!res.authorized) {
-                console.warn("Sesión inválida. Redirigiendo...");
-                router.push("/login");
-                return;
-            }
-            onStartScan(inputTarget.trim());
-
-        }
-        if (!organizations[0]?.root_domain.trim() || loading) return;
+    async function startScan(isOsintMode: boolean) {
+        const target = isMsspAuditor ? inputTarget.trim() : organizations[0]?.root_domain.trim();
+        if (!target || loading) return;
 
         const res = await startScanAction();
-
         if (!res.authorized) {
             console.warn("Sesión inválida. Redirigiendo...");
             router.push("/login");
             return;
         }
-        onStartScan(organizations[0]?.root_domain.trim());
 
+        await onStartScan(target, isOsintMode);
     }
 
-
-
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        await startScan(true);
+    }
     return (<Card className="bg-zinc-900/50 border-zinc-800">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
@@ -75,25 +61,32 @@ export function MiddleDashboardPanelClientComponent({
                     >
                         {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}
                     </Button>
+                    <Button
+                        type="button"
+                        onClick={() => void startScan(false)}
+                        disabled={loading || !inputTarget ? true : false}
+                        className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                    >
+                        {loading ? "SDEEP SCANNING..." : "DEEP SCAN THIS COMPANY"}
+                    </Button>
                 </form>
                 :
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <Button
                         type="submit"
-                        disabled={loading ? true : false}
+                        disabled={loading}
                         className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
-                        {loading ? "SCANNING TARGET..." : "SCAN MY COMPANY"}
+                        {loading ? "SCANNING TARGET..." : "SURFACE SCAN MY COMPANY"}
                     </Button>
-                    {user?.tenant_type === "internal_owner" &&
-                        <Button
-                            type="submit"
-                            disabled={loading ? true : false}
-                            className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
-                        >
-                            {loading ? "SDEEP SCANNING..." : "DEEP SCAN MY COMPANY"}
-                        </Button>
-                    }
+                    <Button
+                        type="button"
+                        onClick={() => void startScan(false)}
+                        disabled={loading || !inputTarget ? true : false}
+                        className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                    >
+                        {loading ? "DEEP SCANNING..." : "DEEP SCAN MY COMPANY"}
+                    </Button>
                 </form>
             }
         </CardContent>

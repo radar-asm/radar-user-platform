@@ -1,4 +1,3 @@
-// context/OrganizationContext.tsx
 "use client"
 import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";

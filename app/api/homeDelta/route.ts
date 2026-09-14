@@ -1,12 +1,10 @@
 import {apiUrl} from "@/helpers/api";
 import { NextResponse } from "next/server";
 
-// Fuerza a Next.js a no cachear ni almacenar en buffer esta ruta
 export async function GET(request: Request) {
 
   try {
 
-    // 2. Conectamos al backend en Bun pasando el Token Bearer
     const backendRes = await fetch(`${apiUrl}/api/delta/global`, {
       method: "GET",
       headers: {   

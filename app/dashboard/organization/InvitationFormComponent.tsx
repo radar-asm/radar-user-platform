@@ -37,7 +37,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
 
             toast.success("Invitation email sent successfully.");
             setEmail("");
-            router.refresh(); // Revalida los Server Components de la página para listar la nueva invitación
+            router.refresh();
         } catch (err: any) {
             toast.error(err.message || "Network error");
         } finally {

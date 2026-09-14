@@ -1,5 +1,4 @@
 
-// app/api/scan/route.ts
 import { apiUrl } from "@/helpers/api";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -45,7 +44,6 @@ export async function POST(request: Request) {
           };
         }
       } catch {
-        // Si el token no es válido, se usa el target original y el request sigue igual.
       }
     }
 

@@ -14,7 +14,6 @@ interface VerificationResponse {
 
 async function verifyUser(token: string): Promise<{ ok: boolean; message: string }> {
     try {
-        // Obtenemos la cookie de autenticación para pasársela al backend
         const cookieStore = await cookies();
         const authToken = cookieStore.get("auth_token")?.value;
 

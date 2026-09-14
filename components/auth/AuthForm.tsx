@@ -44,7 +44,6 @@ export default function AuthForm() {
     setLoading(true);
 
     try {
-      // 1. Petición HTTP al Route Handler de Next.js
       const res = await fetch("/api/login", {
         method: "POST",
         headers: {

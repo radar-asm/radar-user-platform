@@ -59,7 +59,6 @@ export const initialData: InitialData[] = [
   },
 ];
 
-// Proveedores públicos prohibidos para el SaaS B2B
 const PUBLIC_PROVIDERS = [
   "gmail.com",
   "yahoo.com",

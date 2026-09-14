@@ -19,7 +19,6 @@ import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
 // ==========================================
 
 
-// Componente helper para inputs de solo lectura estilizados
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   console.log(label)
   return (

@@ -1,11 +1,11 @@
 "use server"
 
-import { redirect } from "next/navigation" // <-- Importante: de next/navigation
+import { redirect } from "next/navigation" 
 import { cookies } from "next/headers"
 
 export async function logoutAction() {
   const cookieStore = await cookies();
-  cookieStore.delete("auth_token"); // Borra la cookie de raíz en el servidor
+  cookieStore.delete("auth_token"); 
 redirect("/login");
 }
 

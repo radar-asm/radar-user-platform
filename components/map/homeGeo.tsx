@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 // @ts-expect-error Missing declaration file for react-simple-maps.
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
-// TopoJSON simplificado del mundo
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 export interface CountryTargetMetric {
     country: string;

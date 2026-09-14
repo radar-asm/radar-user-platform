@@ -32,7 +32,7 @@ export async function GET(request: Request) {
         Accept: "text/event-stream",
       },
       cache: "no-store",
-      signal: controller.signal, // 👈 VITAL: aborta el fetch al backend si el cliente corta
+      signal: controller.signal,// aborta el fetch al backend si el cliente corta
     });
 
     if (!backendRes.ok || !backendRes.body) {
@@ -58,7 +58,6 @@ export async function GET(request: Request) {
     });
   } catch (error: any) {
     if (error.name === "AbortError") {
-      // Cancelación normal por F5 o cierre de cliente
       return new Response(null, { status: 499 });
     }
     console.error("Error en proxy SSE /api/events:", error);

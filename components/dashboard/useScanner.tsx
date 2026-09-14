@@ -176,12 +176,10 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
         ? sec["x-content-type-options"]
         : sec.nosniff;
 
-    // Contamos cuántas de las configuraciones fundamentales están explícitamente en false
     const missingHeaders = [hasHSTS, hasCSP, hasXFO, hasNosniff].filter(
       (status) => status === false,
     ).length;
 
-    // 3. Sumamos los puertos abiertos detectados en este host
     const openPortsCount = h.open_ports?.length || 0;
 
     return sum + missingHeaders + openPortsCount;

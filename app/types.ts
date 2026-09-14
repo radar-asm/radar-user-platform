@@ -52,7 +52,7 @@ export interface History {
   removed: number;
 }
 export interface DeltaPageProps {
-  history: History[]; // <--- Un array de hitos
+  history: History[]; 
 }
 
 
@@ -267,7 +267,6 @@ export interface SharedAsset {
   host: string;
 }
 
-// Estructura raíz que devuelve tu endpoint
 export interface HostDetailPayload {
   target: TargetData;
   ports: NetworkPort[];

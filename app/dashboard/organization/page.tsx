@@ -46,7 +46,6 @@ const getStatusBadge = (status: InvitationStatus | null) => {
     }
 };
 
-// Validar el rol del usuario para la organización seleccionada
 async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
@@ -76,7 +75,6 @@ async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
     }
 }
 
-// Fetchers ejecutados directo en el servidor
 async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;

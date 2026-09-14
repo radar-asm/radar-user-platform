@@ -9,14 +9,12 @@ import { LoginButton } from './login/button';
 
 export const dynamic = "force-dynamic";
 
-// Petición directa ejecutada ÚNICAMENTE en el servidor
 async function fetchDeltaHomeData() {
   try {
-    // Si tenés una función directa de DB o servicio (ej: `getDeltaData()`), llamala directamente acá.
-    // Si preferís usar fetch a tu propio endpoint, usá una URL absoluta:
+
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const res = await fetch(`${baseUrl}/api/homeDelta`, {
-      cache: 'no-store' // O { revalidate: 60 } según tu estrategia de caching
+      cache: 'no-store'
     });
 
     if (!res.ok) return null;

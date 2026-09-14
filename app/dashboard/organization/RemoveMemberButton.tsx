@@ -1,4 +1,3 @@
-// components/organization/RemoveMemberButton.tsx
 'use client';
 
 import { useState } from 'react';

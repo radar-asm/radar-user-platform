@@ -9,16 +9,14 @@ interface ErrorProps {
 
 export default function GlobalError({ error, reset }: ErrorProps) {
     useEffect(() => {
-        // Podés loguear el error a un servicio externo (ej: Sentry) si lo usás
         console.error('[RADAR_CRITICAL_ERROR]:', error);
     }, [error]);
 
     return {
-        /* Si lo ubicás en app/global-error.tsx requiere etiquetas <html> y <body> */
+        /* app/global-error.tsx requiere etiquetas <html> y <body> */
     };
 }
 
-// Componente reutilizable de Error (para error.tsx o global-error.tsx)
 export function ErrorUI({ error, reset }: ErrorProps) {
     return (
         <div className="min-h-screen w-full bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 selection:bg-red-500 selection:text-white">
@@ -33,7 +31,7 @@ export function ErrorUI({ error, reset }: ErrorProps) {
                         <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
                     </span>
                     <span className="text-xs font-mono font-bold tracking-widest text-red-400 uppercase">
-                        System Fault // Exception Intercepted
+                        System Fault
                     </span>
                 </div>
 

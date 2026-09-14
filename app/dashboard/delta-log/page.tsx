@@ -16,7 +16,6 @@ async function getDeltaDashboardData(scanId?: string) {
   const token = cookieStore.get("auth_token")?.value;
   try {
     console.log({ scanId })
-    // 1. Fetch de Scan
     const scanUrl = scanId
       ? `${apiUrl}/api/scan?scanId=${scanId}`
       : `${apiUrl}/api/scan/last`;
@@ -50,7 +49,6 @@ async function getDeltaDashboardData(scanId?: string) {
     const domainParts = !scanId ? latestScan.hosts[0]?.host?.split(".") : latestScan.data.hosts[0]?.host?.split(".");
     const domain = domainParts?.slice(-2).join(".");
 
-    // 2. Fetch de Delta Histórico
     const deltaRes = await fetch(`${apiUrl}/api/delta/historic?domain=${domain}`, {
       method: "GET",
       headers: {
@@ -62,7 +60,6 @@ async function getDeltaDashboardData(scanId?: string) {
 
     const historicDelta = deltaRes.ok ? await deltaRes.json() : { data: [] };
 
-    // 3. Fetch de Delta Details
     const detailsDeltaByScanId = await fetch(`${apiUrl}/api/delta`, {
       method: "POST",
       headers: {
@@ -80,7 +77,7 @@ async function getDeltaDashboardData(scanId?: string) {
     if (Array.isArray(latestScan)) {
       normalizedHostsData = latestScan;
     } else if (latestScan?.hosts && Array.isArray(latestScan.hosts)) {
-      normalizedHostsData = latestScan.hosts; // Guardamos directamente el array interno
+      normalizedHostsData = latestScan.hosts;
     } else if (latestScan?.data?.hosts && Array.isArray(latestScan.data.hosts)) {
       normalizedHostsData = latestScan.data.hosts;
     }
@@ -94,7 +91,6 @@ async function getDeltaDashboardData(scanId?: string) {
 
   } catch (error) {
     console.error("❌ Error crítico en Server Side Fetch:", error);
-    // Devolvemos estructuras vacías pero seguras para que el frontend no intente leer de undefined
     return { hosts: [], history: [], deltaDetails: [], isError: true };
   }
 }

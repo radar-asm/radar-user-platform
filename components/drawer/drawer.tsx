@@ -76,12 +76,13 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(target.host);
-      toast.success("url copiada")
+      toast.success("URL copied")
     } catch (err) {
       console.error("Error al copiar:", err);
-      toast.error("no se pudo copiar la url")
+      toast.error("Unable to copy URL")
     }
   };
+  console.log(target)
 
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
@@ -93,7 +94,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
-            <button className="truncate" onClick={handleCopy} title='copiar'>{target.host}</button>
+            <button className="truncate" onClick={handleCopy} title='Copy'>{target.host}</button>
           </DrawerTitle>
           <DrawerDescription className="text-zinc-500 font-mono text-xs">
             IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}
@@ -173,11 +174,12 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
       }
 
       const targetData = await response.json();
+      console.log({ targetData })
       setPayload(targetData.data);
 
     } catch (e) {
       console.error("Error en getDetailById:", e);
-      setErr("Ups, no se pudieron cargar los detalles del objetivo");
+      setErr("Unable to load target details");
     } finally {
       setLoading(false);
     }

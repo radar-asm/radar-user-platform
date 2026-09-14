@@ -31,15 +31,15 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
             const data = await res.json();
 
             if (!res.ok) {
-                toast.error(data.message || data.error || "Falló el envío de la invitación");
+                toast.error(data.message || data.error || "Invitation could not be sent");
                 return;
             }
 
-            toast.success("Invitación enviada por correo correctamente.");
+            toast.success("Invitation email sent successfully.");
             setEmail("");
             router.refresh(); // Revalida los Server Components de la página para listar la nueva invitación
         } catch (err: any) {
-            toast.error(err.message || "Error de red");
+            toast.error(err.message || "Network error");
         } finally {
             setLoading(false);
         }
@@ -47,7 +47,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
 
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4 border rounded-md mb-6 bg-card">
-            <h3 className="font-semibold text-sm">Invitar nuevo miembro / Auditor</h3>
+            <h3 className="font-semibold text-sm">Invite New Member / Auditor</h3>
             <div className="flex gap-2">
                 <Input
                     type="email"
@@ -66,7 +66,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
                     <option value="viewer">Viewer</option>
                 </select>
                 <Button type="submit" disabled={loading}>
-                    {loading ? "Enviando..." : "Invitar"}
+                    {loading ? "Sending..." : "Invite"}
                 </Button>
             </div>
         </form>

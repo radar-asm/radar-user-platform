@@ -61,12 +61,12 @@ export default function SignupForm() {
       if (data.ok) {
         setSuccess(true)
       } else {
-        setError(resData?.error || resData?.message || "Error al registrar usuario");
+        setError(resData?.error || resData?.message || "Unable to register user");
       }
 
     } catch (e) {
       /* handle error */
-      setError("Algo Salio mal")
+      setError("Something went wrong")
       console.error(e)
     }
     finally {
@@ -95,7 +95,7 @@ export default function SignupForm() {
                   <FormLabel className="text-zinc-300">Email</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="tu@empresa.com"
+                      placeholder="you@company.com"
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
@@ -188,7 +188,7 @@ export default function SignupForm() {
             )}
             {sucess && (
               <div className="mx-auto w-full rounded-md border border-green-500/30 bg-green-950/30 px-4 py-3 text-center text-sm font-medium text-green-300 shadow-sm shadow-green-950/20">
-                Registro exitoso! Por favor revisa tu correo para verificar tu cuenta.
+                Registration successful! Please check your email to verify your account.
               </div>
             )}
             {error && error && (

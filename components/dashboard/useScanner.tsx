@@ -83,7 +83,7 @@ export function useAsyncScannerLogic(
       console.error("[SSE Proxy Error]:", err);
       eventSource.close();
       if (eventSource.readyState === EventSource.CLOSED) {
-        toast.error("Algo salió mal durante la conexión con el escaneo");
+        toast.error("Something went wrong while connecting to the scan");
         finishScanLoading();
       }
     };
@@ -112,7 +112,7 @@ export function useAsyncScannerLogic(
           onRequiresValidation?.(
             target,
             data.message ||
-            "La organización no existe o no ha sido verificada mediante Ownership Challenge.",
+            "The organization does not exist or has not been verified through the Ownership Challenge.",
           );
           finishScanLoading();
           return { success: false, requiresVerification: true };
@@ -122,7 +122,7 @@ export function useAsyncScannerLogic(
           finishScanLoading();
           toast.error("This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link")
         } else {
-          toast.error(data.message || "Error al iniciar escaneo");
+          toast.error(data.message || "Unable to start scan");
           finishScanLoading();
           return { success: false };
         }
@@ -131,7 +131,7 @@ export function useAsyncScannerLogic(
       return { success: true };
     } catch (err) {
       console.error("Falló el handleStartScan:", err);
-      toast.error("Algo salió mal al conectar con el servidor");
+      toast.error("Something went wrong while connecting to the server");
       finishScanLoading();
       return { success: false };
     }
@@ -148,7 +148,7 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
   const totalAssets = hosts.length;
   const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
   const verifiedServers = hosts.filter(
-    (h) => h.webserver && h.webserver !== "Desconocido",
+    (h) => h.webserver && h.webserver !== "Unknown",
   ).length;
 
   // Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)

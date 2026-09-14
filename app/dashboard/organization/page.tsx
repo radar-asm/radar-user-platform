@@ -21,7 +21,7 @@ const formatDate = (isoString: string | null) => {
     if (!isoString) return "-";
 
     try {
-        return new Date(isoString).toLocaleDateString("es-AR", {
+        return new Date(isoString).toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
             day: "numeric",
@@ -36,11 +36,11 @@ const getStatusBadge = (status: InvitationStatus | null) => {
 
     switch (status) {
         case "PENDING":
-            return <Badge variant="outline" className="border-yellow-500 text-yellow-500">Pendiente</Badge>;
+            return <Badge variant="outline" className="border-yellow-500 text-yellow-500">Pending</Badge>;
         case "ACCEPTED":
-            return <Badge variant="default" className="bg-green-600">Aceptada</Badge>;
+            return <Badge variant="default" className="bg-green-600">Accepted</Badge>;
         case "EXPIRED":
-            return <Badge variant="destructive">Expirada</Badge>;
+            return <Badge variant="destructive">Expired</Badge>;
         default:
             return <Badge variant="outline">{status}</Badge>;
     }
@@ -126,7 +126,7 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
     if (members.length === 0) {
         return (
             <div className="text-center py-6 text-muted-foreground border rounded-md">
-                No hay miembros registrados en esta organización.
+                No members are registered in this organization.
             </div>
         );
     }
@@ -138,7 +138,7 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
                     <TableRow>
                         <TableHead>Usuario</TableHead>
                         <TableHead>Rol</TableHead>
-                        <TableHead>Invitado por</TableHead>
+                        <TableHead>Invited by</TableHead>
                         <TableHead>Fecha de Ingreso</TableHead>
                         <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
@@ -169,7 +169,7 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
     if (invitations.length === 0) {
         return (
             <div className="text-center py-6 text-muted-foreground border rounded-md">
-                No hay invitaciones pendientes.
+                No pending invitations.
             </div>
         );
     }
@@ -224,13 +224,13 @@ export default async function OrganizationDetailsView({
 
     return (
         <div className="flex flex-col gap-4">
-            <span className="font-bold text-sm">Miembros</span>
+            <span className="font-bold text-sm">Members</span>
             <OrganizationMembersTable selectedId={selectedId} />
 
-            <span className="font-bold text-sm">Formulario de Invitación</span>
+            <span className="font-bold text-sm">Invitation Form</span>
             <InviteMemberForm orgId={selectedId} />
 
-            <span className="font-bold text-sm">Invitaciones Pendientes</span>
+            <span className="font-bold text-sm">Pending Invitations</span>
             <ListInvitations selectedId={selectedId} />
         </div>
     );

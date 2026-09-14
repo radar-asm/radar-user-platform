@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
     if (!token) {
       return NextResponse.json(
-        { error: "No autorizado. Token inexistente." },
+        { error: "Unauthorized. Missing token." },
         { status: 401 }
       );
     }
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error en proxy /api/scan:", error);
     return NextResponse.json(
-      { error: "Error al comunicarse con el servidor de escaneo" },
+      { error: "Unable to communicate with the scanning server" },
       { status: 500 }
     );
   }

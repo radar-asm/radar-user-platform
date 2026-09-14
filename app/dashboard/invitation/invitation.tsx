@@ -1,3 +1,3 @@
 function OrganizationInvitationView() {
-    return <>invitation</>
+    return <>Invitation</>
 }

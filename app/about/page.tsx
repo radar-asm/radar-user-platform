@@ -21,7 +21,7 @@ export default function AboutPage() {
             // The Problem
                     </h2>
                     <p className="text-xs text-zinc-400 leading-relaxed">
-                        Las herramientas tradicionales de reconocimiento (OSINT, Nmap, Masscan) generan volúmenes masivos de datos estáticos. Auditores y equipos de Red Team sufren de <strong className="text-zinc-200">fatiga cognitiva</strong> al intentar identificar mutaciones críticas en la infraestructura sobre reportes de miles de líneas.
+                        Traditional reconnaissance tools (OSINT, Nmap, Masscan) generate massive volumes of static data. Auditors and Red Team teams experience <strong className="text-zinc-200">cognitive fatigue</strong> when identifying critical infrastructure mutations across thousands of lines of reports.
                     </p>
                 </div>
 
@@ -30,7 +30,7 @@ export default function AboutPage() {
             // The Differential Approach
                     </h2>
                     <p className="text-xs text-zinc-400 leading-relaxed">
-                        RADAR abstrae el ruido centrándose exclusivamente en los <strong className="text-zinc-200">Deltas (mutaciones de estado)</strong>. Analiza en tiempo real qué subdominios aparecieron, qué servicios cayeron y qué configuraciones HTTP o puertos cambiaron entre iteraciones de escaneo.
+                        RADAR abstracts the noise by focusing exclusively on <strong className="text-zinc-200">Deltas (state mutations)</strong>. It analyzes which subdomains appeared, which services went down, and which HTTP configurations or ports changed between scan iterations in real time.
                     </p>
                 </div>
             </div>
@@ -45,21 +45,21 @@ export default function AboutPage() {
                     <div className="space-y-1">
                         <span className="text-zinc-200 font-semibold block">01. Multi-Tenant Isolation</span>
                         <p className="text-zinc-500 text-[11px] leading-normal">
-                            Aislamiento estricto de datos por tenant mediante RBAC relacional (<code className="text-amber-500/80">tenant_organizations</code>) a nivel de base de datos para prevenir fugas de alcance entre auditorías.
+                            Strict tenant data isolation through relational RBAC (<code className="text-amber-500/80">tenant_organizations</code>) at the database level to prevent scope leaks between audits.
                         </p>
                     </div>
 
                     <div className="space-y-1">
                         <span className="text-zinc-200 font-semibold block">02. State Diffing Engine</span>
                         <p className="text-zinc-500 text-[11px] leading-normal">
-                            Motor de comparación en $O(N)$ optimizado que calcula diferencias sobre estructuras jerárquicas (IPs, FQDNs, Open Ports, HTTP Headers) sin sobrecargar la persistencia.
+                            An optimized $O(N)$ comparison engine that calculates differences across hierarchical structures (IPs, FQDNs, Open Ports, HTTP Headers) without overloading persistence.
                         </p>
                     </div>
 
                     <div className="space-y-1">
                         <span className="text-zinc-200 font-semibold block">03. Domain Scope Precision</span>
                         <p className="text-zinc-500 text-[11px] leading-normal">
-                            Manejo estricto de dominios raíz y subdominios anidados para prevenir colisiones entre objetivos durante la ingesta.
+                            Strict handling of root domains and nested subdomains to prevent collisions between targets during ingestion.
                         </p>
                     </div>
                 </div>

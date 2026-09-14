@@ -18,7 +18,7 @@ export function RemoveMemberButton({ orgId, targetUserId }: RemoveMemberButtonPr
     const router = useRouter();
 
     const handleRemove = async () => {
-        if (!confirm("¿Seguro que querés remover a este usuario de la organización?")) return;
+        if (!confirm("Are you sure you want to remove this user from the organization?")) return;
 
         setLoading(true);
         try {
@@ -29,14 +29,14 @@ export function RemoveMemberButton({ orgId, targetUserId }: RemoveMemberButtonPr
             });
 
             if (res.ok) {
-                toast.success("Miembro removido correctamente");
+                toast.success("Member removed successfully");
                 router.refresh(); // Revalida las Server Components sin recargar la página completa
             } else {
                 const data = await res.json();
-                toast.error(data.error || "No se pudo remover al usuario");
+                toast.error(data.error || "The user could not be removed");
             }
         } catch (err) {
-            toast.error("Error de red al intentar remover al miembro");
+            toast.error("Network error while removing the member");
         } finally {
             setLoading(false);
         }
@@ -48,7 +48,7 @@ export function RemoveMemberButton({ orgId, targetUserId }: RemoveMemberButtonPr
             size="icon"
             onClick={handleRemove}
             disabled={loading}
-            title="Remover miembro"
+            title="Remove member"
         >
             <Trash2 className="h-4 w-4 text-destructive" />
         </Button>

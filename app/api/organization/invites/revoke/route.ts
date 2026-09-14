@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error("Error en proxy POST /api/organization/revoke:", error);
     return NextResponse.json(
-      { error: "Error interno en el proxy de invitaciones" },
+      { error: "Internal invitation proxy error" },
       { status: 500 }
     );
   }

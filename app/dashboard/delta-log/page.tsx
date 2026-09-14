@@ -27,7 +27,7 @@ async function getDeltaDashboardData(scanId?: string) {
       }
     });
 
-    // 🔒 CAPTURA DE PLAN/PERMISOS: Si el backend dice que no está autorizado o requiere pago
+
     if (res.status === 401 || res.status === 403) {
       return { hosts: [], history: [], deltaDetails: [], isPremiumLocked: true };
     }
@@ -39,13 +39,11 @@ async function getDeltaDashboardData(scanId?: string) {
 
     const latestScan = await res.json();
 
-    // Determinar el ID para los siguientes requests de forma segura
     const activeScanId = scanId ? scanId : latestScan?.scanId;
     if (!activeScanId) {
       return { hosts: [], history: [], deltaDetails: [] };
     }
 
-    // necesito solo las ultimas dos partes de la url del host, por ejemplo: "sub.example.com" -> "example.com"
     console.log(latestScan.hosts)
     const domainParts = !scanId ? latestScan.hosts[0]?.host?.split(".") : latestScan.data.hosts[0]?.host?.split(".");
     const domain = domainParts?.slice(-2).join(".");
@@ -75,7 +73,7 @@ async function getDeltaDashboardData(scanId?: string) {
 
     const details = detailsDeltaByScanId.ok ? await detailsDeltaByScanId.json() : { data: [] };
 
-    // Normalización segura de hosts para evitar romper el árbol de propiedades
+
     let normalizedHostsData: any[] = [];
     if (Array.isArray(latestScan)) {
       normalizedHostsData = latestScan;
@@ -84,7 +82,7 @@ async function getDeltaDashboardData(scanId?: string) {
     } else if (latestScan?.data?.hosts && Array.isArray(latestScan.data.hosts)) {
       normalizedHostsData = latestScan.data.hosts;
     }
-    // console.log({ normalizedHostsData, historicDelta, details })
+
     return {
       hosts: normalizedHostsData,
       history: historicDelta.data || [],
@@ -122,16 +120,28 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   return (
     <DashboardClientComponent key={scanId}>
       {isPremiumLocked ? (
-        <div className="flex  w-full flex-col items-center justify-center bg-zinc-950 text-white p-4 border border-zinc-800 rounded-lg  ">
-          <Badge
-            variant="outline"
-            className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
-          >
-            ENTERPRISE FEATURE
-          </Badge>
-          <h2 className="text-xl font-bold text-yellow-400">Historics Delta requires a premium subscription</h2>
-          <p className="text-zinc-400 text-sm mt-1">Please upgrade your plan to access this feature.</p>
-          <Link href="/pricing" className="mt-4 px-4 py-2 bg-yellow-500 text-zinc-950 rounded hover:bg-yellow-600 transition">Upgrade Now</Link>
+        <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 p-8 text-white">
+          <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
+          <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
+            >
+              ENTERPRISE FEATURE
+            </Badge>
+            <h2 className="mt-3 text-2xl font-bold text-yellow-400">
+              Historics Delta requires a premium subscription
+            </h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Please upgrade your plan to access this feature.
+            </p>
+            <Link
+              href="/pricing"
+              className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
+            >
+              Upgrade Now
+            </Link>
+          </div>
         </div>
       ) : (
         <>

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
 
     if (!token) {
       return NextResponse.json(
-        { error: "No autorizado. Token inexistente." },
+        { error: "Unauthorized. Missing token." },
         { status: 401 }
       );
     }
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     });
 
     if (!backendRes.ok || !backendRes.body) {
-      return new Response("Error al conectar con el stream", { status: backendRes.status });
+      return new Response("Unable to connect to the event stream", { status: backendRes.status });
     }
 
     const { readable, writable } = new TransformStream();
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
     }
     console.error("Error en proxy SSE /api/events:", error);
     return NextResponse.json(
-      { error: "Error al conectar con el stream de eventos" },
+      { error: "Unable to connect to the event stream" },
       { status: 500 }
     );
   }

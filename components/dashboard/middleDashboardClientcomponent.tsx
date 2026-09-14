@@ -59,7 +59,7 @@ export function MiddleDashboardPanelClientComponent({
                         disabled={loading || !inputTarget ? true : false}
                         className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
-                        {loading ? "SCANNING TARGET..." : "START SURFACE SCAN"}
+                        {loading ? "SCANNING TARGET..." : "OSINT SCAN"}
                     </Button>
                     <Button
                         type="button"
@@ -67,7 +67,7 @@ export function MiddleDashboardPanelClientComponent({
                         disabled={loading || !inputTarget ? true : false}
                         className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
-                        {loading ? "SDEEP SCANNING..." : "DEEP SCAN THIS COMPANY"}
+                        {loading ? "DEEP SCANNING..." : "DEEP SCAN"}
                     </Button>
                 </form>
                 :
@@ -77,7 +77,7 @@ export function MiddleDashboardPanelClientComponent({
                         disabled={loading}
                         className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
-                        {loading ? "SCANNING TARGET..." : "SURFACE SCAN MY COMPANY"}
+                        {loading ? "SCANNING TARGET..." : "OSINT SCAN"}
                     </Button>
                     <Button
                         type="button"
@@ -85,7 +85,7 @@ export function MiddleDashboardPanelClientComponent({
                         disabled={loading || !inputTarget ? true : false}
                         className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
-                        {loading ? "DEEP SCANNING..." : "DEEP SCAN MY COMPANY"}
+                        {loading ? "DEEP SCANNING..." : "DEEP SCAN"}
                     </Button>
                 </form>
             }

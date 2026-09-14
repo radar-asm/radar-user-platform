@@ -11,7 +11,7 @@ export async function GET(request: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { error: "Falta el parámetro 'org' requerido." },
+        { error: "The required 'org' parameter is missing." },
         { status: 400 }
       );
     }
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
     if (!token) {
       return NextResponse.json(
-        { error: "No autorizado. Token inexistente." },
+        { error: "Unauthorized. Missing token." },
         { status: 401 }
       );
     }
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Error en proxy /api/organization/token:", error);
     return NextResponse.json(
-      { error: "Error al comunicarse con el servidor " },
+      { error: "Unable to communicate with the server" },
       { status: 500 }
     );
   }

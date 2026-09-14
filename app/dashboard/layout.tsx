@@ -179,7 +179,7 @@ export default function DashboardLayout({
                       if (activeOrg) {
                         requestValidation(
                           activeOrg.root_domain,
-                          "Valida la propiedad técnica de esta organización para habilitar sus funciones.",
+                          "Verify this organization's technical ownership to unlock its features.",
                         );
                       }
                     }}

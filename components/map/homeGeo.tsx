@@ -2,26 +2,26 @@
 import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+// The package does not currently ship TypeScript declarations.
+// @ts-expect-error Missing declaration file for react-simple-maps.
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
 // TopoJSON simplificado del mundo
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+export interface CountryTargetMetric {
+    country: string;
+    totalTargets: number;
+    proxyTargets: number;
+}
 
-export function GeoDistributionSection({ geoData, isLoading }: { geoData: Array<any>, isLoading: false }) {
-    // Mapa de búsqueda rápida por nombre o código de país
+export type CountryTargetMetricList = CountryTargetMetric[];
+export function GeoDistributionSection({ geoData, isLoading }: { geoData: CountryTargetMetric[], isLoading: false }) {
+    console.log(isLoading, geoData)
     const targetCountries = new Set(geoData.map((d) => d.country));
 
-    if (isLoading) {
-        return (
-            <section>
-                Loading Global Data ...
-            </section>
-        )
 
-    }
     return (
         <section className="w-full max-w-6xl mx-auto py-8 px-4">
-            {/* Header de Sección */}
             <div className="space-y-2 text-center md:text-left">
                 <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-950/20 px-3 py-1 text-xs">
                     Public Network Telemetry
@@ -41,34 +41,34 @@ export function GeoDistributionSection({ geoData, isLoading }: { geoData: Array<
                 </CardHeader>
 
                 <CardContent className="p-0 grid grid-cols-1 lg:grid-cols-3">
-                    {/* Columna Izquierda: Mapa Interactivo/Visual */}
                     <div className="lg:col-span-2 p-4 bg-[#08090a] flex items-center justify-center min-h-[300px]">
-                        <ComposableMap projectionConfig={{ scale: 140 }}>
-                            <Geographies geography={GEO_URL}>
-                                {({ geographies }) =>
-                                    geographies?.map((geo: any) => {
-                                        const isTarget = targetCountries.has(geo.properties.name);
-                                        return (
-                                            <Geography
-                                                key={geo.rsmKey}
-                                                geography={geo}
-                                                fill={isTarget ? "#00e699" : "#1a202c"}
-                                                stroke="#0d1117"
-                                                strokeWidth={0.5}
-                                                style={{
-                                                    default: { outline: "none" },
-                                                    hover: { fill: isTarget ? "#10b981" : "#2d3748", outline: "none" },
-                                                    pressed: { outline: "none" },
-                                                }}
-                                            />
-                                        );
-                                    })
-                                }
-                            </Geographies>
-                        </ComposableMap>
+                        {isLoading ? <>asdadsaasd</> :
+                            <ComposableMap projectionConfig={{ scale: 140 }}>
+                                <Geographies geography={GEO_URL}>
+                                    {({ geographies }: { geographies: CountryTargetMetric[] }) =>
+                                        geographies?.map((geo: any) => {
+                                            const isTarget = targetCountries.has(geo.properties.name);
+                                            return (
+                                                <Geography
+                                                    key={geo.rsmKey}
+                                                    geography={geo}
+                                                    fill={isTarget ? "#00e699" : "#1a202c"}
+                                                    stroke="#0d1117"
+                                                    strokeWidth={0.5}
+                                                    style={{
+                                                        default: { outline: "none" },
+                                                        hover: { fill: isTarget ? "#10b981" : "#2d3748", outline: "none" },
+                                                        pressed: { outline: "none" },
+                                                    }}
+                                                />
+                                            );
+                                        })
+                                    }
+                                </Geographies>
+                            </ComposableMap>
+                        }
                     </div>
 
-                    {/* Columna Derecha: Tabla/Ranking de Países */}
                     <div className="p-4 border-t lg:border-t-0 lg:border-l border-zinc-800/80 space-y-3 bg-[#0b0f17]">
                         <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
                             CONCENTRATION BY REGION

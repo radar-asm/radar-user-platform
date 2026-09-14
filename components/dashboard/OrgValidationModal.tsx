@@ -88,8 +88,9 @@ export default function OrgValidationModal({
     }, [domain, open, pathname, router]);
 
     const handleSubmit = async () => {
+        console.log("modal de validacion")
         if (!domain) {
-            setError("No se encontró el dominio a validar.");
+            setError("The domain to validate was not found.");
             return;
         }
 
@@ -98,7 +99,7 @@ export default function OrgValidationModal({
         setSuccess("");
 
         try {
-            const response = await fetch("/api/validation", {
+            const response = await fetch("/api/organization/validation", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -109,20 +110,20 @@ export default function OrgValidationModal({
                 }),
             });
 
-            const data = await response.json().catch(() => ({}));
+            const data = await response.json().catch(() => ({}))
             if (!response.ok) {
-                setError(data?.message || "No se pudo validar la organización.");
+                setError(data.message || "The organization could not be validated.");
                 toast.error(error)
                 return;
             }
 
-            setSuccess(data?.message || "Validación solicitada correctamente.");
+            setSuccess(data?.message || "Validation requested successfully.");
             onValidated();
             onOpenChange(false);
-            toast.success("Organización validada")
+            toast.success("Organization validated")
         } catch (err) {
             console.error(err);
-            setError("Error al enviar la validación. Intenta nuevamente.");
+            setError("Error sending validation request. Please try again.");
             toast.error(error)
         } finally {
             setSubmitting(false);
@@ -135,7 +136,7 @@ export default function OrgValidationModal({
                 <SheetHeader>
                     <div className="flex items-start justify-between gap-4 bg-red-600/10 p-4 rounded-lg border-b border-zinc-800">
                         <div>
-                            <SheetTitle>Validación de organización</SheetTitle>
+                            <SheetTitle>Organization Validation</SheetTitle>
                             <SheetDescription>{message}</SheetDescription>
                         </div>
                     </div>
@@ -215,7 +216,7 @@ export default function OrgValidationModal({
                             className="w-full"
                             onClick={() => handleOpenChange(false)}
                         >
-                            Cerrar
+                            Close
                         </Button>
                     </div>
                 </SheetFooter>

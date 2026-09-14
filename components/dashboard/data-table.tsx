@@ -122,6 +122,7 @@ const columns: ColumnDef<HostAsset>[] = [
     cell: ({ row }) => {
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
+      console.log(httpIntel)
       const statusText = getStatusText(statusCode);
       const statusColor = statusCode && statusCode < 400 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/10" : "text-red-300 border-red-500/20 bg-red-500/10";
 

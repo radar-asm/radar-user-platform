@@ -59,12 +59,12 @@ export default function AuthForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Credenciales inválidas");
+        setError(data.error || "Invalid credentials");
         setLoading(false);
         return;
       }
       if (!data.user || !data.token) {
-        setError("La respuesta del servidor no incluye información de sesión válida");
+        setError("The server response does not include valid session information");
         setLoading(false);
         return;
       }
@@ -72,7 +72,7 @@ export default function AuthForm() {
       router.push("/dashboard");
       router.refresh();
     } catch (e) {
-      setError("Error al conectar con el servidor");
+      setError("Unable to connect to the server");
       setLoading(false);
       console.error(e);
     }
@@ -83,7 +83,7 @@ export default function AuthForm() {
       <CardHeader>
         <CardTitle className="text-2xl font-bold">Login</CardTitle>
         <CardDescription className="text-zinc-400">
-          Ingresa tus credenciales corporativas para acceder.
+          Enter your corporate credentials to access your account.
         </CardDescription>
       </CardHeader>
 

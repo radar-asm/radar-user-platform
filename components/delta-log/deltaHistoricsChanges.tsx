@@ -28,7 +28,7 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                                 {/* Badge pequeño */}
                                 {item.changeType === 1 && <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" title="Nuevo" />}
                                 {item.changeType === 2 && <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Eliminado" />}
-                                {item.changeType === 3 && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Mutación" />}
+                                {item.changeType === 3 && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Mutation" />}
 
                                 <span className="text-zinc-200 truncate">{item.host}</span>
                             </div>

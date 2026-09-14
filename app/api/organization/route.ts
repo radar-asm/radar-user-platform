@@ -10,7 +10,7 @@ export async function GET(request: Request) {
 
     if (!token) {
       return NextResponse.json(
-        { error: "No autorizado. Token inexistente." },
+        { error: "Unauthorized. Missing token." },
         { status: 401 }
       );
     }
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Error en proxy SSE /api/organizations:", error);
     return NextResponse.json(
-      { error: "Error al conectar con el stream de organizaciones" },
+      { error: "Unable to connect to the organization stream" },
       { status: 500 }
     );
   }

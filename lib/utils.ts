@@ -70,9 +70,9 @@ const PUBLIC_PROVIDERS = [
 export const formSchema = z.object({
   email: z
     .string()
-    .email("Ingresa un correo electrónico válido")
-    .min(5, "El correo es demasiado corto")
-    .max(90, "El correo no puede superar los 50 caracteres")
+    .email("Enter a valid email address")
+    .min(5, "Email is too short")
+    .max(90, "Email cannot exceed 90 characters")
     .refine(
       (val) => {
         const domain = val.split("@")[1];
@@ -81,21 +81,21 @@ export const formSchema = z.object({
       },
       {
         message:
-          "Se requiere un correo corporativo. Proveedores gratuitos no permitidos.",
+          "A corporate email address is required. Free email providers are not allowed.",
       },
     ),
   password: z
     .string()
-    .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .max(32, "La contraseña no puede superar los 32 caracteres"),
+    .min(8, "Password must be at least 8 characters")
+    .max(32, "Password cannot exceed 32 characters"),
 });
 
 export const AuthformSchema = z.object({
   email: z
     .string()
-    .email("Ingresa un correo electrónico válido")
-    .min(5, "El correo es demasiado corto")
-    .max(90, "El correo no puede superar los 50 caracteres")
+    .email("Enter a valid email address")
+    .min(5, "Email is too short")
+    .max(90, "Email cannot exceed 90 characters")
     .refine(
       (val) => {
         const domain = val.split("@")[1];
@@ -104,21 +104,21 @@ export const AuthformSchema = z.object({
       },
       {
         message:
-          "Se requiere un correo corporativo. Proveedores gratuitos no permitidos.",
+          "A corporate email address is required. Free email providers are not allowed.",
       },
     ),
   password: z
     .string()
-    .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .max(32, "La contraseña no puede superar los 32 caracteres"),
+    .min(8, "Password must be at least 8 characters")
+    .max(32, "Password cannot exceed 32 characters"),
   tenantType: z.enum(["company_internal", "mssp_auditor"]),
-  companyName: z.string().max(32, "El nombre no puede superar los 32 carateres"),
+  companyName: z.string().max(32, "Name cannot exceed 32 characters"),
 }).superRefine((data, ctx) => {
   if (data.tenantType === "company_internal" && !data.companyName?.trim()) {
     ctx.addIssue({
       path: ["companyName"],
       code: z.ZodIssueCode.custom,
-      message: "El nombre de la compañía es requerido para clientes internos",
+      message: "Company name is required for internal customers",
     });
   }
 });

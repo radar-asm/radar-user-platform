@@ -11,7 +11,7 @@ export async function GET(request: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { error: "Falta el parámetro 'scanId' requerido." },
+        { error: "The required 'scanId' parameter is missing." },
         { status: 400 }
       );
     }
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
     if (!token) {
       return NextResponse.json(
-        { error: "No autorizado. Token inexistente." },
+        { error: "Unauthorized. Missing token." },
         { status: 401 }
       );
     }
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Error en proxy /api/scanById:", error);
     return NextResponse.json(
-      { error: "Error al comunicarse con el servidor de escaneo" },
+      { error: "Unable to communicate with the scanning server" },
       { status: 500 }
     );
   }

@@ -7,6 +7,8 @@ import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 import Link from 'next/link';
 import { LoginButton } from './login/button';
 
+export const dynamic = "force-dynamic";
+
 // Petición directa ejecutada ÚNICAMENTE en el servidor
 async function fetchDeltaHomeData() {
   try {
@@ -111,7 +113,7 @@ export default async function Home() {
               RADAR
             </span>
             <p className="mt-1">
-              Technical Showcase • Desarrollado con Next.js, Bun y Tailwind CSS.
+              Technical Showcase • Built with Next.js, Bun, and Tailwind CSS.
             </p>
           </div>
           <div className="flex gap-6">

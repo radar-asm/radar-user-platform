@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { DashboardClientComponent } from '@/components/dashboard/container';
 import { PageProps } from '@/app/types';
 import { DeltaDetails } from '@/components/delta-log/deltaHistoricsChanges';
+import { Suspense } from "react";
+
 
 async function getDeltaDashboardData(scanId?: string) {
   console.log("delta dashboard sse")
@@ -99,14 +101,14 @@ async function getDeltaDashboardData(scanId?: string) {
 
 
 
-export default async function DeltaPage({ searchParams }: PageProps) {
 
+
+export default async function DeltaPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
   const scanId = resolvedParams.targetId as string | undefined;
 
   const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
 
-  // Si hubo un error de conexión o caída total del backend (no relacionado con planes)
   if (isError) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-zinc-950 text-white p-4">
@@ -116,40 +118,42 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     );
   }
 
-
   return (
-    <DashboardClientComponent key={scanId}>
-      {isPremiumLocked ? (
-        <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 p-8 text-white">
-          <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
-          <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
-            <Badge
-              variant="outline"
-              className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
-            >
-              ENTERPRISE FEATURE
-            </Badge>
-            <h2 className="mt-3 text-2xl font-bold text-yellow-400">
-              Historics Delta requires a premium subscription
-            </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              Please upgrade your plan to access this feature.
-            </p>
-            <Link
-              href="/pricing"
-              className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
-            >
-              Upgrade Now
-            </Link>
+    <Suspense fallback={<div className="p-8 text-zinc-500 font-mono text-sm">Loading delta analytics...</div>}>
+      <DashboardClientComponent key={scanId}>
+        {isPremiumLocked ? (
+          <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 p-8 text-white">
+            <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
+            <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
+              >
+                ENTERPRISE FEATURE
+              </Badge>
+              <h2 className="mt-3 text-2xl font-bold text-yellow-400">
+                Historics Delta requires a premium subscription
+              </h2>
+              <p className="mt-2 text-sm text-zinc-400">
+                Please upgrade your plan to access this feature.
+              </p>
+              <Link
+                href="/pricing"
+                className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
+              >
+                Upgrade Now
+              </Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        <>
-          <TopDeltaDashboardComponent history={history} />
-          <DeltaDetails data={deltaDetails} />
-        </>)}
+        ) : (
+          <>
+            <TopDeltaDashboardComponent history={history} />
+            <DeltaDetails data={deltaDetails} />
+          </>
+        )}
 
-      <DataTable data={hosts} loading={false} />
-    </DashboardClientComponent>
+        <DataTable data={hosts} loading={false} />
+      </DashboardClientComponent>
+    </Suspense>
   );
 }

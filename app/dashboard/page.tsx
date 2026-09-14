@@ -3,6 +3,8 @@ import { DashboardClientComponentContainer } from "@/components/dashboard/dashbo
 import { apiUrl } from '@/helpers/api';
 import { cookies } from "next/headers"
 
+export const dynamic = "force-dynamic";
+
 async function getLatestHosts() {
   try {
     console.log("dashboard")

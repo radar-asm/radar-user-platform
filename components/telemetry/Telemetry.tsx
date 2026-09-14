@@ -87,7 +87,7 @@ export function PublicTelemetrySection({ data }: { data: any }) {
                     <CardContent className="space-y-2">
                         <div className="text-2xl font-bold text-white font-mono">{securityPosture?.targetsWithoutKnownIssues ?? 0}</div>
                         <Progress
-                            value={(securityPosture?.targetsWithoutKnownIssues ?? 0 / coverage?.totalTargets ?? 0) * 100}
+                            value={Math.round(((securityPosture?.targetsWithoutKnownIssues ?? 0) / (coverage?.totalTargets || 1)) * 100)}
                             className="h-1.5 bg-zinc-800 [&>div]:bg-emerald-500"
                         />
                         <p className="text-xs text-zinc-400">targets clean under standard checks</p>

@@ -32,6 +32,18 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  return (
+    <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-black text-lg font-semibold text-gray-500">Loading...</div>}>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </React.Suspense>
+  );
+}
+
+function DashboardLayoutContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
 
   const [isLoading, setIsLoading] = React.useState(false);
   const { user, logout } = useAuth();

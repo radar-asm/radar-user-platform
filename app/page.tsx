@@ -6,13 +6,14 @@ import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 
 import Link from 'next/link';
 import { LoginButton } from './login/button';
+import { apiUrl } from '@/helpers/api';
 
 export const dynamic = "force-dynamic";
 
 async function fetchDeltaHomeData() {
   try {
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const baseUrl = apiUrl || 'http://localhost:3000';
     const res = await fetch(`${baseUrl}/api/homeDelta`, {
       cache: 'no-store'
     });

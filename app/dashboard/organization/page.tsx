@@ -5,6 +5,7 @@ import { RemoveMemberButton } from './RemoveMemberButton';
 import { InviteMemberForm } from './InvitationFormComponent';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { apiUrl } from '@/helpers/api';
 
 const getRoleBadge = (role: GrantedRole) => {
     switch (role) {
@@ -53,7 +54,7 @@ async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
     if (!token) return null;
 
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const baseUrl = apiUrl || "http://localhost:3000";
         const res = await fetch(`${baseUrl}/api/organization`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -79,7 +80,7 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const baseUrl = apiUrl || "http://localhost:3000";
         const res = await fetch(`${baseUrl}/api/organization/members?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -100,7 +101,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const baseUrl = apiUrl || "http://localhost:3000";
         const res = await fetch(`${baseUrl}/api/organization/invites?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Heart, Plus, ShieldCheck } from "lucide-react";
 import { HostAsset } from "./utils";
 import { toast } from 'sonner';
 import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
@@ -27,7 +27,7 @@ export function useAsyncScannerLogic(
       withCredentials: true,
     });
 
-    eventSource.onmessage = (event) => {
+    const handleMessage = (event: MessageEvent<string>) => {
       try {
         const parsed = JSON.parse(event.data);
         if (parsed.status === "connected") return;
@@ -78,6 +78,9 @@ export function useAsyncScannerLogic(
         console.error("Error procesando SSE:", err);
       }
     };
+
+    eventSource.onmessage = handleMessage;
+    eventSource.addEventListener("radar_event", handleMessage);
 
     eventSource.onerror = (err) => {
       console.error("[SSE Proxy Error]:", err);
@@ -197,7 +200,7 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
       title: "total assets discovered",
       bigNumber: totalAssets ?? "—",
       greyText: "Live infrastructure targets",
-      icon: <Plus />,
+      icon: <Heart />,
       color: totalAssets ? "text-blue-400" : "text-zinc-500",
     },
     {

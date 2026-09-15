@@ -134,34 +134,39 @@ export default function SignupForm() {
                 </FormItem>
               )}
             />
-            <FormItem className="space-y-2">
-              <div className="flex items-center gap-3">
-                <FormControl>
-                  <input
-                    id="msspAuditor"
-                    type="checkbox"
-                    checked={isAuditor}
-                    onChange={(event) => {
-                      const checked = event.target.checked;
-                      form.setValue(
-                        "tenantType",
-                        checked ? "mssp_auditor" : "company_internal",
-                      );
-                      if (checked) {
-                        form.setValue("companyName", "");
-                      }
-                    }}
-                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-[#deff9a] focus:ring-[#deff9a]"
-                  />
-                </FormControl>
-                <FormLabel htmlFor="msspAuditor" className="text-zinc-300 cursor-pointer mb-0">
-                  MSSP Auditor
-                </FormLabel>
-              </div>
-              <p className="text-xs text-zinc-500">
-                Check to register as an MSSP auditor. Otherwise, register your internal company
-              </p>
-            </FormItem>
+            <FormField
+              control={form.control}
+              name="tenantType"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <FormControl>
+                      <input
+                        id="msspAuditor"
+                        type="checkbox"
+                        checked={field.value === "mssp_auditor"}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          const newType = checked ? "mssp_auditor" : "company_internal";
+                          field.onChange(newType);
+                          if (checked) {
+                            form.setValue("companyName", "");
+                          }
+                        }}
+                        className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-[#deff9a] focus:ring-[#deff9a]"
+                      />
+                    </FormControl>
+                    <FormLabel htmlFor="msspAuditor" className="text-zinc-300 cursor-pointer mb-0">
+                      MSSP Auditor
+                    </FormLabel>
+                  </div>
+                  <p className="text-xs text-zinc-500">
+                    Check to register as an MSSP auditor. Otherwise, register your internal company
+                  </p>
+                  <FormMessage className="text-red-400 text-xs" />
+                </FormItem>
+              )}
+            />
             {!isAuditor && (
               <FormField
                 control={form.control}

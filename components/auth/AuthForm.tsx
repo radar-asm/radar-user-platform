@@ -27,12 +27,14 @@ import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 
 export default function AuthForm() {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
   const { login } = useAuth();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    mode: "onSubmit", // Revalida en el Submit para asegurar que Zod capture los errores
     defaultValues: {
       email: "",
       password: "",
@@ -40,7 +42,7 @@ export default function AuthForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setError("");
+    setApiError("");
     setLoading(true);
 
     try {
@@ -58,12 +60,12 @@ export default function AuthForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Invalid credentials");
+        setApiError(data.error || "Invalid credentials");
         setLoading(false);
         return;
       }
       if (!data.user || !data.token) {
-        setError("The server response does not include valid session information");
+        setApiError("The server response does not include valid session information");
         setLoading(false);
         return;
       }
@@ -71,7 +73,7 @@ export default function AuthForm() {
       router.push("/dashboard");
       router.refresh();
     } catch (e) {
-      setError("Unable to connect to the server");
+      setApiError("Unable to connect to the server");
       setLoading(false);
       console.error(e);
     }
@@ -89,12 +91,13 @@ export default function AuthForm() {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <CardContent className="space-y-4">
+
             {/* Campo: EMAIL */}
             <FormField
               control={form.control}
               name="email"
-              render={({ field }) => (
-                <FormItem>
+              render={({ field, fieldState }) => (
+                <FormItem className="space-y-1">
                   <FormLabel className="text-zinc-300">Email</FormLabel>
                   <FormControl>
                     <Input
@@ -102,14 +105,14 @@ export default function AuthForm() {
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
-                      onChange={(event) => {
-                        field.onChange(event);
-                        setError("");
-                      }}
                     />
                   </FormControl>
-                  {/* FormMessage renderiza automáticamente el string de error de Zod si falla */}
-                  <FormMessage className="text-red-400 text-xs" />
+                  {/* Forzamos el render explícito del mensaje de error de Zod */}
+                  {fieldState.error && (
+                    <p className="text-red-400 text-xs font-semibold pt-1">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </FormItem>
               )}
             />
@@ -118,8 +121,8 @@ export default function AuthForm() {
             <FormField
               control={form.control}
               name="password"
-              render={({ field }) => (
-                <FormItem>
+              render={({ field, fieldState }) => (
+                <FormItem className="space-y-1">
                   <FormLabel className="text-zinc-300">Password</FormLabel>
                   <FormControl>
                     <Input
@@ -127,19 +130,20 @@ export default function AuthForm() {
                       type="password"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
-                      onChange={(event) => {
-                        field.onChange(event);
-                        setError("");
-                      }}
                     />
                   </FormControl>
-                  <FormMessage className="text-red-400 text-xs" />
+                  {fieldState.error && (
+                    <p className="text-red-400 text-xs font-semibold pt-1">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </FormItem>
               )}
             />
-            {error && (
+
+            {apiError && (
               <div className="mx-auto w-full rounded-md border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
-                {error}
+                {apiError}
               </div>
             )}
           </CardContent>
@@ -153,7 +157,9 @@ export default function AuthForm() {
               {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              <Link href="/signup" className="text-[#deff9a] hover:underline">Click here to Sign Up</Link>
+              <Link href="/signup" className="text-[#deff9a] hover:underline">
+                Click here to Sign Up
+              </Link>
             </CardDescription>
           </CardFooter>
         </form>

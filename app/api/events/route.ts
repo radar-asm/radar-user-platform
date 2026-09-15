@@ -30,6 +30,7 @@ export async function GET(request: Request) {
         Authorization: `Bearer ${token}`,
         Cookie: `auth_token=${token}`,
         Accept: "text/event-stream",
+        "Accept-Encoding": "identity",
       },
       cache: "no-store",
       signal: controller.signal,// aborta el fetch al backend si el cliente corta
@@ -39,25 +40,18 @@ export async function GET(request: Request) {
       return new Response("Unable to connect to the event stream", { status: backendRes.status });
     }
 
-    const { readable, writable } = new TransformStream();
-
-    // Redirigimos el stream y capturamos cancelaciones
-    backendRes.body.pipeTo(writable).catch((err) => {
-      if (err.name !== "AbortError") {
-        console.error("[SSE Proxy Pipe Error]:", err);
-      }
-    });
-
-    return new Response(readable, {
+    return new Response(backendRes.body, {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
+        "Content-Encoding": "identity",
+        "X-Content-Type-Options": "nosniff",
         Connection: "keep-alive",
         "X-Accel-Buffering": "no",
       },
     });
-  } catch (error: any) {
-    if (error.name === "AbortError") {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === "AbortError") {
       return new Response(null, { status: 499 });
     }
     console.error("Error en proxy SSE /api/events:", error);

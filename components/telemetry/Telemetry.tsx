@@ -5,12 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { ShieldAlert, ShieldCheck, Activity, Globe, Server, ArrowUpRight } from "lucide-react";
 
 export function PublicTelemetrySection({ data }: { data: any }) {
-    const { coverage, securityPosture, technology, evolution } = data;
+    const { coverage, securityPosture, evolution } = data;
 
     return (
         <section className="w-full max-w-6xl mx-auto py-12 px-4 space-y-8">
-
-
             {/* Hero Metrics: Cobertura */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Card className="bg-[#0b0f17] border-zinc-800/80">

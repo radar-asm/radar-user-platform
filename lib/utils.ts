@@ -60,10 +60,7 @@ export const initialData: InitialData[] = [
 ];
 
 const PUBLIC_PROVIDERS = [
-  "gmail.com",
   "yahoo.com",
-  "hotmail.com",
-  "outlook.com",
 ];
 
 export const formSchema = z.object({

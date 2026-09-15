@@ -1,7 +1,8 @@
-"use client"
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation"; // <-- Sumamos useSearchParams
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -19,13 +20,12 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { logoutAction } from "../actions";
-import { useAuth } from '@/context/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import OrgValidationModal from '@/components/dashboard/OrgValidationModal';
-import { useOrganization } from '@/context/organizationProvider';
-
-
+import { useAuth } from "@/context/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import OrgValidationModal from "@/components/dashboard/OrgValidationModal";
+import { useOrganization } from "@/context/organizationProvider";
+import { LogOut } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -33,7 +33,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-black text-lg font-semibold text-gray-500">Loading...</div>}>
+    <React.Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-black text-lg font-semibold text-gray-500 font-mono">
+          Loading...
+        </div>
+      }
+    >
       <DashboardLayoutContent>{children}</DashboardLayoutContent>
     </React.Suspense>
   );
@@ -44,14 +50,24 @@ function DashboardLayoutContent({
 }: {
   children: React.ReactNode;
 }) {
-
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isLoading] = React.useState(false);
   const { user, logout } = useAuth();
-  const { activeOrg, validationRequest, requestValidation, closeValidation, organizations } = useOrganization();
+  const { activeOrg, validationRequest, requestValidation, closeValidation, organizations } =
+    useOrganization();
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter(); // Hook de navegación para prefetch explícito
 
+  // Función helper para forzar el prefetch de la ruta al pasar el cursor
+  const handlePrefetch = React.useCallback(
+    (url: string) => {
+      if (url && router) {
+        router.prefetch(url);
+      }
+    },
+    [router]
+  );
 
   const checkIsActive = (itemUrl: string) => {
     const [itemPath, itemQuery] = itemUrl.split("?");
@@ -67,7 +83,7 @@ function DashboardLayoutContent({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-lg font-semibold text-gray-500">Loading...</p>
+        <p className="text-lg font-semibold text-gray-500 font-mono">Loading...</p>
       </div>
     );
   }
@@ -82,7 +98,6 @@ function DashboardLayoutContent({
         title: org.organization_name,
         url: `/dashboard/organization?orgId=${org.organization_id}`,
       })),
-
     ],
     Domains: [
       ...organizations.map((org) => ({
@@ -90,9 +105,7 @@ function DashboardLayoutContent({
         url: `/dashboard/delta-log?targetId=${org.last_scan_id}`,
       })),
     ],
-    footer: [
-      { title: "About this Project", url: "/about" },
-    ],
+    footer: [{ title: "About this Project", url: "/about" }],
   };
 
   const onSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -103,12 +116,12 @@ function DashboardLayoutContent({
 
   if (!user) {
     return (
-      <SidebarProvider defaultOpen={true} >
+      <SidebarProvider defaultOpen={true}>
         <Sidebar variant="sidebar" collapsible="icon" side="left">
           <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
             <div className="flex items-center gap-2 font-semibold">
               <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse" />
-              <span className="tracking-wider text-amber-500 font-bold sm:display-none">
+              <span className="tracking-wider text-amber-500 font-bold sm:display-none font-mono">
                 RADAR
               </span>
             </div>
@@ -122,7 +135,13 @@ function DashboardLayoutContent({
                   {NAV_ITEMS.main.map((item) => (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                        <Link href={item.url} className="font-medium">
+                        <Link
+                          href={item.url}
+                          className="font-medium"
+                          prefetch={true}
+                          onMouseEnter={() => handlePrefetch(item.url)}
+                          onFocus={() => handlePrefetch(item.url)}
+                        >
                           {item.title}
                         </Link>
                       </SidebarMenuButton>
@@ -135,16 +154,16 @@ function DashboardLayoutContent({
           </SidebarContent>
         </Sidebar>
       </SidebarProvider>
-    )
+    );
   }
 
   return (
-    <SidebarProvider defaultOpen={true} >
+    <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left">
         <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
           <div className="flex items-center gap-2 font-semibold">
             <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse" />
-            <span className="tracking-wider text-amber-500 font-bold sm:display-none">
+            <span className="tracking-wider text-amber-500 font-bold sm:display-none font-mono">
               RADAR
             </span>
           </div>
@@ -158,7 +177,13 @@ function DashboardLayoutContent({
                 {NAV_ITEMS.main.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                      <Link href={item.url} className="font-medium">
+                      <Link
+                        href={item.url}
+                        className="font-medium"
+                        prefetch={true}
+                        onMouseEnter={() => handlePrefetch(item.url)}
+                        onFocus={() => handlePrefetch(item.url)}
+                      >
                         {item.title}
                       </Link>
                     </SidebarMenuButton>
@@ -169,27 +194,28 @@ function DashboardLayoutContent({
           </SidebarGroup>
           <SidebarSeparator />
 
-          {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 ?
+          {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 ? (
             <SidebarGroup className="max-h-60 overflow-y-auto">
               <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs  font-semibold tracking-wider uppercase text-amber-400">
+                  <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400">
                     Ownership Challenge
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-1">
                   <p className="text-xs leading-relaxed text-zinc-300">
-                    To unlock member management, external audits, and deep passive surface scanning, you must verify technical ownership of this domain.
+                    To unlock member management, external audits, and deep passive surface scanning,
+                    you must verify technical ownership of this domain.
                   </p>
 
                   <Button
                     size="sm"
-                    className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors"
+                    className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors font-mono"
                     onClick={() => {
                       if (activeOrg) {
                         requestValidation(
                           activeOrg.root_domain,
-                          "Verify this organization's technical ownership to unlock its features.",
+                          "Verify this organization's technical ownership to unlock its features."
                         );
                       }
                     }}
@@ -198,28 +224,32 @@ function DashboardLayoutContent({
                   </Button>
                 </CardContent>
               </Card>
-            </SidebarGroup> :
+            </SidebarGroup>
+          ) : (
             <SidebarGroup className="max-h-60 overflow-y-auto">
-              {
-                NAV_ITEMS.Domains.length !== 0 &&
-                <SidebarGroupLabel>
-                  Details By Organization
-                </SidebarGroupLabel>
-              }
+              {NAV_ITEMS.Domains.length !== 0 && (
+                <SidebarGroupLabel>Details By Organization</SidebarGroupLabel>
+              )}
               <SidebarGroupContent>
-                {NAV_ITEMS.Domains.length !== 0 ?
+                {NAV_ITEMS.Domains.length !== 0 ? (
                   <SidebarMenu>
                     {NAV_ITEMS.Domains.map((item) => (
                       <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                          <Link href={item.url} className="font-medium">
+                          <Link
+                            href={item.url}
+                            className="font-medium"
+                            prefetch={true}
+                            onMouseEnter={() => handlePrefetch(item.url)}
+                            onFocus={() => handlePrefetch(item.url)}
+                          >
                             {item.title}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
                     ))}
-
-                  </SidebarMenu> :
+                  </SidebarMenu>
+                ) : (
                   <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400">
@@ -228,16 +258,17 @@ function DashboardLayoutContent({
                     </CardHeader>
                     <CardContent className="space-y-3 pt-1">
                       <p className="text-xs leading-relaxed text-zinc-300">
-                        No active audit scope detected. Organizations will populate here automatically once an OSINT scan is executed or when an owner grants you access.
+                        No active audit scope detected. Organizations will populate here
+                        automatically once an OSINT scan is executed or when an owner grants you access.
                       </p>
                     </CardContent>
                   </Card>
-                }
+                )}
               </SidebarGroupContent>
             </SidebarGroup>
-          }
+          )}
 
-          {(user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner") ??
+          {user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner" && (
             <>
               <SidebarSeparator />
               <SidebarGroup>
@@ -247,7 +278,13 @@ function DashboardLayoutContent({
                     {NAV_ITEMS.config.map((item) => (
                       <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                          <Link href={item.url} className="font-medium">
+                          <Link
+                            href={item.url}
+                            className="font-medium"
+                            prefetch={true}
+                            onMouseEnter={() => handlePrefetch(item.url)}
+                            onFocus={() => handlePrefetch(item.url)}
+                          >
                             {item.title}
                           </Link>
                         </SidebarMenuButton>
@@ -257,17 +294,23 @@ function DashboardLayoutContent({
                 </SidebarGroupContent>
               </SidebarGroup>
             </>
-          }
+          )}
         </SidebarContent>
 
-        <SidebarFooter className=" border-t border-sidebar-border">
+        <SidebarFooter className="border-t border-sidebar-border">
           <SidebarGroupLabel>About</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV_ITEMS.footer.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                    <Link href={item.url} className="font-medium">
+                    <Link
+                      href={item.url}
+                      className="font-medium"
+                      prefetch={true}
+                      onMouseEnter={() => handlePrefetch(item.url)}
+                      onFocus={() => handlePrefetch(item.url)}
+                    >
                       {item.title}
                     </Link>
                   </SidebarMenuButton>
@@ -277,7 +320,8 @@ function DashboardLayoutContent({
           </SidebarGroupContent>
           <SidebarSeparator />
           <SidebarMenuButton onClick={(e) => onSubmit(e)}>
-            {user?.email}
+            <LogOut className="size-3.5 shrink-0 ml-2" />
+            <span className="truncate">{user?.email}</span>
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
@@ -286,6 +330,7 @@ function DashboardLayoutContent({
         <SidebarTrigger className="ml-3 md:hidden" />
         <div className="flex-1 p-6 overflow-y-auto">{children}</div>
       </SidebarInset>
+
       {user?.tenant_type !== "mssp_auditor" && (
         <OrgValidationModal
           open={Boolean(validationRequest)}

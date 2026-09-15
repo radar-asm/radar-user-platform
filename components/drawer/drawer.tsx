@@ -7,12 +7,13 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
 import { Badge } from "../ui/badge";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Separator } from "../ui/separator";
 import { apiUrl } from '@/helpers/api';
 import CardDetail from './CardDetail';
 import { toast } from 'sonner';
 import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
+import Link from 'next/link';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -139,54 +140,105 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
 
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
+const detailCache = new Map<number, any>();
+const detailPromises = new Map<number, Promise<any>>();
 export default function TableCellViewer({ item }: { item: HostAsset }) {
-  const [loading, setLoading] = useState(false)
-  const [err, setErr] = useState("")
-  const [payload, setPayload] = useState<HostDetailPayload | null>(null)
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+  const [payload, setPayload] = useState<HostDetailPayload | null>(null);
   const isMobile = useIsMobile();
 
+  const fetchDetail = useCallback(async (id: number) => {
+    if (!id || typeof id !== "number") return null;
 
-  const getDetailById = async (id: number) => {
+    if (detailCache.has(id)) {
+      return detailCache.get(id);
+    }
 
+    const pendingRequest = detailPromises.get(id);
+    if (pendingRequest) return pendingRequest;
 
-    if (!id || typeof id !== "number") {
-      console.error("No se proporcionó un ID válido");
+    const request = fetch(`/api/scanById?scanId=${id}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const targetData = await response.json();
+        detailCache.set(id, targetData.data);
+        return targetData.data;
+      })
+      .catch((error) => {
+        console.error("Error en prefetch/fetchDetail:", error);
+        throw error;
+      })
+      .finally(() => {
+        detailPromises.delete(id);
+      });
+
+    detailPromises.set(id, request);
+    return request;
+  }, []);
+
+  const handlePrefetch = () => {
+    if (!detailCache.has(item.id)) {
+      fetchDetail(item.id).catch(() => { });
+    }
+  };
+
+  const handleClick = async () => {
+    if (detailCache.has(item.id)) {
+      setPayload(detailCache.get(item.id));
       return;
     }
 
     try {
       setErr("");
       setLoading(true);
-
-      // 💡 Aca le pegás pasando el ID por query param
-      const response = await fetch(`/api/scanById?scanId=${id}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error en el servidor: ${response.status}`);
-      }
-
-      const targetData = await response.json();
-      setPayload(targetData.data);
-
-    } catch (e) {
-      console.error("Error en getDetailById:", e);
+      const data = await fetchDetail(item.id);
+      if (data) setPayload(data);
+    } catch {
       setErr("Unable to load target details");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!payload) return (
+  // Variables derivadas solo si payload ya está disponible
+  const target = payload?.target;
+  const ports = payload?.ports || [];
+  const httpStack = payload?.httpStack || [];
+  const infra = payload?.infra;
+  const recentChanges = payload?.recentChanges || [];
+  const sharedInfra = payload?.sharedInfra || [];
 
+  const missingHeaders: string[] = [];
+  if (target?.csp === 0) missingHeaders.push("CSP");
+  if (target?.xfo === 0) missingHeaders.push("X-Frame-Options");
+  if (target?.nosniff === 0) missingHeaders.push("X-Content-Type-Options");
+
+  const activeMutation = recentChanges.find((c) => c.changeType === 3);
+
+  const isCloudProvider =
+    infra?.isCloud === 1 ||
+    !!infra?.asnOwner
+      ?.toLowerCase()
+      .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) ||
+    !!infra?.asname
+      ?.toLowerCase()
+      .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/);
+
+  const isProxyActive = infra?.isProxy === 1 || target?.cdn === 1;
+
+  return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
+      {/* EL BOTÓN NUNCA SE DESMONTA NI CAMBIA */}
       <DrawerTrigger asChild>
         <Button
-          onClick={() => getDetailById(item.id)}
+          onClick={handleClick}
+          onMouseEnter={handlePrefetch}
+          onFocus={handlePrefetch}
           disabled={loading}
           variant="link"
           className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
@@ -195,46 +247,22 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
         </Button>
       </DrawerTrigger>
 
-    </Drawer>
-  )
-  const { target, ports = [], httpStack = [], infra, recentChanges = [], sharedInfra = [] } = payload;
-
-  const missingHeaders: string[] = [];
-  if (target?.csp === 0) missingHeaders.push("CSP");
-  if (target.xfo === 0) missingHeaders.push("X-Frame-Options");
-  if (target.nosniff === 0) missingHeaders.push("X-Content-Type-Options");
-
-  const activeMutation = recentChanges.find(c => c.changeType === 3);
-
-  const isCloudProvider = infra?.isCloud === 1 ||
-    !!infra?.asnOwner?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) ||
-    !!infra?.asname?.toLowerCase().match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/);
-
-  const isProxyActive = infra?.isProxy === 1 || target.cdn === 1;
-
-
-  return (
-    <Drawer direction={isMobile ? "bottom" : "right"}>
-      <DrawerTrigger asChild>
-        <Button
-          variant="link"
-          disabled={loading}
-          className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
-        >
-          {target.host}
-        </Button>
-      </DrawerTrigger>
-
       <DrawerContent className="bg-zinc-950 border-zinc-900 text-white md:max-w-xl ml-auto h-full flex flex-col">
+        {!(payload && target) && (
+          <DrawerTitle className="sr-only">Inspect {item.host}</DrawerTitle>
+        )}
         {loading ? (
-          <LoadingSpinner />
+          <div className="flex justify-center items-center h-full w-full">
+            <LoadingSpinner />
+          </div>
         ) : err ? (
           <div className="flex justify-center items-center h-full w-full text-red-400 font-mono text-sm">
             {err}
           </div>
-        ) : (
+        ) : payload && target ? (
           <>
             <DrawerDetail target={target} missingHeaders={missingHeaders} activeMutation={activeMutation} />
+
             {/* CONTAINER CON SCROLL INTERNO PARA EL CONTENIDO */}
             <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
 
@@ -255,6 +283,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   </div>
                 )}
               </div>
+
               <Separator className="bg-zinc-900" />
 
               <Field
@@ -266,7 +295,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                 <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
                   Software Stack
                 </Label>
-                <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center ">
+                <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
                   {httpStack.length > 0 ? (
                     httpStack.map((tech, i) => (
                       <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[9px] font-mono py-0 px-1.5">
@@ -281,7 +310,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
               <Separator className="bg-zinc-900" />
 
-              {/* BLOQUE 4: NETWORK INTELLIGENCE & BGP (INFRASTRUCTURE) */}
+              {/* BLOQUE 4: NETWORK INTELLIGENCE & BGP */}
               <div className="flex flex-col gap-2.5">
                 <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
                   <Globe className="size-3.5 text-zinc-500" /> Network Intelligence & BGP
@@ -355,9 +384,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
               <Separator className="bg-zinc-900" />
 
-              {/* BLOQUE 5: HISTORIAL Y CO-HABITACIÓN (SHARED INFRA & CHANGES) */}
+              {/* BLOQUE 5: HISTORIAL Y CO-HABITACIÓN */}
               <div className="grid grid-cols-2 gap-4">
-                {/* Vecinos en la misma IP */}
                 <div className="flex flex-col gap-2">
                   <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono flex items-center gap-1">
                     <Users className="size-3 text-zinc-600" /> Co-Habitation ({sharedInfra.length})
@@ -375,7 +403,6 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   </div>
                 </div>
 
-                {/* Historial de Cambios Pasados */}
                 <div className="flex flex-col gap-2">
                   <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono flex items-center gap-1">
                     <Activity className="size-3 text-zinc-600" /> Historical Delta Logs
@@ -389,15 +416,14 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                             <span>{ch.createdAt.split(" ")[0]}</span>
                           </div>
                           <div className="truncate">
-                            {
-                              ch.newValue ?
-                                <>
-                                  <span className="text-red-500/80 line-through">{ch.oldValue || "N/A"}</span> ➔{" "}
-                                  <span className="text-emerald-500">{ch.newValue}</span>
-                                </> : <span className='text-emerald-500'>
-                                  No Mutations Avaliable
-                                </span>
-                            }
+                            {ch.newValue ? (
+                              <>
+                                <span className="text-red-500/80 line-through">{ch.oldValue || "N/A"}</span> ➔{" "}
+                                <span className="text-emerald-500">{ch.newValue}</span>
+                              </>
+                            ) : (
+                              <span className="text-emerald-500">No Mutations Available</span>
+                            )}
                           </div>
                         </div>
                       ))
@@ -422,7 +448,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
               </DrawerClose>
             </DrawerFooter>
           </>
-        )}
+        ) : null}
       </DrawerContent>
     </Drawer>
   );

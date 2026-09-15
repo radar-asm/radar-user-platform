@@ -106,7 +106,6 @@ export function useAsyncScannerLogic(
       });
 
       const data: { requiresVerification: boolean, error: string, message: string } = await response.json().catch(() => ({}));
-      console.log({ data, response })
       if (!response.ok) {
         if (data?.requiresVerification) {
           onRequiresValidation?.(
@@ -117,7 +116,6 @@ export function useAsyncScannerLogic(
           finishScanLoading();
           return { success: false, requiresVerification: true };
         }
-        console.log(data.message)
         if (data.message === "No perteneces a esta organización o el objetivo no ha sido registrado.") {
           finishScanLoading();
           toast.error("This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link")

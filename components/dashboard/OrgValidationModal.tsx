@@ -88,7 +88,6 @@ export default function OrgValidationModal({
     }, [domain, open, pathname, router]);
 
     const handleSubmit = async () => {
-        console.log("modal de validacion")
         if (!domain) {
             setError("The domain to validate was not found.");
             return;

@@ -11,11 +11,9 @@ import { Suspense } from "react";
 
 
 async function getDeltaDashboardData(scanId?: string) {
-  console.log("delta dashboard sse")
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
   try {
-    console.log({ scanId })
     const scanUrl = scanId
       ? `${apiUrl}/api/scan?scanId=${scanId}`
       : `${apiUrl}/api/scan/last`;
@@ -45,7 +43,6 @@ async function getDeltaDashboardData(scanId?: string) {
       return { hosts: [], history: [], deltaDetails: [] };
     }
 
-    console.log(latestScan.hosts)
     const domainParts = !scanId ? latestScan.hosts[0]?.host?.split(".") : latestScan.data.hosts[0]?.host?.split(".");
     const domain = domainParts?.slice(-2).join(".");
 

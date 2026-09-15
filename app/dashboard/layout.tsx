@@ -47,7 +47,6 @@ function DashboardLayoutContent({
 
   const [isLoading, setIsLoading] = React.useState(false);
   const { user, logout } = useAuth();
-  console.log(user)
   const { activeOrg, validationRequest, requestValidation, closeValidation, organizations } = useOrganization();
 
   const pathname = usePathname();
@@ -102,7 +101,6 @@ function DashboardLayoutContent({
     await logoutAction();
   };
 
-  console.log(user, activeOrg)
   if (!user) {
     return (
       <SidebarProvider defaultOpen={true} >

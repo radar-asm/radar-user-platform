@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 async function getLatestHosts() {
   try {
-    console.log("dashboard")
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
 

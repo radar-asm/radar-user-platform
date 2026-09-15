@@ -54,7 +54,7 @@ async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
     if (!token) return null;
 
     try {
-        const baseUrl = apiUrl || "http://localhost:3000";
+        const baseUrl = apiUrl
         const res = await fetch(`${baseUrl}/api/organization`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -80,7 +80,7 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = apiUrl || "http://localhost:3000";
+        const baseUrl = apiUrl
         const res = await fetch(`${baseUrl}/api/organization/members?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -101,7 +101,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = apiUrl || "http://localhost:3000";
+        const baseUrl = apiUrl
         const res = await fetch(`${baseUrl}/api/organization/invites?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',

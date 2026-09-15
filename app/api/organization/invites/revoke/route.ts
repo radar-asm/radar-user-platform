@@ -26,9 +26,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
 
-    console.log(backendRes)
     const data = await backendRes.json();
-    console.log(data)
 
     if (!backendRes.ok) {
       return NextResponse.json(data, { status: backendRes.status });

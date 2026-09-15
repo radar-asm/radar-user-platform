@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 async function fetchDeltaHomeData() {
   try {
 
-    const baseUrl = apiUrl || 'http://localhost:3000';
+    const baseUrl = apiUrl
     const res = await fetch(`${baseUrl}/api/homeDelta`, {
       cache: 'no-store'
     });

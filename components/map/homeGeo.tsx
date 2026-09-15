@@ -15,7 +15,6 @@ export interface CountryTargetMetric {
 
 export type CountryTargetMetricList = CountryTargetMetric[];
 export function GeoDistributionSection({ geoData, isLoading }: { geoData: CountryTargetMetric[], isLoading: false }) {
-    console.log(isLoading, geoData)
     const targetCountries = new Set(geoData.map((d) => d.country));
 
 

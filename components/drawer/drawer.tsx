@@ -20,7 +20,6 @@ import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
 
 
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
-  console.log(label)
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-zinc-500 text-xs uppercase tracking-wider flex items-center gap-1 font-mono">
@@ -81,7 +80,6 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
       toast.error("Unable to copy URL")
     }
   };
-  console.log(target)
 
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
@@ -173,7 +171,6 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
       }
 
       const targetData = await response.json();
-      console.log({ targetData })
       setPayload(targetData.data);
 
     } catch (e) {
@@ -215,7 +212,6 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const isProxyActive = infra?.isProxy === 1 || target.cdn === 1;
 
-  console.log(recentChanges)
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>

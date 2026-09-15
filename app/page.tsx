@@ -6,15 +6,19 @@ import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 
 import Link from 'next/link';
 import { LoginButton } from './login/button';
-import { apiUrl } from '@/helpers/api';
+import { headers } from 'next/headers';
 
 export const dynamic = "force-dynamic";
 
 async function fetchDeltaHomeData() {
   try {
+    const requestHeaders = await headers();
+    const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
+    const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http';
 
-    const baseUrl = apiUrl
-    const res = await fetch(`${baseUrl}/api/homeDelta`, {
+    if (!host) return null;
+
+    const res = await fetch(`${protocol}://${host}/api/homeDelta`, {
       cache: 'no-store'
     });
 

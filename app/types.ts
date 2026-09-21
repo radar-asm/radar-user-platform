@@ -189,7 +189,7 @@ export interface AnalyzedTarget extends Classifier, ASNInAnalyzedTarget, WebMeta
   whois_raw: string | null;
 }
 
-export interface FrontendAnalyzedTarget extends AnalyzedTarget {}
+export type FrontendAnalyzedTarget = AnalyzedTarget;
 
 export interface EventPhaseEnd {
   scanId: number | bigint;
@@ -220,6 +220,15 @@ export interface InitialHosts {
   previousAssetsCount: number;
   hosts: HostAsset[];
 }
+export interface TargetEvidence {
+  dns: boolean;
+  asn: boolean;
+  http: boolean;
+  whois: boolean;
+  nmap: boolean;
+  whatweb: boolean;
+}
+
 export interface TargetData {
   id: number;
   host: string;
@@ -231,28 +240,41 @@ export interface TargetData {
   priority: number;
   cdn: number;
   rootDomain: string;
-  hsts: number;
-  csp: number;
-  xfo: number;
-  nosniff: number;
+  hsts: boolean;
+  csp: boolean;
+  xfo: boolean;
+  nosniff: boolean;
+  analysis_phase?: number;
+  analysis_state?: string;
+  analysis_confidence?: string;
+  evidence?: TargetEvidence;
 }
 
-export interface TechStackItem {
-  name: string;
-  version: string | null;
+export interface WhoisData {
+  registrar?: string;
+  createdDate?: string;
+  expiresDate?: string;
+  updatedDate?: string;
 }
 
-export interface NetworkInfra {
+export interface InfraData {
   asn: string | null;
   asnOwner: string | null;
   org: string | null;
   country: string | null;
   asname: string | null;
   region: string | null;
-  isCloud: number;
-  isProxy: number;
+  hosting: boolean;
+  isCloud: boolean;
+  isProxy: boolean;
   reverse: string | null;
-  lastUpdated: string | null;
+  lastUpdated: ISODateString | null;
+  scope: string | null;
+}
+
+export interface TechStackItem {
+  name: string;
+  version: string | null;
 }
 
 export interface RecentChange {
@@ -265,6 +287,8 @@ export interface RecentChange {
 
 export interface SharedAsset {
   host: string;
+  relation: string;
+  dataSource: string;
 }
 
 export interface HostDetailPayload {
@@ -275,6 +299,7 @@ export interface HostDetailPayload {
   whois: WhoisIntel | null;
   recentChanges: RecentChange[];
   sharedInfra: SharedAsset[];
+  proximityNotice: string | null;
 }
 export interface User {
   email: string;

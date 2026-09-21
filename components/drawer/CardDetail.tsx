@@ -17,6 +17,10 @@ function CardDetail({ p }: { p: NetworkPort }) {
           {p.service}
         </Badge>
       </div>
+      <div className="grid grid-cols-2 gap-x-2 text-[10px] text-zinc-500">
+        <span>Protocol: {p.protocol}</span>
+        <span>Transport: {p.transport}</span>
+      </div>
       {p.version && (
         <div className="text-zinc-500 text-[10px] bg-zinc-950/60 p-1.5 rounded border border-zinc-900/40 text-left overflow-x-auto whitespace-pre-wrap">
           {p.version}

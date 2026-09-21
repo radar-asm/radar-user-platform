@@ -84,10 +84,10 @@ export function useAsyncScannerLogic(
 
     eventSource.onerror = (err) => {
       console.error("[SSE Proxy Error]:", err);
-      eventSource.close();
-      if (eventSource.readyState === EventSource.CLOSED) {
+      // EventSource retries automatically. Closing here turns a transient
+      // tunnel/serverless timeout into a permanent disconnect.
+      if (eventSource.readyState === EventSource.CLOSED && !streamEndedRef.current) {
         toast.error("Something went wrong while connecting to the scan");
-        finishScanLoading();
       }
     };
 

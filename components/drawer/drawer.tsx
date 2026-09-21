@@ -9,11 +9,9 @@ import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-re
 import { Badge } from "../ui/badge";
 import { useCallback, useState } from "react";
 import { Separator } from "../ui/separator";
-import { apiUrl } from '@/helpers/api';
 import CardDetail from './CardDetail';
 import { toast } from 'sonner';
 import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
-import Link from 'next/link';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -32,6 +30,17 @@ function Field({ label, value, icon }: { label: string; value: string; icon?: Re
         value={value || "None Detected"}
         className="bg-zinc-900/40 border-zinc-900 text-zinc-300 font-mono text-xs h-8 focus-visible:ring-0 disabled:opacity-100"
       />
+    </div>
+  );
+}
+
+function DataValue({ label, value }: { label: string; value: unknown }) {
+  const displayValue = value === null || value === undefined || value === "" ? "None Detected" : String(value);
+
+  return (
+    <div className="min-w-0">
+      <span className="text-zinc-500 block text-[10px] uppercase tracking-wider">{label}</span>
+      <span className="text-zinc-300 text-xs break-words">{displayValue}</span>
     </div>
   );
 }
@@ -84,11 +93,24 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
 
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
-      <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
-        }`}>
-        Priority {target.priority >= 2 ? "High Risk" : "Standard"}
-      </Badge>
-      <div className="flex justify-between items-start">
+      <div className="flex items-center gap-2">
+        <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
+          }`}>
+          Priority {target.priority >= 2 ? "High Risk" : "Standard"}
+        </Badge>
+
+        {/* Phase & Confidence Badge */}
+        {target.analysis_confidence && (
+          <Badge variant="outline" className={`font-mono text-[0.6rem] uppercase border ${target.analysis_confidence === 'high' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+            target.analysis_confidence === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+              'bg-zinc-900 text-yellow-500 border-zinc-800'
+            }`}>
+            Phase {target.analysis_phase ?? 2} • Confidence: {target.analysis_confidence}
+          </Badge>
+        )}
+      </div>
+
+      <div className="flex justify-between items-start mt-1">
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
@@ -109,7 +131,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         </Badge>
       </div>
 
-      {/* ⚠️ Alerta de cambio instantáneo (Delta Vivo) */}
+      {/* Alerta de cambio instantáneo (Delta Vivo) */}
       {activeMutation && (
         <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
           <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
@@ -129,19 +151,23 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
             <ShieldAlert className="size-3 text-red-400" /> Gaps:
           </span>
           {missingHeaders.map((h, idx) => (
-            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-[9px] font-mono px-1.5 py-0">
+            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-[0.6rem] font-mono px-1.5 py-0">
               {h}
             </Badge>
           ))}
         </div>
       )}
-    </DrawerHeader>)
+
+    </DrawerHeader>
+
+  )
+
 }
 
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
-const detailCache = new Map<number, any>();
-const detailPromises = new Map<number, Promise<any>>();
+const detailCache = new Map<number, HostDetailPayload>();
+const detailPromises = new Map<number, Promise<HostDetailPayload>>();
 export default function TableCellViewer({ item }: { item: HostAsset }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
@@ -212,24 +238,31 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const infra = payload?.infra;
   const recentChanges = payload?.recentChanges || [];
   const sharedInfra = payload?.sharedInfra || [];
+  const whois = payload?.whois;
 
   const missingHeaders: string[] = [];
-  if (target?.csp === 0) missingHeaders.push("CSP");
-  if (target?.xfo === 0) missingHeaders.push("X-Frame-Options");
-  if (target?.nosniff === 0) missingHeaders.push("X-Content-Type-Options");
+  if (!target?.csp) missingHeaders.push("CSP");
+  if (!target?.xfo) missingHeaders.push("X-Frame-Options");
+  if (!target?.nosniff) missingHeaders.push("X-Content-Type-Options");
 
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
 
-  const isCloudProvider =
-    infra?.isCloud === 1 ||
-    !!infra?.asnOwner
-      ?.toLowerCase()
-      .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) ||
-    !!infra?.asname
-      ?.toLowerCase()
-      .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/);
 
-  const isProxyActive = infra?.isProxy === 1 || target?.cdn === 1;
+  // 1. Extraer nombre real del proveedor desde el backend
+  const providerName = infra?.org || infra?.asnOwner || infra?.asname || "Unknown Provider";
+
+  // 2. Determinar si es Cloud/Hosting basado en los booleanos del backend
+  const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
+{/*   const isCloudProvider = */}
+    {/* infra?.isCloud || */}
+    {/* !!infra?.asnOwner */}
+    {/*   ?.toLowerCase() */}
+    {/*   .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) || */}
+    {/* !!infra?.asname */}
+    {/*   ?.toLowerCase() */}
+      {/* .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/); */}
+
+  const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -286,6 +319,19 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
               <Separator className="bg-zinc-900" />
 
+              <div className="flex flex-col gap-2.5">
+                <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                  <Globe className="size-3.5 text-zinc-500" /> Target Metadata
+                </Label>
+                <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono">
+                  <DataValue label="Analysis Phase" value={target.analysis_phase} />
+                  <DataValue label="Analysis State" value={target.analysis_state} />
+                  <DataValue label="Analysis Confidence" value={target.analysis_confidence} />
+                </div>
+              </div>
+
+              <Separator className="bg-zinc-900" />
+
               <Field
                 label="Server Banner"
                 value={target.webserver || "Unkn/ Obfuscated"}
@@ -298,7 +344,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                 <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
                   {httpStack.length > 0 ? (
                     httpStack.map((tech, i) => (
-                      <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[9px] font-mono py-0 px-1.5">
+                      <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[0.6rem] font-mono py-0 px-1.5">
                         {tech.name} {tech.version ? `v${tech.version}` : ""}
                       </Badge>
                     ))
@@ -338,33 +384,49 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                       <span className="text-zinc-300 font-medium text-xs block mt-0.5">{infra.asnOwner || "N/A"}</span>
                     </div>
 
+                    <div className="grid grid-cols-2 gap-3">
+                      <DataValue label="Organization" value={infra.org} />
+                      <DataValue label="AS Name" value={infra.asname} />
+                      <DataValue label="Hosting" value={infra.hosting} />
+                      <DataValue label="Cloud" value={infra.isCloud} />
+                      <DataValue label="Proxy" value={infra.isProxy} />
+                      <DataValue label="Scope" value={infra.scope} />
+                      <DataValue label="Last Updated" value={infra.lastUpdated} />
+                    </div>
+
                     <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div>
-                        <span className="text-zinc-500 block text-[10px] uppercase">Infrastructure Type</span>
-                        {isCloudProvider ? (
-                          <Badge className="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[9px] mt-1">
-                            ☁️ Cloud Infrastructure
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[9px] mt-1">
-                            🏢 On-Premise / ISP
-                          </Badge>
-                        )}
-                      </div>
+
                       <div>
                         <span className="text-zinc-500 block text-[10px] uppercase">Traffic Proxy / WAF</span>
                         {isProxyActive ? (
-                          <Badge className="bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[9px] mt-1">
+                          <Badge className="bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[0.6rem] mt-1">
                             🛡️ Active Proxy / CDN
                           </Badge>
                         ) : (
-                          <Badge className="bg-zinc-900 text-[#deff9a] border-zinc-800 text-[9px] mt-1">
+                          <Badge className="bg-zinc-900 text-[#deff9a] border-zinc-800 text-[0.6rem] mt-1">
                             Direct Routing
                           </Badge>
                         )}
                       </div>
+                      <div>
+                        <span className="text-zinc-500 block text-[10px] uppercase">Infrastructure Type</span>
+                        {isCloudOrHosting ? (
+                          <Badge
+                            title={providerName}
+                            className="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[0.6rem] mt-1 truncate max-w-[200px]"
+                          >
+                            ☁️ Cloud ({providerName})
+                          </Badge>
+                        ) : (
+                          <Badge
+                            title={providerName}
+                            className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[0.55rem] mt-1 truncate max-w-[150px]"
+                          >
+                             On-Premise ({providerName})
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-
                     {infra.reverse && (
                       <>
                         <Separator className="bg-zinc-900/40" />
@@ -393,8 +455,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   <div className="border border-zinc-900 bg-zinc-900/10 rounded-md p-2 max-h-[110px] overflow-y-auto font-mono text-[11px] space-y-1">
                     {sharedInfra.length > 0 ? (
                       sharedInfra.map((sh, idx) => (
-                        <div key={idx} className="text-zinc-400 truncate border-b border-zinc-950/40 pb-0.5 last:border-0">
-                          • {sh.host}
+                        <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1 last:border-0">
+                          <div className="truncate">{sh.host}</div>
+                          <div className="text-[0.6rem] text-zinc-600">{sh.relation} / {sh.dataSource}</div>
                         </div>
                       ))
                     ) : (
@@ -411,7 +474,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                     {recentChanges.length > 0 ? (
                       recentChanges.map((ch, idx) => (
                         <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1.5 last:border-0 space-y-0.5">
-                          <div className="flex justify-between text-[9px] text-zinc-600">
+                          <div className="flex justify-between text-[0.6rem] text-zinc-600">
                             <span>FIELD: {ch?.fieldChanged?.toUpperCase()}</span>
                             <span>{ch.createdAt.split(" ")[0]}</span>
                           </div>
@@ -434,8 +497,61 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                 </div>
               </div>
 
-            </div>
+              <Separator className="bg-zinc-900" />
 
+              <div className="flex flex-col gap-2.5">
+                <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                  <Globe className="size-3.5 text-zinc-500" /> WHOIS
+                </Label>
+                <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono">
+                  {whois ? (
+                    <>
+                      <DataValue label="Registrar" value={whois.registrar} />
+                      <DataValue label="Creation Date" value={whois.creationDate} />
+                      <DataValue label="Expiration Date" value={whois.expirationDate} />
+                      <DataValue label="Name Servers" value={whois.nameServers?.join(", ")} />
+                      <DataValue label="Status" value={whois.status?.join(", ")} />
+                      <DataValue label="Emails" value={whois.emails} />
+                      <DataValue label="Raw" value={whois.raw} />
+                    </>
+                  ) : (
+                    <span className="col-span-2 text-zinc-600 text-xs">No WHOIS data available.</span>
+                  )}
+                </div>
+              </div>
+
+              {payload?.proximityNotice && (
+                <div className="border border-amber-500/20 bg-amber-500/5 rounded-lg p-3 text-amber-300/80 font-mono text-[10px]">
+                  {payload.proximityNotice}
+                </div>
+              )}
+
+            </div>
+            {
+              target.evidence && (
+                <div className="flex flex-col gap-2.5 py-4">
+                  <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                    <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
+                  </Label>
+                  <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-lg border border-zinc-900/60 font-mono text-xs">
+                    {Object.entries(target.evidence).map(([engine, isActive]) => (
+                      <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
+                        <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>
+                        {isActive ? (
+                          <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] px-1 py-0 h-4">
+                            PASSED
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-zinc-900 text-zinc-600 border-zinc-800 text-[8px] px-1 py-0 h-4">
+                            PENDING
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            }
             {/* DRAWER FOOTER ACCIÓN */}
             <DrawerFooter className="border-t border-zinc-900 gap-2 p-6 mt-auto">
               <DrawerClose asChild>

@@ -47,40 +47,11 @@ const getStatusBadge = (status: InvitationStatus | null) => {
     }
 };
 
-async function getUserOrgRole(orgId: number): Promise<GrantedRole | null> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('auth_token')?.value;
-
-    if (!token) return null;
-
-    try {
-        const baseUrl = apiUrl
-        const res = await fetch(`${baseUrl}/api/organization`, {
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-                Cookie: `auth_token=${token}`,
-            },
-            cache: "no-store",
-        });
-
-        if (!res.ok) return null;
-
-        const data = await res.json();
-        const orgs: OrganizationDTO[] = data.data || [];
-        const currentOrg = orgs.find((org) => org.organization_id === orgId);
-
-        return currentOrg?.granted_role || null;
-    } catch {
-        return null;
-    }
-}
-
 async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = apiUrl
+        const baseUrl = apiUrl;
         const res = await fetch(`${baseUrl}/api/organization/members?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -101,7 +72,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     try {
-        const baseUrl = apiUrl
+        const baseUrl = apiUrl;
         const res = await fetch(`${baseUrl}/api/organization/invites?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -118,7 +89,28 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     }
 }
 
-// Sub-componentes de servidor
+async function getUserOrganizations(): Promise<OrganizationDTO[]> {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('auth_token')?.value;
+    try {
+        const baseUrl = apiUrl;
+        const res = await fetch(`${baseUrl}/api/my-organizations`, {
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+                Cookie: `auth_token=${token}`,
+            },
+            cache: "no-store",
+        });
+        console.log(res)
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.data || [];
+    } catch {
+        return [];
+    }
+}
+
 async function OrganizationMembersTable({ selectedId }: { selectedId: number }) {
     const members = await getMembers(selectedId);
 
@@ -201,7 +193,6 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
     );
 }
 
-// Componente Principal Server-First
 export default async function OrganizationDetailsView({
     searchParams,
 }: {
@@ -213,11 +204,13 @@ export default async function OrganizationDetailsView({
     if (!selectedId) {
         redirect('/dashboard');
     }
+    const userOrganizations = await getUserOrganizations();
+    const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
 
-    // Guardrail en el servidor: Verificar si el usuario es Owner
-    const role = await getUserOrgRole(selectedId);
-
-    if (role !== "internal_owner") {
+console.log("Selected ID:", selectedId);
+    console.log("User Orgs:", userOrganizations);
+    console.log("Found Active Org:", activeOrg);
+    if (!activeOrg || activeOrg.granted_role !== "internal_owner") {
         redirect('/dashboard');
     }
 

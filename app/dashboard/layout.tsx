@@ -156,7 +156,6 @@ function DashboardLayoutContent({
       </SidebarProvider>
     );
   }
-
   return (
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left">
@@ -227,11 +226,11 @@ function DashboardLayoutContent({
             </SidebarGroup>
           ) : (
             <SidebarGroup className="max-h-60 overflow-y-auto">
-              {NAV_ITEMS.Domains.length !== 0 && (
+              {NAV_ITEMS.Domains.length > 1 && (
                 <SidebarGroupLabel>Details By Organization</SidebarGroupLabel>
               )}
               <SidebarGroupContent>
-                {NAV_ITEMS.Domains.length !== 0 ? (
+                {NAV_ITEMS.Domains.length > 1 ? (
                   <SidebarMenu>
                     {NAV_ITEMS.Domains.map((item) => (
                       <SidebarMenuItem key={item.title}>
@@ -249,7 +248,7 @@ function DashboardLayoutContent({
                       </SidebarMenuItem>
                     ))}
                   </SidebarMenu>
-                ) : (
+                ) : NAV_ITEMS.Domains.length !== 0?null: (
                   <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400">
@@ -259,7 +258,7 @@ function DashboardLayoutContent({
                     <CardContent className="space-y-3 pt-1">
                       <p className="text-xs leading-relaxed text-zinc-300">
                         No active audit scope detected. Organizations will populate here
-                        automatically once an OSINT scan is executed or when an owner grants you access.
+                        automatically once an Organization Owner grants you access.
                       </p>
                     </CardContent>
                   </Card>
@@ -270,9 +269,9 @@ function DashboardLayoutContent({
 
           {user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner" && (
             <>
-              <SidebarSeparator />
+            {NAV_ITEMS.Domains.length >1?  <SidebarSeparator />:null}
               <SidebarGroup>
-                <SidebarGroupLabel>Integrations</SidebarGroupLabel>
+                <SidebarGroupLabel>Admin Organization Panel</SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {NAV_ITEMS.config.map((item) => (

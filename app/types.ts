@@ -295,7 +295,7 @@ export interface HostDetailPayload {
   target: TargetData;
   ports: NetworkPort[];
   httpStack: TechStackItem[];
-  infra: NetworkInfra | null;
+  infra: InfraData | null;
   whois: WhoisIntel | null;
   recentChanges: RecentChange[];
   sharedInfra: SharedAsset[];

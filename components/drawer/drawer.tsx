@@ -171,14 +171,13 @@ const detailPromises = new Map<number, Promise<HostDetailPayload>>();
 export default function TableCellViewer({ item }: { item: HostAsset }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
-  const [payload, setPayload] = useState<HostDetailPayload | null>(null);
+  // Opción recomendada: Permitir null y undefined en el estado
+  const [payload, setPayload] = useState<HostDetailPayload | null | undefined>(null);
   const isMobile = useIsMobile();
 
-  const fetchDetail = useCallback(async (id: number) => {
-    if (!id || typeof id !== "number") return null;
-
+  const fetchDetail = useCallback(async (id: number): Promise<HostDetailPayload> => {
     if (detailCache.has(id)) {
-      return detailCache.get(id);
+      return detailCache.get(id)!;
     }
 
     const pendingRequest = detailPromises.get(id);
@@ -192,12 +191,12 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const targetData = await response.json();
+        if (!targetData?.data) {
+          throw new Error("Payload de respuesta inválido");
+        }
+
         detailCache.set(id, targetData.data);
-        return targetData.data;
-      })
-      .catch((error) => {
-        console.error("Error en prefetch/fetchDetail:", error);
-        throw error;
+        return targetData.data as HostDetailPayload;
       })
       .finally(() => {
         detailPromises.delete(id);
@@ -215,8 +214,11 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const handleClick = async () => {
     if (detailCache.has(item.id)) {
-      setPayload(detailCache.get(item.id));
-      return;
+      const cachedData = detailCache.get(item.id);
+      if (cachedData) {
+        setPayload(cachedData);
+        return;
+      }
     }
 
     try {
@@ -253,14 +255,14 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   // 2. Determinar si es Cloud/Hosting basado en los booleanos del backend
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
-{/*   const isCloudProvider = */}
-    {/* infra?.isCloud || */}
-    {/* !!infra?.asnOwner */}
-    {/*   ?.toLowerCase() */}
-    {/*   .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) || */}
-    {/* !!infra?.asname */}
-    {/*   ?.toLowerCase() */}
-      {/* .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/); */}
+  {/*   const isCloudProvider = */ }
+  {/* infra?.isCloud || */ }
+  {/* !!infra?.asnOwner */ }
+  {/*   ?.toLowerCase() */ }
+  {/*   .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) || */ }
+  {/* !!infra?.asname */ }
+  {/*   ?.toLowerCase() */ }
+  {/* .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/); */ }
 
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
@@ -422,7 +424,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                             title={providerName}
                             className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[0.55rem] mt-1 truncate max-w-[150px]"
                           >
-                             On-Premise ({providerName})
+                            On-Premise ({providerName})
                           </Badge>
                         )}
                       </div>

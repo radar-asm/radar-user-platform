@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/table";
 import { HostAsset } from "./utils";
 import TableCellViewer from "../drawer/drawer";
+import Link from 'next/link';
 
 const cloudProviders = [
   "cloudflare",
@@ -162,13 +163,34 @@ const columns: ColumnDef<HostAsset>[] = [
       if (!badges.length) {
         return <span className="text-zinc-500 text-xs">Unknown stack</span>;
       }
+
       return (
         <div className="flex flex-wrap gap-1 max-w-[220px]">
-          {badges.map((tech) => (
-            <Badge key={tech} className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300">
-              {tech}
-            </Badge>
-          ))}
+          {badges.map((tech) => {
+            // Limpia "Apache/2.4.6 (CentOS)" -> "Apache 2.4.6"
+            const cleaned = tech
+              .replace(/[\/\(\)]/g, ' ')
+              .replace(/\b(CentOS|Ubuntu|Debian|RedHat|Linux)\b/gi, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            const cveUrl = `https://nvd.nist.gov/vuln/search?keyword=${encodeURIComponent(cleaned)}&resultType=records`;
+
+            return (
+              <Badge
+                key={tech}
+                className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors"
+              >
+                <a
+                  href={cveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cursor-pointer"
+                >
+                  {tech}
+                </a>
+              </Badge>
+            );
+          })}
         </div>
       );
     },

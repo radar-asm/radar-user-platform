@@ -71,7 +71,6 @@ export function useAsyncScannerLogic(
           eventType === "scan:completed" ||
           parsed.status === "completed"
         ) {
-          console.log(`[eventype]:${eventType},[parsed.status]:${parsed.status}`)
           finishScanLoading();
         }
       } catch (err) {

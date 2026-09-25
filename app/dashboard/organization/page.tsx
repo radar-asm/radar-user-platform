@@ -214,9 +214,6 @@ export default async function OrganizationDetailsView({
     const userOrganizations = await getUserOrganizations();
     const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
 
-    console.log("Selected ID:", selectedId);
-    console.log("User Orgs:", userOrganizations);
-    console.log("Found Active Org:", activeOrg);
     if (!activeOrg || activeOrg.granted_role !== "internal_owner") {
         redirect('/dashboard');
     }

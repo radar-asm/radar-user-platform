@@ -13,20 +13,21 @@ interface VerificationResponse {
 
 async function verifyUser(token: string): Promise<{ ok: boolean; message: string }> {
     const cookieStore = await cookies();
-    const  btoken = cookieStore.get("auth_token")?.value;
+    const btoken = cookieStore.get("auth_token")?.value;
     try {
         const response = await fetch(
             `${apiUrl}/api/org/invite/accept?token=${encodeURIComponent(token)}`,
             {
                 method: "GET",
-                headers: { Accept: "application/json",   
-                Authorization: `Bearer ${btoken}`,
-                Cookie: `auth_token=${btoken}` },
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${btoken}`,
+                    Cookie: `auth_token=${btoken}`
+                },
                 cache: "no-store",
-             
+
             },
         );
-        console.log(response)
         const data = (await response.json().catch(() => ({}))) as VerificationResponse;
 
         return {

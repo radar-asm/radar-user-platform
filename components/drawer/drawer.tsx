@@ -48,7 +48,6 @@ function Field({ label, value, icon }: { label: string; value: string; icon?: Re
 
 function DataValue({ label, value }: { label: string; value: unknown }) {
   const displayValue = value === null || value === undefined || value === "" ? "None Detected" : String(value);
-  console.log(displayValue)
   const state = displayValue === "complete"
   const labelState = label === "Analysis State"
   const style = state && labelState ? "text-green-300 text-xs break-words" : "text-zinc-300 text-xs break-words"
@@ -256,7 +255,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
-  console.log(target?.evidence)
+
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       {/* EL BOTÓN NUNCA SE DESMONTA NI CAMBIA */}

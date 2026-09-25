@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 export async function GET(request: Request) {
 
   try {
-console.log("delta",apiUrl)
     const backendRes = await fetch(`${apiUrl}/api/delta/global`, {
       method: "GET",
       headers: {   

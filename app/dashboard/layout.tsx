@@ -113,7 +113,6 @@ function DashboardLayoutContent({
     await logoutAction();
   };
 
-console.log(organizations)
   if (!user) {
     return (
       <SidebarProvider defaultOpen={true}>
@@ -248,7 +247,7 @@ console.log(organizations)
                       </SidebarMenuItem>
                     ))}
                   </SidebarMenu>
-                ) : NAV_ITEMS.Domains.length !== 0?null: (
+                ) : NAV_ITEMS.Domains.length !== 0 ? null : (
                   <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400">
@@ -269,7 +268,7 @@ console.log(organizations)
 
           {user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner" && (
             <>
-            {NAV_ITEMS.Domains.length >1?  <SidebarSeparator />:null}
+              {NAV_ITEMS.Domains.length > 1 ? <SidebarSeparator /> : null}
               <SidebarGroup>
                 <SidebarGroupLabel>Admin Organization Panel</SidebarGroupLabel>
                 <SidebarGroupContent>
@@ -284,7 +283,7 @@ console.log(organizations)
                             onMouseEnter={() => handlePrefetch(item.url)}
                             onFocus={() => handlePrefetch(item.url)}
                           >
-                            {item.title} 
+                            {item.title}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

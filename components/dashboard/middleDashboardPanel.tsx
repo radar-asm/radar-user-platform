@@ -4,6 +4,7 @@ import { Badge } from '../ui/badge';
 import { Lock } from 'lucide-react';
 import { MiddleDashboardPanelProps } from '@/app/types';
 import { MiddleDashboardPanelClientComponent } from './middleDashboardClientcomponent';
+import Link from 'next/link';
 
 
 
@@ -49,14 +50,16 @@ export function MiddleDashboardPanel({
                                 <Lock className="w-3 h-3 shrink-0" />
                                 Cron execution disabled in PoC tier
                             </span>
-
-                            <Button
-                                disabled
-                                variant="outline"
-                                className="w-full h-8 text-xs font-mono bg-zinc-900 border-zinc-800 text-zinc-500 cursor-not-allowed opacity-80"
+                            <Link
+                                href="/pricing"
                             >
-                                Upgrade to Enterprise Plan
-                            </Button>
+                                <Button
+                                    variant="outline"
+                                    className="w-full h-8 text-xs font-mono bg-zinc-900 border-zinc-800 text-zinc-500 cursor-pointer opacity-80"
+                                >
+                                    Upgrade to Enterprise Plan
+                                </Button>
+                            </Link>
                         </div>
                     </CardContent>
                 </Card>

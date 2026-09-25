@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Terminal, ArrowRight } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { GeoDistributionSection } from '@/components/map/homeGeo';
 import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 

@@ -22,7 +22,7 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { LoaderCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";

@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, ShieldCheck, Activity, Globe, Server, ArrowUpRight } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Activity, Globe, Server } from "lucide-react";
 
 export function PublicTelemetrySection({ data }: { data: any }) {
     const { coverage, securityPosture, evolution } = data;

@@ -39,7 +39,8 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
             setEmail("");
             router.refresh();
         } catch (err: any) {
-            toast.error(err.message || "Network error");
+
+            toast.error(err?.message || "Network error");
         } finally {
             setLoading(false);
         }

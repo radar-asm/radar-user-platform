@@ -35,7 +35,7 @@ export default function TermsPage() {
                             <span className="text-cyan-400">01.</span> Proof of Concept (PoC) Nature
                         </h2>
                         <p>
-                            This software (<strong>"Radar"</strong>) is provided strictly as a experimental Demonstration, Beta Test, and Proof of Concept (PoC). It is designed solely for technical evaluation, security testing, and demonstration of capability. The system is under active development, subject to frequent updates, schema changes, and service interruptions without prior notice.
+                            This software (<strong>`&quot:`Radar`&quot:`</strong>) is provided strictly as a experimental Demonstration, Beta Test, and Proof of Concept (PoC). It is designed solely for technical evaluation, security testing, and demonstration of capability. The system is under active development, subject to frequent updates, schema changes, and service interruptions without prior notice.
                         </p>
                     </section>
 
@@ -66,7 +66,7 @@ export default function TermsPage() {
                             <span className="text-cyan-400">03.</span> Disclaimer of Warranties
                         </h2>
                         <p>
-                            THE SOFTWARE IS PROVIDED <strong>"AS IS"</strong> AND <strong>"AS AVAILABLE"</strong>, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR ACCURACY OF SCAN RESULTS. THE DEVELOPERS DO NOT WARRANT THAT THE SCANNING RESULTS WILL BE ERROR-FREE, COMPLETE, OR UNINTERRUPTED.
+                            THE SOFTWARE IS PROVIDED <strong>`&quot:`AS IS`&quot:`</strong> AND <strong>`&quot:`AS AVAILABLE`&quot:`</strong>, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR ACCURACY OF SCAN RESULTS. THE DEVELOPERS DO NOT WARRANT THAT THE SCANNING RESULTS WILL BE ERROR-FREE, COMPLETE, OR UNINTERRUPTED.
                         </p>
                     </section>
 

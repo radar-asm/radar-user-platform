@@ -1,3 +1,0 @@
-function OrganizationInvitationView() {
-    return <>Invitation</>
-}

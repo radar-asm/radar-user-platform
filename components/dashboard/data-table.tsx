@@ -22,7 +22,7 @@ import {
   type ColumnDef,
   type Row,
 } from "@tanstack/react-table";
-import { Search } from "lucide-react";
+import { ArrowBigDownDashIcon, ArrowRight, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -178,15 +178,16 @@ const columns: ColumnDef<HostAsset>[] = [
             return (
               <Badge
                 key={tech}
-                className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors"
+                className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors "
               >
                 <a
                   href={cveUrl}
                   target="_blank"
+
                   rel="noopener noreferrer"
-                  className="cursor-pointer"
+                  className="inline-flex items-center gap-1 cursor-pointer"
                 >
-                  {tech}
+                  <ArrowRight size={10} />{tech}
                 </a>
               </Badge>
             );

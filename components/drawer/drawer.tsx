@@ -393,7 +393,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                       <DataValue label="Cloud" value={infra.isCloud} />
                       <DataValue label="Proxy" value={infra.isProxy} />
                       <DataValue label="Scope" value={infra.scope} />
-                      <DataValue label="Last Updated" value={infra.lastUpdated} />
+                      <DataValue label="Last Updated" value={formatDate(infra.lastUpdated)} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1">

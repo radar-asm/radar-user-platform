@@ -129,7 +129,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
-            <button className="truncate" onClick={handleCopy} title='Copy'>{target.host}</button>
+            <button className="truncate cursor-pointer" onClick={handleCopy} title='Copy'>{target.host}</button>
           </DrawerTitle>
           <DrawerDescription className="text-zinc-500 font-mono text-xs">
             IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}

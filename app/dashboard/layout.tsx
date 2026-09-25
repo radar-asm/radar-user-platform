@@ -87,7 +87,6 @@ function DashboardLayoutContent({
       </div>
     );
   }
-
   const NAV_ITEMS = {
     main: [
       { title: "Dashboard", url: "/dashboard" },
@@ -102,7 +101,7 @@ function DashboardLayoutContent({
     Domains: [
       ...organizations.map((org) => ({
         title: org.organization_name,
-        url: `/dashboard/delta-log?targetId=${org.last_scan_id}`,
+        url: `/dashboard/delta-log?targetId=${org.last_scan_id || org.organization_id}`,
       })),
     ],
     footer: [{ title: "About this Project", url: "/about" }],
@@ -114,6 +113,7 @@ function DashboardLayoutContent({
     await logoutAction();
   };
 
+console.log(organizations)
   if (!user) {
     return (
       <SidebarProvider defaultOpen={true}>
@@ -284,7 +284,7 @@ function DashboardLayoutContent({
                             onMouseEnter={() => handlePrefetch(item.url)}
                             onFocus={() => handlePrefetch(item.url)}
                           >
-                            {item.title}
+                            {item.title} 
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

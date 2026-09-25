@@ -82,7 +82,7 @@ export function MiddleDashboardPanelClientComponent({
                     <Button
                         type="button"
                         onClick={() => void startScan(false)}
-                        disabled={loading || !inputTarget ? true : false}
+                        disabled={loading}
                         className="w-full bg-amber-500 font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
                     >
                         {loading ? "DEEP SCANNING..." : "DEEP SCAN"}

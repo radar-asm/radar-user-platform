@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 
 import { Input } from "../ui/input";
-import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
+import { Activity, ArrowBigRight, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { useCallback, useState } from "react";
 import { Separator } from "../ui/separator";
@@ -17,11 +17,23 @@ import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
 // ==========================================
 
+const formatDate = (isoString: string | null) => {
+  if (!isoString) return "-";
 
+  try {
+    return new Date(isoString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return isoString;
+  }
+};
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-zinc-500 text-xs uppercase tracking-wider flex items-center gap-1 font-mono">
+      <Label className="text-zinc-500 text-xs  uppercase tracking-wider flex items-center gap-1 font-mono">
         {icon} {label}
       </Label>
       <Input
@@ -36,11 +48,15 @@ function Field({ label, value, icon }: { label: string; value: string; icon?: Re
 
 function DataValue({ label, value }: { label: string; value: unknown }) {
   const displayValue = value === null || value === undefined || value === "" ? "None Detected" : String(value);
+  console.log(displayValue)
+  const state = displayValue === "complete"
+  const labelState = label === "Analysis State"
+  const style = state && labelState ? "text-green-300 text-xs break-words" : "text-zinc-300 text-xs break-words"
 
   return (
     <div className="min-w-0">
-      <span className="text-zinc-500 block text-[10px] uppercase tracking-wider">{label}</span>
-      <span className="text-zinc-300 text-xs break-words">{displayValue}</span>
+      <span className="text-zinc-500 block text-xs uppercase tracking-wider">{label}</span>
+      <span className={style}>{displayValue}</span>
     </div>
   );
 }
@@ -94,14 +110,14 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
       <div className="flex items-center gap-2">
-        <Badge className={`font-mono text-[10px] border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
+        <Badge className={`font-mono md:text-xs border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
           }`}>
           Priority {target.priority >= 2 ? "High Risk" : "Standard"}
         </Badge>
 
         {/* Phase & Confidence Badge */}
         {target.analysis_confidence && (
-          <Badge variant="outline" className={`font-mono text-[0.6rem] uppercase border ${target.analysis_confidence === 'high' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+          <Badge variant="outline" className={`font-mono md:text-xs uppercase border ${target.analysis_confidence === 'high' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
             target.analysis_confidence === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
               'bg-zinc-900 text-yellow-500 border-zinc-800'
             }`}>
@@ -110,7 +126,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         )}
       </div>
 
-      <div className="flex justify-between items-start mt-1">
+      <div className="flex justify-between lg:items-start mt-1">
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
@@ -124,46 +140,29 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
 
       {/* Estado HTTP Dinámico */}
       <div className="flex items-center gap-2 mt-2 font-mono text-xs">
-        <span className="text-zinc-500 text-[11px]">HTTP STATUS:</span>
-        <Badge variant="outline" className={`text-[11px] py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
+        <span className="text-zinc-500 text-xs">HTTP STATUS:</span>
+        <Badge variant="outline" className={`text-xs py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
           }`}>
           {target.statusCode || "No Response"} - {target.title || "Unknown Title"}
         </Badge>
       </div>
-
-      {/* Alerta de cambio instantáneo (Delta Vivo) */}
-      {activeMutation && (
-        <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
-          <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
-            Field <span className="text-white underline">{activeMutation.fieldChanged}</span> shifted from{" "}
-            <span className="text-red-400 font-bold line-through">{activeMutation.oldValue}</span> ➔{" "}
-            <span className="text-emerald-400 font-bold">{activeMutation.newValue}</span>
-          </div>
-        </div>
-      )}
-
       {/* Defensas Gaps (Missing Headers) */}
       {missingHeaders.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1 items-center">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase mr-1 flex items-center gap-0.5">
+          <span className="text-zinc-500 font-mono text-xs uppercase mr-1 flex items-center gap-0.5">
             <ShieldAlert className="size-3 text-red-400" /> Gaps:
           </span>
           {missingHeaders.map((h, idx) => (
-            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-[0.6rem] font-mono px-1.5 py-0">
+            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-xs font-mono px-1.5 py-0">
               {h}
             </Badge>
           ))}
         </div>
       )}
-
     </DrawerHeader>
-
   )
 
 }
-
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
 const detailCache = new Map<number, HostDetailPayload>();
@@ -255,17 +254,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   // 2. Determinar si es Cloud/Hosting basado en los booleanos del backend
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
-  {/*   const isCloudProvider = */ }
-  {/* infra?.isCloud || */ }
-  {/* !!infra?.asnOwner */ }
-  {/*   ?.toLowerCase() */ }
-  {/*   .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/) || */ }
-  {/* !!infra?.asname */ }
-  {/*   ?.toLowerCase() */ }
-  {/* .match(/(linode|akamai|amazon|aws|google|gcp|cloudflare|digitalocean|microsoft|azure|ovh|hetzner)/); */ }
-
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
+  console.log(target?.evidence)
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       {/* EL BOTÓN NUNCA SE DESMONTA NI CAMBIA */}
@@ -300,14 +291,24 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
             {/* CONTAINER CON SCROLL INTERNO PARA EL CONTENIDO */}
             <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
-
+              {activeMutation && (
+                <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
+                  <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
+                    Field <span className="text-white underline">{activeMutation.fieldChanged}</span> shifted from{" "}
+                    <span className="text-red-400 font-bold line-through">{activeMutation.oldValue || "N/A"}</span> ➔{" "}
+                    <span className="text-emerald-400 font-bold">{activeMutation.newValue}</span>
+                  </div>
+                </div>
+              )}
               {/* BLOQUE 2: SUPERFICIE DE EXPOSICIÓN (PUERTOS) */}
               <div className="flex flex-col gap-2.5">
                 <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
                   <Server className="size-3.5 text-zinc-500" /> Detected Network Services ({ports.length})
                 </Label>
                 {ports.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-2.5 max-h-[220px] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 gap-2.5 max-h-54 overflow-y-auto pr-1">
                     {ports.map((p, index) => (
                       <CardDetail p={p} key={index} />
                     ))}
@@ -323,7 +324,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
               <div className="flex flex-col gap-2.5">
                 <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
-                  <Globe className="size-3.5 text-zinc-500" /> Target Metadata
+                  <Globe className="size-3.5 text-green-500" /> Target Metadata
                 </Label>
                 <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono">
                   <DataValue label="Analysis Phase" value={target.analysis_phase} />
@@ -415,14 +416,14 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                         {isCloudOrHosting ? (
                           <Badge
                             title={providerName}
-                            className="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[0.6rem] mt-1 truncate max-w-[200px]"
+                            className="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[0.6rem] mt-1 truncate max-w-60"
                           >
-                            ☁️ Cloud ({providerName})
+                            {providerName}
                           </Badge>
                         ) : (
                           <Badge
                             title={providerName}
-                            className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[0.55rem] mt-1 truncate max-w-[150px]"
+                            className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[0.55rem] mt-1 truncate max-w-50"
                           >
                             On-Premise ({providerName})
                           </Badge>
@@ -434,7 +435,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                         <Separator className="bg-zinc-900/40" />
                         <div>
                           <span className="text-zinc-500 block text-[10px] uppercase">Reverse DNS (PTR)</span>
-                          <span className="text-zinc-400 font-mono text-[11px] block break-all mt-0.5">{infra.reverse}</span>
+                          <span className="text-yellow-200 font-mono text-[11px] block break-all mt-0.5">{infra.reverse}</span>
                         </div>
                       </>
                     )}
@@ -458,7 +459,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                     {sharedInfra.length > 0 ? (
                       sharedInfra.map((sh, idx) => (
                         <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1 last:border-0">
-                          <div className="truncate">{sh.host}</div>
+                          <div className="truncate text-[#deff9a]">{sh.host}</div>
                           <div className="text-[0.6rem] text-zinc-600">{sh.relation} / {sh.dataSource}</div>
                         </div>
                       ))
@@ -509,12 +510,14 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   {whois ? (
                     <>
                       <DataValue label="Registrar" value={whois.registrar} />
-                      <DataValue label="Creation Date" value={whois.creationDate} />
-                      <DataValue label="Expiration Date" value={whois.expirationDate} />
+                      <DataValue label="Creation Date" value={formatDate(whois.creationDate)} />
+                      <DataValue label="Expiration Date" value={formatDate(whois.expirationDate)} />
                       <DataValue label="Name Servers" value={whois.nameServers?.join(", ")} />
                       <DataValue label="Status" value={whois.status?.join(", ")} />
-                      <DataValue label="Emails" value={whois.emails} />
-                      <DataValue label="Raw" value={whois.raw} />
+                      <DataValue label="Contact" value={whois.emails || "None Detected"} />
+                      {/*
+ <DataValue label="Raw" value={whois.raw} />
+                        */}
                     </>
                   ) : (
                     <span className="col-span-2 text-zinc-600 text-xs">No WHOIS data available.</span>
@@ -527,33 +530,32 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   {payload.proximityNotice}
                 </div>
               )}
-
-            </div>
-            {
-              target.evidence && (
-                <div className="flex flex-col gap-2.5 py-4">
-                  <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
-                    <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
-                  </Label>
-                  <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-lg border border-zinc-900/60 font-mono text-xs">
-                    {Object.entries(target.evidence).map(([engine, isActive]) => (
-                      <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
-                        <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>
-                        {isActive ? (
-                          <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] px-1 py-0 h-4">
-                            PASSED
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-zinc-900 text-zinc-600 border-zinc-800 text-[8px] px-1 py-0 h-4">
-                            PENDING
-                          </Badge>
-                        )}
-                      </div>
-                    ))}
+              {
+                target.evidence && (
+                  <div className="flex flex-col gap-2.5 py-4">
+                    <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+                      <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
+                    </Label>
+                    <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-lg border border-zinc-900/60 font-mono text-xs">
+                      {Object.entries(target.evidence).map(([engine, isActive]) => (
+                        <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
+                          <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>
+                          {isActive ? (
+                            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] px-1 py-0 h-4">
+                              PASSED
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-zinc-900 text-zinc-600 border-zinc-800 text-[8px] px-1 py-0 h-4">
+                              PENDING
+                            </Badge>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )
-            }
+                )
+              }
+            </div>
             {/* DRAWER FOOTER ACCIÓN */}
             <DrawerFooter className="border-t border-zinc-900 gap-2 p-6 mt-auto">
               <DrawerClose asChild>

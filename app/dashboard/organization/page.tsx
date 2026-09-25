@@ -52,7 +52,7 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const token = cookieStore.get('auth_token')?.value;
     try {
         const baseUrl = apiUrl;
-        const res = await fetch(`${baseUrl}/api/organization/members?orgId=${orgId}`, {
+        const res = await fetch(`${baseUrl}/api/org/members?orgId=${orgId}`, {
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
@@ -62,6 +62,8 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
         });
         if (!res.ok) return [];
         const data = await res.json();
+
+        console.log("[ORGANIZATION MEMBERS:]", data)
         return data.members || [];
     } catch {
         return [];
@@ -73,7 +75,10 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     const token = cookieStore.get('auth_token')?.value;
     try {
         const baseUrl = apiUrl;
-        const res = await fetch(`${baseUrl}/api/organization/invites?orgId=${orgId}`, {
+
+        console.log(baseUrl + "/api/org/invite/list?orgId=" + orgId)
+        const res = await fetch(`${baseUrl}/api/org/invite/list?orgId=${orgId}`, {
+
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
@@ -83,6 +88,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
         });
         if (!res.ok) return [];
         const data = await res.json();
+        console.log("[ORGANIZATION INVITATIONS:]", data)
         return data.invites || [];
     } catch {
         return [];
@@ -105,6 +111,7 @@ async function getUserOrganizations(): Promise<OrganizationDTO[]> {
         console.log(res)
         if (!res.ok) return [];
         const data = await res.json();
+        console.log("[USER ORGANIZATION:]", data)
         return data.data || [];
     } catch {
         return [];
@@ -207,7 +214,7 @@ export default async function OrganizationDetailsView({
     const userOrganizations = await getUserOrganizations();
     const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
 
-console.log("Selected ID:", selectedId);
+    console.log("Selected ID:", selectedId);
     console.log("User Orgs:", userOrganizations);
     console.log("Found Active Org:", activeOrg);
     if (!activeOrg || activeOrg.granted_role !== "internal_owner") {

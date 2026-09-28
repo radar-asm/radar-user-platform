@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
   closestCenter,
@@ -19,11 +18,14 @@ import {
 import {
   flexRender,
   getCoreRowModel,
+  getGroupedRowModel,
+  getExpandedRowModel,
   useReactTable,
   type ColumnDef,
   type Row,
+  type GroupingState,
 } from "@tanstack/react-table";
-import { ArrowRight, Search, Filter, X } from "lucide-react";
+import { ArrowRight, Search, X, ChevronDown, ChevronRight, Layers, List } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -98,19 +100,42 @@ const columns: ColumnDef<HostAsset>[] = [
     accessorKey: "host",
     header: "Asset Target",
     cell: ({ row }) => {
+      // SI LA FILA ES UN NODO GRUPO (IP PADRE)
+      if (row.getIsGrouped()) {
+        return (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={row.getToggleExpandedHandler()}
+              className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              {row.getIsExpanded() ? (
+                <ChevronDown className="h-4 w-4 text-amber-400" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-amber-400" />
+              )}
+              <span>IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
+            </button>
+            <Badge className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
+              {row.subRows.length} subdomains
+            </Badge>
+          </div>
+        );
+      }
+
+      // SI ES UNA FILA HOJA O SUB-FILA
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
       const statusText = getStatusText(statusCode);
 
       return (
-        <div className="flex flex-col gap-1">
+        <div className={`flex flex-col gap-1 ${row.depth > 0 ? "pl-6" : "pl-0"}`}>
           <div className="flex flex-wrap items-center gap-2">
             <TableCellViewer item={row.original} />
             {statusCode ? (
               <TooltipProvider delayDuration={100}>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="cursor-help font-mono text-[10px] px-1.5 py-0.5 rounded border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-colors">
+                    <span className="cursor-help font-mono text-[10px] px-1.5 py-0.5 rounded border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200">
                       {statusCode}
                     </span>
                   </TooltipTrigger>
@@ -130,6 +155,8 @@ const columns: ColumnDef<HostAsset>[] = [
     accessorKey: "ip",
     header: "IP Address",
     cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+
       const provider = getCloudProvider(row.original);
       return (
         <div className="flex flex-col gap-1 text-xs">
@@ -147,25 +174,26 @@ const columns: ColumnDef<HostAsset>[] = [
     accessorKey: "webserver",
     header: "Web Tech / Stack",
     cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+
       const badges = getWebTechBadges(row.original);
-      if (!badges.length) {
-        return <span className="text-zinc-500 text-xs">Unknown stack</span>;
-      }
+      if (!badges.length) return <span className="text-zinc-500 text-xs">Unknown stack</span>;
 
       return (
         <div className="flex flex-wrap gap-1 max-w-[220px]">
           {badges.map((tech) => {
+            // Limpia "Apache/2.4.6 (CentOS)" -> "Apache 2.4.6"
             const cleaned = tech
               .replace(/[\/\(\)]/g, ' ')
               .replace(/\b(CentOS|Ubuntu|Debian|RedHat|Linux)\b/gi, '')
               .replace(/\s+/g, ' ')
               .trim();
             const cveUrl = `https://nvd.nist.gov/vuln/search?keyword=${encodeURIComponent(cleaned)}&resultType=records`;
-
             return (
-              <TooltipProvider delayDuration={100} key={tech}>
+              <TooltipProvider delayDuration={100} key={cveUrl}>
                 <Badge
-                  className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors"
+                  key={tech}
+                  className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors "
                 >
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -175,12 +203,11 @@ const columns: ColumnDef<HostAsset>[] = [
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <ArrowRight size={10} />
-                        {tech}
+                        <ArrowRight size={10} />{tech}
                       </a>
                     </TooltipTrigger>
                     <TooltipContent className="bg-zinc-950 border-zinc-800 text-zinc-300 text-xs max-w-[220px] p-2 flex flex-col">
-                      Click for NVD CVE details
+                      Click for CVE Information
                     </TooltipContent>
                   </Tooltip>
                 </Badge>
@@ -195,23 +222,17 @@ const columns: ColumnDef<HostAsset>[] = [
     accessorKey: "open_ports",
     header: "Open Ports",
     cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+
       const ports = row.original.open_ports || [];
-      if (ports.length === 0)
-        return <span className="text-zinc-600 text-xs">—</span>;
-      const display = ports.slice(0, 4);
-      const remaining = ports.length - display.length;
+      if (ports.length === 0) return <span className="text-zinc-600 text-xs">—</span>;
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
-          {display.map((p) => (
+          {ports.slice(0, 4).map((p) => (
             <Badge key={p.port} className="font-mono text-[10px] border border-zinc-800 bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded">
               {p.port}
             </Badge>
           ))}
-          {remaining > 0 && (
-            <Badge className="text-[10px] border border-zinc-700 bg-zinc-900 text-zinc-500 px-1.5 py-0.5 rounded">
-              +{remaining}
-            </Badge>
-          )}
         </div>
       );
     },
@@ -220,21 +241,30 @@ const columns: ColumnDef<HostAsset>[] = [
     accessorKey: "priority",
     header: "Risk Priority",
     cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+
       const priority = Number(row.original.priority);
       const label = priority >= 2 ? "HIGH" : priority === 1 ? "MED" : "LOW";
       const colorClass = priority >= 2 ? "text-red-400" : priority === 1 ? "text-amber-300" : "text-zinc-500";
-      return (
-        <span className={`font-mono font-bold text-xs ${colorClass}`}>{label}</span>
-      );
+      return <span className={`font-mono font-bold text-xs ${colorClass}`}>{label}</span>;
     },
   },
 ];
 
 function InfoRow({ row }: { row: Row<HostAsset> }) {
+  const isGroup = row.getIsGrouped();
+
   return (
-    <TableRow className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-50 border-zinc-800/60 hover:bg-zinc-900/40 transition-colors">
+    <TableRow
+      className={`border-zinc-800/60 transition-colors ${isGroup
+        ? "bg-zinc-900/80 hover:bg-zinc-900 font-semibold"
+        : row.depth > 0
+          ? "bg-zinc-950/60 hover:bg-zinc-900/30"
+          : "hover:bg-zinc-900/40"
+        }`}
+    >
       {row.getVisibleCells().map((cell) => (
-        <TableCell key={cell.id} className="py-3 px-4">
+        <TableCell key={cell.id} className="py-2.5 px-4">
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
         </TableCell>
       ))}
@@ -250,6 +280,9 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
   const [selectedStatus, setSelectedStatus] = React.useState<string>("ALL");
   const [selectedPort, setSelectedPort] = React.useState<string>("ALL");
   const [selectedTech, setSelectedTech] = React.useState<string>("ALL");
+
+  // Estado de Agrupamiento por IP
+  const [grouping, setGrouping] = React.useState<GroupingState>([]);
 
   const sortableId = React.useId();
   const sensors = useSensors(
@@ -290,7 +323,6 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
   // FILTRADO DINÁMICO EN TIEMPO REAL
   const filteredData = React.useMemo(() => {
     return data.filter((item) => {
-      // 1. Buscador por Host / IP
       const normalizedQuery = searchTerm.trim().toLowerCase();
       if (
         normalizedQuery &&
@@ -300,13 +332,11 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         return false;
       }
 
-      // 2. Filtro de Status Code
       if (selectedStatus !== "ALL") {
         const itemStatus = getHttpIntel(item)?.status;
         if (String(itemStatus) !== selectedStatus) return false;
       }
 
-      // 3. Filtro de Puertos
       if (selectedPort !== "ALL") {
         const hasPort = item.open_ports?.some(
           (p) => String(p.port) === selectedPort
@@ -314,7 +344,6 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         if (!hasPort) return false;
       }
 
-      // 4. Filtro de Tecnologías
       if (selectedTech !== "ALL") {
         const badges = getWebTechBadges(item);
         if (!badges.includes(selectedTech)) return false;
@@ -332,9 +361,19 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
   const table = useReactTable({
     data: filteredData,
     columns,
-    getRowId: (row) => row.host,
+    state: {
+      grouping,
+    },
+    onGroupingChange: setGrouping,
+    getGroupedRowModel: getGroupedRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
     getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.host,
   });
+
+  const toggleIpGrouping = () => {
+    setGrouping((prev) => (prev.includes("ip") ? [] : ["ip"]));
+  };
 
   const clearAllFilters = () => {
     setSearchTerm("");
@@ -351,72 +390,86 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* BARRA SUPERIOR DE BÚSQUEDA Y FILTROS DINÁMICOS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2">
-        <div className="flex flex-wrap items-center gap-2 max-w-xl w-full">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 h-4 w-4" />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search URL / host / IP..."
-              className="pl-9 h-9 text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder:text-zinc-600 focus-visible:ring-zinc-700"
-            />
-          </div>
-
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
-          >
-            <option value="ALL">Status: All</option>
-            {dynamicFilterOptions.statuses.map((code) => (
-              <option key={code} value={code}>
-                HTTP {code}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={selectedPort}
-            onChange={(e) => setSelectedPort(e.target.value)}
-            className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
-          >
-            <option value="ALL">Ports: All</option>
-            {dynamicFilterOptions.ports.map((port) => (
-              <option key={port} value={port}>
-                Port {port}
-              </option>
-            ))}
-          </select>
-
-          {/* Web Tech Dropdown */}
-          <select
-            value={selectedTech}
-            onChange={(e) => setSelectedTech(e.target.value)}
-            className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[150px] truncate cursor-pointer"
-          >
-            <option value="ALL">Tech: All</option>
-            {dynamicFilterOptions.techs.map((tech) => (
-              <option key={tech} value={tech}>
-                {tech}
-              </option>
-            ))}
-          </select>
-
-          {/* Reset Filters Button */}
-          {hasActiveFilters && (
-            <button
-              onClick={clearAllFilters}
-              className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400 hover:text-zinc-200 border border-dashed border-zinc-800 hover:border-zinc-700 rounded-md transition-colors"
-            >
-              <X className="h-3 w-3" />
-              Reset
-            </button>
-          )}
+      {/* BARRA SUPERIOR: BÚSQUEDA + FILTROS + GROUPING TOGGLE + COUNTER */}
+      <div className="flex flex-wrap items-center gap-2 py-2">
+        {/* Search Input */}
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 h-4 w-4" />
+          <Input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search URL / host / IP..."
+            className="pl-9 h-9 text-xs bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder:text-zinc-600 focus-visible:ring-zinc-700"
+          />
         </div>
 
-        <div className="text-xs text-zinc-500 font-mono">
+        {/* Dropdown Status */}
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+        >
+          <option value="ALL">Status: All</option>
+          {dynamicFilterOptions.statuses.map((code) => (
+            <option key={code} value={code}>
+              HTTP {code}
+            </option>
+          ))}
+        </select>
+
+        {/* Dropdown Ports */}
+        <select
+          value={selectedPort}
+          onChange={(e) => setSelectedPort(e.target.value)}
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+        >
+          <option value="ALL">Ports: All</option>
+          {dynamicFilterOptions.ports.map((port) => (
+            <option key={port} value={port}>
+              Port {port}
+            </option>
+          ))}
+        </select>
+
+        {/* Dropdown Web Tech */}
+        <select
+          value={selectedTech}
+          onChange={(e) => setSelectedTech(e.target.value)}
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
+        >
+          <option value="ALL">Tech: All</option>
+          {dynamicFilterOptions.techs.map((tech) => (
+            <option key={tech} value={tech}>
+              {tech}
+            </option>
+          ))}
+        </select>
+
+        {/* Toggle View: Flat View vs Grouped By IP */}
+        <button
+          onClick={toggleIpGrouping}
+          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-md transition-colors cursor-pointer ${grouping.includes("ip")
+            ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-medium"
+            : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+            }`}
+        >
+          {grouping.includes("ip") ? <Layers className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
+          {grouping.includes("ip") ? "Grouped by IP" : "Flat View"}
+        </button>
+
+        {/* Reset Button */}
+        {hasActiveFilters && (
+          <button
+            onClick={clearAllFilters}
+            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400 hover:text-zinc-200 border border-dashed border-zinc-800 hover:border-zinc-700 rounded-md transition-colors cursor-pointer"
+          >
+            <X className="h-3 w-3" />
+            Reset
+          </button>
+        )}
+
+        {/* Items Counter */}
+        <div className="text-xs text-zinc-500 font-mono ml-auto">
           Showing {filteredData.length} of {data.length} targets
         </div>
       </div>
@@ -427,7 +480,7 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         </div>
       )}
 
-      {/* TABLA PRINCIPAL CON DND CONTEXT */}
+      {/* TABLA PRINCIPAL */}
       <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
         <DndContext
           collisionDetection={closestCenter}

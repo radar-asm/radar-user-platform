@@ -1,0 +1,37 @@
+import { apiUrl } from "@/helpers/api";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+
+export async function POST(request: Request) {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("auth_token")?.value;
+    const bodyData = await request.json();
+    const targetUrl = new URL(`${apiUrl}/api/org/member/update`);
+
+    const backendRes = await fetch(targetUrl.toString(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        Cookie: `auth_token=${token}`,
+      },
+      body: JSON.stringify(bodyData),
+      cache: "no-store",
+    });
+
+    const data = await backendRes.json();
+
+    if (!backendRes.ok) {
+      return NextResponse.json(data, { status: backendRes.status });
+    }
+
+    return NextResponse.json(data);
+  } catch (error: unknown) {
+    console.error("Error en proxy POST /api/organization/update:", error);
+    return NextResponse.json(
+      { error: "Internal member update proxy error" },
+      { status: 500 }
+    );
+  }
+}

@@ -40,7 +40,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
 
       const orgList: OrganizationDTO[] = data.data || [];
       setOrganizations(orgList);
-
+      console.log({ orgList })
       if (orgList.length > 0) {
         setActiveOrgId((currentOrgId) => currentOrgId ?? orgList[0].organization_id);
       }

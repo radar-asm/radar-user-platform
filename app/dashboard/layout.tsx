@@ -54,7 +54,7 @@ function DashboardLayoutContent({
   const { user, logout } = useAuth();
   const { activeOrg, validationRequest, requestValidation, closeValidation, organizations } =
     useOrganization();
-
+  console.log(activeOrg)
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter(); // Hook de navegación para prefetch explícito

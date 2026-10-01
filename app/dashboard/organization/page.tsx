@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
 import { RemoveMemberButton } from './RemoveMemberButton';
 import { InviteMemberForm } from './InvitationFormComponent';
+import { UpdateMemberRoleSelect } from './UpdateMemberRoleSelect';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { apiUrl } from '@/helpers/api';
@@ -128,31 +129,33 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
             </div>
         );
     }
-
+    console.log({ members })
     return (
         <div className="rounded-md border">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Usuario</TableHead>
-                        <TableHead>Rol</TableHead>
+                        <TableHead>User</TableHead>
+                        <TableHead>Change Rol</TableHead>
                         <TableHead>Invited by</TableHead>
-                        <TableHead>Fecha de Ingreso</TableHead>
-                        <TableHead className="text-right">Acciones</TableHead>
+                        <TableHead>Joined At</TableHead>
+
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {members.map((member) => (
                         <TableRow key={member.userId}>
                             <TableCell className="font-medium">{member.email}</TableCell>
-                            <TableCell>{getRoleBadge(member.grantedRole)}</TableCell>
+                            <TableCell>
+                                <UpdateMemberRoleSelect
+                                    orgId={selectedId}
+                                    memberId={member.userId}
+                                    currentRole={member.grantedRole}
+                                />
+                            </TableCell>
                             <TableCell className="text-muted-foreground">{member.invitedByEmail ?? "—"}</TableCell>
                             <TableCell className="text-muted-foreground">{formatDate(member.joinedAt)}</TableCell>
-                            <TableCell className="text-right">
-                                {member.grantedRole !== "internal_owner" && (
-                                    <RemoveMemberButton orgId={selectedId} targetUserId={member.userId} />
-                                )}
-                            </TableCell>
+
                         </TableRow>
                     ))}
                 </TableBody>
@@ -171,17 +174,18 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
             </div>
         );
     }
-
+    console.log(invitations)
     return (
         <div className="rounded-md border">
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Email</TableHead>
-                        <TableHead>Rol</TableHead>
-                        <TableHead>Estado</TableHead>
-                        <TableHead>Enviada</TableHead>
-                        <TableHead>Expira</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>State</TableHead>
+                        <TableHead>Send</TableHead>
+                        <TableHead>Expire At</TableHead>
+                        <TableHead>Cancel</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -192,7 +196,12 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
                             <TableCell>{getStatusBadge(invite.status)}</TableCell>
                             <TableCell className="text-muted-foreground">{formatDate(invite.created_at)}</TableCell>
                             <TableCell className="text-muted-foreground">{formatDate(invite.expires_at)}</TableCell>
+                            <TableCell>
+                                <RemoveMemberButton orgId={selectedId} targetUserId={invite.tenant_id} token={invite.token} />
+                            </TableCell>
+
                         </TableRow>
+
                     ))}
                 </TableBody>
             </Table>

@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/button';
 interface RemoveMemberButtonProps {
     orgId: number;
     targetUserId: number;
+    token: string;
 }
 
-export function RemoveMemberButton({ orgId, targetUserId }: RemoveMemberButtonProps) {
+export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberButtonProps) {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
 
@@ -24,12 +25,12 @@ export function RemoveMemberButton({ orgId, targetUserId }: RemoveMemberButtonPr
             const res = await fetch(`/api/organization/invites/revoke`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ orgId, targetUserId }),
+                body: JSON.stringify({ orgId, targetUserId, token }),
             });
 
             if (res.ok) {
                 toast.success("Member removed successfully");
-                router.refresh(); // Revalida las Server Components sin recargar la página completa
+                router.refresh();
             } else {
                 const data = await res.json();
                 toast.error(data.error || "The user could not be removed");

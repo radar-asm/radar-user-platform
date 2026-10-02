@@ -77,7 +77,7 @@ export function UpdateMemberRoleSelect({
                 setSelectedRole(previousRole);
                 throw new Error(data?.error || data?.message || 'No se pudo actualizar el rol');
             }
-
+            console.log("[actualizacion de miembro]", res)
             toast.success('Rol actualizado correctamente');
             router.refresh();
         } catch (error: unknown) {

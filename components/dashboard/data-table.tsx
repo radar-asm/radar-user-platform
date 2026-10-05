@@ -365,6 +365,8 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
       grouping,
     },
     onGroupingChange: setGrouping,
+    autoResetExpanded: false,
+    autoResetPageIndex: false,
     getGroupedRowModel: getGroupedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     getCoreRowModel: getCoreRowModel(),

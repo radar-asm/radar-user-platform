@@ -255,7 +255,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
-  console.log({ payload })
+
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>

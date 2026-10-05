@@ -3,12 +3,10 @@ import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/a
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth } from './AuthContext';
 
-
-
 interface OrganizationContextValue {
   organizations: OrganizationDTO[];
   activeOrg: OrganizationDTO | null;
-  setActiveOrgId: React.Dispatch<React.SetStateAction<number | null>>;
+  setActiveOrgId: (orgId: number | null) => void;
   isLoading: boolean;
   refreshOrganizations: () => Promise<void>;
   validationRequest: OrganizationValidationRequest | null;
@@ -20,11 +18,22 @@ const OrganizationContext = createContext<OrganizationContextValue | undefined>(
 
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
-  const [activeOrgId, setActiveOrgId] = useState<number | null>(null);
+  const [activeOrgId, setActiveOrgIdState] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
-  const { user } = useAuth()
+  const { user } = useAuth();
 
+  // Función para cambiar de organización y sincronizar localStorage
+  const setActiveOrgId = useCallback((orgId: number | null) => {
+    setActiveOrgIdState(orgId);
+    if (typeof window !== "undefined") {
+      if (orgId !== null) {
+        localStorage.setItem("activeOrgId", orgId.toString());
+      } else {
+        localStorage.removeItem("activeOrgId");
+      }
+    }
+  }, []);
 
   const fetchMyOrganizations = useCallback(async () => {
     try {
@@ -37,12 +46,23 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
       if (!response.ok) throw new Error("Error fetching orgs");
 
       const data = await response.json();
-
       const orgList: OrganizationDTO[] = data.data || [];
       setOrganizations(orgList);
-      console.log({ orgList })
+
       if (orgList.length > 0) {
-        setActiveOrgId((currentOrgId) => currentOrgId ?? orgList[0].organization_id);
+        // Recalcular la org activa basada en localStorage o fallback al primer elemento
+        const savedOrgId = typeof window !== "undefined" ? localStorage.getItem("activeOrgId") : null;
+        const parsedSavedId = savedOrgId ? Number(savedOrgId) : null;
+        const exists = orgList.some((org) => org.organization_id === parsedSavedId);
+
+        if (parsedSavedId && exists) {
+          setActiveOrgIdState(parsedSavedId);
+        } else {
+          setActiveOrgIdState(orgList[0].organization_id);
+          localStorage.setItem("activeOrgId", orgList[0].organization_id.toString());
+        }
+      } else {
+        setActiveOrgIdState(null);
       }
     } catch (error) {
       console.error("Error fetching organizations:", error);
@@ -55,10 +75,10 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     if (user && user.email) {
       fetchMyOrganizations();
     }
-
   }, [fetchMyOrganizations, user]);
 
   const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) || null;
+
   const requestValidation = useCallback((domain: string, message: string) => {
     setValidationRequest({ domain, message });
   }, []);

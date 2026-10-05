@@ -83,6 +83,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.removeItem(AUTH_STORAGE_KEY);
         localStorage.removeItem("app_user");
         localStorage.removeItem("app_token");
+        localStorage.removeItem("activeOrgId");
     };
 
     return (

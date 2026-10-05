@@ -115,8 +115,9 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   return (
     <Suspense fallback={<div className="p-8 text-zinc-500 font-mono text-sm">Loading delta analytics...</div>}>
       <DashboardClientComponent key={scanId}>
-        <GenerateReportButton scanId={scanId} />
-
+        {scanId &&
+          <GenerateReportButton scanId={scanId} />
+        }
         {isPremiumLocked ? (
           <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 p-8 text-white">
             <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />

@@ -1,86 +1,126 @@
-"use client"
-import { DeltaDetailItem, DeltaPageProps } from '@/app/types';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useRouter, useSearchParams } from "next/navigation";
+"use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
+import type { History, DeltaPageProps } from "@/app/types";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) {
-  const formatter = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit", year: "2-digit" });
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const selectedId = searchParams.get("targetId") ? parseInt(searchParams.get("targetId") as string) : null;
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+});
 
-  const handleSelectTarget = (id: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("targetId", id.toString());
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
-
-  if (!history || history.length === 0) {
-    return (
-      <Card className="bg-zinc-950 border-zinc-800 w-full">
-        <CardContent className="p-6 text-center text-xs text-zinc-500">
-          ⚪ No historical delta data available.
-        </CardContent>
-      </Card>
-    );
-  }
-  return (
-    <Card className="bg-zinc-950 border-zinc-800 w-full">
-      <CardHeader>
-        <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-          Hosts Behaviour Through Scans:
-        </CardTitle>
-      </CardHeader>
-
-      {/* GRIDS RESPONSIVOS: 1 col en móvil, 2 en tablets, 3 en pantallas medianas, 4 en desktop */}
-      <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {history?.map((e, index) => {
-          const total = e.added + e.removed + e.mutated;
-          const pctAdded = total > 0 ? (e.added / total) * 100 : 0;
-          const pctRemoved = total > 0 ? (e.removed / total) * 100 : 0;
-          const pctMutated = total > 0 ? (e.mutated / total) * 100 : 0;
-
-          return (
-            /* Quitamos el 'min-w-[200px]' rígido y dejamos 'w-full' para que el grid controle el ancho */
-            <Card
-              className={`bg-zinc-900 rounded-xl border border-zinc-800 w-full cursor-pointer hover:bg-zinc-800 transition-colors ${selectedId === e.id ? 'bg-green-500/10 border-green-500/30' : ''
-                }`}
-              key={e.id || index}
-              onClick={() => handleSelectTarget(e.id)}
-            >
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <span className="text-xs font-bold text-green-400">Scan: {e.id}</span>
-                <span className="text-xs text-zinc-400">
-                  {e.createdAt && formatter.format(new Date(e.createdAt))}
-                </span>
-              </CardHeader>
-
-              <CardContent className="space-y-3">
-                {/* LA BARRA VISUAL EXTRA RÁPIDA */}
-                {total > 0 ? (
-                  <div className="w-full h-2 rounded-full overflow-hidden flex bg-zinc-800">
-                    <div style={{ width: `${pctAdded}%` }} className="bg-green-500 h-full" />
-                    <div style={{ width: `${pctMutated}%` }} className="bg-amber-500 h-full" />
-                    <div style={{ width: `${pctRemoved}%` }} className="bg-red-500 h-full" />
-                  </div>
-                ) : (
-                  <div className="w-full h-2 rounded-full bg-zinc-700" />
-                )}
-
-                {/* Textos compactos informativos */}
-                <div className="text-[10px] text-zinc-400 flex flex-wrap gap-2">
-                  {e.added > 0 && <span>🟢 {e.added}/added</span>}
-                  {e.mutated > 0 && <span>🟡 {e.mutated}/mutated</span>}
-                  {e.removed > 0 && <span>🔴 {e.removed}/removed</span>}
-                  {total === 0 && <span className="text-zinc-600">No Changes</span>}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </CardContent>
-    </Card>
-  )
+function formatScanDate(createdAt: string) {
+    const date = new Date(createdAt);
+    return Number.isNaN(date.getTime()) ? "Unknown date" : dateFormatter.format(date);
 }
 
+export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) {
+    const searchParams = useSearchParams();
+    const targetId = searchParams.get("targetId");
+    const selectedId = targetId ? Number(targetId) : null;
+
+
+
+    const chartData = history.map((scan: History) => ({
+        ...scan,
+        label: `Scan ${scan.id}`,
+    }));
+
+    return (
+        <Card className="w-full border-zinc-800 bg-zinc-950">
+            <CardHeader className="gap-1">
+                <CardTitle className="text-sm font-semibold text-zinc-100">
+                    Changes by Scan
+                </CardTitle>
+                <CardDescription className="text-xs text-zinc-500">
+                    Select a scan to view its changed hosts.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="h-[280px] w-full" role="img" aria-label="Chart of discovered, modified, and removed hosts by scan">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                            data={chartData}
+                            margin={{ top: 8, right: 12, left: -16, bottom: 4 }}
+                            barGap={4}
+                            barCategoryGap="24%"
+                        >
+                            <CartesianGrid vertical={false} stroke="#27272a" strokeDasharray="3 3" />
+                            <XAxis
+                                dataKey="label"
+                                tickLine={false}
+                                axisLine={false}
+                                tickMargin={10}
+                                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                                tickFormatter={(value: string) => value.replace("Scan ", "#")}
+                            />
+                            <YAxis
+                                allowDecimals={false}
+                                tickLine={false}
+                                axisLine={false}
+                                tick={{ fill: "#71717a", fontSize: 11 }}
+                                width={32}
+                            />
+                            <Tooltip
+                                cursor={{ fill: "#27272a", opacity: 0.45 }}
+                                contentStyle={{
+                                    backgroundColor: "#09090b",
+                                    border: "1px solid #3f3f46",
+                                    borderRadius: 6,
+                                    color: "#f4f4f5",
+                                    fontSize: 12,
+                                }}
+                                labelStyle={{ color: "#d4d4d8", marginBottom: 4 }}
+                                formatter={(value, name) => [value, name]}
+                            />
+                            <Bar dataKey="added" name="Discovered" fill="#22c55e" radius={[3, 3, 0, 0]} />
+                            <Bar dataKey="mutated" name="Modified" fill="#f59e0b" radius={[3, 3, 0, 0]} />
+                            <Bar dataKey="removed" name="Removed" fill="#ef4444" radius={[3, 3, 0, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+
+                <div className="flex flex-wrap gap-2" aria-label="Select a scan by ID and date">
+                    {history.map((scan: History) => {
+                        const isSelected = selectedId === scan.id;
+                        const params = new URLSearchParams(searchParams.toString());
+                        params.set("targetId", scan.id.toString());
+
+                        return (
+                            <Link
+                                key={scan.id}
+                                href={`?${params.toString()}`}
+                                scroll={false}
+                                aria-current={isSelected ? "page" : undefined}
+                                className={`flex min-h-10 items-center gap-2 rounded-md border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isSelected
+                                    ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
+                                    : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900"
+                                    }`}
+                            >
+                                <span className="font-mono text-xs font-semibold">Scan #{scan.id}</span>
+                                <span className="text-xs text-zinc-500">{formatScanDate(scan.createdAt)}</span>
+                            </Link>
+                        );
+                    })}
+                </div>
+
+                <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-green-500" />Discovered</span>
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-amber-500" />Modified</span>
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-red-500" />Removed</span>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}

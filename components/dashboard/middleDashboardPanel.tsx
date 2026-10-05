@@ -45,8 +45,8 @@ export function MiddleDashboardPanel({
 
                     <CardContent>
                         {/* Simulated Disabled Control Box */}
-                        <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-md p-3 text-center space-y-2">
-                            <span className="text-[11px] font-mono text-amber-400/90 flex items-center justify-center gap-1.5">
+                        <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-md p-3 text-center space-y-2 max-h-40">
+                            <span className="text-xs font-mono text-amber-400/90 flex items-center justify-center gap-1.5">
                                 <Lock className="w-3 h-3 shrink-0" />
                                 Cron execution disabled in PoC tier
                             </span>
@@ -54,8 +54,7 @@ export function MiddleDashboardPanel({
                                 href="/pricing"
                             >
                                 <Button
-                                    variant="outline"
-                                    className="w-full h-8 text-xs font-mono bg-zinc-900 border-zinc-800 text-zinc-500 cursor-pointer opacity-80"
+                                    className="w-full h-8 text-xs font-mono font-bold bg-amber-400 text-black hover:bg-[#c6f37a] cursor-pointer border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
                                 >
                                     Upgrade to Enterprise Plan
                                 </Button>

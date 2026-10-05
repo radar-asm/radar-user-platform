@@ -1,43 +1,114 @@
+"use client";
+
+import { useState } from 'react';
 import { DeltaDetailItem } from '@/app/types';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Input } from '../ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+
+type HostChange = { oldValue: string | null; newValue: string | null };
+type GroupedHost = {
+    host: string;
+    changeType: DeltaDetailItem['changeType'];
+    createdAt: string;
+    changes: Record<string, HostChange>;
+};
 
 export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
+    const [filter, setFilter] = useState('');
 
-    if (!data || data.length === 0) {
-        return (
-            <Card className="bg-zinc-950 border-zinc-800 mb-6">
-                <CardContent className="p-6 text-center text-xs text-zinc-500">
-                    ⚪ No changes detected in this scan.
-                </CardContent>
-            </Card>
-        );
-    }
+    const groupedHosts = Object.values(
+        data.reduce<Record<string, GroupedHost>>((acc, curr) => {
+            const { host, changeType, field, oldValue, newValue, createdAt } = curr;
+
+            if (!acc[host]) {
+                acc[host] = {
+                    host,
+                    changeType, // Asumiendo que el tipo de cambio general es uniforme por scan
+                    createdAt,
+                    changes: {}
+                };
+            }
+
+            // Unificamos las propiedades que cambiaron en un solo objeto de atributos
+            acc[host].changes[field ?? "Unknown field"] = { oldValue, newValue };
+
+            return acc;
+        }, {})
+    );
+
+    const filteredHosts = groupedHosts.filter((item) =>
+        item.host.toLowerCase().includes(filter.trim().toLowerCase())
+    );
 
     return (
-        <Card className="bg-zinc-950 border-zinc-800 mb-6">
-            <CardHeader>
-                <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                    HOSTS DETECTED CHANGES:
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto">
-                    {data.map((item: DeltaDetailItem, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-2.5 rounded bg-zinc-900/40 border border-zinc-800/50 gap-2 text-xs font-mono">
-                            <div className="flex items-center gap-2 truncate">
-                                {/* Badge pequeño */}
-                                {item.changeType === 1 && <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" title="Nuevo" />}
-                                {item.changeType === 2 && <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" title="Eliminado" />}
-                                {item.changeType === 3 && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Mutation" />}
-
-                                <span className="text-zinc-200 truncate">{item.host}</span>
-                            </div>
-                            <span className="text-[10px] text-zinc-500 uppercase tracking-wider ">
-                                {item.changeType === 1 ? 'Discovered' : item.changeType === 2 ? 'Offline' : 'Modified'}
-                            </span>
-                        </div>
-                    ))}
+        <Card className="mb-6 border-zinc-800 bg-zinc-950 text-zinc-300">
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                    <CardTitle className="text-sm font-semibold text-zinc-100">
+                        Hosts Detected Changes ({groupedHosts.length})
+                    </CardTitle>
+                    <CardDescription className="mt-1 text-xs text-zinc-500">
+                        Expand a host to inspect the previous and current values.
+                    </CardDescription>
                 </div>
+                <Input
+                    type="search"
+                    value={filter}
+                    onChange={(event) => setFilter(event.target.value)}
+                    placeholder="Filter hosts..."
+                    aria-label="Filter changed hosts"
+                    className="h-8 max-w-56 border-zinc-800 bg-zinc-900 text-xs"
+                />
+            </CardHeader>
+            <CardContent>
+                {filteredHosts.length > 0 ? (
+                    <Accordion type="multiple" className="max-h-[400px] overflow-y-auto pr-2">
+                        {filteredHosts.map((item) => (
+                            <AccordionItem key={item.host} value={item.host}>
+                                <AccordionTrigger className="px-2 hover:bg-zinc-900/40 hover:no-underline">
+                                    <span className="flex min-w-0 flex-1 items-center gap-3">
+                                        <span className={`size-2 shrink-0 rounded-full ${item.changeType === 1 ? 'bg-green-500' : item.changeType === 2 ? 'bg-red-500' : 'bg-amber-500'
+                                            }`} />
+                                        <span className="truncate font-mono text-xs text-zinc-100">{item.host}</span>
+                                        <span className="ml-auto shrink-0 text-[11px] text-zinc-500">
+                                            {Object.keys(item.changes).length} fields changed
+                                        </span>
+                                    </span>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-2">
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow className="border-zinc-800 hover:bg-transparent">
+                                                <TableHead className="h-8 text-[10px] uppercase text-zinc-500">Field</TableHead>
+                                                <TableHead className="h-8 text-[10px] uppercase text-zinc-500">Previous value</TableHead>
+                                                <TableHead className="h-8 text-[10px] uppercase text-zinc-500">Current value</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {Object.entries(item.changes).map(([field, values]) => (
+                                                <TableRow key={field} className="border-zinc-800/70">
+                                                    <TableCell className="font-mono text-xs text-zinc-400">{field}</TableCell>
+                                                    <TableCell className="max-w-64 break-all font-mono text-xs text-red-300/80">
+                                                        {values.oldValue ?? '—'}
+                                                    </TableCell>
+                                                    <TableCell className="max-w-64 break-all font-mono text-xs text-emerald-300">
+                                                        {values.newValue ?? '—'}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                ) : (
+                    <p className="py-8 text-center text-sm text-zinc-500">
+                        {groupedHosts.length === 0 ? 'No host changes for this scan.' : 'No hosts match your filter.'}
+                    </p>
+                )}
             </CardContent>
         </Card>
     );

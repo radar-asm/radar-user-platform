@@ -37,6 +37,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import SidebarWithNoUser from './dashboard/SidebarWithoutUser';
+import PrefetchLink from '@/components/link/prefetchLink';
 
 export default function DashboardLayout({
   children,
@@ -69,18 +70,7 @@ function DashboardLayoutContent({
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter(); // Hook de navegación para prefetch explícito
 
-
-  // Función helper para forzar el prefetch de la ruta al pasar el cursor
-  const handlePrefetch = React.useCallback(
-    (url: string) => {
-      if (url && router) {
-        router.prefetch(url);
-      }
-    },
-    [router]
-  );
 
   const handleOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
@@ -144,7 +134,7 @@ function DashboardLayoutContent({
         </SidebarHeader>
 
         <SidebarContent>
-          <NavLinksItems sidebarLabel='Control Panel' arrLength={0} sectionArr={NAV_ITEMS.main} handlePrefetch={handlePrefetch} checkIsActive={checkIsActive} />
+          <NavLinksItems sidebarLabel='Control Panel' arrLength={0} sectionArr={NAV_ITEMS.main} checkIsActive={checkIsActive} />
           <SidebarSeparator />
           {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 && activeOrg.granted_role !== "internal_owner" && (
             <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
@@ -154,7 +144,6 @@ function DashboardLayoutContent({
             <NavLinksItems arrLength={NAV_ITEMS.Domains.length}
               sidebarLabel='My Organization Panel'
               sectionArr={NAV_ITEMS.config}
-              handlePrefetch={handlePrefetch}
               checkIsActive={checkIsActive}
             />
           )}
@@ -191,15 +180,7 @@ function DashboardLayoutContent({
               {NAV_ITEMS.footer.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                    <Link
-                      href={item.url}
-                      className="font-medium group-data-[collapsible=icon]:hidden"
-                      prefetch={true}
-                      onMouseEnter={() => handlePrefetch(item.url)}
-                      onFocus={() => handlePrefetch(item.url)}
-                    >
-                      {item.title}
-                    </Link>
+                    <PrefetchLink url={item.url} name={item.title} className="" />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -215,7 +196,6 @@ function DashboardLayoutContent({
 
       <Layout
         children={children}
-        handlePrefetch={handlePrefetch}
         myOrganizations={NAV_ITEMS.Domains}
       />
       {user?.tenant_type !== "mssp_auditor" && (
@@ -271,13 +251,11 @@ function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { root_dom
 
 function NavLinksItems({ arrLength,
   sectionArr,
-  handlePrefetch,
   checkIsActive,
   sidebarLabel
 }: {
   arrLength: number,
   sectionArr: { title: string, url: string }[],
-  handlePrefetch: (url: string) => void,
   checkIsActive: (itemUrl: string) => boolean,
   sidebarLabel: string
 }) {
@@ -290,15 +268,8 @@ function NavLinksItems({ arrLength,
           {sectionArr.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                <Link
-                  href={item.url}
-                  className="font-medium"
-                  prefetch={true}
-                  onMouseEnter={() => handlePrefetch(item.url)}
-                  onFocus={() => handlePrefetch(item.url)}
-                >
-                  {item.title}
-                </Link>
+                <PrefetchLink url={item.url} name={item.title} className="" />
+
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
@@ -306,19 +277,16 @@ function NavLinksItems({ arrLength,
       </SidebarGroupContent>
     </SidebarGroup>
   </>)
-
 }
 
 function Layout({
   children,
-  handlePrefetch,
   myOrganizations,
 }:
   {
 
     myOrganizations: { title: string, url: string }[],
     children: React.ReactNode,
-    handlePrefetch: (url: string) => void
   }) {
   const pathname = usePathname();
   const breadcrumbSegments = pathname
@@ -360,7 +328,7 @@ function Layout({
                       <BreadcrumbPage>{label}</BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink asChild>
-                        <Link href={href}>{label}</Link>
+                        <PrefetchLink url={href} name={label} className="" />
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
@@ -384,14 +352,7 @@ function Layout({
               {myOrganizations.length > 0 ? (
                 myOrganizations.map((item) => (
                   <DropdownMenuItem key={item.title} asChild>
-                    <Link
-                      href={item.url}
-                      prefetch={true}
-                      onMouseEnter={() => handlePrefetch(item.url)}
-                      onFocus={() => handlePrefetch(item.url)}
-                    >
-                      {item.title}
-                    </Link>
+                    <PrefetchLink url={item.url} name={item.title} className="" />
                   </DropdownMenuItem>
                 ))
               ) : (

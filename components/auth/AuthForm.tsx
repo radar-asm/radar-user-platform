@@ -24,7 +24,7 @@ import * as z from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/context/AuthContext';
-import Link from 'next/link';
+import PrefetchLink from '../link/prefetchLink';
 
 export default function AuthForm() {
   const router = useRouter();
@@ -157,9 +157,8 @@ export default function AuthForm() {
               {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              <Link href="/signup" className="text-[#deff9a] hover:underline">
-                Click here to Sign Up
-              </Link>
+              <PrefetchLink className="text-[#deff9a] hover:underline" url={"/signup"} name='Click here to Sign Up' />
+
             </CardDescription>
           </CardFooter>
         </form>

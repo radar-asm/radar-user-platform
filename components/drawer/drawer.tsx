@@ -224,7 +224,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
       setLoading(true);
       const data = await fetchDetail(item.id);
       if (data) setPayload(data);
-    } catch {
+    } catch (e) {
+      console.error(e)
       setErr("Unable to load target details");
     } finally {
       setLoading(false);
@@ -247,19 +248,16 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
 
-
-  // 1. Extraer nombre real del proveedor desde el backend
   const providerName = infra?.org || infra?.asnOwner || infra?.asname || "Unknown Provider";
 
-  // 2. Determinar si es Cloud/Hosting basado en los booleanos del backend
+
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
 
-
+  console.log({ loading })
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
-      {/* EL BOTÓN NUNCA SE DESMONTA NI CAMBIA */}
       <DrawerTrigger asChild>
         <Button
           onClick={handleClick}
@@ -289,7 +287,6 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           <>
             <DrawerDetail target={target} missingHeaders={missingHeaders} activeMutation={activeMutation} />
 
-            {/* CONTAINER CON SCROLL INTERNO PARA EL CONTENIDO */}
             <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
               {activeMutation && (
                 <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
@@ -302,7 +299,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                   </div>
                 </div>
               )}
-              {/* BLOQUE 2: SUPERFICIE DE EXPOSICIÓN (PUERTOS) */}
+
               <div className="flex flex-col gap-2.5">
                 <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
                   <Server className="size-3.5 text-zinc-500" /> Detected Network Services ({ports.length})

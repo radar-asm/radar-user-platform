@@ -55,7 +55,8 @@ export function GenerateReportButton({
                 type="button"
                 onClick={generateReport}
                 disabled={!scanId || loading}
-                className="rounded-md border  border-zinc-700 px-3 py-2 text-sm text-zinc-200 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-md border border-zinc-800 px-3 py-2 text-xs text-zinc-400 transition-colors hover:border-amber-500/50 hover:text-amber-400"
+
             >
                 {loading ? "Generating..." : "Generate Report"}
             </button>

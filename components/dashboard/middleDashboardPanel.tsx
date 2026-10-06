@@ -52,6 +52,7 @@ export function MiddleDashboardPanel({
                             </span>
                             <Link
                                 href="/pricing"
+                                prefetch={true}
                             >
                                 <Button
                                     className="w-full h-8 text-xs font-mono font-bold bg-amber-400 text-black hover:bg-[#c6f37a] cursor-pointer border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"

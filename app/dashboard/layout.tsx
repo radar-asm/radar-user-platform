@@ -36,6 +36,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import SidebarWithNoUser from './dashboard/SidebarWithoutUser';
 
 export default function DashboardLayout({
   children,
@@ -142,44 +143,7 @@ function DashboardLayoutContent({
 
   if (!user) {
     return (
-      <SidebarProvider defaultOpen={true}>
-        <Sidebar variant="sidebar" collapsible="icon" side="left">
-          <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
-            <div className="flex items-center gap-2 font-semibold">
-              <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden" />
-              <span className="tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden">
-                RADAR
-              </span>
-            </div>
-          </SidebarHeader>
-
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Control Panel</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {NAV_ITEMS.main.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                        <Link
-                          href={item.url}
-                          className="font-medium"
-                          prefetch={true}
-                          onMouseEnter={() => handlePrefetch(item.url)}
-                          onFocus={() => handlePrefetch(item.url)}
-                        >
-                          {item.icon}  {item.title}
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-            <SidebarSeparator />
-          </SidebarContent>
-        </Sidebar>
-      </SidebarProvider>
+      <SidebarWithNoUser user={user} />
     );
   }
   return (

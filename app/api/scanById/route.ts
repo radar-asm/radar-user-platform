@@ -27,6 +27,7 @@ export async function GET(request: Request) {
 
     const res = await fetch(`${apiUrl}/api/scan/host?scanId=${id}`, {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`,

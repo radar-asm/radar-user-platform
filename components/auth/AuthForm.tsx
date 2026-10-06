@@ -157,8 +157,7 @@ export default function AuthForm() {
               {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              <PrefetchLink className="text-[#deff9a] hover:underline" url={"/signup"} name='Click here to Sign Up' />
-
+              <PrefetchLink className="text-[#deff9a] hover:underline" url={"/signup"} name='Click here to Sign Up' children={null} />
             </CardDescription>
           </CardFooter>
         </form>

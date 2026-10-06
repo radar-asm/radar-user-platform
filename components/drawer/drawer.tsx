@@ -165,22 +165,21 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
 const detailCache = new Map<number, HostDetailPayload>();
-const detailPromises = new Map<number, Promise<HostDetailPayload>>();
+const detailPromises = new Map<number, Promise<HostDetailPayload | null>>();
 export default function TableCellViewer({ item }: { item: HostAsset }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
-  // Opción recomendada: Permitir null y undefined en el estado
   const [payload, setPayload] = useState<HostDetailPayload | null | undefined>(null);
   const isMobile = useIsMobile();
 
-  const fetchDetail = useCallback(async (id: number): Promise<HostDetailPayload> => {
+  const fetchDetail = useCallback(async (id: number): Promise<HostDetailPayload | null> => {
     if (detailCache.has(id)) {
       return detailCache.get(id)!;
     }
-
+    console.log({ id })
     const pendingRequest = detailPromises.get(id);
+    console.log({ pendingRequest })
     if (pendingRequest) return pendingRequest;
-
     const request = fetch(`/api/scanById?scanId=${id}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
@@ -189,6 +188,10 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const targetData = await response.json();
+        console.log({ targetData })
+        if (targetData?.success === true && targetData.data === null) {
+          return null;
+        }
         if (!targetData?.data) {
           throw new Error("Payload de respuesta inválido");
         }
@@ -204,16 +207,12 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     return request;
   }, []);
 
-  const handlePrefetch = () => {
-    if (!detailCache.has(item.id)) {
-      fetchDetail(item.id).catch(() => { });
-    }
-  };
-
   const handleClick = async () => {
     if (detailCache.has(item.id)) {
+      console.log("has item id:", detailCache.has(item.id))
       const cachedData = detailCache.get(item.id);
       if (cachedData) {
+        console.log({ cachedData })
         setPayload(cachedData);
         return;
       }
@@ -222,8 +221,17 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     try {
       setErr("");
       setLoading(true);
-      const data = await fetchDetail(item.id);
+      let data: HostDetailPayload | null = null;
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        data = await fetchDetail(item.id);
+        if (data) break;
+        if (attempt < 5) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+      }
+
       if (data) setPayload(data);
+      else setErr("Please try again shortly.");
     } catch (e) {
       console.error(e)
       setErr("Unable to load target details");
@@ -232,7 +240,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     }
   };
 
-  // Variables derivadas solo si payload ya está disponible
+
   const target = payload?.target;
   const ports = payload?.ports || [];
   const httpStack = payload?.httpStack || [];
@@ -253,16 +261,12 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
-
-
-  console.log({ loading })
+  console.log(item)
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
         <Button
           onClick={handleClick}
-          onMouseEnter={handlePrefetch}
-          onFocus={handlePrefetch}
           disabled={loading}
           variant="link"
           className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"

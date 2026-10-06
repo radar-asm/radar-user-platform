@@ -180,7 +180,7 @@ function DashboardLayoutContent({
               {NAV_ITEMS.footer.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                    <PrefetchLink url={item.url} name={item.title} className="" />
+                    <PrefetchLink url={item.url} name={item.title} className="" children={null} />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -268,7 +268,7 @@ function NavLinksItems({ arrLength,
           {sectionArr.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                <PrefetchLink url={item.url} name={item.title} className="" />
+                <PrefetchLink url={item.url} name={item.title} className="" children={null} />
 
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -328,7 +328,7 @@ function Layout({
                       <BreadcrumbPage>{label}</BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink asChild>
-                        <PrefetchLink url={href} name={label} className="" />
+                        <PrefetchLink url={href} name={label} className="" children={null} />
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
@@ -352,7 +352,7 @@ function Layout({
               {myOrganizations.length > 0 ? (
                 myOrganizations.map((item) => (
                   <DropdownMenuItem key={item.title} asChild>
-                    <PrefetchLink url={item.url} name={item.title} className="" />
+                    <PrefetchLink url={item.url} name={item.title} className="" children={null} />
                   </DropdownMenuItem>
                 ))
               ) : (

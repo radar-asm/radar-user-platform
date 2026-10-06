@@ -92,7 +92,9 @@ export default function SidebarWithNoUser(user: any) {
                         <Skeleton className="aspect-video rounded-xl bg-muted/50" />
                         <Skeleton className="aspect-video rounded-xl bg-muted/50" />
                     </div>
-                    <Skeleton className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min" />
+                    <div className="flex items-center justify-center min-h-screen min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min">
+                        <p className="text-lg font-semibold text-gray-500 font-mono">Loading...</p>
+                    </div>
                 </div>
             </SidebarInset>
         </>

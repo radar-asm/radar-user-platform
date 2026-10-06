@@ -70,15 +70,7 @@ function DashboardLayoutContent({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter(); // Hook de navegación para prefetch explícito
-  const breadcrumbSegments = pathname
-    .split("/")
-    .filter(Boolean)
-    .slice(1);
-  const breadcrumbLabels: Record<string, string> = {
-    "delta-log": "Last Scan Details",
-    organization: "Organization",
-    accept: "Accept Invitation",
-  };
+
 
   // Función helper para forzar el prefetch de la ruta al pasar el cursor
   const handlePrefetch = React.useCallback(
@@ -95,7 +87,6 @@ function DashboardLayoutContent({
     setValue(value)
   }
 
-  console.log({ activeOrg })
 
   const checkIsActive = (itemUrl: string) => {
     const [itemPath, itemQuery] = itemUrl.split("?");
@@ -108,13 +99,7 @@ function DashboardLayoutContent({
     return !searchParams.has("targetId");
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-lg font-semibold text-gray-500 font-mono">Loading...</p>
-      </div>
-    );
-  }
+
   const NAV_ITEMS = {
     main: [
       { title: "Dashboard", url: "/dashboard", icon: <MonitorCloud /> },
@@ -141,7 +126,7 @@ function DashboardLayoutContent({
     await logoutAction();
   };
 
-  if (!user) {
+  if (!user || isLoading) {
     return (
       <SidebarWithNoUser user={user} />
     );
@@ -159,98 +144,23 @@ function DashboardLayoutContent({
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Control Panel</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.main.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                      <Link
-                        href={item.url}
-                        className="font-medium"
-                        prefetch={true}
-                        onMouseEnter={() => handlePrefetch(item.url)}
-                        onFocus={() => handlePrefetch(item.url)}
-                      >
-                        {item.icon}     {item.title}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <NavLinksItems sidebarLabel='Control Panel' arrLength={0} sectionArr={NAV_ITEMS.main} handlePrefetch={handlePrefetch} checkIsActive={checkIsActive} />
           <SidebarSeparator />
-
           {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 && activeOrg.granted_role !== "internal_owner" && (
-            <SidebarGroup className="max-h-60 overflow-y-auto">
-              <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
-                <CardHeader className="flex flex-row items-center justify-center space-y-0 pb-2 text-center">
-                  <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400 text-center w-full">
-                    Ownership Challenge
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 pt-1">
-                  <p className="text-xs leading-relaxed text-zinc-300">
-                    To unlock member management, external audits, and deep passive surface scanning,
-                    you must verify technical ownership of this domain.
-                  </p>
-
-                  <Button
-                    size="sm"
-                    className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors font-mono"
-                    onClick={() => {
-                      if (activeOrg) {
-                        requestValidation(
-                          activeOrg.root_domain,
-                          "Verify this organization's technical ownership to unlock its features."
-                        );
-                      }
-                    }}
-                  >
-                    Reclaim Ownership
-                  </Button>
-                </CardContent>
-              </Card>
-            </SidebarGroup>
+            <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
           )}
 
           {user?.tenant_type === "company_internal" && activeOrg?.granted_role === "internal_owner" && (
-            <>
-              {NAV_ITEMS.Domains.length > 1 ? <SidebarSeparator /> : null}
-              <SidebarGroup>
-                <SidebarGroupLabel>My Organization Panel</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu className="max-h-40 overflow-y-auto">
-                    {NAV_ITEMS.config.map((item) => (
-                      <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
-                          <Link
-                            href={item.url}
-                            className="font-medium"
-                            prefetch={true}
-                            onMouseEnter={() => handlePrefetch(item.url)}
-                            onFocus={() => handlePrefetch(item.url)}
-                          >
-                            {item.title}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </>
+            <NavLinksItems arrLength={NAV_ITEMS.Domains.length}
+              sidebarLabel='My Organization Panel'
+              sectionArr={NAV_ITEMS.config}
+              handlePrefetch={handlePrefetch}
+              checkIsActive={checkIsActive}
+            />
           )}
           {user?.tenant_type === "company_internal" &&
             <SidebarGroup>
               <Card className="border-amber-500/20 bg-zinc-200/5 text-amber-200 justify-center">
-                {/* <CardHeader className="flex flex-row items-center justify-center space-y-0  text-center">
-                  <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400 text-center w-full">
-                    Add More Organizations
-                  </CardTitle>
-                </CardHeader> */}
                 <CardContent className="space-y-3">
                   <Input placeholder='new organization url here' onChange={(e) => handleOnChange(e)} />
                   <Button
@@ -303,79 +213,11 @@ function DashboardLayoutContent({
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="flex flex-col min-h-svh bg-black">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-zinc-800 px-3">
-          <SidebarTrigger />
-          <Separator orientation="vertical" className="h-4" />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                {breadcrumbSegments.length === 0 ? (
-                  <BreadcrumbPage>Dashboard</BreadcrumbPage>
-                ) : (
-                  <BreadcrumbLink asChild>
-                    <Link href="/dashboard">Dashboard</Link>
-                  </BreadcrumbLink>
-                )}
-              </BreadcrumbItem>
-              {breadcrumbSegments.map((segment, index) => {
-                const href = `/dashboard/${breadcrumbSegments.slice(0, index + 1).join("/")}`;
-                const label = breadcrumbLabels[segment]
-                  ?? segment.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-                const isCurrent = index === breadcrumbSegments.length - 1;
-
-                return (
-                  <React.Fragment key={href}>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      {isCurrent ? (
-                        <BreadcrumbPage>{label}</BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink asChild>
-                          <Link href={href}>{label}</Link>
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                  </React.Fragment>
-                );
-              })}
-            </BreadcrumbList>
-          </Breadcrumb>
-          <div className="ml-auto">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  <Building2 aria-hidden="true" />
-                  <span>My Organizations</span>
-                  <ChevronDown aria-hidden="true" className="size-3.5 opacity-70" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>My Organizations</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {NAV_ITEMS.Domains.length > 0 ? (
-                  NAV_ITEMS.Domains.map((item) => (
-                    <DropdownMenuItem key={item.title} asChild>
-                      <Link
-                        href={item.url}
-                        prefetch={true}
-                        onMouseEnter={() => handlePrefetch(item.url)}
-                        onFocus={() => handlePrefetch(item.url)}
-                      >
-                        {item.title}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))
-                ) : (
-                  <DropdownMenuItem disabled>No organizations assigned</DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-        <div className="flex-1 p-6 overflow-y-auto">{children}</div>
-      </SidebarInset>
-
+      <Layout
+        children={children}
+        handlePrefetch={handlePrefetch}
+        myOrganizations={NAV_ITEMS.Domains}
+      />
       {user?.tenant_type !== "mssp_auditor" && (
         <OrgValidationModal
           open={Boolean(validationRequest)}
@@ -389,4 +231,176 @@ function DashboardLayoutContent({
       )}
     </SidebarProvider>
   );
+}
+
+
+function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { root_domain: string }, requestValidation: any }) {
+  return (
+    <SidebarGroup className="max-h-60 overflow-y-auto">
+      <Card className="border-amber-500/20 bg-amber-500/5 text-amber-200">
+        <CardHeader className="flex flex-row items-center justify-center space-y-0 pb-2 text-center">
+          <CardTitle className="text-xs font-semibold tracking-wider uppercase text-amber-400 text-center w-full">
+            Ownership Challenge
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-1">
+          <p className="text-xs leading-relaxed text-zinc-300">
+            To unlock member management, external audits, and deep passive surface scanning,
+            you must verify technical ownership of this domain.
+          </p>
+
+          <Button
+            size="sm"
+            className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors font-mono"
+            onClick={() => {
+              if (activeOrg) {
+                requestValidation(
+                  activeOrg.root_domain,
+                  "Verify this organization's technical ownership to unlock its features."
+                );
+              }
+            }}
+          >
+            Reclaim Ownership
+          </Button>
+        </CardContent>
+      </Card>
+    </SidebarGroup>
+  )
+}
+
+function NavLinksItems({ arrLength,
+  sectionArr,
+  handlePrefetch,
+  checkIsActive,
+  sidebarLabel
+}: {
+  arrLength: number,
+  sectionArr: { title: string, url: string }[],
+  handlePrefetch: (url: string) => void,
+  checkIsActive: (itemUrl: string) => boolean,
+  sidebarLabel: string
+}) {
+  return (<>
+    {arrLength > 1 && <SidebarSeparator />}
+    <SidebarGroup>
+      <SidebarGroupLabel>{sidebarLabel}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu className="max-h-40 overflow-y-auto">
+          {sectionArr.map((item) => (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                <Link
+                  href={item.url}
+                  className="font-medium"
+                  prefetch={true}
+                  onMouseEnter={() => handlePrefetch(item.url)}
+                  onFocus={() => handlePrefetch(item.url)}
+                >
+                  {item.title}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  </>)
+
+}
+
+function Layout({
+  children,
+  handlePrefetch,
+  myOrganizations,
+}:
+  {
+
+    myOrganizations: { title: string, url: string }[],
+    children: React.ReactNode,
+    handlePrefetch: (url: string) => void
+  }) {
+  const pathname = usePathname();
+  const breadcrumbSegments = pathname
+    .split("/")
+    .filter(Boolean)
+    .slice(1);
+  const breadcrumbLabels: Record<string, string> = {
+    "delta-log": "Last Scan Details",
+    organization: "Organization",
+    accept: "Accept Invitation",
+  };
+  return (
+    <SidebarInset className="flex flex-col min-h-svh bg-black">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-zinc-800 px-3">
+        <SidebarTrigger />
+        <Separator orientation="vertical" className="h-4" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              {breadcrumbSegments.length === 0 ? (
+                <BreadcrumbPage>Dashboard</BreadcrumbPage>
+              ) : (
+                <BreadcrumbLink asChild>
+                  <Link href="/dashboard">Dashboard</Link>
+                </BreadcrumbLink>
+              )}
+            </BreadcrumbItem>
+            {breadcrumbSegments.map((segment, index) => {
+              const href = `/dashboard/${breadcrumbSegments.slice(0, index + 1).join("/")}`;
+              const label = breadcrumbLabels[segment]
+                ?? segment.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+              const isCurrent = index === breadcrumbSegments.length - 1;
+
+              return (
+                <React.Fragment key={href}>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    {isCurrent ? (
+                      <BreadcrumbPage>{label}</BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink asChild>
+                        <Link href={href}>{label}</Link>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </React.Fragment>
+              );
+            })}
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="ml-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Building2 aria-hidden="true" />
+                <span>My Organizations</span>
+                <ChevronDown aria-hidden="true" className="size-3.5 opacity-70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel>My Organizations</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {myOrganizations.length > 0 ? (
+                myOrganizations.map((item) => (
+                  <DropdownMenuItem key={item.title} asChild>
+                    <Link
+                      href={item.url}
+                      prefetch={true}
+                      onMouseEnter={() => handlePrefetch(item.url)}
+                      onFocus={() => handlePrefetch(item.url)}
+                    >
+                      {item.title}
+                    </Link>
+                  </DropdownMenuItem>
+                ))
+              ) : (
+                <DropdownMenuItem disabled>No organizations assigned</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+      <div className="flex-1 p-6 overflow-y-auto">{children}</div>
+    </SidebarInset>)
 }

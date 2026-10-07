@@ -148,7 +148,7 @@ export function useScannerVulnMetrics(hosts: HostAsset[]) {
   const totalAssets = hosts.length;
   const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
   const verifiedServers = hosts.filter(
-    (h) => h.webserver && h.webserver !== "Unknown",
+    (h) => h.webserver && /(?:\/|\s)\d+(?:\.\d+)*/.test(h.webserver),
   ).length;
 
   // Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)

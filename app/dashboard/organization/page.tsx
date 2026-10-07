@@ -77,7 +77,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     try {
         const baseUrl = apiUrl;
 
-        console.log(baseUrl + "/api/org/invite/list?orgId=" + orgId)
+
         const res = await fetch(`${baseUrl}/api/org/invite/list?orgId=${orgId}`, {
 
             headers: {
@@ -109,7 +109,7 @@ async function getUserOrganizations(): Promise<OrganizationDTO[]> {
             },
             cache: "no-store",
         });
-        console.log(res)
+
         if (!res.ok) return [];
         const data = await res.json();
         console.log("[USER ORGANIZATION:]", data)
@@ -129,7 +129,7 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
             </div>
         );
     }
-    console.log({ members })
+
     return (
         <div className="rounded-md border">
             <Table>
@@ -174,7 +174,7 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
             </div>
         );
     }
-    console.log(invitations)
+
     return (
         <div className="rounded-md border">
             <Table>

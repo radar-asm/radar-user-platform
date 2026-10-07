@@ -176,9 +176,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     if (detailCache.has(id)) {
       return detailCache.get(id)!;
     }
-    console.log({ id })
+
     const pendingRequest = detailPromises.get(id);
-    console.log({ pendingRequest })
+
     if (pendingRequest) return pendingRequest;
     const request = fetch(`/api/scanById?scanId=${id}`, {
       method: "GET",
@@ -188,7 +188,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const targetData = await response.json();
-        console.log({ targetData })
+
         if (targetData?.success === true && targetData.data === null) {
           return null;
         }
@@ -209,10 +209,10 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const handleClick = async () => {
     if (detailCache.has(item.id)) {
-      console.log("has item id:", detailCache.has(item.id))
+
       const cachedData = detailCache.get(item.id);
       if (cachedData) {
-        console.log({ cachedData })
+
         setPayload(cachedData);
         return;
       }
@@ -240,6 +240,16 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     }
   };
 
+  const handlePrefetch = () => {
+    if (detailCache.has(item.id)) return;
+
+    void fetchDetail(item.id)
+      .then((data) => {
+        if (data) setPayload(data);
+      })
+      .catch(() => undefined);
+  };
+
 
   const target = payload?.target;
   const ports = payload?.ports || [];
@@ -261,12 +271,13 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
   const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
-  console.log(item)
+
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
         <Button
           onClick={handleClick}
+          onMouseEnter={handlePrefetch}
           disabled={loading}
           variant="link"
           className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"

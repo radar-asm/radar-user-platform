@@ -280,8 +280,8 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
   const [selectedStatus, setSelectedStatus] = React.useState<string>("ALL");
   const [selectedPort, setSelectedPort] = React.useState<string>("ALL");
   const [selectedTech, setSelectedTech] = React.useState<string>("ALL");
-  const [selectedAsName, setSelectedAsName] = React.useState<string>("ALL");
-
+  const [selectedAsn, setSelectedAsn] = React.useState<string>("ALL");
+  console.log(data)
   // Estado de Agrupamiento por IP
   const [grouping, setGrouping] = React.useState<GroupingState>([]);
 
@@ -301,7 +301,7 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
     const statuses = new Set<number>();
     const ports = new Set<number>();
     const techs = new Set<string>();
-    const asNames = new Set<string>();
+    const asns = new Set<string>();
 
     data.forEach((item) => {
       const status = getHttpIntel(item)?.status;
@@ -314,20 +314,21 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
       const badges = getWebTechBadges(item);
       badges.forEach((b) => techs.add(b));
 
-      if (item.asname?.trim()) asNames.add(item.asname.trim());
+      if (item.asn?.trim()) asns.add(item.asn.trim());
     });
 
     return {
       statuses: Array.from(statuses).sort((a, b) => a - b),
       ports: Array.from(ports).sort((a, b) => a - b),
       techs: Array.from(techs).sort(),
-      asNames: Array.from(asNames).sort((a, b) => a.localeCompare(b)),
+      asns: Array.from(asns).sort((a, b) => a.localeCompare(b)),
     };
   }, [data]);
 
   // FILTRADO DINÁMICO EN TIEMPO REAL
   const filteredData = React.useMemo(() => {
     return data.filter((item) => {
+
       const normalizedQuery = searchTerm.trim().toLowerCase();
       if (
         normalizedQuery &&
@@ -354,13 +355,13 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         if (!badges.includes(selectedTech)) return false;
       }
 
-      if (selectedAsName !== "ALL" && item.asname?.trim() !== selectedAsName) {
+      if (selectedAsn !== "ALL" && item.asn?.trim() !== selectedAsn) {
         return false;
       }
 
       return true;
     });
-  }, [data, searchTerm, selectedStatus, selectedPort, selectedTech, selectedAsName]);
+  }, [data, searchTerm, selectedStatus, selectedPort, selectedTech, selectedAsn]);
 
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => filteredData?.map(({ host }) => host) || [],
@@ -391,7 +392,7 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
     setSelectedStatus("ALL");
     setSelectedPort("ALL");
     setSelectedTech("ALL");
-    setSelectedAsName("ALL");
+    setSelectedAsn("ALL");
   };
 
   const hasActiveFilters =
@@ -399,7 +400,7 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
     selectedStatus !== "ALL" ||
     selectedPort !== "ALL" ||
     selectedTech !== "ALL" ||
-    selectedAsName !== "ALL";
+    selectedAsn !== "ALL";
 
   return (
     <div className="w-full flex flex-col gap-4">
@@ -458,16 +459,16 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
           ))}
         </select>
 
-        {/* Dropdown ASN Name */}
+        {/* Dropdown ASN */}
         <select
-          value={selectedAsName}
-          onChange={(e) => setSelectedAsName(e.target.value)}
+          value={selectedAsn}
+          onChange={(e) => setSelectedAsn(e.target.value)}
           className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
         >
-          <option value="ALL">ASN Name: All</option>
-          {dynamicFilterOptions.asNames.map((asName) => (
-            <option key={asName} value={asName}>
-              {asName}
+          <option value="ALL">ASN: All</option>
+          {dynamicFilterOptions.asns.map((asn) => (
+            <option key={asn} value={asn}>
+              {asn}
             </option>
           ))}
         </select>

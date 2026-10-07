@@ -37,6 +37,7 @@ export const HostAssetSchema = z.object({
   host: z.string(),
   status: z.string(),
   ip: z.string().nullable().optional().transform((val) => val ?? "—"), 
+  asn: z.string().nullable().optional(),
   asname: z.string().nullable().optional(),
   
   priority: z.number().nullable().optional().transform((val) => val ?? 0),

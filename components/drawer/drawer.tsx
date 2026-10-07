@@ -12,6 +12,7 @@ import { Separator } from "../ui/separator";
 import CardDetail from './CardDetail';
 import { toast } from 'sonner';
 import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
+import resolveTrafficRouting from '@/helpers/traficcRoutingResolver';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -267,10 +268,8 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
 
   const providerName = infra?.org || infra?.asnOwner || infra?.asname || "Unknown Provider";
+  const routingAnalysis = resolveTrafficRouting(infra, target?.cdn);
 
-
-  const isCloudOrHosting = Boolean(infra?.isCloud || infra?.hosting);
-  const isProxyActive = Boolean(infra?.isProxy || target?.cdn === 1);
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -413,33 +412,19 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
                       <div>
                         <span className="text-zinc-500 block text-[10px] uppercase">Traffic Proxy / WAF</span>
-                        {isProxyActive ? (
-                          <Badge className="bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[0.6rem] mt-1">
-                            🛡️ Active Proxy / CDN
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-zinc-900 text-[#deff9a] border-zinc-800 text-[0.6rem] mt-1">
-                            Direct Routing
-                          </Badge>
-                        )}
+
+                        <Badge className={`text-[0.6rem] mt-1 ${routingAnalysis.trafficProxy.badgeStyle}`}>
+                          {routingAnalysis.trafficProxy.label}
+                        </Badge>
                       </div>
                       <div>
                         <span className="text-zinc-500 block text-[10px] uppercase">Infrastructure Type</span>
-                        {isCloudOrHosting ? (
-                          <Badge
-                            title={providerName}
-                            className="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[0.6rem] mt-1 truncate max-w-60"
-                          >
-                            {providerName}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            title={providerName}
-                            className="bg-zinc-900 text-zinc-400 border-zinc-800 text-[0.55rem] mt-1 truncate max-w-50"
-                          >
-                            On-Premise ({providerName})
-                          </Badge>
-                        )}
+                        <Badge
+                          title={routingAnalysis.infraType.label}
+                          className={`text-[0.6rem] mt-1 truncate max-w-52 ${routingAnalysis.infraType.badgeStyle}`}
+                        >
+                          {routingAnalysis.infraType.label}
+                        </Badge>
                       </div>
                     </div>
                     {infra.reverse && (

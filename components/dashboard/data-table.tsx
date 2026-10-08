@@ -229,10 +229,15 @@ const columns: ColumnDef<HostAsset>[] = [
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
           {ports.slice(0, 4).map((p) => (
+          
             <Badge key={p.port} className="font-mono text-[10px] border border-zinc-800 bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded">
               {p.port}
             </Badge>
+             
           ))}
+         {ports.length>4&&  <Badge className="font-mono text-[10px] border border-zinc-800 bg-black border-yellow-500  text-zinc-300 px-1.5 py-0.5 rounded">
+            From  {ports.length}
+            </Badge>}
         </div>
       );
     },

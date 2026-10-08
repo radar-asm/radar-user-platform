@@ -17,6 +17,20 @@ import resolveTrafficRouting from '@/helpers/traficcRoutingResolver';
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
 // ==========================================
+//
+  const handleCopy = async (text:string|null) => 
+ {
+ if (!text) {
+    return
+ } 
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("URL copied")
+    } catch (err) {
+      console.error("Error al copiar:", err);
+      toast.error("Unable to copy URL")
+    }
+  };
 
 const formatDate = (isoString: string | null) => {
   if (!isoString) return "-";
@@ -97,15 +111,7 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
     activeMutation: RecentChange | undefined
   }) {
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(target.host);
-      toast.success("URL copied")
-    } catch (err) {
-      console.error("Error al copiar:", err);
-      toast.error("Unable to copy URL")
-    }
-  };
+
 
   return (
     <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
@@ -130,10 +136,10 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
-            <button className="truncate cursor-pointer" onClick={handleCopy} title='Copy'>{target.host}</button>
+            <button className="truncate cursor-pointer" onClick={()=>handleCopy(target.host)} title='Copy url'>{target.host}</button>
           </DrawerTitle>
           <DrawerDescription className="text-zinc-500 font-mono text-xs">
-            IP: <span className="text-zinc-300 font-bold">{target.ip}</span> • Target Scope ID #{target.id}
+            IP: <span className="text-zinc-300 font-bold cursor-pointer"  onClick={()=>handleCopy(target.ip)} title="Copy ip address" >{target.ip}</span> • Target Scope ID #{target.id}
           </DrawerDescription>
         </div>
       </div>
@@ -267,7 +273,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
 
-  const providerName = infra?.org || infra?.asnOwner || infra?.asname || "Unknown Provider";
+  // const providerName = infra?.org || infra?.asnOwner || infra?.asname || "Unknown Provider";
   const routingAnalysis = resolveTrafficRouting(infra, target?.cdn);
 
 
@@ -358,7 +364,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                 <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
                   {httpStack.length > 0 ? (
                     httpStack.map((tech, i) => (
-                      <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[0.6rem] font-mono py-0 px-1.5">
+                      <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[0.6rem] font-mono py-0 px-1.5  cursor-pointer"  onClick={()=>handleCopy(tech.name+tech.version)} title="Copy">
                         {tech.name} {tech.version ? `v${tech.version}` : ""}
                       </Badge>
                     ))
@@ -511,7 +517,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
                       <DataValue label="Expiration Date" value={formatDate(whois.expirationDate)} />
                       <DataValue label="Name Servers" value={whois.nameServers?.join(", ")} />
                       <DataValue label="Status" value={whois.status?.join(", ")} />
-                      <DataValue label="Contact" value={whois.emails || "None Detected"} />
+                       <p onClick={()=>handleCopy(whois.emails)} title="Copy contact" className="cursor-pointer">
+                      <DataValue label="Contact" value={whois.emails || "None Detected"}   />
+                      </ p>
                       {/*
  <DataValue label="Raw" value={whois.raw} />
                         */}

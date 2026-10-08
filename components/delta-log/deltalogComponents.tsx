@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
     Bar,
@@ -37,6 +36,10 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
         ...scan,
         label: `Scan ${scan.id}`,
     }));
+
+    console.log({chartData}
+               )
+               console.log({history})
 
     return (
         <Card className="w-full border-zinc-800 bg-zinc-950">
@@ -98,22 +101,21 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
                         const params = new URLSearchParams(searchParams.toString());
                         params.set("targetId", scan.id.toString());
 
-                        return (
-                            <PrefetchLink url={`?${params.toString()}`}
+                      return (
+                        <>
+                          <PrefetchLink url={`?${params.toString()}`}
                                 key={scan.id}
-                                children={<>
-                                    <span className="font-mono text-xs font-semibold">Scan #{scan.id}</span>
-                                    <span className="text-xs text-zinc-500">{formatScanDate(scan.createdAt)}</span>
-                                </>}
                                 name=""
                                 aria-current={isSelected ? "page" : undefined}
                                 className={`flex min-h-10 items-center gap-2 rounded-md border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isSelected
                                     ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300 "
                                     : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900 "
-                                    }`}
-                            />
-
-
+                                    }`} >
+ <> <span className="font-mono text-xs font-semibold">Scan #{scan.id}</span>
+                                    <span className="text-xs text-zinc-500">{formatScanDate(scan.createdAt)}</span>
+                                </>
+                                </PrefetchLink>
+                                </>
                         );
                     })}
                 </div>

@@ -45,7 +45,7 @@ async function getDeltaDashboardData(scanId?: string) {
     }
 
     const domainParts = !scanId ? latestScan.hosts[0]?.host?.split(".") : latestScan.data.hosts[0]?.host?.split(".");
-    const domain = domainParts?.slice(-2).join(".");
+    const domain = domainParts?.slice().join(".");
 
     const deltaRes = await fetch(`${apiUrl}/api/delta/historic?domain=${domain}`, {
       method: "GET",
@@ -55,7 +55,6 @@ async function getDeltaDashboardData(scanId?: string) {
       },
       cache: "no-store",
     });
-
     const historicDelta = deltaRes.ok ? await deltaRes.json() : { data: [] };
 
     const detailsDeltaByScanId = await fetch(`${apiUrl}/api/delta`, {
@@ -100,8 +99,8 @@ async function getDeltaDashboardData(scanId?: string) {
 export default async function DeltaPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
   const scanId = resolvedParams.targetId as string | undefined;
-
   const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
+
 
   if (isError) {
     return (

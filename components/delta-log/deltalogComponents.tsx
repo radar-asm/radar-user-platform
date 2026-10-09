@@ -1,6 +1,4 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
+"use client"
 import {
     Bar,
     BarChart,
@@ -12,34 +10,14 @@ import {
 } from "recharts";
 import type { History, DeltaPageProps } from "@/app/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import PrefetchLink from '../link/prefetchLink';
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-});
-
-function formatScanDate(createdAt: string) {
-    const date = new Date(createdAt);
-    return Number.isNaN(date.getTime()) ? "Unknown date" : dateFormatter.format(date);
-}
+import { ClientDeltaComponent } from './deltaClientcomponent';
 
 export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) {
-    const searchParams = useSearchParams();
-    const targetId = searchParams.get("targetId");
-    const selectedId = targetId ? Number(targetId) : null;
-
-
 
     const chartData = history.map((scan: History) => ({
         ...scan,
         label: `Scan ${scan.id}`,
     }));
-
-    console.log({chartData}
-               )
-               console.log({history})
 
     return (
         <Card className="w-full border-zinc-800 bg-zinc-950">
@@ -94,32 +72,7 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-
-                <div className="flex flex-wrap gap-2" aria-label="Select a scan by ID and date">
-                    {history.map((scan: History) => {
-                        const isSelected = selectedId === scan.id;
-                        const params = new URLSearchParams(searchParams.toString());
-                        params.set("targetId", scan.id.toString());
-
-                      return (
-                        <>
-                          <PrefetchLink url={`?${params.toString()}`}
-                                key={scan.id}
-                                name=""
-                                aria-current={isSelected ? "page" : undefined}
-                                className={`flex min-h-10 items-center gap-2 rounded-md border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isSelected
-                                    ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300 "
-                                    : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900 "
-                                    }`} >
- <> <span className="font-mono text-xs font-semibold">Scan #{scan.id}</span>
-                                    <span className="text-xs text-zinc-500">{formatScanDate(scan.createdAt)}</span>
-                                </>
-                                </PrefetchLink>
-                                </>
-                        );
-                    })}
-                </div>
-
+                <ClientDeltaComponent history={history} />
                 <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
                     <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-green-500" />Discovered</span>
                     <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-amber-500" />Modified</span>

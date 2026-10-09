@@ -1,16 +1,9 @@
 "use client";
 import * as React from "react";
 import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -25,8 +18,8 @@ import {
   type Row,
   type GroupingState,
 } from "@tanstack/react-table";
-import { ArrowRight, Search, X, ChevronDown, ChevronRight, Layers, List } from "lucide-react";
-
+import { Search, X, ChevronDown, Layers, List } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,8 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { HostAsset } from "./utils";
-import TableCellViewer from "../drawer/drawer";
-import { TooltipContent, TooltipProvider, TooltipTrigger, Tooltip } from "../ui/tooltip";
+// import { TooltipContent, TooltipProvider, TooltipTrigger, Tooltip } from "../ui/tooltip";
 import { HTTP_STATUS_DICTIONARY } from '@/lib/utils';
 
 const cloudProviders = [
@@ -95,6 +87,11 @@ const getWebTechBadges = (item: HostAsset) => {
   return Array.from(items).filter(Boolean);
 };
 
+const TableCellViewer = dynamic(() => import("../drawer/drawer"), {
+  ssr: false,
+  loading: () => <span className="font-mono text-xs text-sky-400">Loading...</span>,
+});
+
 const columns: ColumnDef<HostAsset>[] = [
   {
     accessorKey: "host",
@@ -106,12 +103,12 @@ const columns: ColumnDef<HostAsset>[] = [
           <div className="flex items-center gap-2">
             <button
               onClick={row.getToggleExpandedHandler()}
-              className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+              className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400 hover:text-amber-300  cursor-pointer"
             >
               {row.getIsExpanded() ? (
-                <ChevronDown className="h-4 w-4 text-amber-400" />
+                <span className="h-4 w-4 text-amber-400" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-amber-400" />
+                <span className="h-4 w-4 text-amber-400" />
               )}
               <span>IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
             </button>
@@ -125,27 +122,16 @@ const columns: ColumnDef<HostAsset>[] = [
       // SI ES UNA FILA HOJA O SUB-FILA
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
-      const statusText = getStatusText(statusCode);
 
       return (
         <div className={`flex flex-col gap-1 ${row.depth > 0 ? "pl-6" : "pl-0"}`}>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-row w-full items-center gap-2">
             <TableCellViewer item={row.original} />
-            {statusCode ? (
-              <TooltipProvider delayDuration={100}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="cursor-help font-mono text-[10px] px-1.5 py-0.5 rounded border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200">
-                      {statusCode}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent className="bg-zinc-950 border-zinc-800 text-zinc-300 text-xs max-w-[220px] p-2 flex flex-col">
-                    <p className="font-semibold text-amber-400 mb-0.5">{statusCode} — {statusText.label}</p>
-                    <p className="text-[11px] text-zinc-400 leading-tight">{statusText.info}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            ) : null}
+            {statusCode &&
+              <span className=" font-mono text-[10px] px-1.5 py-0.5 rounded border border-zinc-800 bg-zinc-900 text-zinc-400 ">
+                {statusCode}
+              </span>
+            }
           </div>
         </div>
       );
@@ -161,11 +147,11 @@ const columns: ColumnDef<HostAsset>[] = [
       return (
         <div className="flex flex-col gap-1 text-xs">
           <span className="font-mono text-xs text-zinc-300">{row.original.ip || "—"}</span>
-          {provider ? (
+          {provider && (
             <Badge className="text-[10px] uppercase px-1.5 py-0.5 border border-sky-500/20 bg-sky-500/10 text-sky-300 w-fit">
               {provider}
             </Badge>
-          ) : null}
+          )}
         </div>
       );
     },
@@ -179,43 +165,7 @@ const columns: ColumnDef<HostAsset>[] = [
       const badges = getWebTechBadges(row.original);
       if (!badges.length) return <span className="text-zinc-500 text-xs">Unknown stack</span>;
 
-      return (
-        <div className="flex flex-wrap gap-1 max-w-[220px]">
-          {badges.map((tech) => {
-            // Limpia "Apache/2.4.6 (CentOS)" -> "Apache 2.4.6"
-            const cleaned = tech
-              .replace(/[\/\(\)]/g, ' ')
-              .replace(/\b(CentOS|Ubuntu|Debian|RedHat|Linux)\b/gi, '')
-              .replace(/\s+/g, ' ')
-              .trim();
-            const cveUrl = `https://nvd.nist.gov/vuln/search?keyword=${encodeURIComponent(cleaned)}&resultType=records`;
-            return (
-              <TooltipProvider delayDuration={100} key={cveUrl}>
-                <Badge
-                  key={tech}
-                  className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-amber-400 transition-colors "
-                >
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <a
-                        href={cveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <ArrowRight size={10} />{tech}
-                      </a>
-                    </TooltipTrigger>
-                    <TooltipContent className="bg-zinc-950 border-zinc-800 text-zinc-300 text-xs max-w-[220px] p-2 flex flex-col">
-                      Click for CVE Information
-                    </TooltipContent>
-                  </Tooltip>
-                </Badge>
-              </TooltipProvider>
-            );
-          })}
-        </div>
-      );
+      return <TechBadgesComponent badges={badges} />
     },
   },
   {
@@ -229,15 +179,15 @@ const columns: ColumnDef<HostAsset>[] = [
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
           {ports.slice(0, 4).map((p) => (
-          
+
             <Badge key={p.port} className="font-mono text-[10px] border border-zinc-800 bg-zinc-900 text-zinc-300 px-1.5 py-0.5 rounded">
               {p.port}
             </Badge>
-             
+
           ))}
-         {ports.length>4&&  <Badge className="font-mono text-[10px] border border-zinc-800 bg-black border-yellow-500  text-zinc-300 px-1.5 py-0.5 rounded">
+          {ports.length > 4 && <Badge className="font-mono text-[10px] border border-zinc-800 bg-black border-yellow-500  text-zinc-300 px-1.5 py-0.5 rounded">
             From  {ports.length}
-            </Badge>}
+          </Badge>}
         </div>
       );
     },
@@ -256,17 +206,40 @@ const columns: ColumnDef<HostAsset>[] = [
   },
 ];
 
-function InfoRow({ row }: { row: Row<HostAsset> }) {
-  const isGroup = row.getIsGrouped();
+const TechBadgesComponent = React.memo(function TechBadgesComponent({ badges }: { badges: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-1 max-w-[220px]">
+      {badges.map((tech) => {
+        const cleaned = tech
+          .replace(/[\/\(\)]/g, ' ')
+          .replace(/\b(CentOS|Ubuntu|Debian|RedHat|Linux)\b/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const cveUrl = `https://nvd.nist.gov/vuln/search?keyword=${encodeURIComponent(cleaned)}&resultType=records`;
+        return (
+          <Badge
+            key={tech}
+            className="text-[10px] px-1.5 py-0.5 border border-zinc-800 bg-zinc-900 text-zinc-300 "
+          >
+            <a
+              href={cveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 cursor-pointer"
+            >
+              {tech}
+            </a>
+          </Badge>
+        );
+      })}
+    </div>
+  );
+});
 
+const InfoRow = React.memo(function InfoRow({ row }: { row: Row<HostAsset> }) {
   return (
     <TableRow
-      className={`border-zinc-800/60 transition-colors ${isGroup
-        ? "bg-zinc-900/80 hover:bg-zinc-900 font-semibold"
-        : row.depth > 0
-          ? "bg-zinc-950/60 hover:bg-zinc-900/30"
-          : "hover:bg-zinc-900/40"
-        }`}
+      className="font-semibold"
     >
       {row.getVisibleCells().map((cell) => (
         <TableCell key={cell.id} className="py-2.5 px-4">
@@ -275,10 +248,9 @@ function InfoRow({ row }: { row: Row<HostAsset> }) {
       ))}
     </TableRow>
   );
-}
+});
 
-export function DataTable({ data: initialData, loading }: { data: HostAsset[], loading: boolean }) {
-  const [data, setData] = React.useState(() => initialData);
+export function DataTable({ data, loading }: { data: HostAsset[], loading: boolean }) {
 
   // Estados para Filtros
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -286,20 +258,10 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
   const [selectedPort, setSelectedPort] = React.useState<string>("ALL");
   const [selectedTech, setSelectedTech] = React.useState<string>("ALL");
   const [selectedAsn, setSelectedAsn] = React.useState<string>("ALL");
-  console.log(data)
+
   // Estado de Agrupamiento por IP
   const [grouping, setGrouping] = React.useState<GroupingState>([]);
 
-  const sortableId = React.useId();
-  const sensors = useSensors(
-    useSensor(MouseSensor, {}),
-    useSensor(TouchSensor, {}),
-    useSensor(KeyboardSensor, {}),
-  );
-
-  React.useEffect(() => {
-    setData(initialData);
-  }, [initialData]);
 
   // DERIVAR OPCIONES DINÁMICAS BASADAS EN LOS DATOS RECIENTES
   const dynamicFilterOptions = React.useMemo(() => {
@@ -481,9 +443,9 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         {/* Toggle View: Flat View vs Grouped By IP */}
         <button
           onClick={toggleIpGrouping}
-          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-md transition-colors cursor-pointer ${grouping.includes("ip")
+          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-md  cursor-pointer ${grouping.includes("ip")
             ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-medium"
-            : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+            : "bg-zinc-950 border-zinc-800 text-zinc-400"
             }`}
         >
           {grouping.includes("ip") ? <Layers className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
@@ -494,7 +456,7 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400 hover:text-zinc-200 border border-dashed border-zinc-800 hover:border-zinc-700 rounded-md transition-colors cursor-pointer"
+            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-md  cursor-pointer"
           >
             <X className="h-3 w-3" />
             Reset
@@ -514,59 +476,52 @@ export function DataTable({ data: initialData, loading }: { data: HostAsset[], l
       )}
 
       {/* TABLA PRINCIPAL */}
-      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md">
-        <DndContext
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis]}
-          sensors={sensors}
-          id={sortableId}
-        >
-          <Table>
-            <TableHeader className="bg-zinc-900/40 border-zinc-800">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow
-                  key={headerGroup.id}
-                  className="border-zinc-800 hover:bg-transparent"
-                >
-                  {headerGroup.headers.map((header) => (
-                    <TableHead
-                      key={header.id}
-                      className="text-zinc-400 font-medium h-10 px-4"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody className="border-zinc-800">
-              {table?.getRowModel().rows?.length ? (
-                <SortableContext
-                  items={dataIds}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {table.getRowModel().rows.map((row) => (
-                    <InfoRow key={row.id} row={row} />
-                  ))}
-                </SortableContext>
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center text-zinc-500 w-full"
+      <div className="overflow-hidden rounded-xl ">
+        <Table className="w-full ">
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow
+                key={headerGroup.id}
+                className="border-zinc-800 "
+              >
+                {headerGroup.headers.map((header) => (
+                  <TableHead
+                    key={header.id}
+                    className="text-zinc-400 font-medium h-10 px-4"
                   >
-                    No active targets match the applied criteria.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </DndContext>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody className="border-zinc-800">
+            {table?.getRowModel().rows?.length ? (
+              <SortableContext
+                items={dataIds}
+                strategy={verticalListSortingStrategy}
+              >
+                {table.getRowModel().rows.map((row) => (
+                  <InfoRow key={row.id} row={row} />
+                ))}
+              </SortableContext>
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center text-zinc-500 w-full"
+                >
+                  No active targets match the applied criteria.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

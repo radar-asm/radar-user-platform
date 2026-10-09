@@ -56,7 +56,7 @@ export default function SignupForm() {
         body: JSON.stringify({ email: values.email, password: values.password, tenantType: values.tenantType, companyName: values.companyName })
       })
       const resData = await data.json().catch(() => null);
-      console.log(resData)
+
       if (resData.status === "success") {
         try {
           const res = await fetch("/api/login", {
@@ -232,7 +232,6 @@ export default function SignupForm() {
               {loading ? "Loading..." : "Sign Up"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-
               <Link href="/terms" className="text-[#deff9a] hover:underline">By signing up, you agree to our Terms and Conditions.</Link>
             </CardDescription>
             <CardDescription className="text-center text-xs text-zinc-500">

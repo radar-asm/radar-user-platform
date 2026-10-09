@@ -1,10 +1,9 @@
-"use client";
-
-import { useState } from 'react';
+import React from 'react';
+// import { useState } from 'react';
 import { DeltaDetailItem } from '@/app/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Input } from '../ui/input';
+// import { Input } from '../ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Badge } from '../ui/badge';
 
@@ -16,8 +15,10 @@ type GroupedHost = {
     changes: Record<string, HostChange>;
 };
 
+
+// el eliminado tambien deberia aparecer como el agregado
 export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
-    const [filter, setFilter] = useState('');
+    // const [filter, setFilter] = useState('');
 
     const groupedHosts = Object.values(
         data.reduce<Record<string, GroupedHost>>((acc, curr) => {
@@ -39,9 +40,9 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
         }, {})
     );
 
-    const filteredHosts = groupedHosts.filter((item) =>
-        item.host.toLowerCase().includes(filter.trim().toLowerCase())
-    );
+    // const filteredHosts = groupedHosts.filter((item) =>
+    //     item.host.toLowerCase().includes(filter.trim().toLowerCase())
+    // );
 
     return (
         <Card className="mb-6 border-zinc-800 bg-zinc-950 text-zinc-300">
@@ -54,27 +55,28 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                         Expand a host to inspect the previous and current values.
                     </CardDescription>
                 </div>
-                <Input
+                {/* <Input
                     type="search"
                     value={filter}
                     onChange={(event) => setFilter(event.target.value)}
                     placeholder="Filter hosts..."
                     aria-label="Filter changed hosts"
                     className="h-8 max-w-56 border-zinc-800 bg-zinc-900 text-xs"
-                />
+                /> */}
             </CardHeader>
             <CardContent>
-                {filteredHosts.length > 0 ? (
-                    <Accordion type="multiple" className="max-h-[400px] overflow-y-auto pr-2">
-                        {filteredHosts.map((item) => (
-                            <>
-                                {item.changeType !== 1 ?
+                {/* {filteredHosts.length > 0 ? ( */}
+                <Accordion type="multiple" className="max-h-[400px] overflow-y-auto pr-2">
+                    {groupedHosts.map((item) => {
+                        const style = item.changeType === 2 ? 'bg-red-500' : 'bg-amber-500';
 
-                                    <AccordionItem key={item.host} value={item.host}>
+                        return (
+                            <React.Fragment key={item.host}>
+                                {item.changeType !== 1 ? (
+                                    <AccordionItem value={item.host}>
                                         <AccordionTrigger className="px-2 hover:bg-zinc-900/40 hover:no-underline">
                                             <span className="flex min-w-0 flex-1 items-center gap-3">
-                                                <span className={`size-2 shrink-0 rounded-full $ item.changeType === 2 ? 'bg-red-500' : 'bg-amber-500'
-                                            }`} />
+                                                <span className={`size-2 shrink-0 rounded-full ${style}`} />
                                                 <span className="truncate font-mono text-xs text-zinc-100">{item.host}</span>
 
                                                 <span className="ml-auto shrink-0 text-[11px] text-zinc-500">
@@ -106,26 +108,25 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                                                 </TableBody>
                                             </Table>
                                         </AccordionContent>
-
                                     </AccordionItem>
-                                    : <span className="px-2 flex min-w-0 flex-1 items-center gap-3 py-3" >
-                                        <span className='size-2 shrink-0 rounded-full bg-green-500'
-                                        />
-                                        <span className="truncate font-mono text-xs text-zinc-100">{item.host}</span>
-                                        <Badge className="ml-auto shrink-0 text-[11px] text-black bg-green-500">
-                                            new Host discovered
+                                ) : (
+                                    <span className="flex min-w-0 flex-1 items-center gap-3 px-2 py-3 border-y border-zinc-900/90">
+                                        <span className="size-2 shrink-0 rounded-full bg-green-500" />
+                                        <span className="truncate font-mono text-xs text-zinc-100 " >{item.host}</span>
+                                        <Badge className="ml-auto shrink-0 bg-green-500 text-[11px] text-black">
+                                            New
                                         </Badge>
                                     </span>
-                                }
-                            </>
-
-                        ))}
-                    </Accordion>
-                ) : (
+                                )}
+                            </React.Fragment>
+                        );
+                    })}
+                </Accordion>
+                {/* ) : (
                     <p className="py-8 text-center text-sm text-zinc-500">
                         {groupedHosts.length === 0 ? 'No host changes for this scan.' : 'No hosts match your filter.'}
-                    </p>
-                )}
+                    </p> */}
+                {/* )} */}
             </CardContent>
         </Card>
     );

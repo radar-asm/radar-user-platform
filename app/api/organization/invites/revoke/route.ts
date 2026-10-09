@@ -14,7 +14,6 @@ export async function POST(request: Request) {
     if (orgId) {
       targetUrl.searchParams.set("orgId", orgId);
     }
-    console.log("bodyData", bodyData)
     const backendRes = await fetch(targetUrl.toString(), {
       method: "POST",
       headers: {
@@ -27,7 +26,6 @@ export async function POST(request: Request) {
     });
 
     const data = await backendRes.json();
-    console.log("data:", data)
 
     if (!backendRes.ok) {
       return NextResponse.json(data, { status: backendRes.status });

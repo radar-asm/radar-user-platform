@@ -25,12 +25,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiUrl } from '@/helpers/api';
+import { useAuth } from '@/context/AuthContext';
 
 export default function SignupForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [sucess, setSuccess] = useState(false)
+  const { login } = useAuth();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -57,9 +59,36 @@ export default function SignupForm() {
         body: JSON.stringify({ email: values.email, password: values.password, tenantType: values.tenantType, companyName: values.companyName })
       })
       const resData = await data.json().catch(() => null);
+      console.log(resData)
+      if (resData.status === "success") {
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: values.email,
+              password: values.password,
+            }),
+          });
 
-      if (data.ok) {
-        setSuccess(true)
+          const logindata = await res.json();
+          if (!logindata.user || !logindata.token) {
+
+            setError("The server response does not include valid session information");
+            setLoading(false);
+            return;
+          }
+          login(logindata.user, logindata.token);
+          router.push("/dashboard");
+          router.refresh();
+        } catch (e) {
+          setError("Unable to connect to the server");
+          setLoading(false);
+          console.error(e);
+        }
+
       } else {
         setError(resData?.error || resData?.message || "Unable to register user");
       }

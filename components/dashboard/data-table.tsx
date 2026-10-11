@@ -31,68 +31,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { HostAsset } from "./utils";
-// import { TooltipContent, TooltipProvider, TooltipTrigger, Tooltip } from "../ui/tooltip";
-import { HTTP_STATUS_DICTIONARY } from '@/lib/utils';
-
-const cloudProviders = [
-  "cloudflare",
-  "akamai",
-  "fastly",
-  "aws",
-  "amazon",
-  "google",
-  "gcp",
-  "azure",
-  "microsoft",
-  "digitalocean",
-  "linode",
-  "ovh",
-  "hetzner",
-];
-
-const getHttpIntel = (item: HostAsset) => {
-  const intel = Array.isArray(item.http_intel) ? item.http_intel[0] : item.http_intel;
-  return intel || null;
-};
-
-const getStatusText = (status?: number | null) => {
-  if (!status) return { label: "No Response", info: "No HTTP response detected." };
-  return HTTP_STATUS_DICTIONARY[status] || { label: "Unknown", info: `Status code ${status}` };
-};
-
-const getCloudProvider = (item: HostAsset) => {
-  const intel = getHttpIntel(item);
-  const haystack = [item.webserver, intel?.server, intel?.poweredBy]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
-  for (const provider of cloudProviders) {
-    if (haystack.includes(provider)) {
-      return provider.charAt(0).toUpperCase() + provider.slice(1);
-    }
-  }
-
-  return null;
-};
-
-const getWebTechBadges = (item: HostAsset) => {
-  const intel = getHttpIntel(item);
-  const items = new Set<string>();
-
-  if (item.webserver) items.add(item.webserver);
-  if (intel?.server) items.add(intel.server);
-  if (intel?.poweredBy) items.add(intel.poweredBy);
-
-  return Array.from(items).filter(Boolean);
-};
+import { getCloudProvider, getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
+import { Skeleton } from '../ui/skeleton';
 
 const TableCellViewer = dynamic(() => import("../drawer/drawer"), {
   ssr: false,
   loading: () => <span className="font-mono text-xs text-sky-400">Loading...</span>,
 });
 
-const columns: ColumnDef<HostAsset>[] = [
+
+const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
   {
     accessorKey: "host",
     header: "Asset Target",
@@ -143,6 +91,10 @@ const columns: ColumnDef<HostAsset>[] = [
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
 
+      if (loading && !row.original.ip?.trim()) {
+        return <Skeleton className="w-24" />;
+      }
+
       const provider = getCloudProvider(row.original);
       return (
         <div className="flex flex-col gap-1 text-xs">
@@ -163,7 +115,11 @@ const columns: ColumnDef<HostAsset>[] = [
       if (row.getIsGrouped()) return null;
 
       const badges = getWebTechBadges(row.original);
-      if (!badges.length) return <span className="text-zinc-500 text-xs">Unknown stack</span>;
+      if (!badges.length) {
+        return loading
+          ? <Skeleton className="w-28" />
+          : <span className="text-zinc-500 text-xs">Unknown stack</span>;
+      }
 
       return <TechBadgesComponent badges={badges} />
     },
@@ -173,9 +129,12 @@ const columns: ColumnDef<HostAsset>[] = [
     header: "Open Ports",
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
-
       const ports = row.original.open_ports || [];
-      if (ports.length === 0) return <span className="text-zinc-600 text-xs">—</span>;
+      if (ports.length === 0) {
+        return loading
+          ? <Skeleton className="w-14" />
+          : <span className="text-zinc-600 text-xs">—</span>;
+      }
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
           {ports.slice(0, 4).map((p) => (
@@ -197,6 +156,10 @@ const columns: ColumnDef<HostAsset>[] = [
     header: "Risk Priority",
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
+
+      if (loading && row.original.priority == null) {
+        return <Skeleton className="w-10" />;
+      }
 
       const priority = Number(row.original.priority);
       const label = priority >= 2 ? "HIGH" : priority === 1 ? "MED" : "LOW";
@@ -236,10 +199,11 @@ const TechBadgesComponent = React.memo(function TechBadgesComponent({ badges }: 
   );
 });
 
-const InfoRow = React.memo(function InfoRow({ row }: { row: Row<HostAsset> }) {
+const InfoRow = React.memo(function InfoRow({ row, loading }: { row: Row<HostAsset>; loading: boolean }) {
   return (
     <TableRow
       className="font-semibold"
+      data-streaming={loading}
     >
       {row.getVisibleCells().map((cell) => (
         <TableCell key={cell.id} className="py-2.5 px-4">
@@ -251,6 +215,7 @@ const InfoRow = React.memo(function InfoRow({ row }: { row: Row<HostAsset> }) {
 });
 
 export function DataTable({ data, loading }: { data: HostAsset[], loading: boolean }) {
+  const columns = React.useMemo(() => getColumns(loading), [loading]);
 
   // Estados para Filtros
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -469,14 +434,14 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         </div>
       </div>
 
-      {loading && (
+      {loading && table.getRowModel().rows.length === 0 && (
         <div className="relative h-[2px] w-full bg-zinc-800 overflow-hidden rounded">
           <div className="h-full bg-[#deff9a] animate-[scan_1.5s_ease-in-out_infinite]" />
         </div>
       )}
 
       {/* TABLA PRINCIPAL */}
-      <div className="overflow-hidden rounded-xl ">
+      <div className="overflow-hidden rounded-xl">
         <Table className="w-full ">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -501,16 +466,36 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
             ))}
           </TableHeader>
           <TableBody className="border-zinc-800">
+            {
+              loading && (
+                <TableRow>
+                  <TableCell className="py-2.5 px-4">
+                    <div className="h-4 w-32 bg-zinc-800 rounded animate-pulse" />
+                  </TableCell>
+                  <TableCell className="py-2.5 px-4">
+                    <div className="h-4 w-22 bg-zinc-800 rounded animate-pulse" />
+                  </TableCell>
+                  <TableCell className="py-2.5 px-4">
+                    <div className="h-4 w-40 bg-zinc-800 rounded animate-pulse" />
+                  </TableCell>
+                  <TableCell className="py-2.5 px-4">
+                    <div className="h-4 w-30 bg-zinc-800 rounded animate-pulse" />
+                  </TableCell>
+                  <TableCell className="py-2.5 px-4">
+                    <div className="h-4 w-10 bg-zinc-800 rounded animate-pulse" />
+                  </TableCell>
+                </TableRow>
+              )}
             {table?.getRowModel().rows?.length ? (
               <SortableContext
                 items={dataIds}
                 strategy={verticalListSortingStrategy}
               >
                 {table.getRowModel().rows.map((row) => (
-                  <InfoRow key={row.id} row={row} />
+                  <InfoRow key={row.id} row={row} loading={loading} />
                 ))}
               </SortableContext>
-            ) : (
+            ) : loading ? null : (
               <TableRow>
                 <TableCell
                   colSpan={columns.length}

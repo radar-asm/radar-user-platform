@@ -33,16 +33,13 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                 };
             }
 
-            // Unificamos las propiedades que cambiaron en un solo objeto de atributos
+
             acc[host].changes[field ?? "Unknown field"] = { oldValue, newValue };
 
             return acc;
         }, {})
     );
 
-    // const filteredHosts = groupedHosts.filter((item) =>
-    //     item.host.toLowerCase().includes(filter.trim().toLowerCase())
-    // );
 
     return (
         <Card className="mb-6 border-zinc-800 bg-zinc-950 text-zinc-300">
@@ -55,14 +52,6 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                         Expand a host to inspect the previous and current values.
                     </CardDescription>
                 </div>
-                {/* <Input
-                    type="search"
-                    value={filter}
-                    onChange={(event) => setFilter(event.target.value)}
-                    placeholder="Filter hosts..."
-                    aria-label="Filter changed hosts"
-                    className="h-8 max-w-56 border-zinc-800 bg-zinc-900 text-xs"
-                /> */}
             </CardHeader>
             <CardContent>
                 {/* {filteredHosts.length > 0 ? ( */}

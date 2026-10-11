@@ -8,6 +8,11 @@ import { DeltaDetails } from '@/components/delta-log/deltaHistoricsChanges';
 import { Suspense } from "react";
 import { GenerateReportButton } from './PdfButton/PdfButton';
 import dynamic from "next/dynamic";
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion } from 'radix-ui';
+import { AccordionItem } from '@/components/ui/accordion';
+import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
 
 
 async function getDeltaDashboardData(scanId?: string) {
@@ -124,7 +129,9 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   }
 
   return (
-    <Suspense fallback={<div className="p-8 text-zinc-500 font-mono text-sm">Loading delta analytics...</div>}>
+    <Suspense fallback={
+      <DeltaLogSkeleton />
+    }>
       <DashboardClientComponent key={scanId}>
         {scanId &&
           <GenerateReportButton scanId={scanId} />

@@ -9,7 +9,7 @@ export function LoginButton() {
             size="sm"
             className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs"
         >
-            <Link href="/dashboard">
+            <Link href="/dashboard" prefetch>
                 Sign In <ArrowRight className="w-3 h-3 ml-1" />
             </Link>
         </Button>

@@ -22,7 +22,7 @@ import { logoutAction } from "../actions";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import OrgValidationModal from "@/components/dashboard/OrgValidationModal";
+
 import { useOrganization } from "@/context/organizationProvider";
 import { Building2, ChartAreaIcon, ChevronDown, LogOut, MonitorCloud } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import SidebarWithNoUser from './dashboard/SidebarWithoutUser';
 import PrefetchLink from '@/components/link/prefetchLink';
+import dynamic from "next/dynamic";
 
 export default function DashboardLayout({
   children,
@@ -56,6 +57,11 @@ export default function DashboardLayout({
     </React.Suspense>
   );
 }
+
+const OrgValidationModal = dynamic(() => import("@/components/dashboard/OrgValidationModal"), {
+  ssr: false,
+  loading: () => <span className="font-mono text-xs text-sky-400">Loading...</span>,
+});
 
 function DashboardLayoutContent({
   children,
@@ -178,7 +184,7 @@ function DashboardLayoutContent({
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV_ITEMS.footer.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title} className='group-data-[collapsible=icon]:hidden'>
                   <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
                     <PrefetchLink url={item.url} name={item.title} className="" children={null} />
                   </SidebarMenuButton>

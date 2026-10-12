@@ -23,7 +23,7 @@ export function ErrorUI({ error, reset }: ErrorProps) {
             {/* Fondo con grilla Cyber/Radar */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
-            <div className="relative z-10 max-w-xl w-full bg-slate-900/80 border border-red-500/30 rounded-xl p-8 backdrop-blur-md shadow-2xl shadow-red-950/20">
+            <div className="relative z-10 max-w-xl w-full bg-slate-900/80 border border-red-500/30 rounded-xl p-8 shadow-2xl shadow-red-950/20">
                 {/* Header con indicador de fallo */}
                 <div className="flex items-center space-x-3 mb-6 border-b border-slate-800 pb-4">
                     <span className="relative flex h-3 w-3">

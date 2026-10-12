@@ -1,5 +1,3 @@
-import { DataTable } from "@/components/dashboard/data-table";
-import TopDeltaDashboardComponent from "@/components/delta-log/deltalogComponents";
 import { apiUrl } from '@/helpers/api';
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -9,6 +7,12 @@ import { PageProps } from '@/app/types';
 import { DeltaDetails } from '@/components/delta-log/deltaHistoricsChanges';
 import { Suspense } from "react";
 import { GenerateReportButton } from './PdfButton/PdfButton';
+import dynamic from "next/dynamic";
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion } from 'radix-ui';
+import { AccordionItem } from '@/components/ui/accordion';
+import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
 
 
 async function getDeltaDashboardData(scanId?: string) {
@@ -93,7 +97,20 @@ async function getDeltaDashboardData(scanId?: string) {
 }
 
 
+const TopDeltaDashboardComponent = dynamic(
+  () => import("@/components/delta-log/deltalogComponents"),
+  {
+    loading: () => <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-xl" />,
+    ssr: true
+  }
+);
 
+const DataTable = dynamic(
+  () => import("@/components/dashboard/data-table").then((mod) => mod.DataTable),
+  {
+    loading: () => <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-xl" />,
+  }
+);
 
 
 export default async function DeltaPage({ searchParams }: PageProps) {
@@ -112,7 +129,9 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   }
 
   return (
-    <Suspense fallback={<div className="p-8 text-zinc-500 font-mono text-sm">Loading delta analytics...</div>}>
+    <Suspense fallback={
+      <DeltaLogSkeleton />
+    }>
       <DashboardClientComponent key={scanId}>
         {scanId &&
           <GenerateReportButton scanId={scanId} />

@@ -24,14 +24,12 @@ import * as z from "zod";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apiUrl } from '@/helpers/api';
 import { useAuth } from '@/context/AuthContext';
 
 export default function SignupForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [sucess, setSuccess] = useState(false)
   const { login } = useAuth();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,15 +49,14 @@ export default function SignupForm() {
 
     try {
       setLoading(true)
-      const url = `${apiUrl}/api/user/signup`
-      const data = await fetch(url, {
+      const data = await fetch("/api/signup", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: values.email, password: values.password, tenantType: values.tenantType, companyName: values.companyName })
       })
       const resData = await data.json().catch(() => null);
-      console.log(resData)
+
       if (resData.status === "success") {
         try {
           const res = await fetch("/api/login", {
@@ -220,11 +217,6 @@ export default function SignupForm() {
                 )}
               />
             )}
-            {sucess && (
-              <div className="mx-auto w-full rounded-md border border-green-500/30 bg-green-950/30 px-4 py-3 text-center text-sm font-medium text-green-300 shadow-sm shadow-green-950/20">
-                Registration successful! Please check your email to verify your account.
-              </div>
-            )}
             {error && error && (
               <div className="mx-auto w-full rounded-md border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
                 {error}
@@ -240,7 +232,6 @@ export default function SignupForm() {
               {loading ? "Loading..." : "Sign Up"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-
               <Link href="/terms" className="text-[#deff9a] hover:underline">By signing up, you agree to our Terms and Conditions.</Link>
             </CardDescription>
             <CardDescription className="text-center text-xs text-zinc-500">

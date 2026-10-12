@@ -64,7 +64,6 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
         if (!res.ok) return [];
         const data = await res.json();
 
-        console.log("[ORGANIZATION MEMBERS:]", data)
         return data.members || [];
     } catch {
         return [];
@@ -89,7 +88,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
         });
         if (!res.ok) return [];
         const data = await res.json();
-        console.log("[ORGANIZATION INVITATIONS:]", data)
+
         return data.invites || [];
     } catch {
         return [];
@@ -112,7 +111,7 @@ async function getUserOrganizations(): Promise<OrganizationDTO[]> {
 
         if (!res.ok) return [];
         const data = await res.json();
-        console.log("[USER ORGANIZATION:]", data)
+
         return data.data || [];
     } catch {
         return [];

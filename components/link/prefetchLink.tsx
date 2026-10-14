@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import React from 'react';
 import { cn } from "@/lib/utils";
 
-export default function PrefetchLink({ url, name, className, children }: { url: string, name: string, className: string, children: any }) {
+export default function PrefetchLink({ url, name, className, children }: { url: string, name: string, className: string, children?: React.ReactNode }) {
     const router = useRouter(); // Hook de navegación para prefetch explícito
     const handlePrefetch = React.useCallback(
         (url: string) => {

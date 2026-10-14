@@ -100,7 +100,7 @@ export default function AuthForm() {
                   <FormLabel className="text-zinc-300">Email</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="tu@empresa.com"
+                      placeholder="your@company.com"
                       type="email"
                       className="border-zinc-800 bg-zinc-900 text-white focus-visible:ring-[#deff9a]"
                       {...field}
@@ -156,7 +156,7 @@ export default function AuthForm() {
               {loading ? "Loading..." : "Log In"}
             </Button>
             <CardDescription className="text-center text-xs text-zinc-500">
-              <PrefetchLink className="text-[#deff9a] hover:underline" url={"/signup"} name='Click here to Sign Up' children={null} />
+              <PrefetchLink className="text-[#deff9a] hover:underline" url={"/signup"} name='Click here to Sign Up'  />
             </CardDescription>
           </CardFooter>
         </form>

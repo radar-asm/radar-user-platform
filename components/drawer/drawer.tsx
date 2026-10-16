@@ -364,7 +364,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
         <Field
           label="Server Banner"
-          value={target.webserver || "Unkn/ Obfuscated"}
+          value={target.webserver === "Desconocido"? "Unkn/ Obfuscated":target.webserver?target.webserver:"Unk/Obsfuscated"}
           icon={<Server className="size-3 text-zinc-600" />}
         />
         <div className="flex flex-col gap-1.5">

@@ -33,7 +33,7 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
                 router.refresh();
             } else {
                 const data = await res.json();
-                toast.error(data.error || "The user could not be removed");
+                toast.error(data.message || "The user could not be removed");
             }
         } catch (err: any) {
 

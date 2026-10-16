@@ -86,7 +86,6 @@ export function useAsyncScannerLogic(
       // tunnel/serverless timeout into a permanent disconnect
       if (eventSource.readyState === EventSource.CLOSED && !streamEndedRef.current) {
         toast.error("Something went wrong while connecting to the scan");
-
       }
     };
 

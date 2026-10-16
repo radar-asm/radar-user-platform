@@ -59,7 +59,7 @@ export default function AuthForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setApiError(data.error || "Invalid credentials");
+        setApiError(data.message || "Invalid credentials");
         setLoading(false);
         return;
       }

@@ -319,7 +319,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
         {activeMutation && (
-          <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg font-mono text-xs text-amber-300/90">
+          <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-none font-mono text-xs text-amber-300/90">
             <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
@@ -341,7 +341,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-lg">
+            <div className="text-center py-6 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-none">
               No open ports mapped yet for this scope.
             </div>
           )}
@@ -353,7 +353,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
           <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
             <Globe className="size-3.5 text-green-500" /> Target Metadata
           </Label>
-          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono">
+          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
             <DataValue label="Analysis Phase" value={target.analysis_phase} />
             <DataValue label="Analysis State" value={target.analysis_state} />
             <DataValue label="Analysis Confidence" value={target.analysis_confidence} />
@@ -364,14 +364,14 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
         <Field
           label="Server Banner"
-          value={target.webserver === "Desconocido"? "Unkn/ Obfuscated":target.webserver?target.webserver:"Unk/Obsfuscated"}
+          value={target.webserver === "Desconocido" ? "Unkn/ Obfuscated" : target.webserver ? target.webserver : "Unk/Obsfuscated"}
           icon={<Server className="size-3 text-zinc-600" />}
         />
         <div className="flex flex-col gap-1.5">
           <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono">
             Software Stack
           </Label>
-          <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-md min-h-[32px] items-center">
+          <div className="flex flex-wrap gap-1 truncate border border-zinc-900 bg-zinc-900/10 p-1.5 rounded-none min-h-[32px] items-center">
             {httpStack.length > 0 ? (
               httpStack.map((tech, i) => (
                 <Badge key={i} className="bg-zinc-900 text-zinc-300 border border-zinc-800 text-[0.6rem] font-mono py-0 px-1.5  cursor-pointer" onClick={() => handleCopy(tech.name + tech.version)} title="Copy">
@@ -393,7 +393,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
           </Label>
 
           {infra ? (
-            <div className="bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono text-xs space-y-3">
+            <div className="bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono text-xs space-y-3">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="text-zinc-500 block text-[10px] uppercase">Autonomous System</span>
@@ -454,7 +454,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               )}
             </div>
           ) : (
-            <div className="text-center py-4 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-lg">
+            <div className="text-center py-4 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-none">
               No BGP Enrichment mapped for this target.
             </div>
           )}
@@ -468,7 +468,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
             <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono flex items-center gap-1">
               <Users className="size-3 text-zinc-600" /> Co-Habitation ({sharedInfra.length})
             </Label>
-            <div className="border border-zinc-900 bg-zinc-900/10 rounded-md p-2 max-h-[110px] overflow-y-auto font-mono text-[11px] space-y-1">
+            <div className="border border-zinc-900 bg-zinc-900/10 rounded-none p-2 max-h-[110px] overflow-y-auto font-mono text-[11px] space-y-1">
               {sharedInfra.length > 0 ? (
                 sharedInfra.map((sh, idx) => (
                   <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1 last:border-0">
@@ -486,7 +486,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
             <Label className="text-zinc-500 text-[10px] uppercase tracking-wider font-mono flex items-center gap-1">
               <Activity className="size-3 text-zinc-600" /> Historical Delta Logs
             </Label>
-            <div className="border border-zinc-900 bg-zinc-900/10 rounded-md p-2 max-h-[110px] overflow-y-auto font-mono text-[10px] space-y-2">
+            <div className="border border-zinc-900 bg-zinc-900/10 rounded-none p-2 max-h-[110px] overflow-y-auto font-mono text-[10px] space-y-2">
               {recentChanges.length > 0 ? (
                 recentChanges.map((ch, idx) => (
                   <div key={idx} className="text-zinc-400 border-b border-zinc-950/40 pb-1.5 last:border-0 space-y-0.5">
@@ -519,7 +519,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
           <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
             <Globe className="size-3.5 text-zinc-500" /> WHOIS
           </Label>
-          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-lg border border-zinc-900/60 font-mono">
+          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
             {whois ? (
               <>
                 <DataValue label="Registrar" value={whois.registrar} />
@@ -541,7 +541,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         </div>
 
         {payload?.proximityNotice && (
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded-lg p-3 text-amber-300/80 font-mono text-[10px]">
+          <div className="border border-amber-500/20 bg-amber-500/5 rounded-none p-3 text-amber-300/80 font-mono text-[10px]">
             {payload.proximityNotice}
           </div>
         )}
@@ -551,7 +551,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
                 <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
               </Label>
-              <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-lg border border-zinc-900/60 font-mono text-xs">
+              <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-none border border-zinc-900/60 font-mono text-xs">
                 {Object.entries(target.evidence).map(([engine, isActive]) => (
                   <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
                     <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>

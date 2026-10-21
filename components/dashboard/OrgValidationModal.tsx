@@ -133,7 +133,7 @@ export default function OrgValidationModal({
         <Sheet open={open} onOpenChange={handleOpenChange}>
             <SheetContent side="right" className="max-w-md">
                 <SheetHeader>
-                    <div className="flex items-start justify-between gap-4 bg-red-600/10 p-4 rounded-lg border-b border-zinc-800">
+                    <div className="flex items-start justify-between gap-4 bg-red-600/10 p-4 rounded-none border-b border-zinc-800">
                         <div>
                             <SheetTitle>Organization Validation</SheetTitle>
                             <SheetDescription>{message}</SheetDescription>
@@ -142,11 +142,11 @@ export default function OrgValidationModal({
                 </SheetHeader>
 
                 <div className="space-y-4 px-4 ">
-                    <div className="rounded-lg ">
+                    <div className="rounded-none ">
                         <Label className="text-xs text-zinc-400 uppercase tracking-wider">
                             Domain to Validate
                         </Label>
-                        <div className="mt-2 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100">
+                        <div className="mt-2 rounded-none border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100">
                             {domain || "N/A"}
                         </div>
                     </div>
@@ -157,14 +157,14 @@ export default function OrgValidationModal({
                             <button
                                 type="button"
                                 onClick={() => setMethod("http")}
-                                className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${method === "http" ? "border-green-500 bg-green-500/10 text-green-200" : "border-zinc-800 bg-zinc-900 text-zinc-300"}`}
+                                className={`rounded-none border px-3 py-2 text-sm font-medium transition ${method === "http" ? "border-green-500 bg-green-500/10 text-green-200" : "border-zinc-800 bg-zinc-900 text-zinc-300"}`}
                             >
                                 HTTP
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setMethod("dns")}
-                                className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${method === "dns" ? "border-green-500 bg-green-500/10 text-green-200" : "border-zinc-800 bg-zinc-900 text-zinc-300"}`}
+                                className={`rounded-none border px-3 py-2 text-sm font-medium transition ${method === "dns" ? "border-green-500 bg-green-500/10 text-green-200" : "border-zinc-800 bg-zinc-900 text-zinc-300"}`}
                             >
                                 DNS
                             </button>
@@ -173,12 +173,12 @@ export default function OrgValidationModal({
 
                     <div className="space-y-2">
                         <Label className="text-xs text-zinc-400 uppercase tracking-wider">Validation Token</Label>
-                        <pre className="overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100">
+                        <pre className="overflow-x-auto rounded-none border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100">
                             {tokenLoading ? "Loading token..." : tokenError || token || "No token available"}
                         </pre>
                     </div>
 
-                    <div className="rounded-md border border-zinc-800 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-300">
+                    <div className="rounded-none border border-zinc-800 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-300">
                         {method === "http" ? (
                             <>
                                 <p className="font-medium text-zinc-100">HTTP verification</p>
@@ -193,7 +193,7 @@ export default function OrgValidationModal({
                     </div>
 
                     {success && (
-                        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+                        <div className="rounded-none border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
                             {success}
                         </div>
                     )}

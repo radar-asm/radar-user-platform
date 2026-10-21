@@ -45,7 +45,7 @@ export function MiddleDashboardPanel({
 
                     <CardContent>
                         {/* Simulated Disabled Control Box */}
-                        <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-md p-3 text-center space-y-2 max-h-40">
+                        <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-none p-3 text-center space-y-2 max-h-40">
                             <span className="text-xs font-mono text-amber-400/90 flex items-center justify-center gap-1.5">
                                 <Lock className="w-3 h-3 shrink-0" />
                                 Cron execution disabled in PoC tier

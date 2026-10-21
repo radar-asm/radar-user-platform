@@ -53,6 +53,7 @@ export interface History {
 }
 export interface DeltaPageProps {
   history: History[]; 
+  scanId?:undefined|string
 }
 
 

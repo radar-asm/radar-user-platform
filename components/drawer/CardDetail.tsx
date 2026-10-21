@@ -5,7 +5,7 @@ import { Badge } from "../ui/badge";
 
 function CardDetail({ p }: { p: NetworkPort }) {
   return (
-    <div className="flex flex-col gap-1.5 p-2.5 rounded-lg border border-zinc-900 bg-zinc-900/20 font-mono text-xs">
+    <div className="flex flex-col gap-1.5 p-2.5 rounded-none border border-zinc-900 bg-zinc-900/20 font-mono text-xs">
       <div className="flex justify-between items-center">
         <span className="text-[#deff9a] font-bold">
           PORT {p.port}

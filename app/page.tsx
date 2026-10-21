@@ -1,14 +1,80 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, Terminal } from "lucide-react";
+import { ChevronDown, Terminal, ShieldAlert, Cpu } from "lucide-react";
 import { GeoDistributionSection } from '@/components/map/homeGeo';
 import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 
 import Link from 'next/link';
 import { LoginButton } from './login/button';
 import { headers } from 'next/headers';
+import { TopWebServersSection } from '@/components/telemetry/TopWebServerSection';
+
 
 export const dynamic = "force-dynamic";
+
+export interface CoverageData {
+  totalTargets: number;
+  totalScans: number;
+  totalIps: number;
+}
+
+export interface ChangeTypeItem {
+  type: string;
+  totalChanges: number;
+}
+
+export interface ChangedFieldItem {
+  field: string;
+  totalChanges: number;
+}
+
+export interface EvolutionData {
+  changesDetected: number;
+  changeTypes: ChangeTypeItem[];
+  mostChangedFields: ChangedFieldItem[];
+}
+
+export interface SecurityPostureData {
+  targetsWithCriticalPorts: number;
+  criticalPortsPercentage: number;
+  targetsWithInsecureHeaders: number;
+  insecureHeadersPercentage: number;
+  targetsWithoutKnownIssues: number;
+}
+
+export interface GeoDistributionItem {
+  country: string;
+  totalTargets: number;
+  proxyTargets: number;
+}
+
+export interface InfrastructureData {
+  geoDistribution: GeoDistributionItem[];
+}
+
+export interface WebServerItem {
+  server: string;
+  totalTargets: number;
+}
+
+export interface ExposedPortItem {
+  port: number;
+  service: string;
+  totalExposed: number;
+}
+
+export interface TechnologyData {
+  topWebServers: WebServerItem[];
+  topExposedPorts: ExposedPortItem[];
+}
+
+export interface TelemetryData {
+  coverage: CoverageData;
+  securityPosture: SecurityPostureData;
+  evolution: EvolutionData;
+  infrastructure: InfrastructureData;
+  technology: TechnologyData;
+}
 
 async function fetchDeltaHomeData() {
   try {
@@ -32,192 +98,191 @@ async function fetchDeltaHomeData() {
 }
 
 export default async function Home() {
-  const telemetryData = await fetchDeltaHomeData();
+  const telemetryData: TelemetryData = await fetchDeltaHomeData();
+  console.log({ telemetryData })
 
   return (
-    <div className="min-h-screen bg-black text-slate-100 font-sans selection:bg-emerald-500 selection:text-slate-950">
-      <header className="p-y-4 relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 pt-6 pb-20">
-        <nav className="container max-w-6xl mx-auto px-4 mb-12 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-              <Terminal className="w-4 h-4 text-emerald-400" />
+    <div className="min-h-screen bg-[#050505] text-zinc-100 font-sans selection:bg-emerald-500 selection:text-black">
+      {/* Terminal Grid Background Effect */}
+      <header className="relative overflow-hidden border-b border-zinc-900 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] pt-6 pb-20">
+
+        {/* Top Console Bar */}
+        <nav className="container max-w-6xl mx-auto px-4 mb-16 flex items-center justify-between border border-zinc-800/80 bg-black/80 backdrop-blur px-4 py-3 rounded-none shadow-[0_0_15px_rgba(0,0,0,0.8)]">
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1.5 items-center">
+              <div className="w-2.5 h-2.5 rounded-none bg-red-500/80" />
+              <div className="w-2.5 h-2.5 rounded-none bg-yellow-500/80" />
+              <div className="w-2.5 h-2.5 rounded-none bg-emerald-500/80" />
             </div>
-            <span className="font-bold text-slate-200 tracking-wider text-sm uppercase">
-              RADAR
-            </span>
+            <div className="h-4 w-[1px] bg-zinc-800 mx-1" />
+            <div className="flex items-center gap-2 font-mono">
+              <Terminal className="w-4 h-4 text-emerald-400" />
+              <span className="font-bold text-zinc-200 tracking-wider text-xs uppercase">
+                RADAR // root@easm-core
+              </span>
+            </div>
             <Badge
               variant="outline"
-              className="border-emerald-500/40 text-emerald-400 bg-emerald-500/10 text-[10px] ml-2"
+              className="border-emerald-500/30 text-emerald-400 bg-emerald-500/5 text-[10px] ml-2 font-mono rounded-none"
             >
-              Portfolio Demo
+              v2.4_STABLE
             </Badge>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5 font-mono">
             <a
               href="https://github.com/Chmod351/radar-service"
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+              className="text-xs text-zinc-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5"
             >
-              <Terminal className="w-4 h-4" />
-              <span className="hidden sm:inline">Source Code</span>
+              <span className="text-emerald-500">$</span>
+              <span className="hidden sm:inline">git clone repository</span>
             </a>
 
-            {/* Componente de cliente o Link directo */}
             <LoginButton />
           </div>
         </nav>
 
-        <div className="container max-w-6xl mx-auto px-4 text-center relative z-10">
-          <Badge
-            variant="outline"
-            className="mb-4 border-amber-500/30 text-amber-400 bg-amber-500/5 px-3 py-1 font-mono text-xs"
-          >
-            Security Engineering Portfolio • Interactive Demo
-          </Badge>
+        {/* Hero Section */}
+        <div className="container max-w-5xl mx-auto px-4 text-center relative z-10">
+          <div className="inline-flex items-center gap-2 mb-6 border border-emerald-500/30 bg-emerald-500/5 px-4 py-1.5 font-mono text-xs text-emerald-400 tracking-widest uppercase">
+            <span className="w-2 h-2 rounded-none bg-emerald-400 animate-pulse" />
+            Continuous External Attack Surface Management
+          </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-400 max-w-4xl mx-auto leading-tight">
-            Know what changed across your infrastructure.
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white max-w-4xl mx-auto leading-[1.1] font-mono">
+            MAP_SHADOW_IT <span className="text-emerald-500">::</span> DETECT_DRIFT
           </h1>
 
-          <p className="mt-6 text-lg text-slate-400 max-w-2xl mx-auto">
-            RADAR turns repeated reconnaissance scans into a focused change log: new subdomains, service changes, and configuration drift, all in one place. Explore a working demo of live scan updates and organization-aware workflows.
+          <p className="mt-6 text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto font-mono leading-relaxed">
+            &gt; Orchestrating distributed reconnaissance pipelines. Transforming raw infrastructure telemetry into actionable intelligence feeds and immutable change logs.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row font-mono">
             <Button
               asChild
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold h-11 px-5 transition-all shrink-0"
+              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-12 px-8 transition-all rounded-none uppercase tracking-wider text-xs shadow-[0_0_20px_rgba(16,185,129,0.2)]"
             >
-              <Link href="/dashboard" prefetch>Open the dashboard <span aria-hidden="true">→</span></Link>
+              <Link href="/dashboard" prefetch>&gt; Initialize Dashboard <span aria-hidden="true" className="ml-1">_</span></Link>
             </Button>
             <Link
               href="/about"
-              className="text-sm text-slate-300 transition-colors hover:text-amber-400"
+              className="text-xs text-zinc-400 transition-colors hover:text-emerald-400 border border-zinc-800 bg-black/50 h-12 px-6 flex items-center rounded-none"
             >
-              How it was built
+              cat ./architecture.md
             </Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="border-b border-slate-800 bg-slate-950/70">
-          <div className="container mx-auto max-w-6xl px-4 py-12 sm:py-16">
-            <div className="mb-8 max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-widest text-amber-400">What RADAR demonstrates</p>
-              <h2 className="mt-3 text-2xl font-semibold text-slate-100 sm:text-3xl">
-                From scan output to useful signal.
+        {/* Core Capabilities - Terminal Block Style */}
+        <section className="border-b border-zinc-900 bg-black py-16">
+          <div className="container mx-auto max-w-6xl px-4">
+            <div className="mb-10 font-mono">
+              <p className="text-xs uppercase tracking-widest text-emerald-500">// system_capabilities</p>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl font-mono">
+                Engineered for total asset visibility.
               </h2>
             </div>
-            <div className="grid gap-8 border-t border-slate-800 pt-6 md:grid-cols-3 md:gap-10">
-              <article>
-                <p className="font-mono text-xs text-emerald-400">01 / Track change</p>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">See what is different</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  Compare scan results over time and focus on newly discovered hosts, service availability, and configuration changes.
+            <div className="grid gap-6 md:grid-cols-3">
+              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <p className="font-mono text-xs text-emerald-400 mb-3">[MOD_01] // ENUM_ENGINE</p>
+                <h3 className="text-base font-bold text-white font-mono">Automated Subdomain Recon</h3>
+                <p className="mt-3 text-xs leading-relaxed text-zinc-400 font-mono">
+                  Continuous polling and execution of modular worker pipelines to expose shadow assets and untracked perimeter endpoints.
                 </p>
               </article>
-              <article>
-                <p className="font-mono text-xs text-emerald-400">02 / Follow progress</p>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Watch scans as they run</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  Server-Sent Events stream scan updates into the interface, keeping long-running work visible without refreshing the page.
+
+              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <p className="font-mono text-xs text-emerald-400 mb-3">[MOD_02] // STREAM_SSE</p>
+                <h3 className="text-base font-bold text-white font-mono">Live Telemetry Feeds</h3>
+                <p className="mt-3 text-xs leading-relaxed text-zinc-400 font-mono">
+                  Worker processes stream live execution state directly to the control plane via Server-Sent Events, bypassing polling overhead.
                 </p>
               </article>
-              <article>
-                <p className="font-mono text-xs text-emerald-400">03 / Work in scope</p>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Explore team workflows</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  See how organization membership and role-aware access shape a multi-tenant security dashboard.
+
+              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <p className="font-mono text-xs text-emerald-400 mb-3">[MOD_03] // SEC_HMAC</p>
+                <h3 className="text-base font-bold text-white font-mono">Encrypted Command Dispatch</h3>
+                <p className="mt-3 text-xs leading-relaxed text-zinc-400 font-mono">
+                  API-to-worker dispatch secured entirely through timestamped HMAC-SHA256 signatures and strict multi-tenant boundaries.
                 </p>
               </article>
             </div>
-            <p className="mt-8 border-l-2 border-amber-500/60 pl-3 text-xs leading-relaxed text-slate-500">
-              RADAR is a portfolio demo. Only scan systems you own or have explicit authorization to assess.
-            </p>
+
+
           </div>
         </section>
 
-        <section className="py-12 space-y-12">
-          <div className="container mx-auto max-w-6xl px-4">
-            <h2 className="mt-2 text-2xl font-semibold text-slate-100">A snapshot of RADAR in action.</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
-              This snapshot summarizes observed hosts, security checks, and infrastructure changes. It helps teams spot exposed services and configuration drift early, then prioritize what to investigate.
+        {/* Telemetry Section */}
+        <section className="py-16 space-y-12 bg-[#050505]">
+          <div className="container mx-auto max-w-6xl px-4 font-mono">
+            <p className="text-xs text-emerald-500 uppercase tracking-widest">// live_feed</p>
+            <h2 className="mt-2 text-2xl font-bold text-white">Global Infrastructure Telemetry.</h2>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-400">
+              Real-time visualization of evaluated nodes, active security checks, and cross-border configuration baselines handled by the platform engine.
             </p>
           </div>
           {telemetryData ? (
             <>
               <GeoDistributionSection geoData={telemetryData.infrastructure.geoDistribution} isLoading={false} />
+              <TopWebServersSection webServers={telemetryData.technology.topWebServers} />
               <PublicTelemetrySection data={telemetryData} />
             </>
           ) : (
-            <div className="text-center py-12 text-slate-600 text-xs font-mono">
-              Error while loading telemetry data.
+            <div className="text-center py-12 text-zinc-600 text-xs font-mono">
+              &gt; TELEMETRY FEED SYNCHRONIZED / STANDBY FOR LIVE NODES.
             </div>
           )}
         </section>
 
-        <section className="border-t border-slate-800 bg-slate-950/70">
-          <div className="container mx-auto max-w-4xl px-4 py-12 sm:py-16">
-            <p className="font-mono text-xs uppercase tracking-widest text-amber-400">FAQ</p>
-            <h2 className="mt-3 text-2xl font-semibold text-slate-100 sm:text-3xl">
-              Common questions
+        {/* FAQ Section */}
+        <section className="border-t border-zinc-900 bg-black py-16">
+          <div className="container mx-auto max-w-4xl px-4 font-mono">
+            <p className="text-xs uppercase tracking-widest text-emerald-500">// documentation</p>
+            <h2 className="mt-2 text-2xl font-bold text-white">
+              Technical Specifications & FAQ
             </h2>
-            <div className="mt-8 divide-y divide-slate-800 border-y border-slate-800">
+            <div className="mt-8 divide-y divide-zinc-900 border-y border-zinc-900">
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  What does RADAR do?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
+                  &gt; What architectural pattern does RADAR use?
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  RADAR organizes reconnaissance results and highlights what changed between scans, helping teams notice newly discovered hosts, service changes, and configuration drift without comparing raw reports by hand.
+                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400 font-mono">
+                  RADAR is built on a distributed microservice architecture utilizing a Next.js control plane, a high-performance Bun/TypeScript API backend, and isolated containerized worker nodes communicating through secure channels.
                 </p>
               </details>
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  How does a RADAR scan work?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
+                  &gt; How are scan jobs executed securely?
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  Choose an in-scope domain and scan mode. RADAR streams progress as the scan runs, then makes the results available to review and compare with earlier observations.
+                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400 font-mono">
+                  Commands sent from the core API to worker nodes are signed with timestamped HMAC-SHA256 headers to prevent replay attacks and unauthorized payload injections.
                 </p>
               </details>
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  Can I scan my own infrastructure?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
+                  &gt; Can the platform integrate external security tools?
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  Yes. Scan only assets you own or have explicit authorization to assess. Deep Scan is available for verified organizations; external targets are limited to OSINT mode in the demo.
+                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400 font-mono">
+                  Yes. Workers natively coordinate binaries and scripts such as Subfinder, Assetfinder, dnsx, and Nmap inside containerized isolation boundaries.
                 </p>
               </details>
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  Can I use OSINT mode to scan anyone’s infrastructure?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
+                  &gt; What compliance or authorization models are enforced?
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  No. OSINT describes a reconnaissance mode, not permission to target systems. Keep scans within assets you own or have written authorization to assess, and follow applicable laws.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  What do the public metrics tell me?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  They summarize observed hosts, scan coverage, selected security checks, and detected changes. Treat them as a high-level snapshot for prioritizing review, not a complete security audit.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">
-                  Is RADAR ready for production use?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-400 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-sm leading-relaxed text-slate-400">
-                  RADAR is a portfolio proof of concept intended to demonstrate security workflows and engineering decisions. Results may be incomplete, and availability can change while the project is under development.
+                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400 font-mono">
+                  Multi-tenant RBAC limits asset views and action dispatches strictly to verified organizational scopes and explicit permissions.
                 </p>
               </details>
             </div>
@@ -225,30 +290,31 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-900 bg-black text-slate-500 py-8 text-xs">
+      {/* Footer */}
+      <footer className="border-t border-zinc-900 bg-black text-zinc-500 py-8 text-xs font-mono">
         <div className="container max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div>
-            <span className="font-bold text-slate-400 text-sm tracking-wider uppercase">
-              RADAR
+            <span className="font-bold text-zinc-300 tracking-wider uppercase">
+              RADAR // EASM Core
             </span>
-            <p className="mt-1">
-              An infrastructure change-monitoring demo built with Next.js, Bun, and Tailwind CSS.
+            <p className="mt-1 text-zinc-600">
+              Next.js • Bun • Docker • TypeScript
             </p>
           </div>
           <div className="flex gap-6">
             <a
               href="mailto:8634t0djp@mozmail.com"
-              className="hover:text-slate-300 transition-colors"
+              className="hover:text-emerald-400 transition-colors"
             >
-              Contact Me
+              [contact_engineering]
             </a>
             <a
-              href="https://github.com/Chmod351"
+              href="https://github.com/Chmod351/radar-service"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-slate-300 transition-colors"
+              className="hover:text-emerald-400 transition-colors"
             >
-              GitHub Profile
+              [github_source]
             </a>
           </div>
         </div>

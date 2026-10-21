@@ -218,7 +218,7 @@ export default function SignupForm() {
               />
             )}
             {error && error && (
-              <div className="mx-auto w-full rounded-md border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
+              <div className="mx-auto w-full rounded-none border border-red-500/30 bg-red-950/30 px-4 py-3 text-center text-sm font-medium text-red-300 shadow-sm shadow-red-950/20">
                 {error}
               </div>
             )}

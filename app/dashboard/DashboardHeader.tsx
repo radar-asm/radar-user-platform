@@ -82,7 +82,7 @@ export default function DashboardHeader() {
       <div className="ml-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2">
+            <Button variant="outline" size="sm" className="gap-2 rounded-none">
               <Building2 aria-hidden="true" />
               <span>My Organizations</span>
               <ChevronDown aria-hidden="true" className="size-3.5 opacity-70" />

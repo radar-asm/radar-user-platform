@@ -21,7 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useOrganization } from "@/context/organizationProvider";
-import { ChartAreaIcon, LogOut, MonitorCloud } from "lucide-react";
+import { ChartAreaIcon, LogOut, MonitorCloud, Terminal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import SidebarWithNoUser from "./dashboard/SidebarWithoutUser";
 import PrefetchLink from "@/components/link/prefetchLink";
@@ -32,7 +32,7 @@ const OrgValidationModal = dynamic(
   () => import("@/components/dashboard/OrgValidationModal"),
   {
     ssr: false,
-    loading: () => <span className="font-mono text-xs text-sky-400">Loading...</span>,
+    loading: () => <span className="font-mono text-xs text-emerald-400">&gt; LOADING_MODAL...</span>,
   },
 );
 
@@ -66,8 +66,8 @@ export default function DashboardClientLayout({
 
   const navItems = {
     main: [
-      { title: "Dashboard", url: "/dashboard", icon: <MonitorCloud /> },
-      { title: "Last Scan Details", url: "/dashboard/delta-log", icon: <ChartAreaIcon /> },
+      { title: "Dashboard", url: "/dashboard", icon: <MonitorCloud className="text-emerald-400" /> },
+      { title: "Last Scan Details", url: "/dashboard/delta-log", icon: <ChartAreaIcon className="text-emerald-400" /> },
     ],
     config: organizations.map((org) => ({
       title: org.organization_name,
@@ -92,24 +92,27 @@ export default function DashboardClientLayout({
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <Sidebar variant="sidebar" collapsible="icon" side="left">
-        <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border">
+      <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-zinc-800 bg-black font-mono">
+
+        {/* Header estilo consola */}
+        <SidebarHeader className="h-14 flex items-center px-4 border-b border-zinc-800 bg-black">
           <div className="flex items-center gap-2 font-semibold">
-            <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden" />
-            <span className="tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden">
-              RADAR
+            <div className="w-2.5 h-2.5 bg-emerald-500 animate-pulse rounded-none group-data-[collapsible=icon]:hidden" />
+            <span className="tracking-wider text-white font-bold font-mono group-data-[collapsible=icon]:hidden uppercase text-xs">
+              RADAR <span className="text-emerald-500">//</span> CORE
             </span>
           </div>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="bg-black text-zinc-300">
           <NavLinksItems
             sidebarLabel="Control Panel"
             arrLength={0}
             sectionArr={navItems.main}
             checkIsActive={checkIsActive}
           />
-          <SidebarSeparator />
+          <SidebarSeparator className="bg-zinc-900" />
+
           {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 && activeOrg.granted_role !== "internal_owner" && (
             <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
           )}
@@ -126,17 +129,18 @@ export default function DashboardClientLayout({
 
           {user.tenant_type === "company_internal" && (
             <SidebarGroup>
-              <Card className="border-amber-500/20 bg-zinc-200/5 text-amber-200 justify-center">
-                <CardContent className="space-y-3">
+              <Card className="border-zinc-800 bg-zinc-950 text-zinc-200 rounded-none shadow-[0_0_15px_rgba(0,0,0,0.8)]">
+                <CardContent className="space-y-3 p-3">
                   <Input
-                    placeholder="new organization url here"
+                    placeholder="new organization url"
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
+                    className="border-zinc-800 bg-black text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 placeholder:text-zinc-700 h-8"
                   />
                   <Button
                     disabled={!value}
                     size="sm"
-                    className="w-full bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold text-xs h-8 shadow-sm transition-colors font-mono"
+                    className="w-full bg-emerald-500 text-black hover:bg-emerald-400 font-bold text-xs h-8 transition-colors font-mono rounded-none disabled:bg-zinc-900 disabled:text-zinc-600 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
                     onClick={() => {
                       if (value) {
                         requestValidation(
@@ -154,31 +158,36 @@ export default function DashboardClientLayout({
           )}
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-sidebar-border">
-          <SidebarGroupLabel>About</SidebarGroupLabel>
+        <SidebarFooter className="border-t border-zinc-800 bg-black text-zinc-400">
+          <SidebarGroupLabel className="text-zinc-600 uppercase text-[10px] tracking-widest font-mono">// System</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.footer.map((item) => (
                 <SidebarMenuItem
                   key={item.title}
-                  className="group-data-[collapsible=icon]:hidden"
+                  className="group-data-[collapsible=icon]:hidden font-mono text-xs"
                 >
-                  <SidebarMenuButton asChild isActive={checkIsActive(item.url)}>
+                  <SidebarMenuButton asChild isActive={checkIsActive(item.url)} className="rounded-none hover:bg-zinc-900 hover:text-emerald-400 data-[active=true]:bg-zinc-900 data-[active=true]:text-emerald-400">
                     <PrefetchLink url={item.url} name={item.title} className="" />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
-          <SidebarSeparator />
-          <SidebarMenuButton onClick={handleLogout}>
-            <LogOut className="size-3.5 shrink-0 ml-2 group-data-[collapsible=icon]:hidden" />
+          <SidebarSeparator className="bg-zinc-900" />
+          <SidebarMenuButton
+            onClick={handleLogout}
+            className="rounded-none hover:bg-zinc-900 hover:text-rose-400 text-zinc-400 font-mono text-xs transition-colors"
+          >
+            <LogOut className="size-3.5 shrink-0 ml-1 text-rose-500 group-data-[collapsible=icon]:hidden" />
             <span className="truncate group-data-[collapsible=icon]:hidden">{user.email}</span>
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
 
-      {children}
+      <div className="flex-1 bg-black text-white font-mono min-h-screen">
+        {children}
+      </div>
 
       {user.tenant_type !== "mssp_auditor" && (
         <OrgValidationModal

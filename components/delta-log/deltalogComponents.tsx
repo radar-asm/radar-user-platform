@@ -11,8 +11,9 @@ import {
 import type { History, DeltaPageProps } from "@/app/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClientDeltaComponent } from './deltaClientcomponent';
+import { GenerateReportButton } from '@/app/dashboard/delta-log/PdfButton/PdfButton';
 
-export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) {
+export default function TopDeltaDashboardComponent({ history, scanId }: DeltaPageProps) {
 
     const chartData = history.map((scan: History) => ({
         ...scan,
@@ -21,13 +22,20 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
 
     return (
         <Card className="w-full border-zinc-800 bg-zinc-950">
-            <CardHeader className="gap-1">
-                <CardTitle className="text-sm font-semibold text-zinc-100">
-                    Changes by Scan
-                </CardTitle>
-                <CardDescription className="text-xs text-zinc-500">
-                    Select a scan to view its changed hosts.
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-zinc-900 pb-4">
+                <div className="space-y-1">
+                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-zinc-100">
+                        [CHANGES_BY_SCAN] // METRICS_TIMELINE
+                    </CardTitle>
+                    <CardDescription className="text-xs text-zinc-500">
+                        &gt; Select a scan to view its changed hosts.
+                    </CardDescription>
+                </div>
+                {scanId && (
+                    <div className="shrink-0">
+                        <GenerateReportButton scanId={scanId} />
+                    </div>
+                )}
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="h-[280px] w-full" role="img" aria-label="Chart of discovered, modified, and removed hosts by scan">
@@ -74,9 +82,9 @@ export default function TopDeltaDashboardComponent({ history }: DeltaPageProps) 
                 </div>
                 <ClientDeltaComponent history={history} />
                 <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
-                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-green-500" />Discovered</span>
-                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-amber-500" />Modified</span>
-                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-red-500" />Removed</span>
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-green-500" />Discovered</span>
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-amber-500" />Modified</span>
+                    <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-red-500" />Removed</span>
                 </div>
             </CardContent>
         </Card>

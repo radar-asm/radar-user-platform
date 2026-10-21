@@ -30,7 +30,7 @@ export default function TermsPage() {
                 {/* Contenido Legal */}
                 <div className="space-y-8 text-sm leading-relaxed text-slate-300">
                     {/* Section 1 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-lg p-6 backdrop-blur-sm">
+                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
                         <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
                             <span className="text-cyan-400">01.</span> Proof of Concept (PoC) Nature
                         </h2>
@@ -40,7 +40,7 @@ export default function TermsPage() {
                     </section>
 
                     {/* Section 2 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-lg p-6 backdrop-blur-sm">
+                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
                         <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
                             <span className="text-cyan-400">02.</span> Authorization & Permitted Use
                         </h2>
@@ -61,7 +61,7 @@ export default function TermsPage() {
                     </section>
 
                     {/* Section 3 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-lg p-6 backdrop-blur-sm">
+                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
                         <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
                             <span className="text-cyan-400">03.</span> Disclaimer of Warranties
                         </h2>
@@ -71,7 +71,7 @@ export default function TermsPage() {
                     </section>
 
                     {/* Section 4 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-lg p-6 backdrop-blur-sm">
+                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
                         <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
                             <span className="text-cyan-400">04.</span> Limitation of Liability & Risk Assumption
                         </h2>
@@ -84,7 +84,7 @@ export default function TermsPage() {
                     </section>
 
                     {/* Section 5 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-lg p-6 backdrop-blur-sm">
+                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
                         <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
                             <span className="text-cyan-400">05.</span> Acceptance of Terms
                         </h2>

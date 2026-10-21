@@ -89,28 +89,11 @@ export default function AuthForm() {
 
       <Card className="relative z-10 w-full max-w-md border-zinc-800 bg-black text-white rounded-none shadow-[0_0_30px_rgba(0,0,0,0.9)]">
 
-        {/* Barra Superior estilo Consola */}
-        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5 bg-zinc-950">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5 items-center">
-              <div className="w-2 h-2 rounded-none bg-red-500/80" />
-              <div className="w-2 h-2 rounded-none bg-yellow-500/80" />
-              <div className="w-2 h-2 rounded-none bg-emerald-500/80" />
-            </div>
-            <span className="text-[10px] text-zinc-500 uppercase tracking-widest ml-2">
-              AUTH_GATEWAY // SECURE_PORTAL
-            </span>
-          </div>
-          <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/5 text-[9px] rounded-none px-1.5 py-0">
-            TLS_1.3
-          </Badge>
-        </div>
-
         <CardHeader className="space-y-2 pt-6">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-emerald-400" />
             <CardTitle className="text-lg font-bold uppercase tracking-wider text-white">
-              System Access
+              LOGIN
             </CardTitle>
           </div>
           <CardDescription className="text-xs text-zinc-500">
@@ -130,7 +113,7 @@ export default function AuthForm() {
                   <FormItem className="space-y-1.5">
                     <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                       <Lock className="w-3 h-3 text-emerald-500" />
-                      // User_Identity
+                      // Email
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -157,7 +140,7 @@ export default function AuthForm() {
                   <FormItem className="space-y-1.5">
                     <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                       <KeyRound className="w-3 h-3 text-emerald-500" />
-                      // Access_Key
+                      // Password
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -198,7 +181,7 @@ export default function AuthForm() {
               </Button>
 
               <CardDescription className="text-center text-xs text-zinc-600 font-mono">
-                No identity established?{" "}
+                No registered?{" "}
                 <PrefetchLink
                   className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
                   url={"/signup"}

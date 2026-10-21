@@ -273,7 +273,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           onMouseEnter={handlePrefetch}
           disabled={loading}
           variant="link"
-          className="w-fit p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors"
+          className="p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors  max-w-[200px] truncate"
         >
           {item.host}
         </Button>

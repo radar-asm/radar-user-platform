@@ -48,17 +48,16 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       // SI LA FILA ES UN NODO GRUPO (IP PADRE)
       if (row.getIsGrouped()) {
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-w-[500px] truncate">
             <button
               onClick={row.getToggleExpandedHandler()}
-              className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400 hover:text-amber-300  cursor-pointer"
-            >
+              className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer truncate"            >
               {row.getIsExpanded() ? (
                 <span className="h-4 w-4 text-amber-400" />
               ) : (
                 <span className="h-4 w-4 text-amber-400" />
               )}
-              <span>IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
+              <span className="truncate">IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
             </button>
             <Badge className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
               {row.subRows.length} subdomains

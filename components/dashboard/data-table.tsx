@@ -48,17 +48,16 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       // SI LA FILA ES UN NODO GRUPO (IP PADRE)
       if (row.getIsGrouped()) {
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-w-[500px] truncate">
             <button
               onClick={row.getToggleExpandedHandler()}
-              className="flex items-center gap-2 font-mono text-xs font-bold text-amber-400 hover:text-amber-300  cursor-pointer"
-            >
+              className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer truncate"            >
               {row.getIsExpanded() ? (
                 <span className="h-4 w-4 text-amber-400" />
               ) : (
                 <span className="h-4 w-4 text-amber-400" />
               )}
-              <span>IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
+              <span className="truncate">IP: {row.groupingValue ? String(row.groupingValue) : "Unassigned / No IP"}</span>
             </button>
             <Badge className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
               {row.subRows.length} subdomains
@@ -353,7 +352,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         <select
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
         >
           <option value="ALL">Status: All</option>
           {dynamicFilterOptions.statuses.map((code) => (
@@ -367,7 +366,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         <select
           value={selectedPort}
           onChange={(e) => setSelectedPort(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
         >
           <option value="ALL">Ports: All</option>
           {dynamicFilterOptions.ports.map((port) => (
@@ -381,7 +380,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         <select
           value={selectedTech}
           onChange={(e) => setSelectedTech(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
         >
           <option value="ALL">Tech: All</option>
           {dynamicFilterOptions.techs.map((tech) => (
@@ -395,7 +394,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         <select
           value={selectedAsn}
           onChange={(e) => setSelectedAsn(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
+          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
         >
           <option value="ALL">ASN: All</option>
           {dynamicFilterOptions.asns.map((asn) => (
@@ -408,7 +407,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         {/* Toggle View: Flat View vs Grouped By IP */}
         <button
           onClick={toggleIpGrouping}
-          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-md  cursor-pointer ${grouping.includes("ip")
+          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-none  cursor-pointer ${grouping.includes("ip")
             ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-medium"
             : "bg-zinc-950 border-zinc-800 text-zinc-400"
             }`}
@@ -421,7 +420,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-md  cursor-pointer"
+            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-none  cursor-pointer"
           >
             <X className="h-3 w-3" />
             Reset
@@ -441,7 +440,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
       )}
 
       {/* TABLA PRINCIPAL */}
-      <div className="overflow-hidden rounded-xl">
+      <div className="overflow-hidden rounded-none">
         <Table className="w-full ">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

@@ -65,7 +65,7 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                                     <AccordionItem value={item.host}>
                                         <AccordionTrigger className="px-2 hover:bg-zinc-900/40 hover:no-underline">
                                             <span className="flex min-w-0 flex-1 items-center gap-3">
-                                                <span className={`size-2 shrink-0 rounded-full ${style}`} />
+                                                <span className={`size-2 shrink-0 rounded-none ${style}`} />
                                                 <span className="truncate font-mono text-xs text-zinc-100">{item.host}</span>
 
                                                 <span className="ml-auto shrink-0 text-[11px] text-zinc-500">
@@ -100,7 +100,7 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
                                     </AccordionItem>
                                 ) : (
                                     <span className="flex min-w-0 flex-1 items-center gap-3 px-2 py-3 border-y border-zinc-900/90">
-                                        <span className="size-2 shrink-0 rounded-full bg-green-500" />
+                                        <span className="size-2 shrink-0 rounded-none bg-green-500" />
                                         <span className="truncate font-mono text-xs text-zinc-100 " >{item.host}</span>
                                         <Badge className="ml-auto shrink-0 bg-green-500 text-[11px] text-black">
                                             New

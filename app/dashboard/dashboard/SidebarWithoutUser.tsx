@@ -10,7 +10,7 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn("animate-pulse rounded-md bg-primary/10", className)}
+            className={cn("animate-pulse rounded-none bg-primary/10", className)}
 
         />
     )
@@ -43,7 +43,7 @@ export default function SidebarWithNoUser(user: any) {
             <Sidebar variant="sidebar" collapsible="icon" side="left">
                 <SidebarHeader className="h-14 flex items-center px-4 border-b border-sidebar-border group-data-[collapsible=icon]:hidden">
                     <div className="flex items-center gap-2 font-semibold">
-                        <div className="size-4 rounded-full border-2 border-amber-500 animate-pulse tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden" />
+                        <div className="size-4 rounded-none border-2 border-amber-500 animate-pulse tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden" />
                         <span className="tracking-wider text-amber-500 font-bold font-mono group-data-[collapsible=icon]:hidden">
                             RADAR
                         </span>
@@ -87,12 +87,12 @@ export default function SidebarWithNoUser(user: any) {
                 </header>
                 <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
                     <div className="grid auto-rows-min gap-4 md:grid-cols-4">
-                        <Skeleton className="aspect-video rounded-xl bg-muted/50" />
-                        <Skeleton className="aspect-video rounded-xl bg-muted/50" />
-                        <Skeleton className="aspect-video rounded-xl bg-muted/50" />
-                        <Skeleton className="aspect-video rounded-xl bg-muted/50" />
+                        <Skeleton className="aspect-video rounded-none bg-muted/50" />
+                        <Skeleton className="aspect-video rounded-none bg-muted/50" />
+                        <Skeleton className="aspect-video rounded-none bg-muted/50" />
+                        <Skeleton className="aspect-video rounded-none bg-muted/50" />
                     </div>
-                    <div className="flex items-center justify-center min-h-screen min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min">
+                    <div className="flex items-center justify-center min-h-screen min-h-[100vh] flex-1 rounded-none bg-muted/50 md:min-h-min">
                         <p className="text-lg font-semibold text-gray-500 font-mono">Loading...</p>
                     </div>
                 </div>

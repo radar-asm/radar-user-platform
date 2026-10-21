@@ -47,7 +47,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4 border rounded-md mb-6 bg-card">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4 border rounded-none mb-6 bg-card">
             <h3 className="font-semibold text-sm">Invite New Member / Auditor</h3>
             <div className="flex gap-2">
                 <Input
@@ -61,7 +61,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
                 <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="border rounded-md px-3 text-sm bg-background"
+                    className="border rounded-none px-3 text-sm bg-background"
                 >
                     <option value="external_auditor">MSSP Auditor</option>
                     <option value="viewer">Viewer</option>

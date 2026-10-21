@@ -28,7 +28,7 @@ export function DashboardCard({ item, loading }: { item: MetricCard, loading: bo
                     <div className={item.color}>{item.bigNumber}</div>
                     <span className={item.color}>{loading ? <LoaderCircle className="animate-spin" /> : item.icon}</span>
                 </div>
-                <p className={item.color}>{item.greyText}</p>
+                <p className={`text-xs ${item.color} `}>{item.greyText}</p>
             </CardContent>
         </Card>
     );

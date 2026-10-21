@@ -100,7 +100,7 @@ async function getDeltaDashboardData(scanId?: string) {
 const TopDeltaDashboardComponent = dynamic(
   () => import("@/components/delta-log/deltalogComponents"),
   {
-    loading: () => <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-xl" />,
+    loading: () => <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-none" />,
     ssr: true
   }
 );
@@ -108,7 +108,7 @@ const TopDeltaDashboardComponent = dynamic(
 const DataTable = dynamic(
   () => import("@/components/dashboard/data-table").then((mod) => mod.DataTable),
   {
-    loading: () => <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-xl" />,
+    loading: () => <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-none" />,
   }
 );
 
@@ -133,11 +133,8 @@ export default async function DeltaPage({ searchParams }: PageProps) {
       <DeltaLogSkeleton />
     }>
       <DashboardClientComponent key={scanId}>
-        {scanId &&
-          <GenerateReportButton scanId={scanId} />
-        }
         {isPremiumLocked ? (
-          <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 p-8 text-white">
+          <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
             <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
             <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
               <Badge
@@ -162,7 +159,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
           </div>
         ) : (
           <>
-            <TopDeltaDashboardComponent history={history} />
+            <TopDeltaDashboardComponent history={history} scanId={scanId} />
             <DeltaDetails data={deltaDetails} />
           </>
         )}

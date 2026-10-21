@@ -60,14 +60,14 @@ export default async function ValidationPage({ searchParams }: ValidationPagePro
 
     return (
         <main className="flex min-h-screen flex-1 items-center justify-center bg-black px-6 py-12 text-zinc-100">
-            <section className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-8 shadow-2xl shadow-black/40">
+            <section className="w-full max-w-md rounded-none border border-zinc-800 bg-zinc-950 p-8 shadow-2xl shadow-black/40">
                 <div className="mb-8 flex items-center gap-3">
-                    <div className="size-3 rounded-full border-2 border-amber-400 bg-amber-400/20" />
+                    <div className="size-3 rounded-none border-2 border-amber-400 bg-amber-400/20" />
                     <span className="text-sm font-bold tracking-[0.3em] text-amber-400">RADAR</span>
                 </div>
 
                 <div
-                    className={`mb-6 flex size-12 items-center justify-center rounded-full border text-xl ${result.ok
+                    className={`mb-6 flex size-12 items-center justify-center rounded-none border text-xl ${result.ok
                         ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
                         : "border-red-400/40 bg-red-400/10 text-red-300"
                         }`}
@@ -86,7 +86,7 @@ export default async function ValidationPage({ searchParams }: ValidationPagePro
 
                 <Link
                     href={result.ok ? "/login" : "/"}
-                    className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-md bg-[#deff9a] px-4 text-sm font-semibold text-black transition-colors hover:bg-amber-300"
+                    className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-none bg-[#deff9a] px-4 text-sm font-semibold text-black transition-colors hover:bg-amber-300"
                 >
                     {result.ok ? "Continue to sign in" : "Return to Radar"}
                 </Link>

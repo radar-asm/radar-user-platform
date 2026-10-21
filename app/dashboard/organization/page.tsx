@@ -123,14 +123,14 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
 
     if (members.length === 0) {
         return (
-            <div className="text-center py-6 text-muted-foreground border rounded-md">
+            <div className="text-center py-6 text-muted-foreground border rounded-none">
                 No members are registered in this organization.
             </div>
         );
     }
 
     return (
-        <div className="rounded-md border">
+        <div className="rounded-none border">
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -168,14 +168,14 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
 
     if (invitations.length === 0) {
         return (
-            <div className="text-center py-6 text-muted-foreground border rounded-md">
+            <div className="text-center py-6 text-muted-foreground border rounded-none">
                 No pending invitations.
             </div>
         );
     }
 
     return (
-        <div className="rounded-md border">
+        <div className="rounded-none border">
             <Table>
                 <TableHeader>
                     <TableRow>

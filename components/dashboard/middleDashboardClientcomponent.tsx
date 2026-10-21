@@ -1,4 +1,5 @@
 "use client";
+
 import { MiddleDashboardPanelProps } from "@/app/types";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { useAuth } from "@/context/AuthContext";
@@ -16,6 +17,7 @@ import {
 } from "../ui/select";
 import { Input } from "../ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { ShieldAlert } from "lucide-react";
 
 export function MiddleDashboardPanelClientComponent({
     onStartScan,
@@ -35,7 +37,7 @@ export function MiddleDashboardPanelClientComponent({
 
         const res = await startScanAction();
         if (!res.authorized) {
-            console.warn("Sesión inválida. Redirigiendo...");
+            console.warn("Invalid session. Redirecting...");
             router.push("/login");
             return;
         }
@@ -44,67 +46,70 @@ export function MiddleDashboardPanelClientComponent({
     }
 
     return (
-        <Card className="bg-zinc-900/50 border-zinc-800">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                    SCAN INITIATION
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+        <Card className="bg-black border-zinc-800 rounded-none shadow-[0_0_15px_rgba(0,0,0,0.8)] font-mono">
+
+            <CardContent className="space-y-4 pt-4">
                 {isMsspAuditor ? (
                     <Tabs
                         value={activeTab}
                         onValueChange={(val) => setActiveTab(val as "assigned" | "external")}
                         className="w-full"
                     >
-                        <TabsList className="grid w-full grid-cols-2 bg-zinc-950 border border-zinc-800">
+                        <TabsList className="grid w-full grid-cols-2 bg-zinc-950 border border-zinc-800 rounded-none p-0.5">
                             <TabsTrigger
                                 value="assigned"
-                                className="text-xs font-mono cursor-pointer text-zinc-400 data-active:bg-zinc-800 data-active:text-white"
+                                className="text-xs font-mono rounded-none cursor-pointer text-zinc-400 data-[state=active]:bg-zinc-900 data-[state=active]:text-emerald-400 uppercase tracking-wider"
                             >
                                 Assigned Orgs
                             </TabsTrigger>
                             <TabsTrigger
                                 value="external"
-                                className="text-xs font-mono cursor-pointer text-zinc-400 data-active:bg-zinc-800 data-active:text-white"
+                                className="text-xs font-mono rounded-none cursor-pointer text-zinc-400 data-[state=active]:bg-zinc-900 data-[state=active]:text-emerald-400 uppercase tracking-wider"
                             >
                                 External Target
                             </TabsTrigger>
                         </TabsList>
 
-                        {/* TAB 1: ORGANIZACIONES ASIGNADAS (Auditor) */}
-                        <TabsContent value="assigned" className="space-y-3 mt-0">
-                            {organizations.length === 0 ?
+                        {/* TAB 1: ASSIGNED ORGANIZATIONS (Auditor) */}
+                        <TabsContent value="assigned" className="space-y-3 mt-4">
+                            {organizations.length === 0 ? (
                                 <>
-                                    <Input placeholder="You dont have assigned organization" disabled />
+                                    <Input
+                                        placeholder="No assigned organizations found"
+                                        disabled
+                                        className="font-mono text-xs bg-zinc-950 border-zinc-800 text-zinc-600 rounded-none h-9"
+                                    />
                                     <Button
                                         type="button"
                                         disabled
-                                        className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                                        className="w-full bg-zinc-900 text-zinc-600 font-bold font-mono rounded-none uppercase text-xs h-9 cursor-not-allowed border border-zinc-800"
                                     >
-                                        OSINT SCAN
+                                        &gt; OSINT SCAN
                                     </Button>
 
                                     <Button
                                         type="button"
                                         disabled
-                                        className="w-full bg-amber-500 font-bold text-black hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-500"
+                                        className="w-full bg-zinc-900 text-zinc-600 font-bold font-mono rounded-none uppercase text-xs h-9 cursor-not-allowed border border-zinc-800"
                                     >
-                                        DEEP SCAN
-                                    </Button> </> :
+                                        &gt; DEEP SCAN
+                                    </Button>
+                                </>
+                            ) : (
                                 <>
                                     <Select
                                         value={activeOrg?.organization_id ? String(activeOrg.organization_id) : ""}
                                         onValueChange={(val) => setActiveOrgId(Number(val))}
                                     >
-                                        <SelectTrigger className="w-full bg-zinc-950 border-zinc-800 text-white font-mono text-xs">
+                                        <SelectTrigger className="w-full bg-zinc-950 border-zinc-800 text-white font-mono text-xs rounded-none h-9 focus:ring-emerald-500 focus:border-emerald-500">
                                             <SelectValue placeholder="Select assigned organization..." />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-zinc-900 border-zinc-800 text-white font-mono text-xs">
+                                        <SelectContent className="bg-black border-zinc-800 text-white font-mono text-xs rounded-none">
                                             {organizations.map((org) => (
                                                 <SelectItem
                                                     key={org.organization_id}
                                                     value={String(org.organization_id)}
+                                                    className="rounded-none focus:bg-zinc-900 focus:text-emerald-400"
                                                 >
                                                     {org.root_domain}
                                                 </SelectItem>
@@ -116,69 +121,70 @@ export function MiddleDashboardPanelClientComponent({
                                         type="button"
                                         onClick={() => void handleExecuteScan(activeOrg?.root_domain.trim(), true)}
                                         disabled={loading || !activeOrg}
-                                        className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold font-mono rounded-none uppercase text-xs h-9 transition-colors disabled:bg-zinc-900 disabled:text-zinc-600 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
                                     >
-                                        {loading ? "SCANNING TARGET..." : "OSINT SCAN"}
+                                        {loading ? "> INITIALIZING OSINT..." : "> OSINT SCAN"}
                                     </Button>
 
                                     <Button
                                         type="button"
                                         onClick={() => void handleExecuteScan(activeOrg?.root_domain.trim(), false)}
-                                        // Deep scan solo permitido si hay org activa y si esta verificada
                                         disabled={loading || !activeOrg || !activeOrg.verified}
-                                        className="w-full bg-amber-500 font-bold text-black hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-500"
+                                        className="w-full bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-400 border border-emerald-500/40 font-bold font-mono rounded-none uppercase text-xs h-9 transition-colors disabled:bg-zinc-900/50 disabled:border-zinc-800 disabled:text-zinc-600"
                                     >
-                                        {loading ? "DEEP SCANNING..." : "DEEP SCAN"}
+                                        {loading ? "> EXECUTING DEEP PROBE..." : "> DEEP SCAN"}
                                     </Button>
-                                </>}
+                                </>
+                            )}
                         </TabsContent>
 
-                        {/* TAB 2: OBJETIVO EXTERNO / LIBRE */}
-                        <TabsContent value="external" className="space-y-3 mt-0">
+                        {/* TAB 2: EXTERNAL TARGET */}
+                        <TabsContent value="external" className="space-y-3 mt-4">
                             <Input
                                 type="text"
                                 placeholder="eg. target-domain.com"
                                 value={inputTarget}
                                 onChange={(e) => setInputTarget(e.target.value)}
                                 disabled={loading}
-                                className="font-mono text-xs bg-zinc-950 border-zinc-800 text-white"
+                                className="font-mono text-xs bg-zinc-950 border-zinc-800 text-white rounded-none h-9 focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700"
                             />
 
                             <Button
                                 type="button"
                                 onClick={() => void handleExecuteScan(inputTarget.trim(), true)}
                                 disabled={loading || !inputTarget.trim()}
-                                className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                                className="w-full bg-emerald-500 cursor-pointer hover:bg-emerald-400 text-black font-bold font-mono rounded-none uppercase text-xs h-9 transition-colors disabled:bg-zinc-900 disabled:text-zinc-600 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
                             >
-                                {loading ? "SCANNING TARGET..." : "OSINT SCAN"}
+                                {loading ? "> INITIALIZING OSINT..." : "> OSINT SCAN"}
                             </Button>
 
-                            {/* Bloqueado intencionalmente para targets no verificados */}
                             <Button
                                 type="button"
                                 disabled={true}
                                 title="Deep scan requires verified technical ownership"
-                                className="w-full bg-zinc-800 text-zinc-500 cursor-not-allowed font-bold"
+                                className="w-full bg-zinc-950  cursor-pointer  text-zinc-600 border border-zinc-900 cursor-not-allowed font-bold font-mono rounded-none uppercase text-xs h-9 flex items-center justify-center gap-1.5"
                             >
-                                DEEP SCAN (DISABLED)
+                                <ShieldAlert className="w-3.5 h-3.5 text-zinc-600" />
+                                DEEP SCAN (VERIFICATION REQUIRED)
                             </Button>
                         </TabsContent>
                     </Tabs>
                 ) : (
-                    /* VISTA ESTÁNDAR PARA CLIENTES / INTERNAL OWNERS */
-                    <div className="space-y-4">
+                    /* STANDARD VIEW FOR CLIENTS / INTERNAL OWNERS */
+                    <div className="space-y-3">
                         <Select
                             value={activeOrg?.organization_id ? String(activeOrg.organization_id) : ""}
                             onValueChange={(val) => setActiveOrgId(Number(val))}
                         >
-                            <SelectTrigger className="w-full bg-zinc-950 border-zinc-800 text-white font-mono text-xs">
+                            <SelectTrigger className="w-full bg-zinc-950 border-zinc-800 text-white font-mono text-xs rounded-none h-9 focus:ring-emerald-500 focus:border-emerald-500">
                                 <SelectValue placeholder="Select Organization" />
                             </SelectTrigger>
-                            <SelectContent className="bg-zinc-900 border-zinc-800 text-white font-mono text-xs">
+                            <SelectContent className="bg-black border-zinc-800 text-white font-mono text-xs rounded-none">
                                 {organizations.map((org) => (
                                     <SelectItem
                                         key={org.organization_id}
                                         value={String(org.organization_id)}
+                                        className="rounded-none focus:bg-zinc-900 focus:text-emerald-400"
                                     >
                                         {org.root_domain}
                                     </SelectItem>
@@ -190,18 +196,18 @@ export function MiddleDashboardPanelClientComponent({
                             type="button"
                             onClick={() => void handleExecuteScan(activeOrg?.root_domain.trim(), true)}
                             disabled={loading || !activeOrg}
-                            className="w-full bg-[#deff9a] font-bold text-black hover:bg-[#c6f37a] disabled:bg-zinc-800 disabled:text-zinc-500"
+                            className="w-full cursor-pointer  bg-emerald-500 hover:bg-emerald-400 text-black font-bold font-mono rounded-none uppercase text-xs h-9 transition-colors disabled:bg-zinc-900 disabled:text-zinc-600 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
                         >
-                            {loading ? "SCANNING TARGET..." : "OSINT SCAN"}
+                            {loading ? "> INITIALIZING OSINT..." : "> OSINT SCAN"}
                         </Button>
 
                         <Button
                             type="button"
                             onClick={() => void handleExecuteScan(activeOrg?.root_domain.trim(), false)}
                             disabled={loading || !activeOrg || !activeOrg.verified}
-                            className="w-full bg-amber-500 font-bold text-black hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-500"
+                            className="w-full cursor-pointer  bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-400 border border-emerald-500/40 font-bold font-mono rounded-none uppercase text-xs h-9 transition-colors disabled:bg-zinc-900/50 disabled:border-zinc-800 disabled:text-zinc-600"
                         >
-                            {loading ? "DEEP SCANNING..." : "DEEP SCAN"}
+                            {loading ? "> EXECUTING DEEP PROBE..." : "> DEEP SCAN"}
                         </Button>
                     </div>
                 )}

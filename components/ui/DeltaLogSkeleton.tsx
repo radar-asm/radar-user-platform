@@ -23,9 +23,9 @@ export function DeltaLogSkeleton() {
                         </Skeleton>
                     </div>
                     <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
-                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-green-500" />Discovered</span>
-                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-amber-500" />Modified</span>
-                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-sm bg-red-500" />Removed</span>
+                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-green-500" />Discovered</span>
+                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-amber-500" />Modified</span>
+                        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-none bg-red-500" />Removed</span>
                     </div>
                 </CardContent>
             </Card>
@@ -60,7 +60,7 @@ export function DeltaLogSkeleton() {
                     />
                 </div>
                 <select
-                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
                 >
                     <option value="ALL">Status: All</option>
                     <option >
@@ -69,7 +69,7 @@ export function DeltaLogSkeleton() {
                 </select>
                 <select
                     disabled
-                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 cursor-pointer"
+                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
                 >
                     <option value="ALL">Ports: All</option>
                     <option >
@@ -78,14 +78,14 @@ export function DeltaLogSkeleton() {
                 </select>
                 <select
                     disabled
-                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
+                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
                 >
                     <option value="ALL">Tech: All</option>
                     loading...
                 </select>
                 <select
                     disabled
-                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-md focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
+                    className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
                 >
                     <option value="ALL">ASN: All</option>
                     <option >
@@ -94,13 +94,13 @@ export function DeltaLogSkeleton() {
                 </select>
                 <button
                     disabled
-                    className="h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-md  cursor-pointer bg-zinc-950 border-zinc-800 text-zinc-400"
+                    className="h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-none  cursor-pointer bg-zinc-950 border-zinc-800 text-zinc-400"
                 >
                     "Flat View"
                 </button>
                 <button
                     disabled
-                    className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-md  cursor-pointer"
+                    className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-none  cursor-pointer"
                 >
                     Reset
                 </button>

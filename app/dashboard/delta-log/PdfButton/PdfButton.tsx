@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from 'sonner';
 
 type GenerateReportButtonProps = {
     scanId: string;
@@ -11,13 +12,10 @@ export function GenerateReportButton({
     scanId,
 }: GenerateReportButtonProps) {
     const [loading, setLoading] = React.useState(false);
-    const [error, setError] = React.useState("");
-
     const generateReport = async () => {
         if (!scanId || loading) return;
 
         setLoading(true);
-        setError("");
 
         try {
             const response = await fetch(
@@ -43,7 +41,7 @@ export function GenerateReportButton({
             link.remove();
             URL.revokeObjectURL(url);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Error al generar el reporte.");
+            toast.error("Something went wrong generating report")
         } finally {
             setLoading(false);
         }
@@ -55,12 +53,12 @@ export function GenerateReportButton({
                 type="button"
                 onClick={generateReport}
                 disabled={!scanId || loading}
-                className="inline-flex items-center gap-2 rounded-md border border-zinc-800 px-3 py-2 text-xs text-zinc-400 transition-colors hover:border-amber-500/50 hover:text-amber-400"
+                className="inline-flex items-center gap-2 rounded-none border border-zinc-800 px-3 py-2 text-xs text-black transition-colors hover:border-emerald-500/50  bg-emerald-500 cursor-pointer"
 
             >
                 {loading ? "Generating..." : "Generate Report"}
             </button>
-            {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+
         </div>
     );
 }

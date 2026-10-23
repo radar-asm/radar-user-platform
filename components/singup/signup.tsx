@@ -119,7 +119,7 @@ export default function SignupForm() {
             </CardTitle>
           </div>
           <CardDescription className="text-xs text-zinc-500">
-            &gt; Enter corporate credentials to register operator access.
+            &gt; Enter corporate credentials to register.
           </CardDescription>
         </CardHeader>
 
@@ -139,7 +139,7 @@ export default function SignupForm() {
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="operator@domain.com"
+                        placeholder="youremail@domain.com"
                         type="email"
                         className="border-zinc-800 bg-zinc-950 text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700 h-10"
                         {...field}

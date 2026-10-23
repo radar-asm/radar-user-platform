@@ -34,8 +34,8 @@ export function ClientDeltaComponent({ history }: DeltaPageProps) {
                             ? "border-emerald-500/60 bg-zinc-900/50 text-emerald-300 "
                             : "border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900 "
                             }`} >
-                        <> <span className="font-mono text-xs font-semibold">Scan #{scan.id}</span>
-                            <span className="text-xs text-zinc-500">{formatScanDate(scan.createdAt)}</span>
+                        <> <span className="font-mono text-xs font-semibold w-15">Scan #{scan.id}</span>
+                            <span className="text-xs text-zinc-500 hidden md:flex">{formatScanDate(scan.createdAt)}</span>
                         </>
                     </Link>
 

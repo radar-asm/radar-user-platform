@@ -185,7 +185,7 @@ export default function DashboardClientLayout({
         </SidebarFooter>
       </Sidebar>
 
-      <div className="flex-1 bg-black text-white font-mono min-h-screen">
+      <div className="flex-1 w-full overflow-x-hidden bg-black text-white font-mono min-h-screen">
         {children}
       </div>
 

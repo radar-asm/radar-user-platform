@@ -338,7 +338,7 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
       {/* BARRA SUPERIOR: BÚSQUEDA + FILTROS + GROUPING TOGGLE + COUNTER */}
       <div className="flex flex-wrap items-center gap-2 py-2">
         {/* Search Input */}
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full md:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 h-4 w-4" />
           <Input
             value={searchTerm}
@@ -348,91 +348,96 @@ export function DataTable({ data, loading }: { data: HostAsset[], loading: boole
           />
         </div>
 
-        {/* Dropdown Status */}
-        <select
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
-        >
-          <option value="ALL">Status: All</option>
-          {dynamicFilterOptions.statuses.map((code) => (
-            <option key={code} value={code}>
-              HTTP {code}
-            </option>
-          ))}
-        </select>
-
-        {/* Dropdown Ports */}
-        <select
-          value={selectedPort}
-          onChange={(e) => setSelectedPort(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer"
-        >
-          <option value="ALL">Ports: All</option>
-          {dynamicFilterOptions.ports.map((port) => (
-            <option key={port} value={port}>
-              Port {port}
-            </option>
-          ))}
-        </select>
-
-        {/* Dropdown Web Tech */}
-        <select
-          value={selectedTech}
-          onChange={(e) => setSelectedTech(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[140px] truncate cursor-pointer"
-        >
-          <option value="ALL">Tech: All</option>
-          {dynamicFilterOptions.techs.map((tech) => (
-            <option key={tech} value={tech}>
-              {tech}
-            </option>
-          ))}
-        </select>
-
-        {/* Dropdown ASN */}
-        <select
-          value={selectedAsn}
-          onChange={(e) => setSelectedAsn(e.target.value)}
-          className="h-9 px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 max-w-[180px] truncate cursor-pointer"
-        >
-          <option value="ALL">ASN: All</option>
-          {dynamicFilterOptions.asns.map((asn) => (
-            <option key={asn} value={asn}>
-              {asn}
-            </option>
-          ))}
-        </select>
-
-        {/* Toggle View: Flat View vs Grouped By IP */}
-        <button
-          onClick={toggleIpGrouping}
-          className={`h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-none  cursor-pointer ${grouping.includes("ip")
-            ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-medium"
-            : "bg-zinc-950 border-zinc-800 text-zinc-400"
-            }`}
-        >
-          {grouping.includes("ip") ? <Layers className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
-          {grouping.includes("ip") ? "Grouped by IP" : "Flat View"}
-        </button>
-
-        {/* Reset Button */}
-        {hasActiveFilters && (
-          <button
-            onClick={clearAllFilters}
-            className="h-9 px-2 text-xs flex items-center gap-1 text-zinc-400  border border-dashed border-zinc-800 rounded-none  cursor-pointer"
+        {/* Contenedor de filtros: Grid de 3 columnas en celular, Flex horizontal en PC */}
+        <div className="grid grid-cols-3 gap-2 w-full md:flex md:flex-wrap md:items-center md:w-auto md:gap-2 flex-1">
+          {/* Dropdown Status */}
+          <select
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value)}
+            className="h-9 w-full md:w-auto md:text-sm text-[0.7em] px-2 text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer truncate"
           >
-            <X className="h-3 w-3" />
-            Reset
-          </button>
-        )}
+            <option value="ALL">Status: All</option>
+            {dynamicFilterOptions.statuses.map((code) => (
+              <option key={code} value={code}>
+                HTTP {code}
+              </option>
+            ))}
+          </select>
 
-        {/* Items Counter */}
-        <div className="text-xs text-zinc-500 font-mono ml-auto">
-          Showing {filteredData.length} of {data.length} targets
+          {/* Dropdown Ports */}
+          <select
+            value={selectedPort}
+            onChange={(e) => setSelectedPort(e.target.value)}
+            className="h-9 w-full md:w-auto px-2 text-xs md:text-sm text-[0.7em] bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 cursor-pointer truncate"
+          >
+            <option value="ALL">Ports: All</option>
+            {dynamicFilterOptions.ports.map((port) => (
+              <option key={port} value={port}>
+                Port {port}
+              </option>
+            ))}
+          </select>
+
+          {/* Dropdown Web Tech */}
+          <select
+            value={selectedTech}
+            onChange={(e) => setSelectedTech(e.target.value)}
+            className="h-9 w-full md:w-auto px-2 text-xs md:text-sm text-[0.7em] bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 truncate cursor-pointer"
+          >
+            <option value="ALL">Tech: All</option>
+            {dynamicFilterOptions.techs.map((tech) => (
+              <option key={tech} value={tech}>
+                {tech}
+              </option>
+            ))}
+          </select>
+
+          {/* Dropdown ASN */}
+          <select
+            value={selectedAsn}
+            onChange={(e) => setSelectedAsn(e.target.value)}
+            className="h-9 w-full md:w-auto px-2 text-xs md:text-sm text-[0.7em] bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-none focus:outline-none focus:border-zinc-700 truncate cursor-pointer"
+          >
+            <option value="ALL">ASN: All</option>
+            {dynamicFilterOptions.asns.map((asn) => (
+              <option key={asn} value={asn}>
+                {asn}
+              </option>
+            ))}
+          </select>
+
+          {/* Toggle View: Flat View vs Grouped By IP */}
+          <button
+            onClick={toggleIpGrouping}
+            className={`h-9 w-full md:w-auto px-2.5 text-xs flex items-center justify-center gap-1 border rounded-none cursor-pointer truncate ${grouping.includes("ip")
+              ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-medium"
+              : "bg-zinc-950 border-zinc-800 text-zinc-400"
+              }`}
+          >
+            {grouping.includes("ip") ? <Layers className="h-3.5 w-3.5 shrink-0" /> : <List className="h-3.5 w-3.5 shrink-0" />}
+            <span className="truncate">{grouping.includes("ip") ? "Grouped" : "Flat View"}</span>
+          </button>
+
+          {/* Reset Button */}
+          {hasActiveFilters ? (
+            <button
+              onClick={clearAllFilters}
+              className="h-9 w-full md:w-auto px-2 text-xs flex items-center justify-center gap-1 text-zinc-400 border border-dashed border-zinc-800 rounded-none cursor-pointer"
+            >
+              <X className="h-3 w-3 shrink-0" />
+              <span>Reset</span>
+            </button>
+          ) : (
+            <div className="hidden md:block" /> /* Ocultar el espacio vacío en móvil para no romper la grilla de 3 */
+          )}
+
         </div>
       </div>
 
+      {/* Items Counter */}
+      <div className="text-xs text-zinc-500 font-mono ml-auto w-full md:w-auto text-right">
+        Showing {filteredData.length} of {data.length} targets
+      </div>
       {loading && table.getRowModel().rows.length === 0 && (
         <div className="relative h-[2px] w-full bg-zinc-800 overflow-hidden rounded">
           <div className="h-full bg-[#deff9a] animate-[scan_1.5s_ease-in-out_infinite]" />

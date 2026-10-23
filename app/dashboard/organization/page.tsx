@@ -182,7 +182,7 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
                         <TableHead>Email</TableHead>
                         <TableHead>Role</TableHead>
                         <TableHead>State</TableHead>
-                        <TableHead>Send</TableHead>
+                        <TableHead>Sent</TableHead>
                         <TableHead>Expire At</TableHead>
                         <TableHead>Cancel</TableHead>
                     </TableRow>

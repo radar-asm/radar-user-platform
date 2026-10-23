@@ -47,14 +47,14 @@ const formatDate = (isoString: string | null) => {
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-zinc-500 text-xs  uppercase tracking-wider flex items-center gap-1 font-mono">
+      <Label className="text-zinc-500   uppercase tracking-wider flex items-center gap-1 font-mono">
         {icon} {label}
       </Label>
       <Input
         disabled
         readOnly
         value={value || "None Detected"}
-        className="bg-zinc-900/40 border-zinc-900 text-zinc-300 font-mono text-xs h-8 focus-visible:ring-0 disabled:opacity-100"
+        className="bg-zinc-900/40 border-zinc-900 text-zinc-300 font-mono  h-8 focus-visible:ring-0 disabled:opacity-100"
       />
     </div>
   );
@@ -64,11 +64,11 @@ function DataValue({ label, value }: { label: string; value: unknown }) {
   const displayValue = value === null || value === undefined || value === "" ? "None Detected" : String(value);
   const state = displayValue === "complete"
   const labelState = label === "Analysis State"
-  const style = state && labelState ? "text-green-300 text-xs break-words" : "text-zinc-300 text-xs break-words"
+  const style = state && labelState ? "text-green-300  break-words" : "text-zinc-300  break-words"
 
   return (
     <div className="min-w-0">
-      <span className="text-zinc-500 block text-xs uppercase tracking-wider">{label}</span>
+      <span className="text-zinc-500 block  uppercase tracking-wider">{label}</span>
       <span className={style}>{displayValue}</span>
     </div>
   );
@@ -111,16 +111,16 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
   }) {
 
   return (
-    <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4">
+    <DrawerHeader className="gap-1 border-b border-zinc-900 pb-4  ">
       <div className="flex items-center gap-2">
-        <Badge className={`font-mono md:text-xs border uppercase ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
+        <Badge className={`font-mono md: border uppercase text-[0.8em]   ${target.priority >= 2 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-zinc-800 text-zinc-400 border-zinc-700"
           }`}>
           Priority {target.priority >= 2 ? "High Risk" : "Standard"}
         </Badge>
 
         {/* Phase & Confidence Badge */}
         {target.analysis_confidence && (
-          <Badge variant="outline" className={`font-mono md:text-xs uppercase border ${target.analysis_confidence === 'high' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+          <Badge variant="outline" className={`font-mono md: uppercase border text-[0.7em] ${target.analysis_confidence === 'high' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
             target.analysis_confidence === 'medium' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
               'bg-zinc-900 text-yellow-500 border-zinc-800'
             }`}>
@@ -129,34 +129,34 @@ function DrawerDetail({ target, missingHeaders, activeMutation }:
         )}
       </div>
 
-      <div className="flex justify-between lg:items-start mt-1">
+      <div className="flex justify-between lg:items-start mt-1 ">
         <div className="space-y-1">
           <DrawerTitle className="text-lg font-mono text-zinc-100 flex items-center gap-2 tracking-tight min-w-0">
             <Terminal className="size-4 text-sky-400 shrink-0" />
             <button className="truncate cursor-pointer" onClick={() => handleCopy(target.host)} title='Copy url'>{target.host}</button>
           </DrawerTitle>
-          <DrawerDescription className="text-zinc-500 font-mono text-xs">
+          <DrawerDescription className="text-zinc-500 font-mono md:text-sm text-[0.8em]">
             IP: <span className="text-zinc-300 font-bold cursor-pointer" onClick={() => handleCopy(target.ip)} title="Copy ip address" >{target.ip}</span> • Target Scope ID #{target.id}
           </DrawerDescription>
         </div>
       </div>
 
       {/* Estado HTTP Dinámico */}
-      <div className="flex items-center gap-2 mt-2 font-mono text-xs">
-        <span className="text-zinc-500 text-xs">HTTP STATUS:</span>
-        <Badge variant="outline" className={`text-xs py-0 px-1.5 ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
+      <div className="flex items-center gap-2 mt-2 font-mono  md:text-sm text-[0.8em]">
+        <span className="text-zinc-500 ">HTTP STATUS:</span>
+        <Badge variant="outline" className={` py-0 px-1.5 md:text-1 text-[0.8em] ${target.statusCode && target.statusCode < 400 ? "text-amber-400 border-amber-500/30 bg-amber-500/5" : "text-red-400 border-red-500/30"
           }`}>
           {target.statusCode || "No Response"} - {target.title || "Unknown Title"}
         </Badge>
       </div>
       {/* Defensas Gaps (Missing Headers) */}
       {missingHeaders.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1 items-center">
-          <span className="text-zinc-500 font-mono text-xs uppercase mr-1 flex items-center gap-0.5">
+        <div className="mt-2 flex flex-wrap gap-1 items-center md:text-sm text-[0.8em]">
+          <span className="text-zinc-500 font-mono  uppercase mr-1 flex items-center gap-0.5">
             <ShieldAlert className="size-3 text-red-400" /> Gaps:
           </span>
           {missingHeaders.map((h, idx) => (
-            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30 text-xs font-mono px-1.5 py-0">
+            <Badge key={idx} className="bg-red-950/40 text-red-400 border border-red-900/30  font-mono px-1.5 py-0 md:text-sm text-[0.8em]">
               {h}
             </Badge>
           ))}
@@ -267,19 +267,19 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
-      <DrawerTrigger asChild>
+      <DrawerTrigger asChild className='text-xs'>
         <Button
           onClick={handleClick}
           onMouseEnter={handlePrefetch}
           disabled={loading}
           variant="link"
-          className="p-0 h-auto text-left font-mono text-xs text-sky-400 hover:text-sky-300 transition-colors  max-w-[200px] truncate"
+          className="p-0 h-auto text-left font-mono  text-sky-400 hover:text-sky-300 transition-colors  md:max-w-[200px] max-w-40 truncate"
         >
           {item.host}
         </Button>
       </DrawerTrigger>
 
-      <DrawerContent className="bg-zinc-950 border-zinc-900 text-white md:max-w-xl ml-auto h-full flex flex-col">
+      <DrawerContent className="bg-zinc-950 border-zinc-900 text-white md:max-w-xl ml-auto h-full flex flex-col text">
         {!(payload && target) && (
           <DrawerTitle className="sr-only">Inspect {item.host}</DrawerTitle>
         )}
@@ -288,7 +288,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
             <LoadingSpinner />
           </div>
         ) : err ? (
-          <div className="flex justify-center items-center h-full w-full text-red-400 font-mono text-sm">
+          <div className="flex justify-center items-center h-full w-full text-red-400 font-mono ">
             {err}
           </div>
         ) : payload && target && (
@@ -319,7 +319,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
         {activeMutation && (
-          <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-none font-mono text-xs text-amber-300/90">
+          <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-none font-mono  text-amber-300/90">
             <Activity className="size-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-amber-400 uppercase text-[10px] block mb-0.5">Live Delta Mutation Detected</span>
@@ -331,17 +331,17 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         )}
 
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5 md:text-sm text-[0.8em]">
             <Server className="size-3.5 text-zinc-500" /> Detected Network Services ({ports.length})
           </Label>
           {ports.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2.5 max-h-54 overflow-y-auto pr-1">
+            <div className="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
               {ports.map((p, index) => (
                 <CardDetail p={p} key={index} />
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-none">
+            <div className="text-center py-6 text-zinc-600 font-mono  border border-dashed border-zinc-900 rounded-none">
               No open ports mapped yet for this scope.
             </div>
           )}
@@ -350,7 +350,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         <Separator className="bg-zinc-900" />
 
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
             <Globe className="size-3.5 text-green-500" /> Target Metadata
           </Label>
           <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
@@ -388,20 +388,20 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
         {/* BLOQUE 4: NETWORK INTELLIGENCE & BGP */}
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
             <Globe className="size-3.5 text-zinc-500" /> Network Intelligence & BGP
           </Label>
 
           {infra ? (
-            <div className="bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono text-xs space-y-3">
+            <div className="bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono space-y-3">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="text-zinc-500 block text-[10px] uppercase">Autonomous System</span>
-                  <span className="text-[#deff9a] font-bold text-sm">{infra.asn || "N/A"}</span>
+                  <span className="text-[#deff9a] font-bold ">{infra.asn || "N/A"}</span>
                 </div>
                 <div>
                   <span className="text-zinc-500 block text-[10px] uppercase">Country Location</span>
-                  <span className="text-zinc-300 text-sm flex items-center gap-1">
+                  <span className="text-zinc-300  flex items-center gap-1">
                     🌐 {infra.country || "Global / Anywhere"} {infra.region ? `(${infra.region})` : ""}
                   </span>
                 </div>
@@ -411,7 +411,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
               <div>
                 <span className="text-zinc-500 block text-[10px] uppercase">ASN Org / Owner</span>
-                <span className="text-zinc-300 font-medium text-xs block mt-0.5">{infra.asnOwner || "N/A"}</span>
+                <span className="text-zinc-300 font-medium  block mt-0.5">{infra.asnOwner || "N/A"}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -454,7 +454,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               )}
             </div>
           ) : (
-            <div className="text-center py-4 text-zinc-600 font-mono text-xs border border-dashed border-zinc-900 rounded-none">
+            <div className="text-center py-4 text-zinc-600 font-mono  border border-dashed border-zinc-900 rounded-none">
               No BGP Enrichment mapped for this target.
             </div>
           )}
@@ -516,7 +516,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         <Separator className="bg-zinc-900" />
 
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
             <Globe className="size-3.5 text-zinc-500" /> WHOIS
           </Label>
           <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
@@ -535,7 +535,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
                         */}
               </>
             ) : (
-              <span className="col-span-2 text-zinc-600 text-xs">No WHOIS data available.</span>
+              <span className="col-span-2 text-zinc-600 ">No WHOIS data available.</span>
             )}
           </div>
         </div>
@@ -548,10 +548,10 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         {
           target.evidence && (
             <div className="flex flex-col gap-2.5 py-4">
-              <Label className="text-zinc-400 text-xs uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+              <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
                 <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
               </Label>
-              <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-none border border-zinc-900/60 font-mono text-xs">
+              <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-none border border-zinc-900/60 font-mono ">
                 {Object.entries(target.evidence).map(([engine, isActive]) => (
                   <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
                     <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>
@@ -576,7 +576,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         <DrawerClose asChild>
           <Button
             variant="outline"
-            className="w-full border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 font-mono text-xs transition-colors"
+            className="w-full border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 font-mono  transition-colors"
           >
             DISMISS INSPECTOR
           </Button>

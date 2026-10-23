@@ -45,7 +45,7 @@ export default function DashboardHeader() {
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-4" />
       <Breadcrumb>
-        <BreadcrumbList>
+        <BreadcrumbList className='md:text-sm text-[0.7em]'>
           <BreadcrumbItem>
             {breadcrumbSegments.length === 0 ? (
               <BreadcrumbPage>Dashboard</BreadcrumbPage>
@@ -82,9 +82,10 @@ export default function DashboardHeader() {
       <div className="ml-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2 rounded-none">
+            <Button variant="outline" size="xs" className="gap-2 rounded-none">
               <Building2 aria-hidden="true" />
-              <span>My Organizations</span>
+              <span className="hidden md:inline">My Organizations</span>
+              <span className="md:hidden inline">Orgs</span>
               <ChevronDown aria-hidden="true" className="size-3.5 opacity-70" />
             </Button>
           </DropdownMenuTrigger>

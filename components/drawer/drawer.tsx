@@ -47,7 +47,7 @@ const formatDate = (isoString: string | null) => {
 function Field({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-zinc-500   uppercase tracking-wider flex items-center gap-1 font-mono">
+      <Label className="text-zinc-500   uppercase tracking-wider flex items-center gap-1 font-mono text-[0.8em] md:text-sm">
         {icon} {label}
       </Label>
       <Input
@@ -341,7 +341,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 text-zinc-600 font-mono  border border-dashed border-zinc-900 rounded-none">
+            <div className="text-center py-6 text-zinc-600 font-mono  border border-dashed border-zinc-900 rounded-none text-[0.8em] md:text-sm">
               No open ports mapped yet for this scope.
             </div>
           )}
@@ -350,10 +350,10 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         <Separator className="bg-zinc-900" />
 
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5 text-[0.8em] md:text-sm">
             <Globe className="size-3.5 text-green-500" /> Target Metadata
           </Label>
-          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
+          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono text-[0.8em] md:text-sm">
             <DataValue label="Analysis Phase" value={target.analysis_phase} />
             <DataValue label="Analysis State" value={target.analysis_state} />
             <DataValue label="Analysis Confidence" value={target.analysis_confidence} />
@@ -364,6 +364,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
         <Field
           label="Server Banner"
+
           value={target.webserver === "Desconocido" ? "Unkn/ Obfuscated" : target.webserver ? target.webserver : "Unk/Obsfuscated"}
           icon={<Server className="size-3 text-zinc-600" />}
         />
@@ -388,19 +389,19 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
         {/* BLOQUE 4: NETWORK INTELLIGENCE & BGP */}
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+          <Label className="text-zinc-400 uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5 text-[0.8em] md:text-sm">
             <Globe className="size-3.5 text-zinc-500" /> Network Intelligence & BGP
           </Label>
 
           {infra ? (
-            <div className="bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono space-y-3">
+            <div className="bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono space-y-3 text-[0.8em] md:text-sm">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-zinc-500 block text-[10px] uppercase">Autonomous System</span>
+                  <span className="text-zinc-500 block uppercase">Autonomous System</span>
                   <span className="text-[#deff9a] font-bold ">{infra.asn || "N/A"}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block text-[10px] uppercase">Country Location</span>
+                  <span className="text-zinc-500 block  uppercase">Country Location</span>
                   <span className="text-zinc-300  flex items-center gap-1">
                     🌐 {infra.country || "Global / Anywhere"} {infra.region ? `(${infra.region})` : ""}
                   </span>
@@ -410,7 +411,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
               <Separator className="bg-zinc-900/40" />
 
               <div>
-                <span className="text-zinc-500 block text-[10px] uppercase">ASN Org / Owner</span>
+                <span className="text-zinc-500 block uppercase ">ASN Org / Owner</span>
                 <span className="text-zinc-300 font-medium  block mt-0.5">{infra.asnOwner || "N/A"}</span>
               </div>
 
@@ -516,10 +517,10 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
         <Separator className="bg-zinc-900" />
 
         <div className="flex flex-col gap-2.5">
-          <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
-            <Globe className="size-3.5 text-zinc-500" /> WHOIS
+          <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5 text-[0.8em] md:text-sm">
+            <Globe className="size-3.5 text-zinc-500 " /> WHOIS
           </Label>
-          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono">
+          <div className="grid grid-cols-2 gap-3 bg-zinc-900/20 p-4 rounded-none border border-zinc-900/60 font-mono text-[0.8em] md:text-sm">
             {whois ? (
               <>
                 <DataValue label="Registrar" value={whois.registrar} />
@@ -535,32 +536,32 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
                         */}
               </>
             ) : (
-              <span className="col-span-2 text-zinc-600 ">No WHOIS data available.</span>
+              <span className="col-span-2 text-zinc-600 text-[0.8em] md:text-sm">No WHOIS data available.</span>
             )}
           </div>
         </div>
 
         {payload?.proximityNotice && (
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded-none p-3 text-amber-300/80 font-mono text-[10px]">
+          <div className="border border-amber-500/20 bg-amber-500/5 rounded-none p-3 text-amber-300/80 font-mono text-[0.8em] md:text-sm">
             {payload.proximityNotice}
           </div>
         )}
         {
           target.evidence && (
             <div className="flex flex-col gap-2.5 py-4">
-              <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5">
+              <Label className="text-zinc-400  uppercase tracking-wider font-semibold font-mono flex items-center gap-1.5 text-[0.8em] md:text-sm">
                 <ShieldAlert className="size-3.5 text-zinc-500" /> Fingerprinting Evidence Pipeline
               </Label>
               <div className="grid grid-cols-3 gap-2 bg-zinc-900/20 p-3 rounded-none border border-zinc-900/60 font-mono ">
                 {Object.entries(target.evidence).map(([engine, isActive]) => (
                   <div key={engine} className="flex items-center justify-between bg-zinc-950/50 p-1.5 rounded border border-zinc-900">
-                    <span className="text-[10px] text-zinc-400 uppercase">{engine}</span>
+                    <span className="text-[0.6em] md:text-sm text-zinc-400 uppercase">{engine}</span>
                     {isActive ? (
-                      <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] px-1 py-0 h-4">
+                      <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20  px-1 py-0 h-4 text-[0.6em] md:text-sm">
                         PASSED
                       </Badge>
                     ) : (
-                      <Badge className="bg-zinc-900 text-zinc-600 border-zinc-800 text-[8px] px-1 py-0 h-4">
+                      <Badge className="bg-zinc-900 text-zinc-600 border-zinc-800 text-[0.6em] md:text-sm px-1 py-0 h-4 ">
                         PENDING
                       </Badge>
                     )}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Terminal, Menu, ShieldCheck } from "lucide-react";
 import { Badge } from "../ui/badge";
 import Link from "next/link";
-import Action from "@/app/pricing/calendly";
+
 import {
     Sheet,
     SheetContent,
@@ -13,6 +13,7 @@ import {
     SheetDescription,
 } from "../ui/sheet";
 import { Button } from "../ui/button";
+import Action from '../action/calendly';
 
 export default function HomeNav() {
     const [mobileOpen, setMobileOpen] = useState(false);

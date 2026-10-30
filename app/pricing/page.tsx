@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Check, ShieldAlert, ShieldCheck, Zap, Lock } from "lucide-react";
-import Action from './calendly';
+import Action from '../../components/action/calendly';
 
 
 

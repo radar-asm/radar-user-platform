@@ -1,7 +1,7 @@
 import * as React from "react";
 import { SidebarInset } from "@/components/ui/sidebar";
-import DashboardClientLayout from "./DashboardClientLayout";
-import DashboardHeader from './DashboardHeader';
+import DashboardClientLayout from "../../components/dashboard/DashboardClientLayout";
+import DashboardHeader from '../../components/dashboard/DashboardHeader';
 
 export default function DashboardLayout({
   children,

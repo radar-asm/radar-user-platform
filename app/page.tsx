@@ -25,7 +25,7 @@ import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { TopWebServersSection } from '@/components/telemetry/TopWebServerSection';
-import Action from './pricing/calendly';
+import Action from '../components/action/calendly';
 import { AccountTiersSection } from '@/components/home.tsx/AccountTiersSection';
 import HomeNav from '@/components/home.tsx/Nav';
 

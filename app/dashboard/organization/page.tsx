@@ -1,9 +1,9 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
-import { RemoveMemberButton } from './RemoveMemberButton';
-import { InviteMemberForm } from './InvitationFormComponent';
-import { UpdateMemberRoleSelect } from './UpdateMemberRoleSelect';
+import { RemoveMemberButton } from '../../../components/dashboard/organization/RemoveMemberButton';
+import { InviteMemberForm } from '../../../components/dashboard/organization/InvitationFormComponent';
+import { UpdateMemberRoleSelect } from '../../../components/dashboard/organization/UpdateMemberRoleSelect';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { USER_ROLES, apiUrl } from '@/helpers/dictionary';

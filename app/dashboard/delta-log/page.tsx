@@ -6,7 +6,7 @@ import { DashboardClientComponent } from '@/components/dashboard/container';
 import { PageProps } from '@/app/types';
 import { DeltaDetails } from '@/components/delta-log/deltaHistoricsChanges';
 import { Suspense } from "react";
-import { GenerateReportButton } from './PdfButton/PdfButton';
+import { GenerateReportButton } from '../../../components/PdfButton/PdfButton';
 import dynamic from "next/dynamic";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

@@ -16,17 +16,17 @@ import {
   SidebarProvider,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { logoutAction } from "../actions";
+import { logoutAction } from "../../app/actions";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useOrganization } from "@/context/organizationProvider";
 import { ChartAreaIcon, LogOut, MonitorCloud, Terminal } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import SidebarWithNoUser from "./dashboard/SidebarWithoutUser";
+import SidebarWithNoUser from "./SidebarWithoutUser";
 import PrefetchLink from "@/components/link/prefetchLink";
 import dynamic from "next/dynamic";
-import { NavLinksItems, OwnerShipWarn } from "./dashboard/SidebarClientComponents";
+import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
 import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
 
 const OrgValidationModal = dynamic(

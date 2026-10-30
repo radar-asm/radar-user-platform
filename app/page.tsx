@@ -177,7 +177,7 @@ export default async function Home() {
       </header>
 
       <main>
-        {/* Core Capabilities - Terminal Block Style */}
+        {/* Core Capabilities */}
         <section className="border-b border-zinc-900 bg-black py-16">
           <div className="container mx-auto max-w-6xl px-4">
             <div className="mb-10 font-mono">

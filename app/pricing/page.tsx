@@ -34,7 +34,7 @@ export default function PricingPlans() {
             {/* Grid de Planes */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
 
-                {/* TIER 1: COMMUNITY / FREE */}
+                {/* TIER 1:  FREE */}
                 <Card className="bg-zinc-950 border-zinc-900 text-white flex flex-col justify-between">
                     <CardHeader className="space-y-3">
                         <div className="flex justify-between items-center">
@@ -98,7 +98,7 @@ export default function PricingPlans() {
                     </CardFooter>
                 </Card>
 
-                {/* TIER 2: ENTERPRISE / PREMIUM */}
+                {/* TIER 2: PREMIUM */}
                 <Card className="bg-zinc-950 border-amber-500/30 text-white flex flex-col justify-between relative overflow-hidden shadow-lg shadow-amber-500/5">
                     {/* Accent Ribbon / Top Bar */}
                     <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500" />

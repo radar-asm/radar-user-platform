@@ -1,13 +1,14 @@
 "use client";
 
 import { AuthContextType, User } from '@/app/types';
+import { TENANT_TYPES } from '@/helpers/dictionary';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 
 
 const AUTH_STORAGE_KEY = "app_auth";
-const auditor = "mssp_auditor"
-const internal = "company_internal"
+const auditor = TENANT_TYPES.MSSP_AUDITOR
+const internal = TENANT_TYPES.COMPANY_INTERNAL
 const appUser = "app_user"
 const appToken = "app_token"
 

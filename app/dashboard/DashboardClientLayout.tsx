@@ -27,6 +27,7 @@ import SidebarWithNoUser from "./dashboard/SidebarWithoutUser";
 import PrefetchLink from "@/components/link/prefetchLink";
 import dynamic from "next/dynamic";
 import { NavLinksItems, OwnerShipWarn } from "./dashboard/SidebarClientComponents";
+import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
 
 const OrgValidationModal = dynamic(
   () => import("@/components/dashboard/OrgValidationModal"),
@@ -113,12 +114,12 @@ export default function DashboardClientLayout({
           />
           <SidebarSeparator className="bg-zinc-900" />
 
-          {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 && activeOrg.granted_role !== "internal_owner" && (
+          {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && activeOrg?.verified === 0 && activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER && (
             <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
           )}
 
-          {user.tenant_type === "company_internal" &&
-            activeOrg?.granted_role === "internal_owner" && (
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL &&
+            activeOrg?.granted_role === USER_ROLES.INTERNAL_OWNER && (
               <NavLinksItems
                 arrLength={navItems.domains.length}
                 sidebarLabel="My Organization Panel"
@@ -127,7 +128,7 @@ export default function DashboardClientLayout({
               />
             )}
 
-          {user.tenant_type === "company_internal" && (
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
             <SidebarGroup>
               <Card className="border-zinc-800 bg-zinc-950 text-zinc-200 rounded-none shadow-[0_0_15px_rgba(0,0,0,0.8)]">
                 <CardContent className="space-y-3 p-3">
@@ -189,7 +190,7 @@ export default function DashboardClientLayout({
         {children}
       </div>
 
-      {user.tenant_type !== "mssp_auditor" && (
+      {user.tenant_type !== TENANT_TYPES.MSSP_AUDITOR && (
         <OrgValidationModal
           open={Boolean(validationRequest)}
           onOpenChange={(open) => {

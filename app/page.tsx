@@ -324,45 +324,6 @@ export default async function Home() {
             </div>
           )}
         </section>
-
-        {/* FAQ SECTION
-        <section className="border-t border-zinc-900 bg-black py-16 font-mono">
-          <div className="container mx-auto max-w-4xl px-4">
-            <p className="text-xs uppercase tracking-widest text-emerald-500">// technical_faq</p>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              Specifications & Architecture
-            </h2>
-            <div className="mt-8 divide-y divide-zinc-900 border-y border-zinc-900">
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; What architectural pattern does RADAR use?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  RADAR relies on a distributed microservices pattern featuring a Next.js control plane, a high-performance Bun/TypeScript API, and isolated Docker worker nodes communicating via HMAC-SHA256 encrypted channels.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; How are deep invasive scans authorized?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  Invasive probing (e.g, active scanning) requires an explicit <strong>Ownership Challenge</strong> (DNS/HTTP token proof) to guarantee scans are only executed on verified, authorized enterprise perimeters.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; What tools are executed inside the worker containers?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  Worker processes natively orchestrate isolated binaries including Subfinder, Assetfinder, dnsx, httpx, WhatWeb, and Nmap, streaming SSE execution feeds back to the control plane.
-                </p>
-              </details>
-            </div>
-          </div>
-        </section> */}
       </main>
 
       {/* FOOTER */}

@@ -155,8 +155,9 @@ export default function PricingPlans() {
                             </li>
                         </ul>
                     </CardContent>
-
-                    <Action />
+                    <CardFooter className="pt-4 border-t border-zinc-900 w-full">
+                        <Action />
+                    </CardFooter>
                 </Card>
 
             </div>

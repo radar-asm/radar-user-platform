@@ -44,7 +44,7 @@ export function PublicTelemetrySection({ data }: { data: any }) {
                     title='[METRIC_01] // MONITORED_TARGETS'
                     subtitle='> Unique hosts observed'
                     coverage={coverage?.totalTargets?.toLocaleString()}
-                    description="Hosts y subdominios únicos identificados activamente en la superficie de ataque observada."
+                    description="Unique hosts and subdomains actively identified across the observed attack surface."
                 />
 
 
@@ -54,7 +54,7 @@ export function PublicTelemetrySection({ data }: { data: any }) {
                     icon={<Activity className="h-4 w-4 text-emerald-400" />}
                     subtitle='&gt; Completed probes'
                     coverage={coverage?.totalScans}
-                    description="Escaneos completos de fase 3 (reconocimiento profundo + análisis de vulnerabilidades) ejecutados por los workers."
+                    description="Full deep reconnaissance + vulnerability analysis executed by the workers."
 
                 />
 
@@ -64,7 +64,7 @@ export function PublicTelemetrySection({ data }: { data: any }) {
                     icon={<Server className="h-4 w-4 text-emerald-400" />}
                     subtitle='&gt; Associated network nodes'
                     coverage={coverage?.totalIps}
-                    description="Direcciones IP públicas resueltas e infraestructura subyacente asociada a los dominios objetivo."
+                    description="Resolved public IP addresses and underlying infrastructure associated with target domains."
                 />
             </div>
 

@@ -21,7 +21,8 @@ export function GeoDistributionSection({ geoData, isLoading }: { geoData: Countr
 
     return (
         <section className="w-full max-w-6xl mx-auto py-8 px-4 font-mono">
-            <div className="space-y-2 text-center md:text-left mb-4">
+
+            <div className="space-y-1">
                 <p className="text-xs text-emerald-500 uppercase tracking-widest">// geographic_telemetry</p>
             </div>
 

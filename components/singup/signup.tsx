@@ -7,7 +7,6 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,31 +20,90 @@ import {
 } from "../ui/form";
 import { AuthformSchema as formSchema } from "@/lib/utils";
 import * as z from "zod";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from '@/context/AuthContext';
 import PrefetchLink from "../link/prefetchLink";
-import { Terminal, Lock, KeyRound, ShieldAlert, Building2, UserCheck } from "lucide-react";
+import { Terminal, Lock, KeyRound, ShieldAlert, Building2, UserCheck, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-export default function SignupForm() {
+interface RoleScopeInfoProps {
+  title: string;
+  badgeText: string;
+  description: string;
+  features: string[];
+  warningText?: string;
+}
+
+function RoleScopeInfo({ title, badgeText, description, features, warningText }: RoleScopeInfoProps) {
+  return (
+    <div className="h-full flex flex-col justify-between space-y-4 font-mono text-xs">
+      <div className="space-y-3">
+        <div className="flex justify-between items-center">
+          <span className="text-emerald-400 font-bold uppercase">&gt; {title}</span>
+          <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/5 text-[10px] rounded-none">
+            {badgeText}
+          </Badge>
+        </div>
+        <p className="text-zinc-400 text-[11px] leading-relaxed">
+          {description}
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <ul className="space-y-2 pt-3 border-t border-zinc-900 text-[11px] text-zinc-300">
+          {features.map((feat, index) => (
+            <li key={index} className="flex items-start gap-2">
+              <Check className="size-3 text-emerald-500 shrink-0 mt-0.5" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+        {warningText && (
+          <div className="text-amber-400/90 text-[10px] pt-3 flex items-start gap-1.5 border-t border-zinc-900">
+            <ShieldAlert className="size-3 text-amber-500 shrink-0 mt-0.5" />
+            <span>{warningText}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+function SignupFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { login } = useAuth();
+
+  const urlType = searchParams.get("type");
+  const initialTenantType = urlType === "analyst" ? "mssp_auditor" : "company_internal";
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
-      tenantType: "company_internal",
+      tenantType: initialTenantType,
       companyName: ""
     },
   });
 
   const tenantType = form.watch("tenantType");
   const isAuditor = tenantType === "mssp_auditor";
+
+  const handleTenantChange = (checked: boolean) => {
+    const newType = checked ? "mssp_auditor" : "company_internal";
+    form.setValue("tenantType", newType);
+    if (checked) {
+      form.setValue("companyName", "");
+    }
+
+    const queryParam = checked ? "analyst" : "enterprise";
+    router.replace(`/signup?type=${queryParam}`, { scroll: false });
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError("");
@@ -104,28 +162,25 @@ export default function SignupForm() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] w-full flex items-center justify-center p-4 bg-[#050505] bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
+    <Card className="relative z-10 w-full max-w-3xl border-zinc-800 bg-black text-white rounded-none shadow-[0_0_30px_rgba(0,0,0,0.9)] grid grid-cols-1 md:grid-cols-2 overflow-hidden">
 
-      {/* Glow Effect Trasero */}
-      <div className="absolute w-96 h-96 bg-emerald-500/5 rounded-none blur-3xl pointer-events-none" />
+      {/* COLUMNA IZQUIERDA: FORMULARIO */}
+      <div className="flex flex-col justify-between p-6 border-b md:border-b-0 md:border-r border-zinc-800">
+        <div>
+          <CardHeader className="space-y-2 p-0 pb-6">
+            <div className="flex items-center gap-2">
+              <Terminal className="w-5 h-5 text-emerald-400" />
+              <CardTitle className="text-lg font-bold uppercase tracking-wider text-white">
+                SIGN UP
+              </CardTitle>
+            </div>
+            <CardDescription className="text-xs text-zinc-500">
+              &gt; Enter credentials to provision scope.
+            </CardDescription>
+          </CardHeader>
 
-      <Card className="relative z-10 w-full max-w-md border-zinc-800 bg-black text-white rounded-none shadow-[0_0_30px_rgba(0,0,0,0.9)]">
-
-        <CardHeader className="space-y-2 pt-6">
-          <div className="flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-emerald-400" />
-            <CardTitle className="text-lg font-bold uppercase tracking-wider text-white">
-              SIGN UP
-            </CardTitle>
-          </div>
-          <CardDescription className="text-xs text-zinc-500">
-            &gt; Enter corporate credentials to register.
-          </CardDescription>
-        </CardHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <CardContent className="space-y-4">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 
               {/* Campo: EMAIL */}
               <FormField
@@ -135,11 +190,11 @@ export default function SignupForm() {
                   <FormItem className="space-y-1.5">
                     <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                       <Lock className="w-3 h-3 text-emerald-500" />
-                      // Email
+                      // Email {isAuditor ? "(Any)" : "(@company.com)"}
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="youremail@domain.com"
+                        placeholder={isAuditor ? "analyst@domain.com" : "security@company.com"}
                         type="email"
                         className="border-zinc-800 bg-zinc-950 text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700 h-10"
                         {...field}
@@ -193,14 +248,7 @@ export default function SignupForm() {
                           id="msspAuditor"
                           type="checkbox"
                           checked={field.value === "mssp_auditor"}
-                          onChange={(event) => {
-                            const checked = event.target.checked;
-                            const newType = checked ? "mssp_auditor" : "company_internal";
-                            field.onChange(newType);
-                            if (checked) {
-                              form.setValue("companyName", "");
-                            }
-                          }}
+                          onChange={(event) => handleTenantChange(event.target.checked)}
                           className="h-4 w-4 rounded-none border-zinc-700 bg-black text-emerald-500 focus:ring-emerald-500 focus:ring-offset-black accent-emerald-500 cursor-pointer"
                         />
                       </FormControl>
@@ -209,9 +257,6 @@ export default function SignupForm() {
                         MSSP Auditor Role
                       </FormLabel>
                     </div>
-                    <p className="text-[11px] text-zinc-500 font-mono">
-                      &gt; Check to register as an external auditor. Otherwise, register your internal corporate entity.
-                    </p>
                   </FormItem>
                 )}
               />
@@ -255,38 +300,86 @@ export default function SignupForm() {
                   </div>
                 </div>
               )}
-            </CardContent>
 
-            <CardFooter className="flex flex-col space-y-4 pt-2">
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 rounded-none uppercase tracking-wider text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:bg-zinc-800 disabled:text-zinc-600"
+                className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 rounded-none uppercase tracking-wider text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:bg-zinc-800 disabled:text-zinc-600 mt-2"
               >
                 {loading ? "> PROVISIONING..." : "> CREATE_ACCOUNT _"}
               </Button>
+            </form>
+          </Form>
+        </div>
 
-              <div className="space-y-2 text-center font-mono">
-                <CardDescription className="text-[11px] text-zinc-600">
-                  <PrefetchLink
-                    className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
-                    url="/terms"
-                    name="By signing up, you agree to our Terms and Conditions."
-                  />
-                </CardDescription>
-                <CardDescription className="text-xs text-zinc-600">
-                  Already have an active account?{" "}
-                  <PrefetchLink
-                    className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
-                    url={"/login"}
-                    name="[Login]"
-                  />
-                </CardDescription>
-              </div>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
+        <CardFooter className="p-0 pt-6 flex flex-col space-y-2 text-center font-mono bg-black">
+          <CardDescription className="text-[11px] text-zinc-600">
+            <PrefetchLink
+              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+              url="/terms"
+              name="By signing up, you agree to our Terms."
+            />
+          </CardDescription>
+          <CardDescription className="text-xs text-zinc-600">
+            Already have an account?{" "}
+            <PrefetchLink
+              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+              url={"/login"}
+              name="[Login]"
+            />
+          </CardDescription>
+        </CardFooter>
+      </div>
+
+      {/* COLUMNA DERECHA: PANEL DE INFORMACIÓN */}
+      <div className="p-6 bg-black/60 flex flex-col justify-center">
+        {isAuditor ? (
+          <RoleScopeInfo
+            title="ANALYST & AUDITOR"
+            badgeText="ANY EMAIL"
+            description="Optimized for security researchers, bounty hunters, and external auditors performing multi-target passive reconnaissance."
+            features={[
+              "Register with any email provider.",
+              "Global passive subdomain & DNS enumeration.",
+              "Multi-target workspace array."
+            ]}
+            warningText="Active probing (Nmap) restricted strictly to explicitly invited scopes."
+          />
+        ) : (
+          <RoleScopeInfo
+            title="ENTERPRISE ORG"
+            badgeText="WORK EMAIL"
+            description="Designed for internal SecOps teams managing corporate asset baselines and continuous perimeter surveillance."
+            features={[
+              "Requires official corporate email (@company.com).",
+              "Automatic target scope derived from your domain.",
+              "Continuous cronjobs & automated monitoring."
+            ]}
+            warningText="Nmap active scanning unlocked via Ownership Challenge."
+          />
+        )}
+      </div>
+
+    </Card>
+  );
+}
+
+
+function SignupFallback() {
+  return (
+    <div className="w-full max-w-3xl border border-zinc-800 bg-black p-12 text-center text-xs font-mono text-zinc-500">
+      &gt; INITIALIZING_PROVISIONING_SCOPE...
+    </div>
+  );
+}
+
+
+export default function SignupForm() {
+  return (
+    <div className="relative min-h-[calc(100vh-4rem)] w-full flex items-center justify-center p-4 bg-[#050505] bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
+      <Suspense fallback={<SignupFallback />}>
+        <SignupFormContent />
+      </Suspense>
     </div>
   );
 }

@@ -105,7 +105,7 @@ export default function AuthForm() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <CardContent className="space-y-4">
 
-              {/* Campo: EMAIL */}
+
               <FormField
                 control={form.control}
                 name="email"
@@ -132,7 +132,7 @@ export default function AuthForm() {
                 )}
               />
 
-              {/* Campo: PASSWORD */}
+
               <FormField
                 control={form.control}
                 name="password"
@@ -159,7 +159,7 @@ export default function AuthForm() {
                 )}
               />
 
-              {/* API ERROR BOX */}
+
               {apiError && (
                 <div className="border border-rose-500/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-400 font-mono flex items-start gap-2 rounded-none">
                   <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />

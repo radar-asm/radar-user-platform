@@ -13,18 +13,18 @@ export default function GlobalError({ error, reset }: ErrorProps) {
     }, [error]);
 
     return {
-        /* app/global-error.tsx requiere etiquetas <html> y <body> */
+        /* app/global-error.tsx */
     };
 }
 
 export function ErrorUI({ error, reset }: ErrorProps) {
     return (
         <div className="min-h-screen w-full bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 selection:bg-red-500 selection:text-white">
-            {/* Fondo con grilla Cyber/Radar */}
+
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
             <div className="relative z-10 max-w-xl w-full bg-slate-900/80 border border-red-500/30 rounded-none p-8 shadow-2xl shadow-red-950/20">
-                {/* Header con indicador de fallo */}
+
                 <div className="flex items-center space-x-3 mb-6 border-b border-slate-800 pb-4">
                     <span className="relative flex h-3 w-3">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-none bg-red-400 opacity-75"></span>
@@ -35,7 +35,7 @@ export function ErrorUI({ error, reset }: ErrorProps) {
                     </span>
                 </div>
 
-                {/* Título e ícono */}
+
                 <div className="space-y-2 mb-6">
                     <h1 className="text-2xl font-mono font-bold text-slate-100 flex items-center gap-2">
                         <svg
@@ -58,14 +58,14 @@ export function ErrorUI({ error, reset }: ErrorProps) {
                     </p>
                 </div>
 
-                {/* Log/Digest de error */}
+
                 {error.digest && (
                     <div className="mb-6 p-3 bg-slate-950 border border-slate-800 rounded font-mono text-xs text-slate-400 overflow-x-auto">
                         <span className="text-red-400">Error Digest:</span> {error.digest}
                     </div>
                 )}
 
-                {/* Acciones */}
+
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <button
                         onClick={() => reset()}

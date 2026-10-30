@@ -1,4 +1,4 @@
-"use client";
+
 
 import React from "react";
 import {
@@ -13,8 +13,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Check, ShieldAlert, ShieldCheck, Zap, Lock } from "lucide-react";
+import Action from './calendly';
+
+
 
 export default function PricingPlans() {
+
+
+
     return (
         <div className="w-full max-w-5xl mx-auto space-y-8 p-4 font-mono">
             {/* Header Sección */}
@@ -34,8 +40,8 @@ export default function PricingPlans() {
             {/* Grid de Planes */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
 
-                {/* TIER 1:  FREE */}
-                <Card className="bg-zinc-950 border-zinc-900 text-white flex flex-col justify-between">
+                {/* TIER 1: FREE / COMMUNITY */}
+                <Card className="bg-zinc-950 border-zinc-900 text-white flex flex-col justify-between relative overflow-hidden">
                     <CardHeader className="space-y-3">
                         <div className="flex justify-between items-center">
                             <Badge variant="outline" className="border-zinc-800 text-zinc-400 text-[10px] uppercase font-mono">
@@ -70,11 +76,11 @@ export default function PricingPlans() {
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <Check className="size-4 text-amber-500 shrink-0 mt-0.5" />
-                                <span>Personalized Technical Support / Advisory</span>
+                                <span>Standard Community & Documentation Support</span>
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <Check className="size-4 text-amber-500 shrink-0 mt-0.5" />
-                                <span>Nmap port inspection (Requires verified org or assigned auditor status)</span>
+                                <span>Basic Subdomain & DNS Surface Mapping</span>
                             </li>
                             <li className="flex items-start gap-2.5 opacity-40 line-through">
                                 <Lock className="size-3.5 text-zinc-600 shrink-0 mt-0.5" />
@@ -82,7 +88,7 @@ export default function PricingPlans() {
                             </li>
                             <li className="flex items-start gap-2.5 opacity-40 line-through">
                                 <Lock className="size-3.5 text-zinc-600 shrink-0 mt-0.5" />
-                                <span>Scheduled Cron Audit Execution</span>
+                                <span>Scheduled Cron Audit Execution & Active Probing</span>
                             </li>
                         </ul>
                     </CardContent>
@@ -91,19 +97,19 @@ export default function PricingPlans() {
                         <Button
                             disabled
                             variant="outline"
-                            className="w-full border-zinc-900 text-zinc-500 bg-zinc-900/40 font-mono text-xs cursor-default"
+                            className="w-full border-zinc-900 text-zinc-500 bg-zinc-900/40 font-mono text-xs h-10 cursor-default"
                         >
                             CURRENT TIER
                         </Button>
                     </CardFooter>
                 </Card>
 
-                {/* TIER 2: PREMIUM */}
-                <Card className="bg-zinc-950 border-amber-500/30 text-white flex flex-col justify-between relative overflow-hidden shadow-lg shadow-amber-500/5">
-                    {/* Accent Ribbon / Top Bar */}
+                {/* TIER 2: ENTERPRISE / CUSTOM */}
+                <Card className="bg-zinc-950 border-amber-500/40 text-white flex flex-col justify-between relative overflow-hidden shadow-xl shadow-amber-500/5">
+                    {/* Accent Top Bar */}
                     <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500" />
 
-                    <CardHeader className="space-y-3 pt-7">
+                    <CardHeader className="space-y-3">
                         <div className="flex justify-between items-center">
                             <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] uppercase font-mono">
                                 RECOMMENDED FOR TEAMS
@@ -115,19 +121,19 @@ export default function PricingPlans() {
                                 ENTERPRISE / PRO
                             </CardTitle>
                             <CardDescription className="text-zinc-400 text-xs mt-1">
-                                Continuous perimeter surveillance, automated scans and full mutation history.
+                                Continuous perimeter surveillance, automated scans, and custom scope monitoring.
                             </CardDescription>
                         </div>
-                        <div className="pt-2">
-                            <span className="text-3xl font-extrabold text-[#deff9a]">$149</span>
-                            <span className="text-zinc-500 text-xs"> / month (Billed Annually)</span>
+                        <div className="pt-2 flex items-baseline gap-2">
+                            <span className="text-2xl font-extrabold text-[#deff9a] uppercase tracking-tight">Custom Scope</span>
+                            <span className="text-zinc-500 text-xs">/ tailored to assets</span>
                         </div>
                     </CardHeader>
 
                     <Separator className="bg-zinc-900" />
 
                     <CardContent className="pt-6 flex-1 space-y-4 text-xs text-zinc-300">
-                        <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+                        <div className="text-[10px] uppercase tracking-wider text-amber-500/80 font-semibold">
                             Advanced Security Stack
                         </div>
                         <ul className="space-y-3">
@@ -141,27 +147,20 @@ export default function PricingPlans() {
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <Check className="size-4 text-[#deff9a] shrink-0 mt-0.5" />
-                                <span>Nmap active probing (Verified Orgs & MSSP Auditor members)</span>
+                                <span>Active probing & Port Inspection (Verified Orgs & MSSP)</span>
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <Check className="size-4 text-[#deff9a] shrink-0 mt-0.5" />
-                                <span>Unlimited Surface & Subdomain OSINT Discovery</span>
+                                <span>Unlimited Surface, ASN & Subdomain Discovery</span>
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <Check className="size-4 text-[#deff9a] shrink-0 mt-0.5" />
-                                <span>Priority Advisory & Incident Isolation Support</span>
+                                <span>Dedicated Advisory & Incident Response Support</span>
                             </li>
                         </ul>
                     </CardContent>
 
-                    <CardFooter className="pt-4 border-t border-zinc-900">
-                        <Button
-                            disabled
-                            className="w-full bg-amber-500 text-zinc-950 font-bold text-xs h-10 shadow-sm transition-colors cursor-default opacity-90"
-                        >
-                            UPGRADE TO ENTERPRISE PLAN
-                        </Button>
-                    </CardFooter>
+                    <Action />
                 </Card>
 
             </div>

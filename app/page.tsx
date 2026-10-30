@@ -141,12 +141,12 @@ export default async function Home() {
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row font-mono">
-            <div>
+            <div className='w-xs'>
               <Action />
             </div>
             <Link
               href="/signup?type=enterprise"
-              className="text-xs text-zinc-300 transition-colors hover:text-emerald-400 border border-emerald-800 bg-black/50 h-10 px-6 flex items-center rounded-none"
+              className="text-xs text-zinc-300 w-xs items-center justify-center transition-colors hover:text-emerald-400 border border-emerald-800 bg-black/50 h-10 px-6 flex items-center rounded-none"
             >
               Sign Up
             </Link>

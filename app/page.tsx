@@ -245,8 +245,6 @@ export default async function Home() {
           </div>
         </section>
 
-
-        {/* USE CASES SECTION (STAGGERED CASCADE LAYOUT) */}
         <section className="border-b border-zinc-900 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] py-20 font-mono">
           <div className="container mx-auto max-w-6xl px-4">
             <div className="mb-12">
@@ -259,10 +257,10 @@ export default async function Home() {
               </p>
             </div>
 
-            {/* Grilla con margen inferior extra para compensar el desplazamiento de la última card */}
+
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 pb-0 lg:pb-16">
 
-              {/* CARD 1: Posición normal (Base) */}
+
               <div className="border border-zinc-800/80 bg-black p-5 space-y-3 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                 <ShieldCheck className="size-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">Shadow IT Visibility</h3>
@@ -271,7 +269,7 @@ export default async function Home() {
                 </p>
               </div>
 
-              {/* CARD 2: Ligero desplazamiento hacia abajo */}
+
               <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-4 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                 <Activity className="size-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">Rapid Zero-Day Detection</h3>
@@ -280,7 +278,7 @@ export default async function Home() {
                 </p>
               </div>
 
-              {/* CARD 3: Desplazamiento medio hacia abajo */}
+
               <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-8 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                 <Target className="size-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">Unified Vulnerability Triage</h3>
@@ -289,7 +287,7 @@ export default async function Home() {
                 </p>
               </div>
 
-              {/* CARD 4: Máximo desplazamiento hacia abajo */}
+
               <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-12 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                 <Layers className="size-5 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">Systematic Surface Reduction</h3>
@@ -327,7 +325,7 @@ export default async function Home() {
           )}
         </section>
 
-        {/* FAQ SECTION */}
+        {/* FAQ SECTION
         <section className="border-t border-zinc-900 bg-black py-16 font-mono">
           <div className="container mx-auto max-w-4xl px-4">
             <p className="text-xs uppercase tracking-widest text-emerald-500">// technical_faq</p>
@@ -364,7 +362,7 @@ export default async function Home() {
               </details>
             </div>
           </div>
-        </section>
+        </section> */}
       </main>
 
       {/* FOOTER */}

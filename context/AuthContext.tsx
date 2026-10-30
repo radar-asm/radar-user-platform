@@ -6,6 +6,10 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 
 
 const AUTH_STORAGE_KEY = "app_auth";
+const auditor = "mssp_auditor"
+const internal = "company_internal"
+const appUser = "app_user"
+const appToken = "app_token"
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -14,8 +18,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
-    const isCompanyInternal = user?.tenant_type === "company_internal";
-    const isMssp = user?.tenant_type === "mssp_auditor";
+    const isCompanyInternal = user?.tenant_type === internal;
+    const isMssp = user?.tenant_type === auditor;
 
     useEffect(() => {
         const storedAuth = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -35,8 +39,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 console.error("Error al parsear la autenticación guardada", e);
             }
         } else {
-            const storedUser = localStorage.getItem("app_user");
-            const storedToken = localStorage.getItem("app_token");
+            const storedUser = localStorage.getItem(appUser);
+            const storedToken = localStorage.getItem(appToken);
 
             if (storedUser) {
                 try {
@@ -73,16 +77,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(userData);
         setToken(tokenValue);
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-        localStorage.setItem("app_user", JSON.stringify(userData));
-        localStorage.setItem("app_token", JSON.stringify(tokenValue));
+        localStorage.setItem(appUser, JSON.stringify(userData));
+        localStorage.setItem(appToken, JSON.stringify(tokenValue));
     };
 
     const logout = () => {
         setUser(null);
         setToken(null);
         localStorage.removeItem(AUTH_STORAGE_KEY);
-        localStorage.removeItem("app_user");
-        localStorage.removeItem("app_token");
+        localStorage.removeItem(appUser);
+        localStorage.removeItem(appToken);
         localStorage.removeItem("activeOrgId");
     };
 

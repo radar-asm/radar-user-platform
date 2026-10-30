@@ -1,4 +1,4 @@
-import { apiUrl } from '@/helpers/api';
+import { apiUrl } from '@/helpers/dictionary';
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Badge } from '@/components/ui/badge';

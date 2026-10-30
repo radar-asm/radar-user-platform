@@ -1,7 +1,10 @@
 import { HostAsset } from '@/components/dashboard/utils';
+import { TENANT_TYPES } from '@/helpers/dictionary';
 import type { ReactNode } from 'react';
 
-export type TenantType = "company_internal" | "mssp_auditor";
+
+
+export type TenantType =  "company_internal" | "mssp_auditor";
 export type GrantedRole = "internal_owner" | "external_auditor" | "viewer" | "banned";
 export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
@@ -425,16 +428,7 @@ export interface OrganizationValidationRequest {
   domain: string;
   message: string;
 }
-export interface InitialData {
-  id: number;
-  url: string;
-  ipAddress: string;
-  status: "Clean" | "Vulnerable" | "Scanning";
-  ports: string;
-  vulnerabilities: number;
-}
 export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED";
-
 
 export interface MemberDTO {
   userId: number;

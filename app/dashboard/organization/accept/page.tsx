@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { apiUrl } from "@/helpers/api";
+import { apiUrl } from '@/helpers/dictionary';
+
 import { Suspense } from "react";
 
 interface ValidationPageProps {

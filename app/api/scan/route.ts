@@ -1,8 +1,9 @@
-
-import { apiUrl } from "@/helpers/api";
+import { apiUrl } from '@/helpers/dictionary'; 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
+import { TenantType } from '@/app/types';
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
       try {
         const { payload } = await jwtVerify(token, JWT_SECRET);
         const jwtPayload = payload as Record<string, unknown>;
-        const tenantType = String(
+        const tenantType:TenantType|string = String(
           jwtPayload.tenant_type ?? jwtPayload.tenantType ?? ""
         );
         const organizationDomain = String(
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
           ""
         );
 
-        if (["company_internal", "internal_owner"].includes(tenantType) && organizationDomain) {
+        if ([TENANT_TYPES.COMPANY_INTERNAL,USER_ROLES.INTERNAL_OWNER].includes(tenantType) && organizationDomain) {
           requestBody = {
             ...requestBody,
             target: organizationDomain,

@@ -6,7 +6,8 @@ import { InviteMemberForm } from './InvitationFormComponent';
 import { UpdateMemberRoleSelect } from './UpdateMemberRoleSelect';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { apiUrl } from '@/helpers/api';
+import { apiUrl } from '@/helpers/dictionary';
+
 
 const getRoleBadge = (role: GrantedRole) => {
     switch (role) {

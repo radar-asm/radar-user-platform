@@ -1,4 +1,4 @@
-import { apiUrl } from "@/helpers/api";
+import { apiUrl } from '@/helpers/dictionary'; 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 

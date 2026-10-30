@@ -1,6 +1,7 @@
 import { DashboardClientComponent } from '@/components/dashboard/container';
 import { DashboardClientComponentContainer } from "@/components/dashboard/dashboardComponents";
-import { apiUrl } from '@/helpers/api';
+import { apiUrl } from '@/helpers/dictionary';
+
 import { cookies } from "next/headers"
 
 export const dynamic = "force-dynamic";

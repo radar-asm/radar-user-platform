@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { apiUrl } from "@/helpers/api";
+import { apiUrl } from '@/helpers/dictionary';
+
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {

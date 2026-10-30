@@ -1,5 +1,3 @@
-
-
 import React from "react";
 import {
     Card,
@@ -19,10 +17,8 @@ import Action from './calendly';
 
 export default function PricingPlans() {
 
-
-
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-8 p-4 font-mono">
+        <div className="w-full max-w-5xl mx-auto space-y-8 p-4 font-mono ">
             {/* Header Sección */}
             <div className="flex flex-col items-center text-center space-y-2">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-amber-500 font-semibold">

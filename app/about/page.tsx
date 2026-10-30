@@ -24,7 +24,7 @@ const steps = [
 
 export default function AboutPage() {
     return (
-        <main className="w-full px-4 py-10 sm:px-8 sm:py-14">
+        <main className="w-full px-4 py-10 sm:px-8 sm:py-14 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
             <div className="mx-auto w-full max-w-4xl space-y-12 text-zinc-300">
                 <header className="max-w-3xl border-b border-zinc-800 pb-8">
                     <p className="font-mono text-xs uppercase tracking-widest text-amber-500">

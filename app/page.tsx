@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, Terminal, ShieldAlert, Cpu } from "lucide-react";
+import { ChevronDown, Terminal, ShieldAlert, Cpu, Check, Building2, UserCheck, Lock } from "lucide-react";
 import { GeoDistributionSection } from '@/components/map/homeGeo';
 import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 
@@ -75,7 +75,195 @@ export interface TelemetryData {
   infrastructure: InfrastructureData;
   technology: TechnologyData;
 }
+export function AccountTiersSection() {
+  return (
+    <section className="border-b border-zinc-900 bg-black py-20 font-mono">
+      <div className="container mx-auto max-w-6xl px-4 space-y-16">
 
+        {/* PARTE 1: TIPOS DE USUARIO (ROLES & SCOPE) */}
+        <div>
+          <div className="mb-8">
+            <p className="text-xs uppercase tracking-widest text-emerald-500">// access_control_matrix</p>
+            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+              Tailored for Researchers & Internal SecOps.
+            </h2>
+            <p className="mt-2 text-xs text-zinc-400 max-w-2xl">
+              RADAR enforces strict scope boundaries depending on your operational role and domain ownership status.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* ROL 1: ANALISTA / AUDITOR */}
+            <div className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase">
+                    <UserCheck className="size-4" />
+                    <span>[ROLE_01] // ANALYST & AUDITOR</span>
+                  </div>
+                  <Badge variant="outline" className="border-zinc-800 text-zinc-400 text-[10px] rounded-none">
+                    ANY EMAIL
+                  </Badge>
+                </div>
+                <h3 className="text-lg font-bold text-white">Global OSINT & Multi-Target Recon</h3>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Designed for independent security researchers, bounty hunters, and external auditors who need to map external surfaces across multiple targets.
+                </p>
+
+                <div className="pt-2 space-y-2 text-xs">
+                  <p className="text-[10px] uppercase tracking-wider text-emerald-500/80 font-semibold">
+                    Capabilities & Scope Limits:
+                  </p>
+                  <ul className="space-y-2 text-zinc-300">
+                    <li className="flex items-start gap-2">
+                      <Check className="size-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Multi-tenant subdomain & DNS passive enumeration array.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="size-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Register with any email provider (Personal or Work).</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-amber-400/90">
+                      <ShieldAlert className="size-3.5 text-amber-500 shrink-0 mt-0.5" />
+                      <span>Deep / Active Probing  restricted to explicitly invited scopes.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-zinc-900/80">
+                <Button asChild variant="outline" className="w-full border-zinc-800 hover:border-emerald-500/50 bg-black text-zinc-300 hover:text-white text-xs h-9 rounded-none">
+                  <Link href="/signup?type=analyst">&gt; Register as Analyst</Link>
+                </Button>
+              </div>
+            </div>
+
+            {/* ROL 2: ORGANIZACIÓN / ENTERPRISE */}
+            <div className="border border-emerald-500/30 bg-zinc-950/80 p-6 relative flex flex-col justify-between shadow-[0_0_20px_rgba(16,185,129,0.03)]">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-emerald-500" />
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase">
+                    <Building2 className="size-4" />
+                    <span>[ROLE_02] // ENTERPRISE ORG</span>
+                  </div>
+                  <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] rounded-none">
+                    WORK EMAIL REQUIRED
+                  </Badge>
+                </div>
+                <h3 className="text-lg font-bold text-white">Verified Perimeter & Continuous Defense</h3>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Tailored for internal SecOps teams needing continuous perimeter surveillance, asset drift alerts, and authorized active probing on corporate domains.
+                </p>
+
+                <div className="pt-2 space-y-2 text-xs">
+                  <p className="text-[10px] uppercase tracking-wider text-emerald-500/80 font-semibold">
+                    Capabilities & Scope Limits:
+                  </p>
+                  <ul className="space-y-2 text-zinc-300">
+                    <li className="flex items-start gap-2">
+                      <Check className="size-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Automatic domain association via corporate email (`@company.com`).</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="size-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Unlocks authorized invasive scanning via <strong>Ownership Challenge</strong>.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="size-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Continuous cronjobs & continuous automated perimeter scanning.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-zinc-900/80">
+                <Button asChild className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs h-9 rounded-none">
+                  <Link href="/signup?type=enterprise">&gt; Claim Corporate Scope</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PARTE 2: TIERS DE SUSCRIPCIÓN (POC FREE VS PRO ENTERPRISE) */}
+        <div>
+          <div className="mb-8">
+            <p className="text-xs uppercase tracking-widest text-emerald-500">// platform_tiers</p>
+            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+              Scalable Surveillance Engine.
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* TIER FREE */}
+            <div className="border border-zinc-800 bg-zinc-950 p-6 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <Badge variant="outline" className="border-zinc-800 text-zinc-400 text-[10px] uppercase">
+                    PoC Tier
+                  </Badge>
+                  <span className="text-2xl font-bold text-white">$0 <span className="text-xs text-zinc-500 font-normal">/ forever</span></span>
+                </div>
+                <h3 className="text-base font-bold text-zinc-200">COMMUNITY / FREE</h3>
+                <p className="text-xs text-zinc-500">Manual reconnaissance for single targets or ad-hoc security checks.</p>
+
+                <ul className="space-y-2.5 pt-2 text-xs text-zinc-400 border-t border-zinc-900">
+                  <li className="flex items-center gap-2">
+                    <Check className="size-3.5 text-emerald-500 shrink-0" />
+                    <span>Limited Manual Scans per month</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="size-3.5 text-emerald-500 shrink-0" />
+                    <span>Basic Subdomain & DNS Surface Mapping</span>
+                  </li>
+                  <li className="flex items-center gap-2 opacity-40 line-through">
+                    <Lock className="size-3 text-zinc-600 shrink-0" />
+                    <span>Historical Delta Logs & Asset Mutation Tracking</span>
+                  </li>
+                  <li className="flex items-center gap-2 opacity-40 line-through">
+                    <Lock className="size-3 text-zinc-600 shrink-0" />
+                    <span>Scheduled Continuous Cron Monitoring</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* TIER PRO / ENTERPRISE */}
+            <div className="border border-emerald-500/40 bg-zinc-950 p-6 flex flex-col justify-between relative">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] uppercase">
+                    PRO / ENTERPRISE
+                  </Badge>
+                  <span className="text-xl font-bold text-[#deff9a] uppercase">Custom Scope</span>
+                </div>
+                <h3 className="text-base font-bold text-white">CONTINUOUS SURVEILLANCE</h3>
+                <p className="text-xs text-zinc-400">Full historical delta logs, cron automation, and authorized probing.</p>
+
+                <ul className="space-y-2.5 pt-2 text-xs text-zinc-300 border-t border-zinc-900">
+                  <li className="flex items-center gap-2">
+                    <Check className="size-3.5 text-[#deff9a] shrink-0" />
+                    <span><strong className="text-white">Historical Delta Logs:</strong> Track asset mutations over time.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="size-3.5 text-[#deff9a] shrink-0" />
+                    <span><strong className="text-white">Continuous Cron Scanning:</strong> Automated periodic perimeter re-scans.</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="size-3.5 text-[#deff9a] shrink-0" />
+                    <span>Active Nmap Probing & Port Inspection (Verified Orgs)</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}
 async function fetchDeltaHomeData() {
   try {
     const requestHeaders = await headers();
@@ -170,7 +358,7 @@ export default async function Home() {
               href="/about"
               className="text-xs text-zinc-400 transition-colors hover:text-emerald-400 border border-zinc-800 bg-black/50 h-12 px-6 flex items-center rounded-none"
             >
-              cat ./architecture.md
+              About
             </Link>
           </div>
         </div>
@@ -218,9 +406,9 @@ export default async function Home() {
 
           </div>
         </section>
-
+        <AccountTiersSection />
         {/* Telemetry Section */}
-        <section className="py-16 space-y-12 bg-[#050505]">
+        <section className="py-16 space-y-12 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
           <div className="container mx-auto max-w-6xl px-4 font-mono">
             <p className="text-xs text-emerald-500 uppercase tracking-widest">// live_feed</p>
             <h2 className="mt-2 text-2xl font-bold text-white">Global Infrastructure Telemetry.</h2>

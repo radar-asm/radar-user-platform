@@ -131,8 +131,12 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       const ports = row.original.open_ports || [];
       if (ports.length === 0) {
         return loading
-          ? <Skeleton className="w-14" />
-          : <span className="text-zinc-600 text-xs">—</span>;
+          ? <>
+            <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+            <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+            <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+          </>
+          : <span className="text-zinc-600 text-xs ">—</span>;
       }
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">

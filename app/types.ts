@@ -403,7 +403,6 @@ export interface DeltaDetailItem {
 
 export interface AuthContextType {
   user: User | null;
-  token: string | null;
   login: (userData: User, token: string) => void;
   logout: () => void;
   isLoading: boolean;

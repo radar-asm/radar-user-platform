@@ -1,6 +1,6 @@
 "use client"
 import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useTransition } from "react";
 import { useAuth } from './AuthContext';
 
 interface OrganizationContextValue {
@@ -19,7 +19,8 @@ const OrganizationContext = createContext<OrganizationContextValue | undefined>(
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
   const [activeOrgId, setActiveOrgIdState] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isPending, startTransition] = useTransition();
+
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
   const { user } = useAuth();
 
@@ -36,45 +37,45 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const fetchMyOrganizations = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch("/api/organization", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+    startTransition(async () => {
+      try {
 
-      if (!response.ok) throw new Error("Error fetching orgs");
+        const response = await fetch("/api/organization", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        });
 
-      const data = await response.json();
-      const orgList: OrganizationDTO[] = data.data || [];
-      setOrganizations(orgList);
+        if (!response.ok) throw new Error("Error fetching orgs");
 
-      if (orgList.length > 0) {
-        // Recalcular la org activa basada en localStorage o fallback al primer elemento
-        const savedOrgId = typeof window !== "undefined" ? localStorage.getItem("activeOrgId") : null;
-        const parsedSavedId = savedOrgId ? Number(savedOrgId) : null;
-        const exists = orgList.some((org) => org.organization_id === parsedSavedId);
+        const data = await response.json();
+        const orgList: OrganizationDTO[] = data.data || [];
+        setOrganizations(orgList);
 
-        if (parsedSavedId && exists) {
-          setActiveOrgIdState(parsedSavedId);
+        if (orgList.length > 0) {
+          // Recalcular la org activa basada en localStorage o fallback al primer elemento
+          const savedOrgId = typeof window !== "undefined" ? localStorage.getItem("activeOrgId") : null;
+          const parsedSavedId = savedOrgId ? Number(savedOrgId) : null;
+          const exists = orgList.some((org) => org.organization_id === parsedSavedId);
+
+          if (parsedSavedId && exists) {
+            setActiveOrgIdState(parsedSavedId);
+          } else {
+            setActiveOrgIdState(orgList[0].organization_id);
+            localStorage.setItem("activeOrgId", orgList[0].organization_id.toString());
+          }
         } else {
-          setActiveOrgIdState(orgList[0].organization_id);
-          localStorage.setItem("activeOrgId", orgList[0].organization_id.toString());
+          setActiveOrgIdState(null);
         }
-      } else {
-        setActiveOrgIdState(null);
+      } catch (error) {
+        console.error("Error fetching organizations:", error);
       }
-    } catch (error) {
-      console.error("Error fetching organizations:", error);
-    } finally {
-      setIsLoading(false);
-    }
+    })
   }, []);
 
   useEffect(() => {
     if (user && user.email) {
       fetchMyOrganizations();
-    }
+    } return
   }, [fetchMyOrganizations, user]);
 
   const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) || null;
@@ -93,7 +94,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
         organizations,
         activeOrg,
         setActiveOrgId,
-        isLoading,
+        isLoading: isPending,
         refreshOrganizations: fetchMyOrganizations,
         validationRequest,
         requestValidation,

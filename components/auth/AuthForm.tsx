@@ -21,16 +21,15 @@ import {
 } from "../ui/form";
 import { formSchema } from "@/lib/utils";
 import * as z from "zod";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import PrefetchLink from "../link/prefetchLink";
 import { Terminal, Lock, KeyRound, ShieldAlert } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 export default function AuthForm() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [apiError, setApiError] = useState("");
   const { login } = useAuth();
 
@@ -45,40 +44,38 @@ export default function AuthForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setApiError("");
-    setLoading(true);
+    startTransition(async () => {
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: values.email,
+            password: values.password,
+          }),
+        });
 
-    try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: values.email,
-          password: values.password,
-        }),
-      });
+        const data = await res.json();
 
-      const data = await res.json();
+        if (!res.ok) {
+          setApiError(data.message || "Invalid credentials");
+          return;
+        }
+        if (!data.user || !data.token) {
+          setApiError("The server response does not include valid session information");
+          return;
+        }
 
-      if (!res.ok) {
-        setApiError(data.message || "Invalid credentials");
-        setLoading(false);
-        return;
+        login(data.user, data.token);
+        router.push("/dashboard");
+        router.refresh();
+      } catch (e) {
+        setApiError("Unable to connect to the server");
+        console.error(e);
       }
-      if (!data.user || !data.token) {
-        setApiError("The server response does not include valid session information");
-        setLoading(false);
-        return;
-      }
-      login(data.user, data.token);
-      router.push("/dashboard");
-      router.refresh();
-    } catch (e) {
-      setApiError("Unable to connect to the server");
-      setLoading(false);
-      console.error(e);
-    }
+    });
   }
 
   return (
@@ -104,7 +101,6 @@ export default function AuthForm() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <CardContent className="space-y-4">
-
 
               <FormField
                 control={form.control}
@@ -132,7 +128,6 @@ export default function AuthForm() {
                 )}
               />
 
-
               <FormField
                 control={form.control}
                 name="password"
@@ -159,7 +154,6 @@ export default function AuthForm() {
                 )}
               />
 
-
               {apiError && (
                 <div className="border border-rose-500/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-400 font-mono flex items-start gap-2 rounded-none">
                   <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -174,10 +168,10 @@ export default function AuthForm() {
             <CardFooter className="flex flex-col space-y-4 pt-2">
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={isPending}
                 className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 rounded-none uppercase tracking-wider text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:bg-zinc-800 disabled:text-zinc-600"
               >
-                {loading ? "> AUTHENTICATING..." : "> INITIALIZE_SESSION _"}
+                {isPending ? "> AUTHENTICATING..." : "> INITIALIZE_SESSION _"}
               </Button>
 
               <CardDescription className="text-center text-xs text-zinc-600 font-mono">

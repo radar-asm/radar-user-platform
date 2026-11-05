@@ -18,13 +18,14 @@ import {
 import { Input } from "../ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { ShieldAlert } from "lucide-react";
+import { TENANT_TYPES } from '@/helpers/dictionary';
 
 export function MiddleDashboardPanelClientComponent({
     onStartScan,
     loading,
 }: MiddleDashboardPanelProps) {
     const { user } = useAuth();
-    const isMsspAuditor = user?.tenant_type === "mssp_auditor";
+    const isMsspAuditor = user?.tenant_type === TENANT_TYPES.MSSP_AUDITOR
 
     const [inputTarget, setInputTarget] = useState("");
     const [activeTab, setActiveTab] = useState<"assigned" | "external">("assigned");

@@ -16,17 +16,19 @@ import {
   SidebarProvider,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { logoutAction } from "../actions";
+import { logoutAction } from "../../app/actions";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useOrganization } from "@/context/organizationProvider";
 import { ChartAreaIcon, LogOut, MonitorCloud, Terminal } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import SidebarWithNoUser from "./dashboard/SidebarWithoutUser";
+import SidebarWithNoUser from "./SidebarWithoutUser";
 import PrefetchLink from "@/components/link/prefetchLink";
 import dynamic from "next/dynamic";
-import { NavLinksItems, OwnerShipWarn } from "./dashboard/SidebarClientComponents";
+import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
+import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
+import type { MyOrganizationScan } from '@/app/types';
 
 const OrgValidationModal = dynamic(
   () => import("@/components/dashboard/OrgValidationModal"),
@@ -38,8 +40,10 @@ const OrgValidationModal = dynamic(
 
 export default function DashboardClientLayout({
   children,
+  auditorOrganizationScans,
 }: {
   children: React.ReactNode;
+  auditorOrganizationScans: MyOrganizationScan[];
 }) {
   const { user, logout } = useAuth();
   const {
@@ -79,6 +83,10 @@ export default function DashboardClientLayout({
     })),
     footer: [{ title: "About this Project", url: "/about" }],
   };
+  const myOrganizations = auditorOrganizationScans.map((scan) => ({
+    title: scan.targetRoot,
+    url: `/dashboard/delta-log?targetId=${scan.scanId}`,
+  }));
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -99,7 +107,7 @@ export default function DashboardClientLayout({
           <div className="flex items-center gap-2 font-semibold">
             <div className="w-2.5 h-2.5 bg-emerald-500 animate-pulse rounded-none group-data-[collapsible=icon]:hidden" />
             <span className="tracking-wider text-white font-bold font-mono group-data-[collapsible=icon]:hidden uppercase text-xs">
-              RADAR <span className="text-emerald-500">//</span> CORE
+              RADAR <span className="text-emerald-500">{"//"}</span> CORE
             </span>
           </div>
         </SidebarHeader>
@@ -113,12 +121,12 @@ export default function DashboardClientLayout({
           />
           <SidebarSeparator className="bg-zinc-900" />
 
-          {user?.tenant_type === "company_internal" && activeOrg?.verified === 0 && activeOrg.granted_role !== "internal_owner" && (
+          {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && activeOrg?.verified === 0 && activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER && (
             <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
           )}
 
-          {user.tenant_type === "company_internal" &&
-            activeOrg?.granted_role === "internal_owner" && (
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL &&
+            activeOrg?.granted_role === USER_ROLES.INTERNAL_OWNER && (
               <NavLinksItems
                 arrLength={navItems.domains.length}
                 sidebarLabel="My Organization Panel"
@@ -127,7 +135,7 @@ export default function DashboardClientLayout({
               />
             )}
 
-          {user.tenant_type === "company_internal" && (
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
             <SidebarGroup>
               <Card className="border-zinc-800 bg-zinc-950 text-zinc-200 rounded-none shadow-[0_0_15px_rgba(0,0,0,0.8)]">
                 <CardContent className="space-y-3 p-3">
@@ -156,10 +164,19 @@ export default function DashboardClientLayout({
               </Card>
             </SidebarGroup>
           )}
+
+          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && (
+            <NavLinksItems
+              arrLength={myOrganizations.length}
+              sidebarLabel="My Organizations"
+              sectionArr={myOrganizations}
+              checkIsActive={checkIsActive}
+            />
+          )}
         </SidebarContent>
 
         <SidebarFooter className="border-t border-zinc-800 bg-black text-zinc-400">
-          <SidebarGroupLabel className="text-zinc-600 uppercase text-[10px] tracking-widest font-mono">// System</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-zinc-600 uppercase text-[10px] tracking-widest font-mono">{"// System"}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.footer.map((item) => (
@@ -189,7 +206,7 @@ export default function DashboardClientLayout({
         {children}
       </div>
 
-      {user.tenant_type !== "mssp_auditor" && (
+      {user.tenant_type !== TENANT_TYPES.MSSP_AUDITOR && (
         <OrgValidationModal
           open={Boolean(validationRequest)}
           onOpenChange={(open) => {

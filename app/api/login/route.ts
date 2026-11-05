@@ -1,4 +1,4 @@
-import { apiUrl } from '@/helpers/api';
+import { apiUrl } from '@/helpers/dictionary';
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {

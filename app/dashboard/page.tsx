@@ -1,6 +1,7 @@
 import { DashboardClientComponent } from '@/components/dashboard/container';
 import { DashboardClientComponentContainer } from "@/components/dashboard/dashboardComponents";
-import { apiUrl } from '@/helpers/api';
+import { apiUrl } from '@/helpers/dictionary';
+
 import { cookies } from "next/headers"
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,12 @@ async function getLatestHosts() {
 
 
     if (!res.ok) throw new Error("Error al traer hosts");
-    return res.json();
+    return (await res.json()) ?? {
+      scanId: 0,
+      targetRoot: "",
+      previousAssetsCount: 0,
+      hosts: [],
+    };
   } catch (error) {
     console.error("❌ Error en Server Side Fetch:", error);
     return [];

@@ -11,7 +11,7 @@ import {
 import type { History, DeltaPageProps } from "@/app/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClientDeltaComponent } from './deltaClientcomponent';
-import { GenerateReportButton } from '@/app/dashboard/delta-log/PdfButton/PdfButton';
+import { GenerateReportButton } from '@/components/PdfButton/PdfButton';
 
 export default function TopDeltaDashboardComponent({ history, scanId }: DeltaPageProps) {
 

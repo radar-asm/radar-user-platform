@@ -26,6 +26,7 @@ import { useAuth } from '@/context/AuthContext';
 import PrefetchLink from "../link/prefetchLink";
 import { Terminal, Lock, KeyRound, ShieldAlert, Building2, UserCheck, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { TENANT_TYPES } from '@/helpers/dictionary';
 
 interface RoleScopeInfoProps {
   title: string;
@@ -79,7 +80,7 @@ function SignupFormContent() {
   const { login } = useAuth();
 
   const urlType = searchParams.get("type");
-  const initialTenantType = urlType === "analyst" ? "mssp_auditor" : "company_internal";
+  const initialTenantType = urlType === "analyst" ? TENANT_TYPES.MSSP_AUDITOR : TENANT_TYPES.COMPANY_INTERNAL;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -92,10 +93,10 @@ function SignupFormContent() {
   });
 
   const tenantType = form.watch("tenantType");
-  const isAuditor = tenantType === "mssp_auditor";
+  const isAuditor = tenantType === TENANT_TYPES.MSSP_AUDITOR;
 
   const handleTenantChange = (checked: boolean) => {
-    const newType = checked ? "mssp_auditor" : "company_internal";
+    const newType = checked ? TENANT_TYPES.MSSP_AUDITOR : TENANT_TYPES.COMPANY_INTERNAL;
     form.setValue("tenantType", newType);
     if (checked) {
       form.setValue("companyName", "");
@@ -247,7 +248,7 @@ function SignupFormContent() {
                         <input
                           id="msspAuditor"
                           type="checkbox"
-                          checked={field.value === "mssp_auditor"}
+                          checked={field.value === TENANT_TYPES.MSSP_AUDITOR}
                           onChange={(event) => handleTenantChange(event.target.checked)}
                           className="h-4 w-4 rounded-none border-zinc-700 bg-black text-emerald-500 focus:ring-emerald-500 focus:ring-offset-black accent-emerald-500 cursor-pointer"
                         />

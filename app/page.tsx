@@ -1,13 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  ChevronDown,
-  Terminal,
   ShieldAlert,
-  Check,
-  Building2,
-  UserCheck,
-  Lock,
   Search,
   Network,
   CpuIcon,
@@ -25,7 +19,7 @@ import { PublicTelemetrySection } from '@/components/telemetry/Telemetry';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { TopWebServersSection } from '@/components/telemetry/TopWebServerSection';
-import Action from './pricing/calendly';
+import Action from '../components/action/calendly';
 import { AccountTiersSection } from '@/components/home.tsx/AccountTiersSection';
 import HomeNav from '@/components/home.tsx/Nav';
 
@@ -95,6 +89,78 @@ export interface TelemetryData {
   technology: TechnologyData;
 }
 
+const PIPELINE_STEPS = [
+  {
+    stage: "[STAGE_01] // DISCOVERY",
+    title: "Autonomous Surface Mapping",
+    description: "Deep black-box discovery mapping all external assets, vendor-managed domains, and unindexed web shadow endpoints.",
+    icon: Search,
+    highlighted: false,
+  },
+  {
+    stage: "[STAGE_02] // INVENTORY",
+    title: "Tech Stack Fingerprinting",
+    description: "Automated TLS, DNS validation, and HTTP header parsing to attribute asset types, web servers, and cloud infrastructure.",
+    icon: CpuIcon,
+    highlighted: false,
+  },
+  {
+    stage: "[STAGE_03] // ASSESSMENT",
+    title: "Continuous Security Testing",
+    description: "Non-disruptive examination of open ports, misconfigurations, and active perimeter services across verified scopes.",
+    icon: Network,
+    highlighted: false,
+  },
+  {
+    stage: "[STAGE_04] // VALIDATION",
+    title: "Real Danger Focus & CVEs",
+    description: "Correlating fingerprint data directly with CVE databases to validate real-world exploitability, eliminating noise.",
+    icon: ShieldAlert,
+    highlighted: false,
+  },
+  {
+    stage: "[STAGE_05] // DRIFT_TRACKING",
+    title: "Immutable Change Deltas",
+    description: "Historical mutation logs detailing configuration changes, newly opened ports, and subdomains over time.",
+    icon: FileText,
+    highlighted: false,
+  },
+  {
+    stage: "[STAGE_06] // AI_REMEDIATION",
+    title: "Agentic Guidance & Fuzzing",
+    description: "Targeted environment variable fuzzing paired with AI advisory feeds for board-ready PDF security audits.",
+    icon: Sparkles,
+    highlighted: true,
+  },
+] as const;
+
+const USE_CASES = [
+  {
+    title: "Shadow IT Visibility",
+    description: "Discover unmanaged web apps and unindexed endpoints to remediate your unknown unknowns.",
+    icon: ShieldCheck,
+    translateClass: "",
+  },
+  {
+    title: "Rapid Zero-Day Detection",
+    description: "Identify newly exposed vulnerabilities across your stack at machine speed before attackers scan them.",
+    icon: Activity,
+    translateClass: "lg:translate-y-4",
+  },
+  {
+    title: "Unified Vulnerability Triage",
+    description: "Prioritize findings based on real exploitability, severity, asset business context, and threat intelligence.",
+    icon: Target,
+    translateClass: "lg:translate-y-8",
+  },
+  {
+    title: "Systematic Surface Reduction",
+    description: "Track asset drift over time to deliver board-ready improvement metrics and historical audit trails.",
+    icon: Layers,
+    translateClass: "lg:translate-y-12",
+  },
+] as const;
+
 async function fetchDeltaHomeData() {
   try {
     const requestHeaders = await headers();
@@ -159,6 +225,7 @@ export default async function Home() {
         {/* OPERATING MODEL / PIPELINE SECTION */}
         <section className="border-b border-zinc-900 bg-black py-20 font-mono">
           <div className="container mx-auto max-w-6xl px-4">
+            {/* Header de la sección */}
             <div className="mb-12">
               <p className="text-xs uppercase tracking-widest text-emerald-500">// operating_model</p>
               <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
@@ -169,86 +236,49 @@ export default async function Home() {
               </p>
             </div>
 
+            {/* Grid iterado dinámicamente */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {/* STEP 01 */}
-              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_01] // DISCOVERY</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Search className="size-4 text-emerald-500" /> Autonomous Surface Mapping
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-                  Deep black-box discovery mapping all external assets, vendor-managed domains, and unindexed web shadow endpoints.
-                </p>
-              </article>
+              {PIPELINE_STEPS.map((step, index) => {
+                const IconComponent = step.icon;
 
-              {/* STEP 02 */}
-              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_02] // INVENTORY</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <CpuIcon className="size-4 text-emerald-500" /> Tech Stack Fingerprinting
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-                  Automated TLS, DNS validation, and HTTP header parsing to attribute asset types, web servers, and cloud infrastructure.
-                </p>
-              </article>
+                return (
+                  <article
+                    key={index}
+                    className={`p-6 relative group transition-colors ${step.highlighted
+                      ? "border border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/60"
+                      : "border border-zinc-800/80 bg-zinc-950/60 hover:border-emerald-500/50"
+                      }`}
+                  >
+                    <div
+                      className={`absolute top-0 left-0 w-full h-[2px] ${step.highlighted
+                        ? "bg-emerald-500"
+                        : "bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                        }`}
+                    />
 
-              {/* STEP 03 */}
-              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_03] // ASSESSMENT</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Network className="size-4 text-emerald-500" /> Continuous Security Testing
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-                  Non-disruptive examination of open ports, misconfigurations, and active perimeter services across verified scopes.
-                </p>
-              </article>
+                    <p className="text-xs text-emerald-400 mb-3">{step.stage}</p>
 
-              {/* STEP 04 */}
-              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_04] // VALIDATION</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <ShieldAlert className="size-4 text-emerald-500" /> Real Danger Focus & CVEs
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-                  Correlating fingerprint data directly with CVE databases to validate real-world exploitability, eliminating noise.
-                </p>
-              </article>
+                    <h3 className="text-base font-bold text-white flex items-center gap-2">
+                      <IconComponent
+                        className={`size-4 ${step.highlighted ? "text-emerald-400 animate-pulse" : "text-emerald-500"
+                          }`}
+                      />
+                      {step.title}
+                    </h3>
 
-              {/* STEP 05 */}
-              <article className="border border-zinc-800/80 bg-zinc-950/60 p-6 relative group hover:border-emerald-500/50 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_05] // DRIFT_TRACKING</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <FileText className="size-4 text-emerald-500" /> Immutable Change Deltas
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-                  Historical mutation logs detailing configuration changes, newly opened ports, and subdomains over time.
-                </p>
-              </article>
-
-              {/* STEP 06 */}
-              <article className="border border-emerald-500/30 bg-emerald-500/5 p-6 relative group hover:border-emerald-500/60 transition-colors">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-emerald-500" />
-                <p className="text-xs text-emerald-400 mb-3">[STAGE_06] // AI_REMEDIATION</p>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Sparkles className="size-4 text-emerald-400 animate-pulse" /> Agentic Guidance & Fuzzing
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-300">
-                  Targeted environment variable fuzzing paired with AI advisory feeds for board-ready PDF security audits.
-                </p>
-              </article>
+                    <p className={`mt-3 text-xs leading-relaxed ${step.highlighted ? "text-zinc-300" : "text-zinc-400"}`}>
+                      {step.description}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-
-        {/* USE CASES SECTION (STAGGERED CASCADE LAYOUT) */}
         <section className="border-b border-zinc-900 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] py-20 font-mono">
           <div className="container mx-auto max-w-6xl px-4">
+            {/* Header de la sección */}
             <div className="mb-12">
               <p className="text-xs uppercase tracking-widest text-emerald-500">// enterprise_use_cases</p>
               <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
@@ -259,45 +289,24 @@ export default async function Home() {
               </p>
             </div>
 
-            {/* Grilla con margen inferior extra para compensar el desplazamiento de la última card */}
+            {/* Grid iterado con diseño escalonado */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 pb-0 lg:pb-16">
+              {USE_CASES.map((item, index) => {
+                const IconComponent = item.icon;
 
-              {/* CARD 1: Posición normal (Base) */}
-              <div className="border border-zinc-800/80 bg-black p-5 space-y-3 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                <ShieldCheck className="size-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">Shadow IT Visibility</h3>
-                <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Discover unmanaged web apps and unindexed endpoints to remediate your unknown unknowns.
-                </p>
-              </div>
-
-              {/* CARD 2: Ligero desplazamiento hacia abajo */}
-              <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-4 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                <Activity className="size-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">Rapid Zero-Day Detection</h3>
-                <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Identify newly exposed vulnerabilities across your stack at machine speed before attackers scan them.
-                </p>
-              </div>
-
-              {/* CARD 3: Desplazamiento medio hacia abajo */}
-              <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-8 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                <Target className="size-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">Unified Vulnerability Triage</h3>
-                <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Prioritize findings based on real exploitability, severity, asset business context, and threat intelligence.
-                </p>
-              </div>
-
-              {/* CARD 4: Máximo desplazamiento hacia abajo */}
-              <div className="border border-zinc-800/80 bg-black p-5 space-y-3 lg:translate-y-12 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                <Layers className="size-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white">Systematic Surface Reduction</h3>
-                <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Track asset drift over time to deliver board-ready improvement metrics and historical audit trails.
-                </p>
-              </div>
-
+                return (
+                  <div
+                    key={index}
+                    className={`border border-zinc-800/80 bg-black p-5 space-y-3 transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] ${item.translateClass}`}
+                  >
+                    <IconComponent className="size-5 text-emerald-400" />
+                    <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                    <p className="text-[11px] text-zinc-400 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -316,7 +325,7 @@ export default async function Home() {
           </div>
           {telemetryData ? (
             <>
-              <GeoDistributionSection geoData={telemetryData.infrastructure.geoDistribution} isLoading={false} />
+              <GeoDistributionSection geoData={telemetryData.infrastructure.geoDistribution} isLoading={telemetryData ? false : true} />
               <TopWebServersSection webServers={telemetryData.technology.topWebServers} />
               <PublicTelemetrySection data={telemetryData} />
             </>
@@ -325,45 +334,6 @@ export default async function Home() {
               &gt; TELEMETRY FEED SYNCHRONIZED / STANDBY FOR LIVE NODES.
             </div>
           )}
-        </section>
-
-        {/* FAQ SECTION */}
-        <section className="border-t border-zinc-900 bg-black py-16 font-mono">
-          <div className="container mx-auto max-w-4xl px-4">
-            <p className="text-xs uppercase tracking-widest text-emerald-500">// technical_faq</p>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              Specifications & Architecture
-            </h2>
-            <div className="mt-8 divide-y divide-zinc-900 border-y border-zinc-900">
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; What architectural pattern does RADAR use?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  RADAR relies on a distributed microservices pattern featuring a Next.js control plane, a high-performance Bun/TypeScript API, and isolated Docker worker nodes communicating via HMAC-SHA256 encrypted channels.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; How are deep invasive scans authorized?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  Invasive probing (e.g, active scanning) requires an explicit <strong>Ownership Challenge</strong> (DNS/HTTP token proof) to guarantee scans are only executed on verified, authorized enterprise perimeters.
-                </p>
-              </details>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-xs font-bold text-zinc-200 marker:hidden [&::-webkit-details-marker]:hidden">
-                  &gt; What tools are executed inside the worker containers?
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-emerald-500 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="max-w-3xl pb-5 pr-8 text-xs leading-relaxed text-zinc-400">
-                  Worker processes natively orchestrate isolated binaries including Subfinder, Assetfinder, dnsx, httpx, WhatWeb, and Nmap, streaming SSE execution feeds back to the control plane.
-                </p>
-              </details>
-            </div>
-          </div>
         </section>
       </main>
 

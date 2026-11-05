@@ -1,18 +1,19 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
-import { RemoveMemberButton } from './RemoveMemberButton';
-import { InviteMemberForm } from './InvitationFormComponent';
-import { UpdateMemberRoleSelect } from './UpdateMemberRoleSelect';
+import { RemoveMemberButton } from '../../../components/dashboard/organization/RemoveMemberButton';
+import { InviteMemberForm } from '../../../components/dashboard/organization/InvitationFormComponent';
+import { UpdateMemberRoleSelect } from '../../../components/dashboard/organization/UpdateMemberRoleSelect';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { apiUrl } from '@/helpers/api';
+import { USER_ROLES, apiUrl } from '@/helpers/dictionary';
+
 
 const getRoleBadge = (role: GrantedRole) => {
     switch (role) {
-        case "internal_owner":
+        case USER_ROLES.INTERNAL_OWNER:
             return <Badge variant="default">Owner</Badge>;
-        case "external_auditor":
+        case USER_ROLES.EXTERNAL_AUDITOR:
             return <Badge variant="secondary">MSSP Auditor</Badge>;
         default:
             return <Badge variant="outline">{role}</Badge>;
@@ -222,7 +223,7 @@ export default async function OrganizationDetailsView({
     const userOrganizations = await getUserOrganizations();
     const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
 
-    if (!activeOrg || activeOrg.granted_role !== "internal_owner") {
+    if (!activeOrg || activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER) {
         redirect('/dashboard');
     }
 

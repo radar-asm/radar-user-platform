@@ -1,7 +1,10 @@
 import { HostAsset } from '@/components/dashboard/utils';
+import { TENANT_TYPES } from '@/helpers/dictionary';
 import type { ReactNode } from 'react';
 
-export type TenantType = "company_internal" | "mssp_auditor";
+
+
+export type TenantType =  "company_internal" | "mssp_auditor";
 export type GrantedRole = "internal_owner" | "external_auditor" | "viewer" | "banned";
 export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
@@ -43,6 +46,27 @@ export interface UseAsyncScannerLogicReturn {
   loading: boolean;
   hosts: HostAsset[];
   handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
+}
+export interface ScanPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+export interface ScanFilterOptions {
+  httpStatus: number[];
+  Ports: number[];
+  ASN: string[];
+  webTechStack: string[];
+}
+export interface MyOrganizationScan {
+  organizationId: number;
+  organizationName: string | null;
+  targetRoot: string;
+  scanId: number;
+  createdAt: string;
 }
 export interface History {
   id: number;
@@ -220,6 +244,8 @@ export interface InitialHosts {
   targetRoot: string;
   previousAssetsCount: number;
   hosts: HostAsset[];
+  pagination?: ScanPagination;
+  filters?: ScanFilterOptions;
 }
 export interface TargetEvidence {
   dns: boolean;
@@ -400,7 +426,6 @@ export interface DeltaDetailItem {
 
 export interface AuthContextType {
   user: User | null;
-  token: string | null;
   login: (userData: User, token: string) => void;
   logout: () => void;
   isLoading: boolean;
@@ -425,16 +450,7 @@ export interface OrganizationValidationRequest {
   domain: string;
   message: string;
 }
-export interface InitialData {
-  id: number;
-  url: string;
-  ipAddress: string;
-  status: "Clean" | "Vulnerable" | "Scanning";
-  ports: string;
-  vulnerabilities: number;
-}
 export type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED";
-
 
 export interface MemberDTO {
   userId: number;

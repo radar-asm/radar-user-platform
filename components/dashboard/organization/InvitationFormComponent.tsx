@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { USER_ROLES } from '@/helpers/dictionary';
 
 export function InviteMemberForm({ orgId }: { orgId: number }) {
     const router = useRouter();
     const [email, setEmail] = useState("");
-    const [role, setRole] = useState("external_auditor");
+    const [role, setRole] = useState<string>(USER_ROLES.EXTERNAL_AUDITOR);
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -63,8 +64,8 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
                     onChange={(e) => setRole(e.target.value)}
                     className="border rounded-none px-3 text-sm bg-background h-8 w-1/2 md:w-50"
                 >
-                    <option value="external_auditor">MSSP Auditor</option>
-                    <option value="viewer">Viewer</option>
+                    <option value={USER_ROLES.EXTERNAL_AUDITOR}>MSSP Auditor</option>
+                    <option value={USER_ROLES.VIEWER}>Viewer</option>
                 </select>
                 <Button type="submit" disabled={loading} className='w-1/2 md:w-30'>
                     {loading ? "Sending..." : "Invite"}

@@ -38,7 +38,6 @@ export default function Action() {
                 Schedule a Demo
             </Button>
 
-            {/* Modal flotante de Calendly seguro para el cliente */}
             <PopupModal
                 url={CALENDLY_URL}
                 rootElement={document.body}

@@ -25,7 +25,7 @@ export function AccountTiersSection() {
                                 <div className="flex justify-between items-center">
                                     <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase">
                                         <UserCheck className="size-4" />
-                                        <span>[ROLE_01] // RESEARCHER & AUDITOR</span>
+                                        <span>[AUDITOR]</span>
                                     </div>
                                     <Badge variant="outline" className="border-zinc-800 text-zinc-400 text-[10px] bg-amber-500 hover:bg-amber-400 text-zinc-950 rounded-none">
                                         ANY EMAIL ALLOWED
@@ -71,7 +71,7 @@ export function AccountTiersSection() {
                                 <div className="flex justify-between items-center">
                                     <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase">
                                         <Building2 className="size-4" />
-                                        <span>[ROLE_02] // ENTERPRISE ORG</span>
+                                        <span>[ENTERPRISE ORG]</span>
                                     </div>
                                     <Badge className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] rounded-none">
                                         WORK EMAIL REQUIRED

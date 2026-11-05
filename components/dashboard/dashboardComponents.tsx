@@ -5,8 +5,9 @@ import { useAsyncScannerLogic } from "./useScanner";
 import { useScannerVulnMetrics } from "./useScanner";
 import { MiddleDashboardPanel } from './middleDashboardPanel';
 import { DashboardCard } from './container';
-import { InitialHosts, MetricCard } from '@/app/types';
+import { InitialHosts, MetricCard, ScanFilterOptions } from '@/app/types';
 import { useOrganization } from '@/context/organizationProvider';
+import { getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
 
 export function DashboardClientComponentContainer({
   initialHosts,
@@ -31,6 +32,12 @@ export function DashboardClientComponentContainer({
   };
 
   const { cardsData } = useScannerVulnMetrics(hosts);
+  const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
+    ASN: [...new Set(hosts.map((host) => host.asn).filter((value): value is string => Boolean(value)))],
+    httpStatus: [...new Set(hosts.map((host) => getHttpIntel(host)?.status ?? 0))],
+    Ports: [...new Set(hosts.flatMap((host) => host.open_ports.map(({ port }) => port)))],
+    webTechStack: [...new Set(hosts.flatMap(getWebTechBadges))],
+  }), [hosts]);
 
   return (
     <>
@@ -50,7 +57,8 @@ export function DashboardClientComponentContainer({
         loading={loading}
         scanId={initialHosts.scanId}
         pagination={hasStartedScan ? undefined : initialHosts.pagination}
-        filterOptions={hasStartedScan ? undefined : initialHosts.filters}
+        filterOptions={hasStartedScan ? streamedFilterOptions : initialHosts.filters}
+        filtersLoading={hasStartedScan && loading}
       />
 
     </>

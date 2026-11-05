@@ -60,3 +60,52 @@ export const HostAssetSchema = z.object({
 });
 
 export type HostAsset = z.infer<typeof HostAssetSchema>;
+
+export const parseStreamHost = (value: unknown): HostAsset => {
+  if (!value || typeof value !== "object") {
+    throw new Error("Invalid host event payload");
+  }
+
+  const payload = value as Record<string, unknown>;
+  const rawIntel = payload.http_intel;
+  const intelEntries = Array.isArray(rawIntel) ? rawIntel : rawIntel ? [rawIntel] : [];
+  const httpIntel = intelEntries.map((entry) => {
+    const intel = entry as Record<string, unknown>;
+    const security = (intel.security ?? {}) as Record<string, unknown>;
+    const securityValue = (...keys: string[]) => {
+      const value = keys.map((key) => security[key]).find((item) => typeof item === "boolean");
+      return value ?? false;
+    };
+
+    return {
+      ...intel,
+      protocol: typeof intel.protocol === "number" ? intel.protocol : 0,
+      status: typeof intel.status === "number" ? intel.status : 0,
+      security: {
+        hsts: securityValue("hsts", "strict-transport-security"),
+        csp: securityValue("csp", "content-security-policy"),
+        nosniff: securityValue("nosniff", "x-content-type-options"),
+        xfo: securityValue("xfo", "x-frame-options"),
+        "strict-transport-security": securityValue("strict-transport-security", "hsts"),
+        "content-security-policy": securityValue("content-security-policy", "csp"),
+        "x-frame-options": securityValue("x-frame-options", "xfo"),
+        "x-content-type-options": securityValue("x-content-type-options", "nosniff"),
+      },
+      server: typeof intel.server === "string" ? intel.server : "",
+      poweredBy: typeof intel.poweredBy === "string" ? intel.poweredBy : null,
+    };
+  });
+
+  const host = payload.host ?? payload.target;
+  const id = Number(payload.id);
+  const scanId = Number(payload.scanId);
+
+  return HostAssetSchema.parse({
+    ...payload,
+    id: Number.isFinite(id) ? id : 0,
+    scanId: Number.isFinite(scanId) ? scanId : 0,
+    host: typeof host === "string" ? host : "",
+    status: typeof payload.status === "string" ? payload.status : "process",
+    http_intel: httpIntel,
+  });
+};

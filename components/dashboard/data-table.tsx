@@ -208,6 +208,7 @@ interface DataTableProps {
   scanId?: number | string;
   pagination?: ScanPagination;
   filterOptions?: ScanFilterOptions;
+  filtersLoading?: boolean;
 }
 
 type ScanFilterName = "asn" | "httpStatus" | "ports" | "webTechStack";
@@ -260,7 +261,7 @@ function getFilterGroups(options: ScanFilterOptions) {
   ];
 }
 
-export function DataTable({ data, loading, scanId, pagination: initialPagination, filterOptions }: DataTableProps) {
+export function DataTable({ data, loading, scanId, pagination: initialPagination, filterOptions, filtersLoading = false }: DataTableProps) {
   const columns = React.useMemo(() => getColumns(loading), [loading]);
   const [pageData, setPageData] = React.useState<HostAsset[] | null>(null);
   const [pageInfo, setPageInfo] = React.useState(initialPagination);
@@ -356,7 +357,33 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
   // Estado de Agrupamiento por IP
   const [grouping, setGrouping] = React.useState<GroupingState>([]);
 
-  const filteredData = visibleData;
+  const filteredData = React.useMemo(() => {
+    if (initialPagination) return visibleData;
+
+    return visibleData.filter((host) => {
+      const intel = Array.isArray(host.http_intel) ? host.http_intel[0] : host.http_intel;
+      const values: Record<ScanFilterName, string[]> = {
+        asn: host.asn ? [host.asn] : [],
+        httpStatus: [String(intel?.status ?? 0)],
+        ports: host.open_ports.map(({ port }) => String(port)),
+        webTechStack: [host.webserver, intel?.server, intel?.poweredBy].filter(
+          (value): value is string => Boolean(value),
+        ),
+      };
+
+      return filterNames.every((name) => {
+        const included = includeFilters[name];
+        const excluded = excludeFilters[name];
+        const matchesInclude = included.length === 0 || included.some((value) =>
+          values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        const matchesExclude = excluded.every((value) =>
+          !values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        return matchesInclude && matchesExclude;
+      });
+    });
+  }, [excludeFilters, includeFilters, initialPagination, visibleData]);
 
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => filteredData?.map(({ host }) => host) || [],
@@ -419,7 +446,7 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
         includeFilters={includeFilters}
         excludeFilters={excludeFilters}
         toggleFilterValue={toggleFilterValue}
-        filtersDisabled={!initialPagination || loading || !filterOptions}
+        filtersDisabled={filtersLoading || loading || !filterOptions}
         toggleIpGrouping={toggleIpGrouping}
         grouping={grouping}
         hasActiveFilters={hasActiveFilters}

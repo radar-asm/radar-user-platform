@@ -28,6 +28,7 @@ import PrefetchLink from "@/components/link/prefetchLink";
 import dynamic from "next/dynamic";
 import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
 import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
+import type { MyOrganizationScan } from '@/app/types';
 
 const OrgValidationModal = dynamic(
   () => import("@/components/dashboard/OrgValidationModal"),
@@ -39,8 +40,10 @@ const OrgValidationModal = dynamic(
 
 export default function DashboardClientLayout({
   children,
+  auditorOrganizationScans,
 }: {
   children: React.ReactNode;
+  auditorOrganizationScans: MyOrganizationScan[];
 }) {
   const { user, logout } = useAuth();
   const {
@@ -80,6 +83,10 @@ export default function DashboardClientLayout({
     })),
     footer: [{ title: "About this Project", url: "/about" }],
   };
+  const myOrganizations = auditorOrganizationScans.map((scan) => ({
+    title: scan.targetRoot,
+    url: `/dashboard/delta-log?targetId=${scan.scanId}`,
+  }));
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -100,7 +107,7 @@ export default function DashboardClientLayout({
           <div className="flex items-center gap-2 font-semibold">
             <div className="w-2.5 h-2.5 bg-emerald-500 animate-pulse rounded-none group-data-[collapsible=icon]:hidden" />
             <span className="tracking-wider text-white font-bold font-mono group-data-[collapsible=icon]:hidden uppercase text-xs">
-              RADAR <span className="text-emerald-500">//</span> CORE
+              RADAR <span className="text-emerald-500">{"//"}</span> CORE
             </span>
           </div>
         </SidebarHeader>
@@ -157,10 +164,19 @@ export default function DashboardClientLayout({
               </Card>
             </SidebarGroup>
           )}
+
+          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && (
+            <NavLinksItems
+              arrLength={myOrganizations.length}
+              sidebarLabel="My Organizations"
+              sectionArr={myOrganizations}
+              checkIsActive={checkIsActive}
+            />
+          )}
         </SidebarContent>
 
         <SidebarFooter className="border-t border-zinc-800 bg-black text-zinc-400">
-          <SidebarGroupLabel className="text-zinc-600 uppercase text-[10px] tracking-widest font-mono">// System</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-zinc-600 uppercase text-[10px] tracking-widest font-mono">{"// System"}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.footer.map((item) => (

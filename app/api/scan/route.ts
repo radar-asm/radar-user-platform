@@ -1,9 +1,37 @@
 import { apiUrl } from '@/helpers/dictionary';
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
+
+export async function GET(request: NextRequest) {
+  try {
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized. Missing token." }, { status: 401 });
+    }
+
+    const query = request.nextUrl.searchParams;
+    const scanId = query.get("scanId");
+    const endpoint = scanId ? "/api/scan" : "/api/scan/last";
+    const upstreamUrl = new URL(endpoint, apiUrl);
+    query.forEach((value, key) => upstreamUrl.searchParams.append(key, value));
+
+    const response = await fetch(upstreamUrl, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.status });
+  } catch (error) {
+    console.error("Error en proxy GET /api/scan:", error);
+    return NextResponse.json(
+      { error: "Unable to communicate with the scanning server" },
+      { status: 502 }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {

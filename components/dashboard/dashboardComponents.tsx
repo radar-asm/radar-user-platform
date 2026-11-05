@@ -23,6 +23,12 @@ export function DashboardClientComponentContainer({
     initialHosts,
     handleRequiresValidation
   );
+  const [hasStartedScan, setHasStartedScan] = React.useState(false);
+
+  const startScan = async (target: string, isOsintMode: boolean) => {
+    setHasStartedScan(true);
+    return handleStartScan(target, isOsintMode);
+  };
 
   const { cardsData } = useScannerVulnMetrics(hosts);
 
@@ -36,10 +42,16 @@ export function DashboardClientComponentContainer({
         ))}
       </div>
       <MiddleDashboardPanel
-        onStartScan={handleStartScan}
+        onStartScan={startScan}
         loading={loading}
       />
-      <DataTable data={hosts} loading={loading} />
+      <DataTable
+        data={hosts}
+        loading={loading}
+        scanId={initialHosts.scanId}
+        pagination={hasStartedScan ? undefined : initialHosts.pagination}
+        filterOptions={hasStartedScan ? undefined : initialHosts.filters}
+      />
 
     </>
   );

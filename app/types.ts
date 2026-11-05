@@ -47,6 +47,27 @@ export interface UseAsyncScannerLogicReturn {
   hosts: HostAsset[];
   handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
+export interface ScanPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+export interface ScanFilterOptions {
+  httpStatus: number[];
+  Ports: number[];
+  ASN: string[];
+  webTechStack: string[];
+}
+export interface MyOrganizationScan {
+  organizationId: number;
+  organizationName: string | null;
+  targetRoot: string;
+  scanId: number;
+  createdAt: string;
+}
 export interface History {
   id: number;
   createdAt: ISODateString;
@@ -223,6 +244,8 @@ export interface InitialHosts {
   targetRoot: string;
   previousAssetsCount: number;
   hosts: HostAsset[];
+  pagination?: ScanPagination;
+  filters?: ScanFilterOptions;
 }
 export interface TargetEvidence {
   dns: boolean;

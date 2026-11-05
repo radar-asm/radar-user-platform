@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Accordion } from 'radix-ui';
 import { AccordionItem } from '@/components/ui/accordion';
 import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
+import type { HostAsset } from '@/components/dashboard/utils';
 
 
 async function getDeltaDashboardData(scanId?: string) {
@@ -41,14 +42,15 @@ async function getDeltaDashboardData(scanId?: string) {
       return { hosts: [], history: [], deltaDetails: [], isError: true };
     }
 
-    const latestScan = await res.json();
+    const responseBody = await res.json();
+    const latestScan = responseBody?.data ?? responseBody;
 
     const activeScanId = scanId ? scanId : latestScan?.scanId;
     if (!activeScanId) {
       return { hosts: [], history: [], deltaDetails: [] };
     }
 
-    const domainParts = !scanId ? latestScan.hosts[0]?.host?.split(".") : latestScan.data.hosts[0]?.host?.split(".");
+    const domainParts = latestScan?.hosts?.[0]?.host?.split(".");
     const domain = domainParts?.slice().join(".");
 
     const deltaRes = await fetch(`${apiUrl}/api/delta/historic?domain=${domain}`, {
@@ -74,17 +76,18 @@ async function getDeltaDashboardData(scanId?: string) {
     const details = detailsDeltaByScanId.ok ? await detailsDeltaByScanId.json() : { data: [] };
 
 
-    let normalizedHostsData: any[] = [];
+    let normalizedHostsData: HostAsset[] = [];
     if (Array.isArray(latestScan)) {
       normalizedHostsData = latestScan;
     } else if (latestScan?.hosts && Array.isArray(latestScan.hosts)) {
       normalizedHostsData = latestScan.hosts;
-    } else if (latestScan?.data?.hosts && Array.isArray(latestScan.data.hosts)) {
-      normalizedHostsData = latestScan.data.hosts;
     }
 
     return {
       hosts: normalizedHostsData,
+      scanId: activeScanId,
+      pagination: latestScan?.pagination,
+      filters: latestScan?.filters,
       history: historicDelta.data || [],
       deltaDetails: details.data || [],
       isPremiumLocked: deltaRes.status === 403 ? true : false,
@@ -116,7 +119,7 @@ const DataTable = dynamic(
 export default async function DeltaPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
   const scanId = resolvedParams.targetId as string | undefined;
-  const { hosts, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
+  const { hosts, scanId: activeScanId, pagination, filters, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
 
 
   if (isError) {
@@ -164,7 +167,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
           </>
         )}
 
-        <DataTable data={hosts} loading={false} />
+        <DataTable data={hosts} loading={false} scanId={activeScanId} pagination={pagination} filterOptions={filters} />
       </DashboardClientComponent>
     </Suspense>
   );

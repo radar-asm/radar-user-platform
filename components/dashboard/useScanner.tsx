@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Heart, Plus, ShieldCheck } from "lucide-react";
-import { HostAsset } from "./utils";
+import { HostAsset, parseStreamHost } from "./utils";
 import { toast } from 'sonner';
 import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
 
@@ -40,30 +40,21 @@ export function useAsyncScannerLogic(
         const payload = parsed.payload;
 
         if (eventType === "host:discovered") {
+          const discoveredHost = parseStreamHost(payload);
           setHosts((prev) => {
-            const hostName = payload.host || payload.target;
-            if (prev.some((h) => h.host === hostName)) return prev;
+            if (prev.some((host) => host.host === discoveredHost.host)) return prev;
 
-            return [
-              {
-                ...payload,
-                host: hostName,
-                target: hostName,
-              },
-              ...prev,
-            ];
+            return [discoveredHost, ...prev];
           });
         }
 
         if (eventType === "host:updated") {
-          setHosts((prev) =>
-            prev.map((h) => {
-              const targetHost = payload.host || payload.target;
-              return h.host === targetHost
-                ? { ...h, ...payload, status: parsed.status || h.status }
-                : h;
-            })
-          );
+          const targetHost = payload.host || payload.target;
+          setHosts((prev) => prev.map((host) => (
+            host.host === targetHost
+              ? parseStreamHost({ ...host, ...payload, host: targetHost })
+              : host
+          )));
         }
 
         if (

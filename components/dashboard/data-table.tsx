@@ -696,11 +696,26 @@ function VirtualizedTables({ table, loading, dataIds, columns, pageInfo, pageLoa
             {loading && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns.length} className="py-2.5 px-4">
-                  <div className="flex gap-6">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-40" />
-                  </div>
+                  <TableRow className="flex gap-6">
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-35" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-50" />
+                    </TableCell>
+                    <TableCell>
+                      <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+                      <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+                      <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+                      <span className="animate-pulse rounded-none bg-muted w-20 px-4 mx-1"></span>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                  </TableRow>
                 </TableCell>
               </TableRow>
             )}

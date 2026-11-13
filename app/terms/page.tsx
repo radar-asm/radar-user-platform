@@ -1,109 +1,125 @@
 import Link from 'next/link';
+import HomeNav from '@/components/home.tsx/Nav';
+import Home, { Footer } from '../page';
 
 export const metadata = {
-    title: 'Terms of Service & Disclaimer | Radar',
-    description: 'Proof of Concept Terms of Service and Liability Disclaimer for Radar.',
+    title: 'Terms of Service & Platform Disclaimer | RADAR',
+    description: 'Terms of Service, Governance & Platform Disclaimer for RADAR ASM.',
 };
 
 export default function TermsPage() {
     return (
-        <div className="min-h-screen w-full bg-slate-950 text-slate-300 font-sans selection:bg-cyan-500 selection:text-slate-950">
-            {/* Fondo con grilla Cyber/Radar */}
-            <div className="fixed inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
+        <div className="min-h-screen w-full bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white relative overflow-hidden">
 
-            <main className="relative z-10 max-w-4xl mx-auto px-6 py-16">
+            <div className="fixed inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none" />
+
+
+            <main className="relative z-10 max-w-4xl mx-auto px-6 py-12">
                 {/* Header */}
-                <div className="border-b border-slate-800 pb-8 mb-10">
-                    <div className="flex items-center space-x-2 text-xs font-mono text-cyan-400 mb-3 uppercase tracking-wider">
-                        <span>Radar CyberSecurity Platform</span>
-                        <span>//</span>
-                        <span>Legal Disclaimer</span>
+                <div className="pb-8 mb-8">
+                    <div className="text-xs font-bold text-[#2563eb] mb-2 uppercase tracking-wider">
+                        Governance &amp; Compliance
                     </div>
-                    <h1 className="text-3xl md:text-4xl font-mono font-bold text-slate-100 tracking-tight">
-                        Terms of Service & Demo Disclaimer
+                    <h1 className="text-3xl md:text-4xl font-extrabold text-[#1a1f26] tracking-tight">
+                        Terms of Service &amp; Platform Disclaimer
                     </h1>
-                    <p className="mt-2 text-sm text-slate-400 font-mono">
-                        Last modified: September 2026 | Status: Proof of Concept (PoC)
+                    <p className="mt-2 text-xs sm:text-sm text-[#73808c]">
+                        Last updated: November 2026 • Release Stage: Enterprise Beta / Proof of Concept (PoC)
                     </p>
                 </div>
 
                 {/* Contenido Legal */}
-                <div className="space-y-8 text-sm leading-relaxed text-slate-300">
+                <div className="space-y-5 text-sm leading-relaxed text-[#475569]">
                     {/* Section 1 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
-                        <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                            <span className="text-cyan-400">01.</span> Proof of Concept (PoC) Nature
+                    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h2 className="text-base sm:text-lg font-bold text-[#1a1f26] mb-3 flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center bg-blue-50 text-[#2563eb] border border-blue-200/80 text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg">
+                                01
+                            </span>
+                            Platform Evaluation &amp; Service Scope
                         </h2>
                         <p>
-                            This software (<strong>`&quot:`Radar`&quot:`</strong>) is provided strictly as a experimental Demonstration, Beta Test, and Proof of Concept (PoC). It is designed solely for technical evaluation, security testing, and demonstration of capability. The system is under active development, subject to frequent updates, schema changes, and service interruptions without prior notice.
+                            This software (<strong>&quot;RADAR&quot;</strong>) is provided as an Attack Surface Management (ASM) and passive telemetry evaluation platform. It is designed for authorized security assessments, perimeter visibility, and defensive posture governance. Features and data schemas may evolve as part of active product development.
                         </p>
                     </section>
 
                     {/* Section 2 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
-                        <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                            <span className="text-cyan-400">02.</span> Authorization & Permitted Use
+                    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h2 className="text-base sm:text-lg font-bold text-[#1a1f26] mb-3 flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center bg-blue-50 text-[#2563eb] border border-blue-200/80 text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg">
+                                02
+                            </span>
+                            Authorization &amp; Permitted Defensive Use
                         </h2>
                         <p className="mb-3">
-                            By initiating any security assessment, OSINT recon, or active scanning module within Radar, you explicitly represent and warrant that:
+                            By initiating any perimeter discovery, OSINT correlation, or active infrastructure probe within RADAR, you explicitly represent and warrant that:
                         </p>
-                        <ul className="list-disc list-inside space-y-2 text-slate-400 pl-2">
+                        <ul className="list-disc list-inside space-y-2 text-[#475569] pl-2">
                             <li>
-                                You are the authorized owner of the target domain/IP infrastructure, or you have obtained explicit, written authorization from the owner to perform security testing.
+                                You are the authorized owner of the target domain and infrastructure, or hold explicit written authorization from the asset owner to perform security assessments.
                             </li>
                             <li>
-                                Your use of the platform complies with all applicable local, national, and international laws regarding cybersecurity and unauthorized computer access.
+                                Your use of the platform complies with all applicable local, national, and international cybersecurity and data protection regulations.
                             </li>
                             <li>
-                                You will not use Radar for malicious targeting, unauthorized intrusion, harassment, or denial of service activities.
+                                You will not utilize RADAR for unauthorized intrusion, disruptive probing, or denial-of-service activities.
                             </li>
                         </ul>
                     </section>
 
                     {/* Section 3 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
-                        <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                            <span className="text-cyan-400">03.</span> Disclaimer of Warranties
+                    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h2 className="text-base sm:text-lg font-bold text-[#1a1f26] mb-3 flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center bg-blue-50 text-[#2563eb] border border-blue-200/80 text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg">
+                                03
+                            </span>
+                            Disclaimer of Warranties
                         </h2>
                         <p>
-                            THE SOFTWARE IS PROVIDED <strong>`&quot:`AS IS`&quot:`</strong> AND <strong>`&quot:`AS AVAILABLE`&quot:`</strong>, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR ACCURACY OF SCAN RESULTS. THE DEVELOPERS DO NOT WARRANT THAT THE SCANNING RESULTS WILL BE ERROR-FREE, COMPLETE, OR UNINTERRUPTED.
+                            THE PLATFORM IS PROVIDED <strong>&quot;AS IS&quot;</strong> AND <strong>&quot;AS AVAILABLE&quot;</strong>, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR COMPLETENESS OF TELEMETRY RESULTS. RADAR DOES NOT GUARANTEE UNINTERRUPTED MONITORING OR EXHAUSTIVE DETECTION OF ALL EXTERNAL EXPOSURES.
                         </p>
                     </section>
 
                     {/* Section 4 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
-                        <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                            <span className="text-cyan-400">04.</span> Limitation of Liability & Risk Assumption
+                    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h2 className="text-base sm:text-lg font-bold text-[#1a1f26] mb-3 flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center bg-blue-50 text-[#2563eb] border border-blue-200/80 text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg">
+                                04
+                            </span>
+                            Limitation of Liability &amp; Operational Responsibility
                         </h2>
                         <p className="mb-3">
-                            <strong>User Assumes All Risks:</strong> Security scanning tools inherently generate network traffic, packet sequences, and payload probes that may cause unexpected behavior, system strain, false positives, service disruption, or alerts in target intrusion detection systems (IDS/IPS).
+                            <strong className="text-[#1a1f26]">Operational Notice:</strong> Active network discovery modules generate standard protocol requests that may trigger telemetry alerts in target intrusion detection systems (IDS/IPS) or web application firewalls (WAF).
                         </p>
                         <p>
-                            IN NO EVENT SHALL THE DEVELOPERS, AUTHORS, OR MAINTAINERS BE LIABLE FOR ANY CLAIM, DAMAGES, DIRECT OR INDIRECT LOSSES, DATA LOSS, FINANCIAL LOSS, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE USE OR MISUSE OF THIS SOFTWARE.
+                            In no event shall the developers, maintainers, or affiliates of RADAR be liable for any direct, indirect, incidental, or consequential damages arising out of the use or inability to use the platform.
                         </p>
                     </section>
 
                     {/* Section 5 */}
-                    <section className="bg-slate-900/40 border border-slate-800/80 rounded-none p-6 backdrop-blur-sm">
-                        <h2 className="text-lg font-mono font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                            <span className="text-cyan-400">05.</span> Acceptance of Terms
+                    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h2 className="text-base sm:text-lg font-bold text-[#1a1f26] mb-3 flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center bg-blue-50 text-[#2563eb] border border-blue-200/80 text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg">
+                                05
+                            </span>
+                            Acceptance of Terms
                         </h2>
                         <p>
-                            By accessing, logging into, or triggering any scanning workflow within Radar, you confirm that you have read, understood, and agreed to these terms in full. If you do not agree, you must immediately cease using the platform.
+                            By registering an account, authenticating into a workspace, or initiating any assessment workflow within RADAR, you confirm that you have read, understood, and agreed to abide by these governance terms in full.
                         </p>
                     </section>
                 </div>
 
                 {/* Footer Navigation */}
-                <div className="mt-12 pt-6 border-t border-slate-800 flex items-center justify-between">
+                <div className="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between">
                     <Link
-                        href="/dashboard"
-                        className="text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
+                        href="/"
+                        className="text-xs font-medium text-[#2563eb] hover:text-blue-700 transition-colors flex items-center gap-1.5"
                     >
-                        ← Return to Platform
+                        &larr; Return to Platform Overview
                     </Link>
-                    <span className="text-xs font-mono text-slate-500">
-                        Radar Security Research &copy; {new Date().getFullYear()}
+                    <span className="text-xs text-[#73808c]">
+                        RADAR Attack Surface Management &copy; {new Date().getFullYear()}
                     </span>
                 </div>
             </main>

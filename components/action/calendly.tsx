@@ -20,7 +20,7 @@ export default function Action() {
         return (
             <Button
                 disabled
-                className="w-full bg-amber-500/50 text-zinc-950 font-bold text-xs h-10 flex items-center justify-center gap-2"
+                className="w-full bg-amber-500/50  rounded-md text-white  font-bold text-xs h-10 flex items-center justify-center gap-2"
             >
                 <Calendar className="size-4" />
                 Schedule a Demo
@@ -32,7 +32,7 @@ export default function Action() {
         <>
             <Button
                 onClick={() => setIsOpen(true)}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs h-10 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full bg-blue-500 rounded-md hover:bg-blue-600 text-white font-bold text-xs h-10 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
             >
                 <Calendar className="size-4" />
                 Schedule a Demo

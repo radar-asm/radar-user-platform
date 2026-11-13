@@ -24,8 +24,7 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from '@/context/AuthContext';
 import PrefetchLink from "../link/prefetchLink";
-import { Terminal, Lock, KeyRound, ShieldAlert, Building2, UserCheck, Check } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Lock, KeyRound, ShieldAlert, Building2, UserCheck, Check, Mail } from "lucide-react";
 import { TENANT_TYPES } from '@/helpers/dictionary';
 
 interface RoleScopeInfoProps {
@@ -38,32 +37,36 @@ interface RoleScopeInfoProps {
 
 function RoleScopeInfo({ title, badgeText, description, features, warningText }: RoleScopeInfoProps) {
   return (
-    <div className="h-full flex flex-col justify-between space-y-4 font-mono text-xs">
-      <div className="space-y-3">
-        <div className="flex justify-between items-center">
-          <span className="text-emerald-400 font-bold uppercase">&gt; {title}</span>
-          <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/5 text-[10px] rounded-none">
-            {badgeText}
-          </Badge>
+    <div className="h-full flex flex-col justify-between space-y-6 font-sans">
+      <div className="space-y-4">
+        <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200/80 px-3 py-1 rounded-full text-xs font-medium">
+          <UserCheck className="size-3.5" />
+          <span>{badgeText}</span>
         </div>
-        <p className="text-zinc-400 text-[11px] leading-relaxed">
+        <h3 className="text-xl font-extrabold text-[#1a1f26] tracking-tight">{title}</h3>
+        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
           {description}
         </p>
       </div>
 
-      <div className="space-y-3">
-        <ul className="space-y-2 pt-3 border-t border-zinc-900 text-[11px] text-zinc-300">
+      <div className="space-y-4">
+        <ul className="space-y-3 pt-4 border-t border-slate-100 text-xs text-slate-700">
           {features.map((feat, index) => (
-            <li key={index} className="flex items-start gap-2">
-              <Check className="size-3 text-emerald-500 shrink-0 mt-0.5" />
+            <li key={index} className="flex items-start gap-2.5">
+              <Check className="size-4 text-emerald-600 shrink-0 mt-0.5" />
               <span>{feat}</span>
             </li>
           ))}
         </ul>
         {warningText && (
-          <div className="text-amber-400/90 text-[10px] pt-3 flex items-start gap-1.5 border-t border-zinc-900">
-            <ShieldAlert className="size-3 text-amber-500 shrink-0 mt-0.5" />
-            <span>{warningText}</span>
+          <div className="bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-2xl flex items-start gap-3 mt-4">
+            <div className="p-1.5 rounded-xl bg-amber-100 text-amber-700 shrink-0 mt-0.5">
+              <ShieldAlert className="size-4" />
+            </div>
+            <div>
+              <strong className="font-bold block text-amber-950 mb-0.5">Authorization Policy:</strong>
+              <span>{warningText}</span>
+            </div>
           </div>
         )}
       </div>
@@ -95,14 +98,15 @@ function SignupFormContent() {
   const tenantType = form.watch("tenantType");
   const isAuditor = tenantType === TENANT_TYPES.MSSP_AUDITOR;
 
-  const handleTenantChange = (checked: boolean) => {
-    const newType = checked ? TENANT_TYPES.MSSP_AUDITOR : TENANT_TYPES.COMPANY_INTERNAL;
-    form.setValue("tenantType", newType);
-    if (checked) {
+  const handleTenantChange = (newType: string) => {
+    const isAuditorsMode = newType === TENANT_TYPES.MSSP_AUDITOR;
+    form.setValue("tenantType", newType as "company_internal" | "mssp_auditor");
+
+    if (isAuditorsMode) {
       form.setValue("companyName", "");
     }
 
-    const queryParam = checked ? "analyst" : "enterprise";
+    const queryParam = isAuditorsMode ? "analyst" : "enterprise";
     router.replace(`/signup?type=${queryParam}`, { scroll: false });
   };
 
@@ -118,7 +122,7 @@ function SignupFormContent() {
         body: JSON.stringify({
           email: values.email,
           password: values.password,
-          tenantType: values.tenantType,
+          tenantType: values.tenantType as "company_internal" | "mssp_auditor", // <-- Casteo explícito aquí
           companyName: values.companyName
         })
       });
@@ -163,22 +167,45 @@ function SignupFormContent() {
   }
 
   return (
-    <Card className="relative z-10 w-full max-w-3xl border-zinc-800 bg-black text-white rounded-none shadow-[0_0_30px_rgba(0,0,0,0.9)] grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+    <Card className="relative z-10 w-full max-w-5xl border-slate-200/80 bg-white text-[#1a1f26] rounded-2xl shadow-xl shadow-slate-200/50 grid grid-cols-1 lg:grid-cols-2 overflow-hidden p-0 gap-0 border">
 
       {/* COLUMNA IZQUIERDA: FORMULARIO */}
-      <div className="flex flex-col justify-between p-6 border-b md:border-b-0 md:border-r border-zinc-800">
+      <div className="flex flex-col justify-between p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-slate-100">
         <div>
           <CardHeader className="space-y-2 p-0 pb-6">
-            <div className="flex items-center gap-2">
-              <Terminal className="w-5 h-5 text-emerald-400" />
-              <CardTitle className="text-lg font-bold uppercase tracking-wider text-white">
-                SIGN UP
-              </CardTitle>
-            </div>
-            <CardDescription className="text-xs text-zinc-500">
-              &gt; Enter credentials to provision scope.
+            <CardTitle className="text-2xl font-extrabold tracking-tight text-[#1a1f26]">
+              Create your RADAR workspace
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+              Provision an attack surface monitoring environment tailored to your role.
             </CardDescription>
           </CardHeader>
+
+          {/* SELECTOR TIPO DE TENANT (TABS INTERACTIVAS) */}
+          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/60 mb-6 gap-1">
+            <button
+              type="button"
+              onClick={() => handleTenantChange(TENANT_TYPES.COMPANY_INTERNAL)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${!isAuditor
+                ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
+                : "text-slate-600 hover:text-[#1a1f26]"
+                }`}
+            >
+              <Building2 className="size-4 text-blue-600" />
+              <span>Enterprise Organization</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTenantChange(TENANT_TYPES.MSSP_AUDITOR)}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${isAuditor
+                ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
+                : "text-slate-600 hover:text-[#1a1f26]"
+                }`}
+            >
+              <UserCheck className="size-4 text-blue-600" />
+              <span>MSSP / External Auditor</span>
+            </button>
+          </div>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -189,20 +216,24 @@ function SignupFormContent() {
                 name="email"
                 render={({ field, fieldState }) => (
                   <FormItem className="space-y-1.5">
-                    <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                      <Lock className="w-3 h-3 text-emerald-500" />
-                      // Email {isAuditor ? "(Any)" : "(@company.com)"}
+                    <FormLabel className="text-xs font-semibold text-[#1a1f26]">
+                      {isAuditor ? "Work or Practice Email" : "Corporate Email (@company.com)"}
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={isAuditor ? "analyst@domain.com" : "security@company.com"}
-                        type="email"
-                        className="border-zinc-800 bg-zinc-950 text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700 h-10"
-                        {...field}
-                      />
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                          <Mail className="size-4" />
+                        </span>
+                        <Input
+                          placeholder={isAuditor ? "analyst@securityfirm.com" : "security@company.com"}
+                          type="email"
+                          className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
+                          {...field}
+                        />
+                      </div>
                     </FormControl>
                     {fieldState.error && (
-                      <p className="text-rose-500 text-[11px] font-mono pt-1">
+                      <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
                       </p>
                     )}
@@ -216,20 +247,24 @@ function SignupFormContent() {
                 name="password"
                 render={({ field, fieldState }) => (
                   <FormItem className="space-y-1.5">
-                    <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                      <KeyRound className="w-3 h-3 text-emerald-500" />
-                      // Password
+                    <FormLabel className="text-xs font-semibold text-[#1a1f26]">
+                      Password
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="••••••••••••"
-                        type="password"
-                        className="border-zinc-800 bg-zinc-950 text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700 h-10"
-                        {...field}
-                      />
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                          <KeyRound className="size-4" />
+                        </span>
+                        <Input
+                          placeholder="Minimum 12 characters"
+                          type="password"
+                          className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
+                          {...field}
+                        />
+                      </div>
                     </FormControl>
                     {fieldState.error && (
-                      <p className="text-rose-500 text-[11px] font-mono pt-1">
+                      <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
                       </p>
                     )}
@@ -237,52 +272,31 @@ function SignupFormContent() {
                 )}
               />
 
-              {/* Campo: TENANT TYPE (MSSP AUDITOR CHECKBOX) */}
-              <FormField
-                control={form.control}
-                name="tenantType"
-                render={({ field }) => (
-                  <FormItem className="space-y-2 pt-1">
-                    <div className="flex items-center gap-3 border border-zinc-800 bg-zinc-950 p-3 rounded-none">
-                      <FormControl>
-                        <input
-                          id="msspAuditor"
-                          type="checkbox"
-                          checked={field.value === TENANT_TYPES.MSSP_AUDITOR}
-                          onChange={(event) => handleTenantChange(event.target.checked)}
-                          className="h-4 w-4 rounded-none border-zinc-700 bg-black text-emerald-500 focus:ring-emerald-500 focus:ring-offset-black accent-emerald-500 cursor-pointer"
-                        />
-                      </FormControl>
-                      <FormLabel htmlFor="msspAuditor" className="text-xs text-zinc-300 uppercase tracking-wider cursor-pointer mb-0 flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                        MSSP Auditor Role
-                      </FormLabel>
-                    </div>
-                  </FormItem>
-                )}
-              />
-
-              {/* Campo: COMPANY NAME (Condicional) */}
+              {/* Campo: COMPANY NAME (Condicional para Enterprise) */}
               {!isAuditor && (
                 <FormField
                   control={form.control}
                   name="companyName"
                   render={({ field, fieldState }) => (
                     <FormItem className="space-y-1.5">
-                      <FormLabel className="text-xs text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <Building2 className="w-3 h-3 text-emerald-500" />
-                        // Company Name
+                      <FormLabel className="text-xs font-semibold text-[#1a1f26]">
+                        Organization / Company Name
                       </FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="My Company Name SRL"
-                          type="text"
-                          className="border-zinc-800 bg-zinc-950 text-white rounded-none font-mono text-xs focus-visible:ring-emerald-500 focus-visible:border-emerald-500 placeholder:text-zinc-700 h-10"
-                          {...field}
-                        />
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <Building2 className="size-4" />
+                          </span>
+                          <Input
+                            placeholder="Acme Financial Corp."
+                            type="text"
+                            className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
+                            {...field}
+                          />
+                        </div>
                       </FormControl>
                       {fieldState.error && (
-                        <p className="text-rose-500 text-[11px] font-mono pt-1">
+                        <p className="text-rose-600 text-[11px] font-medium pt-1">
                           &gt; ERROR: {fieldState.error.message}
                         </p>
                       )}
@@ -293,10 +307,10 @@ function SignupFormContent() {
 
               {/* API ERROR BOX */}
               {error && (
-                <div className="border border-rose-500/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-400 font-mono flex items-start gap-2 rounded-none">
-                  <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 rounded-xl flex items-start gap-3">
+                  <ShieldAlert className="size-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-rose-500 uppercase block">[PROVISIONING_FAILED]</span>
+                    <span className="font-bold uppercase block">Provisioning Failed</span>
                     <span>{error}</span>
                   </div>
                 </div>
@@ -305,58 +319,58 @@ function SignupFormContent() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 rounded-none uppercase tracking-wider text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.2)] disabled:bg-zinc-800 disabled:text-zinc-600 mt-2"
+                className="w-full bg-[#2563eb] hover:bg-blue-700 text-white font-medium h-11 rounded-xl text-xs transition-all shadow-sm disabled:bg-slate-200 disabled:text-slate-400 mt-2"
               >
-                {loading ? "> PROVISIONING..." : "> CREATE_ACCOUNT _"}
+                {loading ? "Provisioning Workspace..." : isAuditor ? "Create Auditor Workspace" : "Create Enterprise Workspace"}
               </Button>
             </form>
           </Form>
         </div>
-
-        <CardFooter className="p-0 pt-6 flex flex-col space-y-2 text-center font-mono bg-black">
-          <CardDescription className="text-[11px] text-zinc-600">
+        <CardFooter className="p-0 pt-6 flex flex-col space-y-2 text-center bg-transparent">
+          <p className="text-xs text-[#73808c]">
+            By creating an account, you agree to our{" "}
             <PrefetchLink
-              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+              className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
               url="/terms"
-              name="By signing up, you agree to our Terms."
+              name="Terms of Service & Authorization Policy."
             />
-          </CardDescription>
-          <CardDescription className="text-xs text-zinc-600">
+          </p>
+          <p className="text-xs text-[#73808c]">
             Already have an account?{" "}
             <PrefetchLink
-              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+              className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
               url={"/login"}
-              name="[Login]"
+              name="Sign In"
             />
-          </CardDescription>
+          </p>
         </CardFooter>
       </div>
 
       {/* COLUMNA DERECHA: PANEL DE INFORMACIÓN */}
-      <div className="p-6 bg-black/60 flex flex-col justify-center">
+      <div className="p-8 sm:p-10 bg-slate-50/50 flex flex-col justify-center">
         {isAuditor ? (
           <RoleScopeInfo
-            title="ANALYST & AUDITOR"
-            badgeText="ANY EMAIL"
-            description="Optimized for security researchers, bounty hunters, and external auditors performing multi-target passive reconnaissance."
+            title="Multi-Workspace Advisory Suite"
+            badgeText="Analyst & MSSP Auditor"
+            description="Optimized for security consultants, managed security providers, and external auditors evaluating authorized client perimeters."
             features={[
-              "Register with any email provider.",
-              "Global passive subdomain & DNS enumeration.",
-              "Multi-target workspace array."
+              "Register with your consultancy or independent practice email.",
+              "Non-intrusive passive subdomain, DNS, and TLS metadata enumeration.",
+              "Multi-target workspace switcher for separated client engagements."
             ]}
-            warningText="Active probing (Nmap) restricted strictly to explicitly invited scopes."
+            warningText="Active port and service probing is strictly restricted to scopes where explicit client authorization is verified."
           />
         ) : (
           <RoleScopeInfo
-            title="ENTERPRISE ORG"
-            badgeText="WORK EMAIL"
-            description="Designed for internal SecOps teams managing corporate asset baselines and continuous perimeter surveillance."
+            title="Continuous Perimeter Governance"
+            badgeText="Enterprise Organization"
+            description="Designed for internal SecOps and engineering leadership maintaining continuous visibility over corporate digital assets."
             features={[
-              "Requires official corporate email (@company.com).",
-              "Automatic target scope derived from your domain.",
-              "Continuous cronjobs & automated monitoring."
+              "Requires official corporate email address to establish organizational ownership.",
+              "Automatic baseline asset scope derived from your root corporate domain.",
+              "Scheduled exposure monitoring and executive drift reports."
             ]}
-            warningText="Nmap active scanning unlocked via Ownership Challenge."
+            warningText="Active infrastructure probing is unlocked following DNS/HTTP domain ownership verification."
           />
         )}
       </div>
@@ -368,7 +382,7 @@ function SignupFormContent() {
 
 function SignupFallback() {
   return (
-    <div className="w-full max-w-3xl border border-zinc-800 bg-black p-12 text-center text-xs font-mono text-zinc-500">
+    <div className="w-full max-w-5xl border border-slate-200 bg-white p-12 text-center text-xs text-slate-500 rounded-2xl shadow-sm">
       &gt; INITIALIZING_PROVISIONING_SCOPE...
     </div>
   );
@@ -377,7 +391,7 @@ function SignupFallback() {
 
 export default function SignupForm() {
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] w-full flex items-center justify-center p-4 bg-[#050505] bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
+    <div className="relative min-h-[calc(100vh-8rem)] w-full flex items-center justify-center p-4 bg-[#f2f4f7] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px]">
       <Suspense fallback={<SignupFallback />}>
         <SignupFormContent />
       </Suspense>

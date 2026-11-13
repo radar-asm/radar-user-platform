@@ -5,6 +5,8 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from '@/context/AuthContext';
 import { OrganizationProvider } from '@/context/organizationProvider';
 import { Toaster } from '@/components/ui/sonner';
+import HomeNav from '@/components/home.tsx/Nav';
+import { Footer } from './page';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,11 +35,19 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
-        <ThemeProvider attribute="class" forcedTheme="dark" defaultTheme="dark">
+      <body className="min-h-full flex flex-col bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
-            <OrganizationProvider>{children}</OrganizationProvider>
-            <Toaster />
+            <OrganizationProvider>
+              <div className="max-w-6xl mx-auto px-4 pt-4 w-full">
+                <HomeNav />
+              </div>
+              <main className="flex-1">
+                {children}
+              </main>
+              <Footer />
+              <Toaster />
+            </OrganizationProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

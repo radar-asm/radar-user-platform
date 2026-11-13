@@ -5,8 +5,8 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from '@/context/AuthContext';
 import { OrganizationProvider } from '@/context/organizationProvider';
 import { Toaster } from '@/components/ui/sonner';
-import HomeNav from '@/components/home.tsx/Nav';
-import { Footer } from './page';
+
+import { Footer } from './(marketing)/page';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,12 +40,10 @@ export default function RootLayout({
           <AuthProvider>
             <OrganizationProvider>
               <div className="max-w-6xl mx-auto px-4 pt-4 w-full">
-                <HomeNav />
               </div>
               <main className="flex-1">
                 {children}
               </main>
-              <Footer />
               <Toaster />
             </OrganizationProvider>
           </AuthProvider>

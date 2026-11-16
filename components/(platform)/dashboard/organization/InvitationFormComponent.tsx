@@ -1,12 +1,12 @@
 'use client';
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from 'sonner';
-import { USER_ROLES } from '@/helpers/dictionary';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { USER_ROLES } from '@/helpers/dictionary';
 import { UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { toast } from 'sonner';
 
 export function InviteMemberForm({ orgId }: { orgId: number }) {
     const router = useRouter();
@@ -41,8 +41,11 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
             toast.success("Invitation email sent successfully.");
             setEmail("");
             router.refresh();
-        } catch (err: any) {
-            toast.error(err?.message || "Network error");
+        } catch (err: unknown) {
+            if (err instanceof Error && err.message) {
+                toast.error(err.message)
+            }
+            toast.error("Network error");
         } finally {
             setLoading(false);
         }

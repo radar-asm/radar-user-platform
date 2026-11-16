@@ -1,26 +1,9 @@
 "use client";
-import * as React from "react";
 import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
+import * as React from "react";
 
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import {
-  flexRender,
-  getCoreRowModel,
-  getGroupedRowModel,
-  getExpandedRowModel,
-  useReactTable,
-  type ColumnDef,
-  type GroupingState,
-  type Table as TanstackTable,
-} from "@tanstack/react-table";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { X, Layers, List, Filter, ChevronDown } from "lucide-react";
-import dynamic from "next/dynamic";
 import { Badge } from "@/components/ui/badge";
 import {
   TableBody,
@@ -29,8 +12,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { HostAsset } from "./utils";
 import { getCloudProvider, getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+  flexRender,
+  getCoreRowModel,
+  getExpandedRowModel,
+  getGroupedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type GroupingState,
+  type Table as TanstackTable,
+} from "@tanstack/react-table";
+import { VirtualItem, useVirtualizer } from "@tanstack/react-virtual";
+import { ChevronDown, Filter, Layers, List, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { HostAsset } from "./utils";
 
 import type { ScanFilterOptions, ScanPagination } from '@/app/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -78,10 +78,10 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
             <TableCellViewer item={row.original} />
             {statusCode !== undefined && (
               <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${statusCode === 200
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : statusCode === 429 || statusCode >= 400
-                    ? "border-amber-200 bg-amber-50 text-amber-700"
-                    : "border-slate-200 bg-slate-100 text-slate-700"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : statusCode === 429 || statusCode >= 400
+                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                  : "border-slate-200 bg-slate-100 text-slate-700"
                 }`}>
                 {statusCode === 0 ? "0" : statusCode}
               </span>
@@ -210,12 +210,11 @@ const TechBadgesComponent = React.memo(function TechBadgesComponent({ badges }: 
 interface DataTableProps {
   data: HostAsset[];
   loading: boolean;
-  scanId?: number | string;
-  pagination?: ScanPagination;
-  filterOptions?: ScanFilterOptions;
-  filtersLoading?: boolean;
+  scanId?: number | string | undefined;
+  pagination?: ScanPagination | undefined;
+  filterOptions?: ScanFilterOptions | undefined;
+  filtersLoading?: boolean | undefined;
 }
-
 type ScanFilterName = "asn" | "httpStatus" | "ports" | "webTechStack";
 type FilterMode = "include" | "exclude";
 type FilterSelections = Record<ScanFilterName, string[]>;
@@ -467,7 +466,7 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
         loading={loading}
         dataIds={dataIds}
         columns={columns}
-        pageInfo={pageInfo}
+        pageInfo={pageInfo || undefined}
         pageLoading={pageLoading}
         pageError={pageError}
         canLoadPrevious={firstLoadedPage > 1}
@@ -481,7 +480,7 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
 }
 
 interface TopActionBarProps {
-  filterOptions?: ScanFilterOptions;
+  filterOptions?: ScanFilterOptions | undefined; // <-- Agregado | undefined
   includeFilters: FilterSelections;
   excludeFilters: FilterSelections;
   toggleFilterValue: (mode: FilterMode, name: ScanFilterName, value: string) => void;
@@ -493,11 +492,10 @@ interface TopActionBarProps {
   filteredData: HostAsset[];
   data: HostAsset[];
   totalCount: number;
-  pageInfo?: ScanPagination;
+  pageInfo?: ScanPagination | undefined; // <-- Agregado | undefined
   loading: boolean;
   table: TanstackTable<HostAsset>;
 }
-
 function TopActionBar({
   filterOptions,
   includeFilters,
@@ -534,8 +532,8 @@ function TopActionBar({
           <button
             onClick={toggleIpGrouping}
             className={`h-9 w-full md:w-auto px-3 text-xs flex items-center rounded-xl justify-center gap-1.5 border font-medium cursor-pointer transition-all ${grouping.includes("ip")
-                ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
-                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
+              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
               }`}
           >
             {grouping.includes("ip") ? <Layers className="h-3.5 w-3.5 shrink-0" /> : <List className="h-3.5 w-3.5 shrink-0" />}
@@ -586,8 +584,8 @@ function FilterDropdown({ mode, options, selection, otherSelection, disabled, on
       <summary
         aria-label={`${title} filters`}
         className={`flex h-9 min-w-32 list-none items-center gap-2 border px-3 text-xs cursor-pointer rounded-xl font-medium transition-all [&::-webkit-details-marker]:hidden ${mode === "include"
-            ? "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100/60"
-            : "border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100/60"
+          ? "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100/60"
+          : "border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100/60"
           } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         onClick={(event) => { if (disabled) event.preventDefault(); }}
       >
@@ -623,20 +621,32 @@ function FilterDropdown({ mode, options, selection, otherSelection, disabled, on
   );
 }
 
-function VirtualizedTables({ table, loading, dataIds, columns, pageInfo, pageLoading, pageError, canLoadPrevious, canLoadNext, firstLoadedPage, lastLoadedPage, onPageChange }: {
-  table: TanstackTable<HostAsset>;
-  loading: boolean;
-  dataIds: UniqueIdentifier[];
-  columns: ColumnDef<HostAsset>[];
-  pageInfo?: ScanPagination;
-  pageLoading: boolean;
-  pageError: string | null;
-  canLoadPrevious: boolean;
-  canLoadNext: boolean;
-  firstLoadedPage: number;
-  lastLoadedPage: number;
-  onPageChange: (page: number, direction: "previous" | "next") => void;
-}) {
+function VirtualizedTables({
+  table,
+  loading,
+  dataIds,
+  columns,
+  pageInfo,
+  pageLoading,
+  pageError,
+  canLoadPrevious,
+  canLoadNext,
+  firstLoadedPage,
+  lastLoadedPage,
+  onPageChange }: {
+    table: TanstackTable<HostAsset>;
+    loading: boolean;
+    dataIds: UniqueIdentifier[];
+    columns: ColumnDef<HostAsset>[];
+    pageInfo: ScanPagination | undefined;
+    pageLoading: boolean;
+    pageError: string | null;
+    canLoadPrevious: boolean;
+    canLoadNext: boolean;
+    firstLoadedPage: number;
+    lastLoadedPage: number;
+    onPageChange: (page: number, direction: "previous" | "next") => void;
+  }) {
   const scrollElement = React.useRef<HTMLDivElement>(null);
   const pendingScrollHeight = React.useRef<number | null>(null);
   const rows = table.getRowModel().rows;
@@ -647,11 +657,10 @@ function VirtualizedTables({ table, loading, dataIds, columns, pageInfo, pageLoa
     estimateSize: () => 76,
     overscan: 5,
   });
-  const virtualRows = virtualizer.getVirtualItems();
-  const topPadding = virtualRows.length ? virtualRows[0].start : 0;
-  const bottomPadding = virtualRows.length
-    ? virtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end
-    : 0;
+  const virtualRows: VirtualItem[] = virtualizer.getVirtualItems();
+  const topPadding = virtualRows.length ? virtualRows[0] && virtualRows[0].start : 0;
+  const lastRow = virtualRows[virtualRows.length - 1];
+  const bottomPadding = lastRow ? virtualizer.getTotalSize() - lastRow.end : 0;
 
   React.useLayoutEffect(() => {
     const element = scrollElement.current;
@@ -678,7 +687,8 @@ function VirtualizedTables({ table, loading, dataIds, columns, pageInfo, pageLoa
 
   return (
     <div>
-      <div ref={scrollElement} onScroll={handleScroll} className="h-[min(70vh,640px)] min-h-[300px] overflow-auto border border-slate-200/80 rounded-2xl bg-white shadow-sm">
+      <div ref={scrollElement} onScroll={handleScroll} className="h-[min(70vh,640px)]
+       min-h-[300px] overflow-auto border border-slate-200/80 rounded-2xl bg-white shadow-sm">
         <table className="w-full caption-bottom text-sm border-collapse">
           <TableHeader className="sticky top-0 z-10 bg-slate-50/90 backdrop-blur-sm border-b border-slate-200/80">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -706,22 +716,26 @@ function VirtualizedTables({ table, loading, dataIds, columns, pageInfo, pageLoa
             )}
             {rows.length > 0 ? (
               <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
-                {topPadding > 0 && (
+                {topPadding && topPadding > 0 && (
                   <TableRow aria-hidden="true">
                     <TableCell colSpan={columns.length} style={{ height: topPadding, padding: 0 }} />
                   </TableRow>
                 )}
                 {virtualRows.map((virtualRow) => {
                   const row = rows[virtualRow.index];
-                  return (
-                    <TableRow key={row.id} ref={virtualizer.measureElement} data-index={virtualRow.index} className="hover:bg-slate-50/80 transition-colors border-b border-slate-100" data-streaming={loading}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="py-3 px-4 text-slate-700 text-xs">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
+                  if (row) {
+                    return (
+
+                      <TableRow key={row.id} ref={virtualizer.measureElement} data-index={virtualRow.index}
+                        className="hover:bg-slate-50/80 transition-colors border-b border-slate-100" data-streaming={loading}>
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id} className="py-3 px-4 text-slate-700 text-xs">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    )
+                  } return <div>Not data...</div>
                 })}
                 {bottomPadding > 0 && (
                   <TableRow aria-hidden="true">

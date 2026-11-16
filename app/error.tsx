@@ -7,7 +7,7 @@ interface ErrorProps {
     reset: () => void;
 }
 
-export default function GlobalError({ error, reset }: ErrorProps) {
+export default function GlobalError({ error }: ErrorProps) {
     useEffect(() => {
         console.error('[RADAR_CRITICAL_ERROR]:', error);
     }, [error]);

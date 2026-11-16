@@ -2,12 +2,12 @@
 import { apiUrl } from '@/helpers/dictionary';
 import { NextResponse } from "next/server";
 
-export async function GET(request: Request) {
+export async function GET() {
 
   try {
     const backendRes = await fetch(`${apiUrl}/api/delta/global`, {
       method: "GET",
-      headers: {   
+      headers: {
         "Content-Type": "application/json",
       },
     });
@@ -26,4 +26,4 @@ export async function GET(request: Request) {
       { status: 500 }
     );
   }
-} 
+}

@@ -1,4 +1,6 @@
-import React from "react";
+import Action from '@/components/ui/action/calendly';
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
@@ -7,11 +9,8 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Check, ShieldAlert, ShieldCheck, Zap, Lock } from "lucide-react";
-import Action from '@/components/ui/action/calendly';
+import { Check, Lock, ShieldAlert, ShieldCheck, Zap } from "lucide-react";
 
 
 

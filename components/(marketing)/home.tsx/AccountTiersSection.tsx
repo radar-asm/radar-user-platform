@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Building2, Check, ShieldAlert, UserCheck } from 'lucide-react';
+import { Building2, Check, UserCheck } from 'lucide-react';
 
 import Link from 'next/link';
 

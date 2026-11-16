@@ -1,6 +1,6 @@
 
 import { HostAsset } from '@/components/(platform)/dashboard/utils';
-import { TENANT_TYPES } from '@/helpers/dictionary';
+// import { TENANT_TYPES } from '@/helpers/dictionary';
 import type { ReactNode } from 'react';
 
 

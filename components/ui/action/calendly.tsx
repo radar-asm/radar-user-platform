@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { PopupModal } from "react-calendly";
-import { Calendar } from "lucide-react";
 import { Button } from '@/components/ui/button';
+import { Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
+import { PopupModal } from "react-calendly";
 
 export default function Action() {
     const [isOpen, setIsOpen] = useState(false);

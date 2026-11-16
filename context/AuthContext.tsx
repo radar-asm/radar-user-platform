@@ -2,7 +2,7 @@
 
 import { AuthContextType, User } from '@/app/types';
 import { TENANT_TYPES } from '@/helpers/dictionary';
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { ReactNode, createContext, useContext, useEffect, useState } from "react";
 
 const USER_STORAGE_KEY = "app_user";
 const auditor = TENANT_TYPES.MSSP_AUDITOR;

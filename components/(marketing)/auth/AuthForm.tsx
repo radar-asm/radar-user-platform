@@ -137,7 +137,7 @@ export default function AuthForm() {
                         Password
                       </FormLabel>
                       <PrefetchLink
-                        url="/forgot-password"
+                        url="/login"
                         name="Forgot password?"
                         className="text-xs text-[#2563eb] hover:underline font-medium"
                       />

@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -10,26 +8,25 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem,
   SidebarProvider,
-  SidebarSeparator,
+  SidebarSeparator
 } from "@/components/ui/sidebar";
+import { usePathname, useSearchParams } from "next/navigation";
+import * as React from "react";
 
-import { useAuth } from "@/context/AuthContext";
-import { Card, CardContent } from "@/components/ui/card";
+import { logoutAction } from '@/app/actions';
+import type { MyOrganizationScan } from '@/app/types';
 import { Button } from "@/components/ui/button";
-import { useOrganization } from "@/context/organizationProvider";
-import { ChartAreaIcon, LogOut, MonitorCloud } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import SidebarWithNoUser from "./SidebarWithoutUser";
-import PrefetchLink from "@/components/ui/link/prefetchLink";
+import { useAuth } from "@/context/AuthContext";
+import { useOrganization } from "@/context/organizationProvider";
+import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
+import { ChartAreaIcon, LogOut, MonitorCloud } from "lucide-react";
 import dynamic from "next/dynamic";
 import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
-import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
-import type { MyOrganizationScan } from '@/app/types';
-import { logoutAction } from '@/app/actions';
+import SidebarWithNoUser from "./SidebarWithoutUser";
 
 const OrgValidationModal = dynamic(
   () => import("@/components/(platform)/dashboard/OrgValidationModal"),
@@ -98,7 +95,7 @@ export default function DashboardClientLayout({
   };
 
   if (!user) {
-    return <SidebarWithNoUser user={user} />;
+    return <SidebarWithNoUser />;
   }
 
   return (

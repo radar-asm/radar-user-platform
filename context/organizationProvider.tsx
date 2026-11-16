@@ -1,6 +1,6 @@
 "use client"
-import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
-import React, { createContext, useContext, useState, useEffect, useCallback, useTransition } from "react";
+import { OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
+import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
 
 interface OrganizationContextValue {
@@ -51,7 +51,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
         const orgList: OrganizationDTO[] = data.data || [];
         setOrganizations(orgList);
 
-        if (orgList.length > 0) {
+        if (orgList.length > 0 && orgList && orgList[0]) {
           // Recalcular la org activa basada en localStorage o fallback al primer elemento
           const savedOrgId = typeof window !== "undefined" ? localStorage.getItem("activeOrgId") : null;
           const parsedSavedId = savedOrgId ? Number(savedOrgId) : null;
@@ -60,6 +60,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
           if (parsedSavedId && exists) {
             setActiveOrgIdState(parsedSavedId);
           } else {
+            // aca esta la logica de manejo de estado global de la organizacion activa
             setActiveOrgIdState(orgList[0].organization_id);
             localStorage.setItem("activeOrgId", orgList[0].organization_id.toString());
           }

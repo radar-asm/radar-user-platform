@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Heart, Plus, ShieldCheck } from "lucide-react";
-import { HostAsset, parseStreamHost } from "./utils";
-import { toast } from 'sonner';
 import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
+import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from 'sonner';
+import { HostAsset, parseStreamHost } from "./utils";
 
 
 export function useAsyncScannerLogic(

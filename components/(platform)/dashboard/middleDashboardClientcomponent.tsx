@@ -1,13 +1,10 @@
 "use client";
 
-import { MiddleDashboardPanelProps } from "@/app/types";
-import { Card, CardContent } from '@/components/ui/card';
-import { useAuth } from "@/context/AuthContext";
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { startScanAction } from "@/app/actions";
+import { MiddleDashboardPanelProps } from "@/app/types";
 import { Button } from "@/components/ui/button";
-import { useOrganization } from "@/context/organizationProvider";
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from "@/components/ui/input";
 import {
     Select,
     SelectContent,
@@ -15,10 +12,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldAlert } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useOrganization } from "@/context/organizationProvider";
 import { TENANT_TYPES } from '@/helpers/dictionary';
+import { ShieldAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function MiddleDashboardPanelClientComponent({
     onStartScan,

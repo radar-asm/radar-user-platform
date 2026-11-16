@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -8,24 +8,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAuth } from '@/context/AuthContext';
+import { TENANT_TYPES } from '@/helpers/dictionary';
+import { AuthformSchema as formSchema } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Building2, Check, KeyRound, Mail, ShieldAlert, UserCheck } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
+import * as z from "zod";
 import {
+  Form,
   FormControl,
   FormField,
-  Form,
   FormItem,
   FormLabel,
 } from "../../ui/form";
-import { AuthformSchema as formSchema } from "@/lib/utils";
-import * as z from "zod";
-import { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from '@/context/AuthContext';
 import PrefetchLink from "../../ui/link/prefetchLink";
-import { Lock, KeyRound, ShieldAlert, Building2, UserCheck, Check, Mail } from "lucide-react";
-import { TENANT_TYPES } from '@/helpers/dictionary';
 
 interface RoleScopeInfoProps {
   title: string;

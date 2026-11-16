@@ -1,9 +1,9 @@
-import PrefetchLink from '@/components/ui/link/prefetchLink';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import PrefetchLink from '@/components/ui/link/prefetchLink';
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from '@/components/ui/sidebar';
 
-export function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { root_domain: string }, requestValidation: any }) {
+export function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { root_domain: string }, requestValidation: (domain: string, message: string) => void }) {
     return (
         <SidebarGroup className="max-h-60 overflow-y-auto px-2">
             <Card className="border-amber-200 bg-amber-50/60 text-slate-700 rounded-2xl shadow-sm font-sans">

@@ -7,7 +7,6 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
     const bodyData = await request.json();
-    const { searchParams } = new URL(request.url);
     const orgId = bodyData.orgId;
 
     const targetUrl = new URL(`${apiUrl}/api/org/invite`);
@@ -33,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(data);
-  } catch (error: any) {
+  } catch (error:unknown) {
     console.error("Error en proxy POST /api/organization/add:", error);
     return NextResponse.json(
       { error: "Internal invitation proxy error" },

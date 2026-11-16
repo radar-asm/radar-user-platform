@@ -1,22 +1,19 @@
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { AccountTiersSection } from '@/components/(marketing)/home.tsx/AccountTiersSection';
+import Action from '@/components/ui/action/calendly';
 import {
-  ShieldAlert,
-  Search,
-  Network,
+  Activity,
+  CheckCircle2,
   CpuIcon,
   FileText,
-  Sparkles,
-  ShieldCheck,
-  Target,
   Layers,
-  Activity,
-  ArrowRight,
-  CheckCircle2
+  Network,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Target
 } from "lucide-react";
-import Action from '@/components/ui/action/calendly';
 import Link from 'next/link';
-import { AccountTiersSection } from '@/components/(marketing)/home.tsx/AccountTiersSection';
 
 
 

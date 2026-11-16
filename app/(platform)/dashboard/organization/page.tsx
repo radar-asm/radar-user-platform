@@ -1,15 +1,15 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { InviteMemberForm } from '@/components/(platform)/dashboard/organization/InvitationFormComponent';
+import { RemoveMemberButton } from '@/components/(platform)/dashboard/organization/RemoveMemberButton';
+import { UpdateMemberRoleSelect } from '@/components/(platform)/dashboard/organization/UpdateMemberRoleSelect';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { USER_ROLES, apiUrl } from '@/helpers/dictionary';
+import { Clock, Users } from "lucide-react";
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { USER_ROLES, apiUrl } from '@/helpers/dictionary';
-import { UpdateMemberRoleSelect } from '@/components/(platform)/dashboard/organization/UpdateMemberRoleSelect';
-import { RemoveMemberButton } from '@/components/(platform)/dashboard/organization/RemoveMemberButton';
-import { InviteMemberForm } from '@/components/(platform)/dashboard/organization/InvitationFormComponent';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Users, MailPlus, Clock } from "lucide-react";
 
 const getRoleBadge = (role: GrantedRole) => {
     switch (role) {

@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(data);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error en proxy POST /api/organization/validation", error);
     return NextResponse.json(
       { error: "Internal organization validation proxy error" },

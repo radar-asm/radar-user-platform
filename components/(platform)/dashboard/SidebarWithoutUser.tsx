@@ -1,7 +1,7 @@
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Separator } from '@/components/ui/separator';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
-import { cn } from "@/lib/utils"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
+import { cn } from "@/lib/utils";
 import { LogOut } from 'lucide-react';
 
 function Skeleton({
@@ -16,7 +16,7 @@ function Skeleton({
     )
 }
 
-export { Skeleton }
+export { Skeleton };
 
 function SectionSkeleton({ sectionName, times }: { sectionName: string, times: number }) {
     const newArr = new Array(times).fill(null)
@@ -36,7 +36,7 @@ function SectionSkeleton({ sectionName, times }: { sectionName: string, times: n
     )
 }
 
-export default function SidebarWithNoUser(user: any) {
+export default function SidebarWithNoUser() {
     return (
         <SidebarProvider defaultOpen={true}>
             <>

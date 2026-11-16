@@ -1,7 +1,6 @@
 "use client"
-import React from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // The package does not currently ship TypeScript declarations.
 // @ts-expect-error Missing declaration file for react-simple-maps.
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";

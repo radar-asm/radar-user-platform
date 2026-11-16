@@ -2,7 +2,7 @@ import { apiUrl } from '@/helpers/dictionary';
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
@@ -37,4 +37,4 @@ export async function GET(request: Request) {
       { status: 500 }
     );
   }
-} 
+}

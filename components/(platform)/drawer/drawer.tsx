@@ -1,19 +1,19 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
+import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HostAsset } from "../dashboard/utils";
-import { DrawerContent, Drawer, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerFooter, DrawerClose } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 
-import { Input } from "@/components/ui/input";
-import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
+import { HostDetailPayload, TargetData } from '@/app/types';
 import { Badge } from "@/components/ui/badge";
-import { useCallback, useState } from "react";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import CardDetail from './CardDetail';
-import { toast } from 'sonner';
-import { HostDetailPayload, RecentChange, TargetData } from '@/app/types';
 import resolveTrafficRouting from '@/helpers/traficcRoutingResolver';
+import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
+import { useCallback, useState } from "react";
+import { toast } from 'sonner';
+import CardDetail from './CardDetail';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -103,11 +103,10 @@ function LoadingSpinner() {
   );
 }
 
-function DrawerDetail({ target, missingHeaders, activeMutation }:
+function DrawerDetail({ target, missingHeaders }:
   {
     target: TargetData,
     missingHeaders: string[],
-    activeMutation: RecentChange | undefined
   }) {
 
   return (
@@ -304,7 +303,7 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
 
   return (
     <>
-      <DrawerDetail target={target} missingHeaders={missingHeaders} activeMutation={activeMutation} />
+      <DrawerDetail target={target} missingHeaders={missingHeaders} />
 
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
         {activeMutation && (

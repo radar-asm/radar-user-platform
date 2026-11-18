@@ -1,10 +1,10 @@
 
 import DashboardHeader from '@/components/(platform)/dashboard/DashboardHeader';
-import SidebarWithNoUser from '@/components/(platform)/dashboard/SidebarWithoutUser';
+import { OrganizationProvider } from '@/context/organizationProvider';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { jwtVerify } from "jose";
 import { cookies } from 'next/headers';
-import { ReactNode, Suspense } from "react";
+import { ReactNode } from "react";
 import DashboardClientLayout from '../../components/(platform)/dashboard/DashboardLayout';
 import { MyOrganizationScan } from '../types';
 
@@ -37,15 +37,17 @@ async function getAuditorOrganizationScans(): Promise<MyOrganizationScan[]> {
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
     const auditorOrganizationScans = await getAuditorOrganizationScans();
     return (
-        <div className=''>
-            <Suspense fallback={<SidebarWithNoUser />}>
+        <>
+            <OrganizationProvider>
+                {/* <Suspense fallback={<SidebarWithNoUser />}> */}
                 <DashboardClientLayout auditorOrganizationScans={auditorOrganizationScans}>
                     <DashboardHeader />
                     <section className='container p-3'>
                         {children}
                     </section>
                 </DashboardClientLayout>
-            </Suspense>
-        </div>
+                {/* </Suspense> */}
+            </OrganizationProvider>
+        </>
     );
 }

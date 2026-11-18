@@ -1,17 +1,17 @@
-import { apiUrl } from '@/helpers/dictionary';
-import Link from "next/link";
-import { cookies } from "next/headers";
 import { Badge } from '@/components/ui/badge';
+import { apiUrl } from '@/helpers/dictionary';
+import { cookies } from "next/headers";
+import Link from "next/link";
 
 import { PageProps } from '@/app/types';
 
 import { Suspense } from "react";
 
-import dynamic from "next/dynamic";
-import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
-import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
+import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { DeltaDetails } from '@/components/(platform)/delta-log/deltaHistoricsChanges';
+import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
+import dynamic from "next/dynamic";
 
 
 
@@ -135,36 +135,37 @@ export default async function DeltaPage({ searchParams }: PageProps) {
       <DeltaLogSkeleton />
     }>
       <DashboardClientComponent key={scanId}>
-        {isPremiumLocked ? (
-          <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
-            <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
-            <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
-              <Badge
-                variant="outline"
-                className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
-              >
-                ENTERPRISE FEATURE
-              </Badge>
-              <h2 className="mt-3 text-2xl font-bold text-yellow-400">
-                Historics Delta requires a premium subscription
-              </h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                Please upgrade your plan to access this feature.
-              </p>
-              <Link
-                href="/pricing"
-                className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
-              >
-                Upgrade Now
-              </Link>
+        {
+          isPremiumLocked ? (
+            <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
+              <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
+              <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
+                >
+                  ENTERPRISE FEATURE
+                </Badge>
+                <h2 className="mt-3 text-2xl font-bold text-yellow-400">
+                  Historics Delta requires a premium subscription
+                </h2>
+                <p className="mt-2 text-sm text-zinc-400">
+                  Please upgrade your plan to access this feature.
+                </p>
+                <Link
+                  href="/pricing"
+                  className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
+                >
+                  Upgrade Now
+                </Link>
+              </div>
             </div>
-          </div>
-        ) : (
-          <>
-            <TopDeltaDashboardComponent history={history} scanId={scanId} />
-            <DeltaDetails data={deltaDetails} />
-          </>
-        )}
+          ) : (
+            <>
+              <TopDeltaDashboardComponent history={history} scanId={scanId} />
+              <DeltaDetails data={deltaDetails} />
+            </>
+          )}
 
         <DataTable data={hosts} loading={false} scanId={activeScanId} pagination={pagination} filterOptions={filters} />
       </DashboardClientComponent>

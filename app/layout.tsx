@@ -1,6 +1,5 @@
 import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider } from '@/context/AuthContext';
-import { OrganizationProvider } from '@/context/organizationProvider';
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -36,14 +35,10 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
-            <OrganizationProvider>
-              <div className="max-w-6xl mx-auto px-4 pt-4 w-full">
-              </div>
-              <main className="flex-1">
-                {children}
-              </main>
-              <Toaster />
-            </OrganizationProvider>
+            <main className="flex-1">
+              {children}
+            </main>
+            <Toaster />
           </AuthProvider>
         </ThemeProvider>
       </body>

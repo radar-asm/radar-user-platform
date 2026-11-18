@@ -5,14 +5,12 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenuButton,
   SidebarProvider,
   SidebarSeparator
 } from "@/components/ui/sidebar";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { logoutAction } from '@/app/actions';
@@ -53,17 +51,10 @@ export default function DashboardClientLayout({
   } = useOrganization();
   const [value, setValue] = React.useState("");
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+
 
   const checkIsActive = (itemUrl: string) => {
-    const [itemPath, itemQuery] = itemUrl.split("?");
-    if (pathname !== itemPath) return false;
-    if (itemQuery) {
-      const itemParams = new URLSearchParams(itemQuery);
-      const targetId = itemParams.get("targetId");
-      return searchParams.get("targetId") === targetId;
-    }
-    return !searchParams.has("targetId");
+    return pathname === itemUrl;
   };
 
   const navItems = {
@@ -177,9 +168,9 @@ export default function DashboardClientLayout({
 
         {/* Footer estilo enterprise limpio */}
         <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3">
-          <SidebarGroupLabel className="text-slate-400 uppercase text-[10px] tracking-wider font-sans px-2">System</SidebarGroupLabel>
+          {/* <SidebarGroupLabel className="text-slate-400 uppercase text-[10px] tracking-wider font-sans px-2">System</SidebarGroupLabel>
           <SidebarGroupContent>
-            {/* <SidebarMenu className="space-y-0.5">
+            <SidebarMenu className="space-y-0.5">
               {navItems.footer.map((item) => (
                 <SidebarMenuItem
                   key={item.title}
@@ -190,8 +181,8 @@ export default function DashboardClientLayout({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
-            </SidebarMenu> */}
-          </SidebarGroupContent>
+            </SidebarMenu>
+          </SidebarGroupContent> */}
           <SidebarSeparator className="bg-slate-100 my-2" />
           <SidebarMenuButton
             onClick={handleLogout}

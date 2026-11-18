@@ -1,13 +1,12 @@
 "use client"
-import { DataTable } from "./data-table";
-import React, { useCallback } from "react";
-import { useAsyncScannerLogic } from "./useScanner";
-import { useScannerVulnMetrics } from "./useScanner";
-import { MiddleDashboardPanel } from './middleDashboardPanel';
-import { DashboardCard } from './container';
 import { InitialHosts, MetricCard, ScanFilterOptions } from '@/app/types';
 import { useOrganization } from '@/context/organizationProvider';
 import { getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
+import React, { useCallback } from "react";
+import { DashboardCard } from './container';
+import { DataTable } from "./data-table";
+import { MiddleDashboardPanel } from './middleDashboardPanel';
+import { useAsyncScannerLogic, useScannerVulnMetrics } from "./useScanner";
 
 export function DashboardClientComponentContainer({
   initialHosts,
@@ -60,7 +59,6 @@ export function DashboardClientComponentContainer({
         filterOptions={hasStartedScan ? streamedFilterOptions : initialHosts.filters}
         filtersLoading={hasStartedScan && loading}
       />
-
     </>
   );
 }

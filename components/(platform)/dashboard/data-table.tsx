@@ -716,26 +716,28 @@ function VirtualizedTables({
             )}
             {rows.length > 0 ? (
               <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
-                {topPadding && topPadding > 0 && (
-                  <TableRow aria-hidden="true">
-                    <TableCell colSpan={columns.length} style={{ height: topPadding, padding: 0 }} />
-                  </TableRow>
-                )}
+                <TableRow aria-hidden="true">
+                  <TableCell colSpan={columns.length} style={{ height: topPadding, padding: 0 }} />
+                </TableRow>
                 {virtualRows.map((virtualRow) => {
                   const row = rows[virtualRow.index];
-                  if (row) {
-                    return (
+                  if (!row) return null;
 
-                      <TableRow key={row.id} ref={virtualizer.measureElement} data-index={virtualRow.index}
-                        className="hover:bg-slate-50/80 transition-colors border-b border-slate-100" data-streaming={loading}>
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id} className="py-3 px-4 text-slate-700 text-xs">
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    )
-                  } return <div>Not data...</div>
+                  return (
+                    <TableRow
+                      key={row.id}
+                      ref={virtualizer.measureElement}
+                      data-index={virtualRow.index}
+                      className="hover:bg-slate-50/80 transition-colors border-b border-slate-100"
+                      data-streaming={loading}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className="py-3 px-4 text-slate-700 text-xs">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
                 })}
                 {bottomPadding > 0 && (
                   <TableRow aria-hidden="true">

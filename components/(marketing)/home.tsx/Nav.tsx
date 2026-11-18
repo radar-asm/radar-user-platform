@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, ShieldCheck, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import Action from '@/components/ui/action/calendly';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { ArrowRight, Menu, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 
 export default function HomeNav() {
@@ -39,6 +39,12 @@ export default function HomeNav() {
                         className="px-3 py-1.5 rounded-lg hover:text-[#1a1f26] hover:bg-white transition-all"
                     >
                         About Us
+                    </Link>
+                    <Link
+                        href="/pricing"
+                        className="px-3 py-1.5 rounded-lg hover:text-[#1a1f26] hover:bg-white transition-all"
+                    >
+                        Pricing
                     </Link>
                     <Link
                         href="/terms"
@@ -118,6 +124,12 @@ function MobileNavBar({
                         >
                             <span>Platform Overview</span>
                             <ArrowRight className="size-4 text-slate-400" />
+                        </Link>
+                        <Link
+                            href="/pricing"
+                            className="px-3 py-1.5 rounded-lg hover:text-[#1a1f26] hover:bg-white transition-all"
+                        >
+                            Pricing
                         </Link>
                         <Link
                             href="/about"

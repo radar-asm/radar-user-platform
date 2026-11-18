@@ -42,6 +42,7 @@ export function GenerateReportButton({
             URL.revokeObjectURL(url);
         } catch (err) {
             toast.error("Something went wrong generating report")
+            console.log(err)
         } finally {
             setLoading(false);
         }

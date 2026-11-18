@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 
 interface RemoveMemberButtonProps {
     orgId: number;
@@ -35,7 +35,7 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
                 const data = await res.json();
                 toast.error(data.message || "The user could not be removed");
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             toast.error(err.message || "Network error while removing the member");
         } finally {
             setLoading(false);

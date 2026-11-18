@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect } from 'react';
 
 interface ErrorProps {
@@ -77,12 +78,12 @@ export function ErrorUI({ error, reset }: ErrorProps) {
                         Retry Execution
                     </button>
 
-                    <a
+                    <Link
                         href="/dashboard"
                         className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-sm font-semibold py-2.5 px-4 rounded transition-colors duration-150 text-center flex items-center justify-center"
                     >
                         Return to Dashboard
-                    </a>
+                    </Link>
                 </div>
             </div>
         </div>

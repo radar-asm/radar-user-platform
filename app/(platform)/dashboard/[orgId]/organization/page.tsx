@@ -225,16 +225,18 @@ async function ListInvitations({ selectedId }: { selectedId: number }) {
 }
 
 export default async function OrganizationDetailsView({
-    searchParams,
+    params,
 }: {
-    searchParams: Promise<{ orgId?: string }>;
+    params: Promise<{ orgId: string }>;
 }) {
-    const resolvedSearchParams = await searchParams;
-    const selectedId = resolvedSearchParams.orgId ? parseInt(resolvedSearchParams.orgId) : null;
+    const { orgId } = await params;
+    const selectedId = Number(orgId);
 
-    if (!selectedId) {
+    // Validamos que el segmento de la URL sea un número válido
+    if (!selectedId || Number.isNaN(selectedId)) {
         redirect('/dashboard');
     }
+
     const userOrganizations = await getUserOrganizations();
     const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
 

@@ -29,23 +29,23 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
 
   // 1. La única fuente de verdad es la URL actual
   const activeOrgId = params?.orgId ? Number(params.orgId) : null;
+  const currentOrgId = params?.orgId;
 
-  // 2. Cambiar de organización ahora simplemente navega a la nueva ruta
+
+
   const setActiveOrgId = useCallback((orgId: number | null) => {
     if (orgId === null) {
       router.push("/dashboard");
       return;
     }
 
-    // Si ya estás en /dashboard/2/delta-log y cambiás a la org 5,
-    // te mantiene en la misma sub-vista (/dashboard/5/delta-log)
-    if (pathname && params?.orgId) {
-      const nextPath = pathname.replace(`/dashboard/${params.orgId}`, `/dashboard/${orgId}`);
+    if (currentOrgId && pathname.includes(`/dashboard/${currentOrgId}`)) {
+      const nextPath = pathname.replace(`/dashboard/${currentOrgId}`, `/dashboard/${orgId}`);
       router.push(nextPath);
     } else {
       router.push(`/dashboard/${orgId}`);
     }
-  }, [router, pathname, params?.orgId]);
+  }, [router, pathname, currentOrgId]);
 
   // 3. El fetch solo trae la lista para el selector del Sidebar (ya no adivina cuál está activa)
   const fetchMyOrganizations = useCallback(async () => {

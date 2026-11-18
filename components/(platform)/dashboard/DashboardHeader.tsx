@@ -1,12 +1,6 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Building2, ChevronDown } from "lucide-react";
-import { useOrganization } from "@/context/organizationProvider";
-import PrefetchLink from "@/components/ui/link/prefetchLink";
-import { Button } from "@/components/ui/button";
+import { Badge } from '@/components/ui/badge';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,30 +9,32 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
+import PrefetchLink from "@/components/ui/link/prefetchLink";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useScanner } from '@/context/ScannerProvider';
+import { useOrganization } from "@/context/organizationProvider";
+import { ChevronDown, Loader2, Lock, Play } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
 
 export default function DashboardHeader() {
   const pathname = usePathname();
-  const { organizations } = useOrganization();
   const breadcrumbSegments = pathname.split("/").filter(Boolean).slice(1);
   const breadcrumbLabels: Record<string, string> = {
     "delta-log": "Last Scan Details",
     organization: "Organization",
     accept: "Accept Invitation",
   };
-  const myOrganizations = organizations.map((org) => ({
-    title: org.organization_name,
-    url: `/dashboard/delta-log?targetId=${org.last_scan_id || org.organization_id}`,
-  }));
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm px-4 font-sans text-[#1a1f26]">
@@ -93,45 +89,108 @@ export default function DashboardHeader() {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="ml-auto">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#1a1f26] font-sans text-xs font-medium shadow-xs h-9 px-3"
-            >
-              <Building2 aria-hidden="true" className="size-3.5 text-blue-600" />
-              <span className="hidden md:inline">My Organizations</span>
-              <span className="md:hidden inline">Orgs</span>
-              <ChevronDown aria-hidden="true" className="size-3.5 text-slate-400" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-64 rounded-2xl border-slate-200 bg-white p-1.5 shadow-xl font-sans text-[#1a1f26]"
-          >
-            <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2.5 py-1.5">
-              My Organizations
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-slate-100" />
-            {myOrganizations.length > 0 ? (
-              myOrganizations.map((item) => (
-                <DropdownMenuItem
-                  key={item.title}
-                  asChild
-                  className="rounded-xl text-xs text-slate-700 focus:bg-blue-50 focus:text-blue-700 cursor-pointer px-2.5 py-2"
-                >
-                  <PrefetchLink url={item.url} name={item.title} className="w-full font-medium" />
-                </DropdownMenuItem>
-              ))
-            ) : (
-              <DropdownMenuItem disabled className="text-xs text-slate-400 px-2.5 py-2">
-                No organizations assigned
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <HeaderScanActions />
       </div>
     </header>
+  );
+}
+
+export function HeaderScanActions() {
+  const { activeOrg } = useOrganization();
+  const { loading, startScan } = useScanner();
+
+  const handleTriggerScan = async (scanType: "passive" | "deep") => {
+    if (!activeOrg?.root_domain || loading) return;
+
+    // isOsintMode = true para Passive OSINT, false para Deep Infrastructure
+    const isOsintMode = scanType === "passive";
+    await startScan(activeOrg.root_domain, isOsintMode);
+  };
+
+  return (
+    <div className="flex items-center gap-2.5">
+      {/* Botón Scheduled Scans PRO */}
+      <Link href="/pricing" prefetch={true}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 gap-2 rounded-xl border-amber-200 bg-amber-50/70 px-3 text-xs font-medium text-amber-800 hover:bg-amber-100/80 hover:text-amber-900 shadow-2xs cursor-pointer"
+        >
+          <Lock className="size-3.5 text-amber-600" />
+          <span className="hidden sm:inline">Scheduled Scans</span>
+          <Badge className="bg-amber-200/80 text-amber-900 hover:bg-amber-200 border-0 px-1.5 py-0 text-[10px] font-bold uppercase tracking-wide rounded-md">
+            PRO
+          </Badge>
+        </Button>
+      </Link>
+
+      {/* Dropdown Run New Scan */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            size="sm"
+            disabled={!activeOrg || loading}
+            className="h-9 gap-2 rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white hover:bg-blue-700 shadow-xs cursor-pointer disabled:opacity-50"
+          >
+            {loading ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Play className="size-3.5 fill-current" />
+            )}
+            <span>{loading ? "Scanning..." : "Run New Scan"}</span>
+            <ChevronDown className="size-3.5 opacity-80" />
+          </Button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent
+          align="end"
+          className="w-80 rounded-2xl border-slate-200 bg-white p-2 shadow-xl font-sans text-[#1a1f26]"
+        >
+          {/* Opción 1: Passive OSINT Scan */}
+          <DropdownMenuItem
+            onClick={() => handleTriggerScan("passive")}
+            className="flex flex-col items-start gap-1.5 rounded-xl p-3 cursor-pointer focus:bg-slate-50"
+          >
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900 leading-tight">
+                Passive OSINT Scan
+              </span>
+              <Badge
+                variant="outline"
+                className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+              >
+                Fast • Non-Intrusive
+              </Badge>
+            </div>
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              DNS enumeration, certificate transparency &amp; HTTP banners.
+            </p>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator className="my-1.5 bg-slate-100" />
+
+          {/* Opción 2: Deep Infrastructure Scan */}
+          <DropdownMenuItem
+            onClick={() => handleTriggerScan("deep")}
+            className="flex flex-col items-start gap-1.5 rounded-xl p-3 cursor-pointer focus:bg-slate-50"
+          >
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900 leading-tight">
+                Deep Infrastructure Scan
+              </span>
+              <Badge
+                variant="outline"
+                className="shrink-0 rounded-md border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700"
+              >
+                Full Probe
+              </Badge>
+            </div>
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Active port discovery, service fingerprinting &amp; CVE matching.
+            </p>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

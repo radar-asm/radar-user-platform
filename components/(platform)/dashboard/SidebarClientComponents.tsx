@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import PrefetchLink from '@/components/ui/link/prefetchLink';
-import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from '@/components/ui/sidebar';
+import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
 export function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { root_domain: string }, requestValidation: (domain: string, message: string) => void }) {
     return (
@@ -38,39 +38,46 @@ export function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { r
     );
 }
 
-export function NavLinksItems({ arrLength,
+export function NavLinksItems({
     sectionArr,
     checkIsActive,
-    sidebarLabel
+    sidebarLabel,
 }: {
-    arrLength: number,
-    sectionArr: { title: string, url: string }[],
-    checkIsActive: (itemUrl: string) => boolean,
-    sidebarLabel: string
+    arrLength?: number;
+    sectionArr: { title: string; url: string; icon?: React.ReactNode }[];
+    checkIsActive: (itemUrl: string) => boolean;
+    sidebarLabel: string;
 }) {
     return (
-        <>
-            {arrLength > 1 && <SidebarSeparator className="bg-slate-200 my-2" />}
-            <SidebarGroup className="font-sans">
-                <SidebarGroupLabel className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider font-sans px-2">
-                    {sidebarLabel}
-                </SidebarGroupLabel>
-                <SidebarGroupContent>
-                    <SidebarMenu className="max-h-40 overflow-y-auto space-y-0.5">
-                        {sectionArr.map((item) => (
+        <SidebarGroup className="font-sans">
+            <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-sans px-2">
+                {sidebarLabel}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+                <SidebarMenu className="space-y-1">
+                    {sectionArr.map((item) => {
+                        const active = checkIsActive(item.url);
+                        return (
                             <SidebarMenuItem key={item.title}>
                                 <SidebarMenuButton
                                     asChild
-                                    isActive={checkIsActive(item.url)}
+                                    isActive={active}
                                     className="rounded-xl text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 data-[active=true]:bg-blue-50 data-[active=true]:text-blue-700 data-[active=true]:font-semibold font-sans transition-colors h-9 px-3"
                                 >
-                                    <PrefetchLink url={item.url} name={item.title} className="" children={null} />
+                                    <PrefetchLink url={item.url} name="" className="flex items-center gap-2.5 w-full">
+                                        {item.icon && (
+                                            <span className={active ? "text-blue-600" : "text-slate-400"}>
+                                                {item.icon}
+                                            </span>
+                                        )}
+                                        <span>{item.title}</span>
+                                    </PrefetchLink>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                        ))}
-                    </SidebarMenu>
-                </SidebarGroupContent>
-            </SidebarGroup>
-        </>
+                        );
+                    })}
+                </SidebarMenu>
+            </SidebarGroupContent>
+        </SidebarGroup>
     );
 }

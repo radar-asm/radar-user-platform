@@ -278,7 +278,7 @@ export default async function Home() {
           <div className="container mx-auto max-w-6xl px-4">
             {/* Header de la sección */}
             <div className="mb-12">
-              <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">// How Radar Works</p>
+              <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">How Radar Works</p>
               <h2 className="mt-2 text-2xl font-bold text-[#1a1f26] sm:text-3xl">
                 Continuous Exposure Mitigation Loop
               </h2>
@@ -325,7 +325,7 @@ export default async function Home() {
           <div className="container mx-auto max-w-6xl px-4">
             {/* Header de la sección */}
             <div className="mb-12">
-              <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">// Strategic Outcomes</p>
+              <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">Strategic Outcomes</p>
               <h2 className="mt-2 text-2xl font-bold text-[#1a1f26] sm:text-3xl">
                 Augment Your Security Initiatives
               </h2>

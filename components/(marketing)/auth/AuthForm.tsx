@@ -1,33 +1,31 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { formSchema } from "@/lib/utils";
-import * as z from "zod";
-import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useState, useTransition } from "react";
+import * as z from "zod";
 
-import { Lock, KeyRound, ShieldAlert, Mail } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import PrefetchLink from '@/components/ui/link/prefetchLink';
+import { KeyRound, Lock, Mail, ShieldAlert } from "lucide-react";
 
 export default function AuthForm() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [apiError, setApiError] = useState("");
-  const { login } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -64,7 +62,6 @@ export default function AuthForm() {
           return;
         }
 
-        login(data.user, data.token);
         router.push("/dashboard");
         router.refresh();
       } catch (e) {
@@ -184,7 +181,7 @@ export default function AuthForm() {
               </Button>
 
               <div className="text-center text-xs text-[#73808c] font-sans w-full">
-                Don't have an organization workspace yet?{" "}
+                Don&apos;t have an organization workspace yet?{" "}
                 <PrefetchLink
                   className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
                   url={"/signup"}

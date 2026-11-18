@@ -1,28 +1,40 @@
 "use client";
 
+import { logoutAction } from '@/app/actions';
+import type { MyOrganizationScan } from '@/app/types';
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenuButton,
   SidebarProvider,
   SidebarSeparator
 } from "@/components/ui/sidebar";
-import { usePathname } from "next/navigation";
-import * as React from "react";
-
-import { logoutAction } from '@/app/actions';
-import type { MyOrganizationScan } from '@/app/types';
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { useOrganization } from "@/context/organizationProvider";
 import { TENANT_TYPES, USER_ROLES } from '@/helpers/dictionary';
-import { ChartAreaIcon, LogOut, MonitorCloud } from "lucide-react";
+import {
+  Building2,
+  History,
+  LayoutGrid,
+  LogOut,
+  Plus,
+  Users,
+} from "lucide-react";
 import dynamic from "next/dynamic";
+import { useParams, usePathname } from "next/navigation";
+import * as React from "react";
 import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
 import SidebarWithNoUser from "./SidebarWithoutUser";
 
@@ -44,39 +56,57 @@ export default function DashboardClientLayout({
   const { user, logout } = useAuth();
   const {
     activeOrg,
+    setActiveOrgId,
     validationRequest,
     requestValidation,
     closeValidation,
     organizations,
   } = useOrganization();
-  const [value, setValue] = React.useState("");
-  const pathname = usePathname();
 
+  console.log({ auditorOrganizationScans })
+  const pathname = usePathname();
+  const params = useParams();
+
+  // Usamos el orgId de la URL (fallback al activeOrg si aún está resolviendo)
+  const currentOrgId = (params?.orgId as string) || activeOrg?.organization_id?.toString() || "";
 
   const checkIsActive = (itemUrl: string) => {
     return pathname === itemUrl;
   };
 
-  const navItems = {
-    main: [
-      { title: "Dashboard", url: "/dashboard", icon: <MonitorCloud className="text-blue-600 size-4" /> },
-      { title: "Last Scan Details", url: "/dashboard/delta-log", icon: <ChartAreaIcon className="text-blue-600 size-4" /> },
-    ],
-    config: organizations.map((org) => ({
-      title: org.organization_name,
-      url: `/dashboard/organization?orgId=${org.organization_id}`,
-    })),
-    domains: organizations.map((org) => ({
-      title: org.organization_name,
-      url: `/dashboard/delta-log?targetId=${org.last_scan_id || org.organization_id}`,
-    })),
-    // footer: [
-    //   // { title: "About this Project", url: "/about" }
-    // ],
-  };
-  const myOrganizations = auditorOrganizationScans.map((scan) => ({
+  // Los 3 links fijos sincronizados con [orgId]
+  const platformNavItems = React.useMemo(() => {
+    if (!currentOrgId) return [];
+
+    const items = [
+      {
+        title: "Overview & Risk",
+        url: `/dashboard/${currentOrgId}`,
+        icon: <LayoutGrid className="size-4" />,
+      },
+      {
+        title: "Scan History & Deltas",
+        url: `/dashboard/${currentOrgId}/delta-log`,
+        icon: <History className="size-4" />,
+      },
+    ];
+
+    // Team & Access visible si es interno (si activeOrg aún carga, permitimos verlo o validamos por rol de usuario)
+    if (user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL) {
+      items.push({
+        title: "Team & Access",
+        url: `/dashboard/${currentOrgId}/organization`,
+        icon: <Users className="size-4" />,
+      });
+    }
+
+    return items;
+  }, [currentOrgId, user?.tenant_type]);
+
+  // Para MSSP Auditors si siguen usando sus propias orgs/targets
+  const auditorNavItems = auditorOrganizationScans.map((scan) => ({
     title: scan.targetRoot,
-    url: `/dashboard/delta-log?targetId=${scan.scanId}`,
+    url: `/dashboard/${scan.scanId}/delta-log`,
   }));
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -92,98 +122,101 @@ export default function DashboardClientLayout({
   return (
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
-
         {/* Header estilo enterprise limpio */}
         <SidebarHeader className="h-14 flex items-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
           <div className="flex items-center gap-2.5 font-bold">
-            <div className="size-3 rounded-full bg-blue-600 animate-pulse shadow-sm group-data-[collapsible=icon]:hidden" />
-            <span className="tracking-wider text-[#1a1f26] font-bold font-sans group-data-[collapsible=icon]:hidden uppercase text-xs">
+            <div className="size-3 rounded-full bg-blue-600 animate-pulse shadow-sm" />
+            <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs">
               RADAR <span className="text-blue-600">{"//"}</span> CORE
             </span>
           </div>
         </SidebarHeader>
 
-        <SidebarContent className="bg-white text-slate-600 pt-2">
-          <NavLinksItems
-            sidebarLabel="Control Panel"
-            arrLength={0}
-            sectionArr={navItems.main}
-            checkIsActive={checkIsActive}
-          />
-          <SidebarSeparator className="bg-slate-100 my-2" />
-
-          {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && activeOrg?.verified === 0 && activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER && (
-            <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
+        <SidebarContent className="bg-white text-slate-600 pt-3">
+          {/* SELECTOR DE WORKSPACE (Reemplaza la lista vieja de organizaciones) */}
+          {organizations.length > 0 && (
+            <>
+              <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+                <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
+                  Active Workspace
+                </SidebarGroupLabel>
+                <Select
+                  value={currentOrgId}
+                  onValueChange={(val) => setActiveOrgId(Number(val))}
+                >
+                  <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
+                    <div className="flex items-center gap-2 truncate">
+                      <Building2 className="size-3.5 text-blue-600 shrink-0" />
+                      <SelectValue placeholder={organizations.length === 0 ? "Loading workspaces..." : "Select workspace"} />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-slate-200">
+                    {organizations.map((org) => (
+                      <SelectItem
+                        key={org.organization_id}
+                        value={org.organization_id.toString()}
+                        className="text-xs font-medium cursor-pointer"
+                      >
+                        {org.organization_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </SidebarGroup>
+              <SidebarSeparator className="bg-slate-100 my-1" />
+            </>
           )}
 
-          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL &&
-            activeOrg?.granted_role === USER_ROLES.INTERNAL_OWNER && (
-              <NavLinksItems
-                arrLength={navItems.domains.length}
-                sidebarLabel="My Organization Panel"
-                sectionArr={navItems.config}
-                checkIsActive={checkIsActive}
-              />
-            )}
-
-          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
-            <SidebarGroup className="px-2">
-              <Card className="border-slate-200/80 bg-slate-50/70 text-slate-700 rounded-2xl shadow-xs">
-                <CardContent className="space-y-3 p-3.5">
-                  <Input
-                    placeholder="new organization url"
-                    value={value}
-                    onChange={(event) => setValue(event.target.value)}
-                    className="border-slate-200 bg-white text-slate-700 rounded-xl font-sans text-xs focus-visible:ring-blue-600 placeholder:text-slate-400 h-9 shadow-xs"
-                  />
-                  <Button
-                    disabled={!value}
-                    size="sm"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs h-9 transition-all font-sans rounded-xl disabled:bg-slate-800 disabled:text-slate-400 shadow-sm cursor-pointer"
-                    onClick={() => {
-                      if (value) {
-                        requestValidation(
-                          value,
-                          "Verify this organization's technical ownership to unlock its features.",
-                        );
-                      }
-                    }}
-                  >
-                    + New Organization
-                  </Button>
-                </CardContent>
-              </Card>
-            </SidebarGroup>
-          )}
-
-          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && (
+          {/* NAVEGACIÓN PRINCIPAL (Los 3 links de la referencia) */}
+          {platformNavItems.length > 0 && (
             <NavLinksItems
-              arrLength={myOrganizations.length}
-              sidebarLabel="My Organizations"
-              sectionArr={myOrganizations}
+              sidebarLabel="Platform"
+              arrLength={platformNavItems.length}
+              sectionArr={platformNavItems}
               checkIsActive={checkIsActive}
             />
           )}
+
+          {/* AVISO DE OWNERSHIP SI NO ESTÁ VERIFICADA */}
+          {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL &&
+            activeOrg?.verified === 0 &&
+            activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER && (
+              <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
+            )}
+
+          {/* VISTA AUDITORES MSSP */}
+          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorNavItems.length > 0 && (
+            <>
+              <SidebarSeparator className="bg-slate-100 my-2" />
+              <NavLinksItems
+                arrLength={auditorNavItems.length}
+                sidebarLabel="Audited Targets"
+                sectionArr={auditorNavItems}
+                checkIsActive={checkIsActive}
+              />
+            </>
+          )}
         </SidebarContent>
 
-        {/* Footer estilo enterprise limpio */}
-        <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3">
-          {/* <SidebarGroupLabel className="text-slate-400 uppercase text-[10px] tracking-wider font-sans px-2">System</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
-              {navItems.footer.map((item) => (
-                <SidebarMenuItem
-                  key={item.title}
-                  className="group-data-[collapsible=icon]:hidden font-sans text-xs"
-                >
-                  <SidebarMenuButton asChild isActive={checkIsActive(item.url)} className="rounded-xl text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 data-[active=true]:bg-blue-50 data-[active=true]:text-blue-700 data-[active=true]:font-semibold font-sans transition-colors h-9 px-3">
-                    <PrefetchLink url={item.url} name={item.title} className="" />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent> */}
-          <SidebarSeparator className="bg-slate-100 my-2" />
+        {/* Footer limpio con + Add Organization + Logout */}
+        <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3 space-y-2">
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-center gap-1.5 rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs h-9 shadow-2xs cursor-pointer group-data-[collapsible=icon]:hidden"
+              onClick={() =>
+                requestValidation(
+                  "",
+                  "Enter your domain and verify technical ownership to add a new workspace."
+                )
+              }
+            >
+              <Plus className="size-3.5 text-slate-500" />
+              Add Organization
+            </Button>
+          )}
+
           <SidebarMenuButton
             onClick={handleLogout}
             className="rounded-xl hover:bg-slate-100 hover:text-rose-600 text-slate-600 font-sans text-xs transition-colors h-9 px-2 cursor-pointer"
@@ -194,7 +227,7 @@ export default function DashboardClientLayout({
         </SidebarFooter>
       </Sidebar>
 
-      <div className="flex-1 w-full overflow-x-hidden bg-[#f2f4f7] text-[#1a1f26] font-sans min-h-screen flex flex-col">
+      <div className="flex-1 w-full m-auto overflow-x-hidden bg-[#f2f4f7] text-[#1a1f26] font-sans min-h-screen flex flex-col">
         {children}
       </div>
 

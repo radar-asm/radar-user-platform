@@ -9,7 +9,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useAuth } from '@/context/AuthContext';
 import { TENANT_TYPES } from '@/helpers/dictionary';
 import { AuthformSchema as formSchema } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -80,7 +79,6 @@ function SignupFormContent() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const { login } = useAuth();
 
   const urlType = searchParams.get("type");
   const initialTenantType = urlType === "analyst" ? TENANT_TYPES.MSSP_AUDITOR : TENANT_TYPES.COMPANY_INTERNAL;
@@ -147,7 +145,6 @@ function SignupFormContent() {
             setLoading(false);
             return;
           }
-          login(logindata.user, logindata.token);
           router.push("/dashboard");
           router.refresh();
         } catch (e) {

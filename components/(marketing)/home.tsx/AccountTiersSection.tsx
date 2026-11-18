@@ -9,7 +9,7 @@ export function AccountTiersSection() {
             <div className="container mx-auto max-w-6xl px-4 space-y-16">
                 <div>
                     <div className="mb-12 text-center">
-                        <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">// Deployment Models</p>
+                        <p className="text-xs uppercase tracking-widest text-blue-600 font-semibold">Deployment Models</p>
                         <h2 className="mt-2 text-2xl font-bold text-[#1a1f26] sm:text-3xl">
                             Tailored for Enterprise SecOps & Independent Auditors
                         </h2>

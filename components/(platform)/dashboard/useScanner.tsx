@@ -12,6 +12,10 @@ export function useAsyncScannerLogic(
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    setHosts(initialHosts?.hosts || []);
+  }, [initialHosts]);
+
   // Bandera para evitar que un evento tardío re-active el loading si ya finalizó
   const streamEndedRef = useRef(false);
 

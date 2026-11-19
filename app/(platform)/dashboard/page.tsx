@@ -15,6 +15,7 @@ const EMPTY_HOSTS: InitialHosts = {
   hosts: [],
 };
 
+console.log("[DASHBOARD PUBLIC URL:]", apiUrl)
 async function getMyOrganizations(
   token: string | undefined
 ): Promise<OrganizationDTO[]> {

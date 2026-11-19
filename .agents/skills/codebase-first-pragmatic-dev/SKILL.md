@@ -36,7 +36,7 @@ Before generating or modifying any file, inspect the project and complete this c
 - **Defensive Error & Edge-Case Handling:** Never code solely for the happy path. Handle empty states, `null`/`undefined` payloads, network failures, and timeouts explicitly using the project's standard error handling—never leave empty `catch` blocks.
 - **Multi-Tenant & Input Security:** Always validate external inputs and enforce organization/tenant ownership (`orgId` / authenticated session) on the server side for every query, mutation, or stream. Never trust client-supplied identifiers blindly.
 - **Consistency Over Creativity:** Match the exact folder structure, naming conventions, error handling, and typing style of neighboring files.
-
+- **Self-Documenting Naming & Purposeful Comments:** Use explicit, domain-accurate names for functions, hooks, variables, and components (e.g., `calculateAttackSurfaceDelta` instead of `processData`). **NEVER** write obvious comments that narrate *what* the code does (e.g., `// loop through items`). Only add concise JSDoc or inline comments to explain **why** complex business logic, edge-case workarounds, or non-obvious algorithms exist.
 ## Rule 1: Verification Before Completion (Definition of Done)
 
 Never declare a task complete right after editing files. Before finishing:

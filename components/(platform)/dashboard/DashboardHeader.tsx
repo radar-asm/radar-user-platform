@@ -118,7 +118,7 @@ export function HeaderScanActions() {
   return (
     <div className="flex items-center gap-2.5">
       {/* Botón Scheduled Scans PRO */}
-      <Link href="/pricing" prefetch={true}>
+      <Link href="/platform-pricing" prefetch={true}>
         <Button
           variant="outline"
           size="sm"

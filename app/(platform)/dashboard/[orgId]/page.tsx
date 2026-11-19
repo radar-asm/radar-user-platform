@@ -16,7 +16,7 @@ async function getMyOrganizations(
     throw new Error('Missing auth_token cookie');
   }
 
-  const url = `${apiUrl}/api/organization`;
+  const url = `${apiUrl}/api/my-organizations`;
 
   console.log('[ORGANIZATIONS] Request URL:', url);
 
@@ -25,7 +25,6 @@ async function getMyOrganizations(
     cache: 'no-store',
     headers: {
       Authorization: `Bearer ${token}`,
-      // 👈 AQUÍ ESTABA EL DETALLE: Pasamos la cookie explícitamente para que el proxy la reciba
       Cookie: `auth_token=${token}`,
     },
   });

@@ -36,7 +36,11 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
                 toast.error(data.message || "The user could not be removed");
             }
         } catch (err: unknown) {
-            toast.error(err.message || "Network error while removing the member");
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "Network error while removing the member";
+            toast.error(message);
         } finally {
             setLoading(false);
         }

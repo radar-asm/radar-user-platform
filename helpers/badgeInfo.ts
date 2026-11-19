@@ -1,4 +1,5 @@
-import { HostAsset } from '@/components/dashboard/utils';
+
+import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { HTTP_STATUS_DICTIONARY } from '@/lib/utils';
 
 const cloudProviders = [

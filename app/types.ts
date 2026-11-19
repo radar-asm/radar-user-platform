@@ -1,10 +1,11 @@
-import { HostAsset } from '@/components/dashboard/utils';
-import { TENANT_TYPES } from '@/helpers/dictionary';
+
+import { HostAsset } from '@/components/(platform)/dashboard/utils';
+// import { TENANT_TYPES } from '@/helpers/dictionary';
 import type { ReactNode } from 'react';
 
 
 
-export type TenantType =  "company_internal" | "mssp_auditor";
+export type TenantType = "company_internal" | "mssp_auditor";
 export type GrantedRole = "internal_owner" | "external_auditor" | "viewer" | "banned";
 export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
@@ -30,10 +31,6 @@ export type MetricCard = {
 
 export interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-export interface MiddleDashboardPanelProps {
-  onStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
-  loading: boolean;
 }
 export interface OrgValidationModalProps {
   open: boolean;
@@ -76,8 +73,8 @@ export interface History {
   removed: number;
 }
 export interface DeltaPageProps {
-  history: History[]; 
-  scanId?:undefined|string
+  history: History[];
+  scanId?: undefined | string
 }
 
 
@@ -173,7 +170,7 @@ export interface WebMetadata {
   cdn: number | null;
 }
 
-export interface DnsPhase extends WebMetadata, ASNIntel, ResolvedDomain {}
+export interface DnsPhase extends WebMetadata, ASNIntel, ResolvedDomain { }
 
 export interface SearchSploitResult {
   Title: string;

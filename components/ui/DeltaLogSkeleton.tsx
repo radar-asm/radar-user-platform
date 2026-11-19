@@ -1,7 +1,7 @@
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './card';
-import { Skeleton } from './skeleton';
 import { Input } from './input';
+import { Skeleton } from './skeleton';
 import { Table, TableBody, TableCell, TableRow } from './table';
 
 export function DeltaLogSkeleton() {

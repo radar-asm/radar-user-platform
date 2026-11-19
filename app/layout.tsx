@@ -1,10 +1,8 @@
+import { Toaster } from '@/components/ui/sonner';
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
-import { AuthProvider } from '@/context/AuthContext';
-import { OrganizationProvider } from '@/context/organizationProvider';
-import { Toaster } from '@/components/ui/sonner';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,12 +31,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:4rem_4rem] font-mono selection:bg-emerald-500 selection:text-black">
-        <ThemeProvider attribute="class" forcedTheme="dark" defaultTheme="dark">
-          <AuthProvider>
-            <OrganizationProvider>{children}</OrganizationProvider>
-            <Toaster />
-          </AuthProvider>
+      <body className="min-h-full flex flex-col bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white">
+        <ThemeProvider attribute="class"
+          defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}>
+          <main className="flex-1">
+            {children}
+          </main>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

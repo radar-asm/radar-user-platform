@@ -1,6 +1,7 @@
-"use client"
-import { GrantedRole, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
-import React, { createContext, useContext, useState, useEffect, useCallback, useTransition } from "react";
+"use client";
+import { OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
+import { useParams, usePathname, useRouter } from "next/navigation";
+import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
 
 interface OrganizationContextValue {
@@ -18,28 +19,38 @@ const OrganizationContext = createContext<OrganizationContextValue | undefined>(
 
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
-  const [activeOrgId, setActiveOrgIdState] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
-
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
+
   const { user } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useParams();
 
-  // Función para cambiar de organización y sincronizar localStorage
+  // 1. La única fuente de verdad es la URL actual
+  const activeOrgId = params?.orgId ? Number(params.orgId) : null;
+  const currentOrgId = params?.orgId;
+
+
+
   const setActiveOrgId = useCallback((orgId: number | null) => {
-    setActiveOrgIdState(orgId);
-    if (typeof window !== "undefined") {
-      if (orgId !== null) {
-        localStorage.setItem("activeOrgId", orgId.toString());
-      } else {
-        localStorage.removeItem("activeOrgId");
-      }
+    if (orgId === null) {
+      router.push("/dashboard");
+      return;
     }
-  }, []);
 
+    if (currentOrgId && pathname.includes(`/dashboard/${currentOrgId}`)) {
+      const nextPath = pathname.replace(`/dashboard/${currentOrgId}`, `/dashboard/${orgId}`);
+      router.push(nextPath);
+    } else {
+      router.push(`/dashboard/${orgId}`);
+    }
+  }, [router, pathname, currentOrgId]);
+
+  // 3. El fetch solo trae la lista para el selector del Sidebar (ya no adivina cuál está activa)
   const fetchMyOrganizations = useCallback(async () => {
     startTransition(async () => {
       try {
-
         const response = await fetch("/api/organization", {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -50,34 +61,19 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
         const data = await response.json();
         const orgList: OrganizationDTO[] = data.data || [];
         setOrganizations(orgList);
-
-        if (orgList.length > 0) {
-          // Recalcular la org activa basada en localStorage o fallback al primer elemento
-          const savedOrgId = typeof window !== "undefined" ? localStorage.getItem("activeOrgId") : null;
-          const parsedSavedId = savedOrgId ? Number(savedOrgId) : null;
-          const exists = orgList.some((org) => org.organization_id === parsedSavedId);
-
-          if (parsedSavedId && exists) {
-            setActiveOrgIdState(parsedSavedId);
-          } else {
-            setActiveOrgIdState(orgList[0].organization_id);
-            localStorage.setItem("activeOrgId", orgList[0].organization_id.toString());
-          }
-        } else {
-          setActiveOrgIdState(null);
-        }
       } catch (error) {
         console.error("Error fetching organizations:", error);
       }
-    })
+    });
   }, []);
 
   useEffect(() => {
     if (user && user.email) {
       fetchMyOrganizations();
-    } return
+    }
   }, [fetchMyOrganizations, user]);
 
+  // 4. Derivás la org activa cruzando la lista con el ID de la URL
   const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) || null;
 
   const requestValidation = useCallback((domain: string, message: string) => {

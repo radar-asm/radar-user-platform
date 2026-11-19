@@ -16,8 +16,7 @@ async function getMyOrganizations(
     throw new Error('Missing auth_token cookie');
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const url = `${baseUrl}/api/organization`;
+  const url = `${apiUrl}/api/organization`;
 
   console.log('[ORGANIZATIONS] Request URL:', url);
 

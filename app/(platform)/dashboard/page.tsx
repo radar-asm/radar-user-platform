@@ -2,81 +2,64 @@ import { InitialHosts, OrganizationDTO } from '@/app/types';
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { apiUrl } from '@/helpers/dictionary';
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { ReactElement } from 'react';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-async function getMyOrganizations(token: string | undefined): Promise<OrganizationDTO[]> {
+const EMPTY_HOSTS: InitialHosts = {
+  scanId: 0,
+  targetRoot: '',
+  previousAssetsCount: 0,
+  hosts: [],
+};
+
+async function getMyOrganizations(
+  token: string | undefined
+): Promise<OrganizationDTO[]> {
   if (!token) return [];
 
   try {
-    const response = await fetch(`${apiUrl}/api/organization`, {
-      method: "GET",
-      cache: "no-store",
+    const response = await fetch(`${apiUrl}/api/my-organizations`, {
+      method: 'GET',
+      cache: 'no-store',
       headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json",
-      }
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
     });
 
-    if (!response.ok) throw new Error("Error fetching orgs");
+    if (!response.ok) {
+      console.error('[DASHBOARD] Failed to fetch organizations:', response.status);
+      return [];
+    }
 
     const data = await response.json();
-    return Array.isArray(data.data) ? data.data : [];
-  } catch (error) {
-    console.error("Error fetching organizations:", error);
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.data)) return data.data;
     return [];
-  }
-}
-
-async function getLatestHosts(token: string | undefined): Promise<InitialHosts> {
-  try {
-    const res = await fetch(`${apiUrl}/api/scan/last`, {
-      cache: "no-store",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json",
-      }
-    });
-
-    if (!res.ok) throw new Error("Error al traer hosts");
-    return (await res.json()) ?? {
-      scanId: 0,
-      targetRoot: "",
-      previousAssetsCount: 0,
-      hosts: [],
-    };
   } catch (error) {
-    console.error("❌ Error en Server Side Fetch:", error);
-    return {
-      scanId: 0,
-      targetRoot: "",
-      previousAssetsCount: 0,
-      hosts: [],
-    };
+    console.error('[DASHBOARD] Error fetching organizations:', error);
+    return [];
   }
 }
 
 export default async function DashboardPage(): Promise<ReactElement> {
   const cookieStore = await cookies();
-  const token = cookieStore.get("auth_token")?.value;
-
-
+  const token = cookieStore.get('auth_token')?.value;
   const organizations = await getMyOrganizations(token);
 
-
-  if (organizations.length > 0 && organizations[0]?.organization_id) {
-    redirect(`/dashboard/${organizations[0].organization_id}`);
+  // Redirección inmediata a la primera organización del usuario
+  const firstOrgId = organizations[0]?.organization_id;
+  if (firstOrgId) {
+    redirect(`/dashboard/${firstOrgId}`);
   }
 
-
-  const initialHosts = await getLatestHosts(token);
-
+  // Si el usuario no tiene organizaciones, evitamos traer scans sueltos de /api/scan/last
   return (
     <DashboardClientComponent>
-      <DashboardClientComponentContainer initialHosts={initialHosts} />
+      <DashboardClientComponentContainer initialHosts={EMPTY_HOSTS} />
     </DashboardClientComponent>
   );
 }

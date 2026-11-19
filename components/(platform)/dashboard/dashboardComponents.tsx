@@ -38,7 +38,7 @@ export function DashboardClientComponentContainer({
           <DashboardCard item={item} key={item.id} loading={loading} />
         ))}
       </div>
-
+      {/* <MiddleDashboardPanel /> */}
       <DataTable
         data={hosts}
         loading={loading}

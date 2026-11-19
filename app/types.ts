@@ -32,10 +32,6 @@ export type MetricCard = {
 export interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
-export interface MiddleDashboardPanelProps {
-  onStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
-  loading: boolean;
-}
 export interface OrgValidationModalProps {
   open: boolean;
   domain: string;

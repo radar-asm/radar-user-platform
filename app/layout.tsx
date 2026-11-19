@@ -32,7 +32,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class"
+          defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}>
           <main className="flex-1">
             {children}
           </main>

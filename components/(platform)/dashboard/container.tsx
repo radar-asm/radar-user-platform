@@ -17,7 +17,7 @@ export function DashboardClientComponent({
 export function DashboardCard({ item, loading }: { item: MetricCard, loading: boolean }) {
     return (
         <Card className="bg-white border border-slate-200/80 rounded-2xl shadow-sm font-sans text-slate-700">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-5 px-6">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 ">
                 <CardTitle className="text-xs font-semibold tracking-wider text-slate-400 uppercase font-sans">
                     {item.title}
                 </CardTitle>

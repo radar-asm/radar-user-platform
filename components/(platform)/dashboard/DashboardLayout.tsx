@@ -119,6 +119,16 @@ export default function DashboardClientLayout({
     return <SidebarWithNoUser />;
   }
 
+  const [domainInput, setDomainInput] = React.useState("");
+
+  const handleOpenAddOrgValidation = () => {
+    const normalizedDomain = domainInput.trim();
+    requestValidation(
+      normalizedDomain,
+      "Enter your domain and verify technical ownership to add a new workspace."
+    );
+  };
+
   return (
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
@@ -201,20 +211,25 @@ export default function DashboardClientLayout({
         {/* Footer limpio con + Add Organization + Logout */}
         <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3 space-y-2">
           {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full justify-center gap-1.5 rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs h-9 shadow-2xs cursor-pointer group-data-[collapsible=icon]:hidden"
-              onClick={() =>
-                requestValidation(
-                  "",
-                  "Enter your domain and verify technical ownership to add a new workspace."
-                )
-              }
-            >
-              <Plus className="size-3.5 text-slate-500" />
-              Add Organization
-            </Button>
+            <div className="space-y-1.5 group-data-[collapsible=icon]:hidden">
+              <input
+                type="text"
+                value={domainInput}
+                onChange={(e) => setDomainInput(e.target.value)}
+                placeholder="example.com"
+                aria-label="Organization domain"
+                className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-center gap-1.5 rounded-xl border-slate-200 bg-white hover:bg-blue-200 text-slate-700 font-medium text-xs h-9 shadow-2xs cursor-pointer"
+                onClick={handleOpenAddOrgValidation}
+              >
+                <Plus className="size-3.5 text-slate-500" />
+                Add Organization
+              </Button>
+            </div>
           )}
 
           <SidebarMenuButton

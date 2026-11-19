@@ -29,6 +29,7 @@ import * as React from "react";
 
 export default function DashboardHeader() {
   const pathname = usePathname();
+  const { activeOrg } = useOrganization()
   const breadcrumbSegments = pathname.split("/").filter(Boolean).slice(1);
   const breadcrumbLabels: Record<string, string> = {
     "delta-log": "Last Scan Details",
@@ -60,9 +61,16 @@ export default function DashboardHeader() {
           </BreadcrumbItem>
           {breadcrumbSegments.map((segment, index) => {
             const href = `/dashboard/${breadcrumbSegments.slice(0, index + 1).join("/")}`;
-            const label =
-              breadcrumbLabels[segment] ??
-              segment.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+            const isOrgSegment =
+              activeOrg !== null && String(activeOrg.organization_id) === segment;
+
+            const label = isOrgSegment
+              ? activeOrg.root_domain
+              : breadcrumbLabels[segment] ??
+              segment
+                .replace(/[-_]/g, " ")
+                .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
             const isCurrent = index === breadcrumbSegments.length - 1;
 
             return (

@@ -390,7 +390,7 @@ export function Footer() {
               Continuous Attack Surface Management &amp; Exposure Governance platform built for SecOps teams and independent security auditors.
             </p>
             <p className="text-[11px] font-mono text-slate-400 pt-1">
-              Next.js • Bun • Docker • TypeScript
+              Protect your infrastructure, reduce risk, and maintain compliance with automated external perimeter visibility.
             </p>
           </div>
 

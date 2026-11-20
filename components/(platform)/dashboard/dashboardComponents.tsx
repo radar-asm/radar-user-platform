@@ -6,6 +6,7 @@ import { getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
 import React from "react";
 import { DashboardCard } from './container';
 import { DataTable } from "./data-table";
+import { MiddleDashboardPanel } from './middleDashboardPanel';
 import { useScannerVulnMetrics } from "./useScanner";
 
 export function DashboardClientComponentContainer({
@@ -38,7 +39,7 @@ export function DashboardClientComponentContainer({
           <DashboardCard item={item} key={item.id} loading={loading} />
         ))}
       </div>
-      {/* <MiddleDashboardPanel /> */}
+      <MiddleDashboardPanel />
       <DataTable
         data={hosts}
         loading={loading}

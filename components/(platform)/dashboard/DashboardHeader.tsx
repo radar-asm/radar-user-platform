@@ -42,9 +42,9 @@ export default function DashboardHeader() {
       <SidebarTrigger className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
       <Separator orientation="vertical" className="h-4 bg-slate-200" />
       <Breadcrumb>
-        <BreadcrumbList className="text-xs sm:text-sm text-slate-500">
+        <BreadcrumbList className="text-xs sm:text-sm text-slate-500 hidden md:flex">
           <BreadcrumbItem>
-            {breadcrumbSegments.length === 0 ? (
+            {breadcrumbSegments.length === 0 || activeOrg?.organization_id ? (
               <BreadcrumbPage className="font-semibold text-[#1a1f26]">
                 Dashboard
               </BreadcrumbPage>
@@ -106,10 +106,15 @@ export default function DashboardHeader() {
 export function HeaderScanActions() {
   const { activeOrg } = useOrganization();
   const { loading, startScan } = useScanner();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDisabled = mounted ? !activeOrg || loading : false;
 
   const handleTriggerScan = async (scanType: "passive" | "deep") => {
     if (!activeOrg?.root_domain || loading) return;
-
     // isOsintMode = true para Passive OSINT, false para Deep Infrastructure
     const isOsintMode = scanType === "passive";
     await startScan(activeOrg.root_domain, isOsintMode);
@@ -118,7 +123,14 @@ export function HeaderScanActions() {
   return (
     <div className="flex items-center gap-2.5">
       {/* Botón Scheduled Scans PRO */}
-      <Link href="/platform-pricing" prefetch={true}>
+      <Link
+        href={
+          activeOrg?.organization_id
+            ? `/dashboard/${activeOrg.organization_id}/platform-pricing`
+            : "/platform-pricing"
+        }
+        prefetch={true}
+      >
         <Button
           variant="outline"
           size="sm"
@@ -137,15 +149,15 @@ export function HeaderScanActions() {
         <DropdownMenuTrigger asChild>
           <Button
             size="sm"
-            disabled={!activeOrg || loading}
+            disabled={isDisabled}
             className="h-9 gap-2 rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white hover:bg-blue-700 shadow-xs cursor-pointer disabled:opacity-50"
           >
-            {loading ? (
+            {mounted && loading ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (
               <Play className="size-3.5 fill-current" />
             )}
-            <span>{loading ? "Scanning..." : "Run New Scan"}</span>
+            <span>{mounted && loading ? "Scanning..." : "Run New Scan"}</span>
             <ChevronDown className="size-3.5 opacity-80" />
           </Button>
         </DropdownMenuTrigger>

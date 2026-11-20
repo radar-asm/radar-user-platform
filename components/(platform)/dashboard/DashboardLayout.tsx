@@ -36,7 +36,7 @@ import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
 import * as React from "react";
 import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
-import SidebarWithNoUser from "./SidebarWithoutUser";
+import SidebarWithNoUser, { Skeleton } from "./SidebarWithoutUser";
 
 const OrgValidationModal = dynamic(
   () => import("@/components/(platform)/dashboard/OrgValidationModal"),
@@ -111,8 +111,8 @@ export default function DashboardClientLayout({
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    logout();
     await logoutAction();
+    logout();
   };
 
   if (!user) {
@@ -133,10 +133,10 @@ export default function DashboardClientLayout({
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
         {/* Header estilo enterprise limpio */}
-        <SidebarHeader className="h-14 flex items-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2.5 font-bold">
-            <div className="size-3 rounded-full bg-blue-600 animate-pulse shadow-sm" />
-            <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs">
+        <SidebarHeader className="h-14 flex items-center justify-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center justify-center gap-2.5 font-bold">
+            <div className="size-3 shrink-0 rounded-full bg-blue-600 animate-pulse shadow-sm" />
+            <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs text-center">
               RADAR <span className="text-blue-600">{"//"}</span> CORE
             </span>
           </div>
@@ -144,7 +144,7 @@ export default function DashboardClientLayout({
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
           {/* SELECTOR DE WORKSPACE (Reemplaza la lista vieja de organizaciones) */}
-          {organizations.length > 0 && (
+          {organizations.length > 0 ? (
             <>
               <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
                 <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
@@ -175,6 +175,13 @@ export default function DashboardClientLayout({
               </SidebarGroup>
               <SidebarSeparator className="bg-slate-100 my-1" />
             </>
+          ) : (
+            <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
+                Active Workspace
+              </SidebarGroupLabel>
+              <Skeleton className="h-9 w-full rounded-xl bg-slate-100 animate-pulse" />
+            </SidebarGroup>
           )}
 
           {/* NAVEGACIÓN PRINCIPAL (Los 3 links de la referencia) */}

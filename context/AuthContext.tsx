@@ -26,7 +26,9 @@ export const AuthProvider = ({
     };
 
     const logout = () => {
+        console.log(user)
         setUser(null);
+
     };
 
     return (

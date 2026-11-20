@@ -31,7 +31,7 @@ import * as React from "react";
 
 export default function DashboardHeader() {
   const pathname = usePathname();
-  const { activeOrg } = useOrganization()
+  const { activeOrg, auditorOrganizationScans } = useOrganization()
   const breadcrumbSegments = pathname.split("/").filter(Boolean).slice(1);
   const breadcrumbLabels: Record<string, string> = {
     "delta-log": "Last Scan Details",
@@ -39,6 +39,7 @@ export default function DashboardHeader() {
     accept: "Accept Invitation",
   };
 
+  console.log({ auditorOrganizationScans })
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm px-4 font-sans text-[#1a1f26]">
       <SidebarTrigger className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
@@ -63,11 +64,23 @@ export default function DashboardHeader() {
           </BreadcrumbItem>
           {breadcrumbSegments.map((segment, index) => {
             const href = `/dashboard/${breadcrumbSegments.slice(0, index + 1).join("/")}`;
+
+            const matchedAuditorScan =
+              !activeOrg
+                ? auditorOrganizationScans.find(
+                  (scan) => String(scan.organizationId) === segment
+                )
+                : undefined;
+
             const isOrgSegment =
-              activeOrg !== null && String(activeOrg.organization_id) === segment;
+              (activeOrg !== null && String(activeOrg.organization_id) === segment) ||
+              Boolean(matchedAuditorScan);
 
             const label = isOrgSegment
-              ? activeOrg.root_domain
+              ? activeOrg?.root_domain ??
+              matchedAuditorScan?.organizationName ??
+              matchedAuditorScan?.targetRoot ??
+              segment
               : breadcrumbLabels[segment] ??
               segment
                 .replace(/[-_]/g, " ")
@@ -122,7 +135,6 @@ export function HeaderScanActions() {
     const isOsintMode = scanType === "passive";
     await startScan(activeOrg.root_domain, isOsintMode);
   };
-
   return (
     <div className="flex items-center gap-2.5">
       {/* Botón Scheduled Scans PRO */}

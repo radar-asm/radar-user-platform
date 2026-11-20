@@ -103,12 +103,6 @@ export default function DashboardClientLayout({
     return items;
   }, [currentOrgId, user?.tenant_type]);
 
-  // Para MSSP Auditors si siguen usando sus propias orgs/targets
-  const auditorNavItems = auditorOrganizationScans.map((scan) => ({
-    title: scan.targetRoot,
-    url: `/dashboard/${scan.organizationId}/delta-log`,
-  }));
-
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     await logoutAction();
@@ -144,6 +138,39 @@ export default function DashboardClientLayout({
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
           {/* SELECTOR DE WORKSPACE (Reemplaza la lista vieja de organizaciones) */}
+          {/* VISTA AUDITORES MSSP */}
+          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorOrganizationScans.length > 0 && (
+            <>
+              <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+                <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
+                  Active Workspace
+                </SidebarGroupLabel>
+                <Select
+                  value={currentOrgId}
+                  onValueChange={(val) => setActiveOrgId(Number(val))}
+                >
+                  <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
+                    <div className="flex items-center gap-2 truncate">
+                      <Building2 className="size-3.5 text-blue-600 shrink-0" />
+                      <SelectValue placeholder={auditorOrganizationScans.length === 0 ? "Loading workspaces..." : "Select workspace"} />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-slate-200">
+                    {auditorOrganizationScans.map((org) => (
+                      <SelectItem
+                        key={org.organizationId}
+                        value={org.organizationId.toString()}
+                        className="text-xs font-medium cursor-pointer"
+                      >
+                        {org.organizationName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </SidebarGroup>
+              <SidebarSeparator className="bg-slate-100 my-1" />
+            </>
+          )}
           {organizations.length > 0 ? (
             <>
               <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
@@ -200,21 +227,6 @@ export default function DashboardClientLayout({
             activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER && (
               <OwnerShipWarn activeOrg={activeOrg} requestValidation={requestValidation} />
             )}
-
-          {/* VISTA AUDITORES MSSP */}
-          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorNavItems.length > 0 && (
-            <>
-              {organizations.length > 0 && (
-                <SidebarSeparator className="bg-slate-100 my-2" />
-              )}
-              <NavLinksItems
-                arrLength={auditorNavItems.length}
-                sidebarLabel="Audited Targets"
-                sectionArr={auditorNavItems}
-                checkIsActive={checkIsActive}
-              />
-            </>
-          )}
         </SidebarContent>
 
         {/* Footer limpio con + Add Organization + Logout */}

@@ -1,5 +1,5 @@
 "use client";
-import { OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
+import { MyOrganizationScan, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
@@ -10,14 +10,22 @@ interface OrganizationContextValue {
   setActiveOrgId: (orgId: number | null) => void;
   isLoading: boolean;
   refreshOrganizations: () => Promise<void>;
+  auditorOrganizationScans: MyOrganizationScan[];
   validationRequest: OrganizationValidationRequest | null;
   requestValidation: (domain: string, message: string) => void;
   closeValidation: () => void;
 }
+interface OrganizationProviderProps {
+  children: React.ReactNode;
+  auditorOrganizationScans?: MyOrganizationScan[];
+}
 
 const OrganizationContext = createContext<OrganizationContextValue | undefined>(undefined);
 
-export function OrganizationProvider({ children }: { children: React.ReactNode }) {
+export function OrganizationProvider({
+  children,
+  auditorOrganizationScans = [],
+}: OrganizationProviderProps) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
   const [isPending, startTransition] = useTransition();
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
@@ -30,8 +38,6 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   // 1. La única fuente de verdad es la URL actual
   const activeOrgId = params?.orgId ? Number(params.orgId) : null;
   const currentOrgId = params?.orgId;
-
-
 
   const setActiveOrgId = useCallback((orgId: number | null) => {
     if (orgId === null) {
@@ -88,6 +94,7 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     <OrganizationContext.Provider
       value={{
         organizations,
+        auditorOrganizationScans,
         activeOrg,
         setActiveOrgId,
         isLoading: isPending,

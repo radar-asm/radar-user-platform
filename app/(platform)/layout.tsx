@@ -87,7 +87,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
 
     return (
         <AuthProvider initialUser={initialUser}>
-            <OrganizationProvider>
+            <OrganizationProvider auditorOrganizationScans={auditorOrganizationScans}>
                 <ScannerProvider>
                     <DashboardClientLayout auditorOrganizationScans={auditorOrganizationScans}>
                         <DashboardHeader />

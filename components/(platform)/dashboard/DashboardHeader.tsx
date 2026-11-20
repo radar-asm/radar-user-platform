@@ -42,7 +42,7 @@ export default function DashboardHeader() {
       <SidebarTrigger className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
       <Separator orientation="vertical" className="h-4 bg-slate-200" />
       <Breadcrumb>
-        <BreadcrumbList className="text-xs sm:text-sm text-slate-500">
+        <BreadcrumbList className="text-xs sm:text-sm text-slate-500 hidden md:flex">
           <BreadcrumbItem>
             {breadcrumbSegments.length === 0 || activeOrg?.organization_id ? (
               <BreadcrumbPage className="font-semibold text-[#1a1f26]">

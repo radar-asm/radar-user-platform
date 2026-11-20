@@ -203,7 +203,7 @@ export function MiddleDashboardPanel() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                 <div>
                     <h2 className="text-base font-bold text-slate-900">
-                        Attention Required
+                        Attention Required  ( this component is a mock)
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                         Notable findings from the latest scan, with supporting evidence and

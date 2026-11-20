@@ -106,7 +106,7 @@ export default function DashboardClientLayout({
   // Para MSSP Auditors si siguen usando sus propias orgs/targets
   const auditorNavItems = auditorOrganizationScans.map((scan) => ({
     title: scan.targetRoot,
-    url: `/dashboard/${scan.scanId}/delta-log`,
+    url: `/dashboard/${scan.organizationId}/delta-log`,
   }));
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -175,14 +175,14 @@ export default function DashboardClientLayout({
               </SidebarGroup>
               <SidebarSeparator className="bg-slate-100 my-1" />
             </>
-          ) : (
+          ) : user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL ? (
             <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
               <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
                 Active Workspace
               </SidebarGroupLabel>
               <Skeleton className="h-9 w-full rounded-xl bg-slate-100 animate-pulse" />
             </SidebarGroup>
-          )}
+          ) : null}
 
           {/* NAVEGACIÓN PRINCIPAL (Los 3 links de la referencia) */}
           {platformNavItems.length > 0 && (
@@ -204,7 +204,9 @@ export default function DashboardClientLayout({
           {/* VISTA AUDITORES MSSP */}
           {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorNavItems.length > 0 && (
             <>
-              <SidebarSeparator className="bg-slate-100 my-2" />
+              {organizations.length > 0 && (
+                <SidebarSeparator className="bg-slate-100 my-2" />
+              )}
               <NavLinksItems
                 arrLength={auditorNavItems.length}
                 sidebarLabel="Audited Targets"

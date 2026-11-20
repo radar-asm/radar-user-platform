@@ -1,13 +1,52 @@
-import { OrganizationDTO } from '@/app/types';
+import { MyOrganizationScan, OrganizationDTO } from '@/app/types';
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { HostAsset } from '@/components/(platform)/dashboard/utils';
-import { apiUrl } from '@/helpers/dictionary';
+import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
+import { jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { ReactElement } from 'react';
 
 export const dynamic = 'force-dynamic';
+
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET ?? '');
+
+async function getTenantTypeFromToken(token?: string): Promise<string | undefined> {
+  if (!token || JWT_SECRET.length === 0) return undefined;
+
+  try {
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+    return (payload.tenant_type ?? payload.tenantType) as string | undefined;
+  } catch (error) {
+    console.error('[DASHBOARD] Error verifying JWT:', error);
+    return undefined;
+  }
+}
+
+async function getAuditorScans(token?: string): Promise<MyOrganizationScan[]> {
+  if (!token) return [];
+
+  try {
+    const response = await fetch(`${apiUrl}/api/scans/my-organizations`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) return [];
+
+    const result = await response.json();
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result)) return result;
+    return [];
+  } catch (error) {
+    console.error('[DASHBOARD] Error fetching auditor scans:', error);
+    return [];
+  }
+}
 
 async function getMyOrganizations(
   token?: string
@@ -160,11 +199,23 @@ export default async function DashboardPage({
   const cookieStore = await cookies();
   const token = cookieStore.get('auth_token')?.value;
 
-  const organizations = await getMyOrganizations(token);
+  const tenantType = await getTenantTypeFromToken(token);
+  const isAuditor = tenantType === TENANT_TYPES.MSSP_AUDITOR;
 
+  const organizations = await getMyOrganizations(token);
+  const auditorScans = isAuditor ? await getAuditorScans(token) : [];
+
+  // Si no hay orgId en la ruta, redirigimos a la primera org propia o al último target auditado
   if (!orgId) {
     if (organizations.length > 0 && organizations[0]) {
       redirect(`/dashboard/${organizations[0].organization_id}`);
+    }
+
+    if (isAuditor && auditorScans.length > 0) {
+      const lastScan = auditorScans[auditorScans.length - 1];
+      // Ajustá el ID si tu objeto de auditor trae organization_id o scanId
+      const targetId = (lastScan as { organization_id?: number | string }).organization_id ?? lastScan?.scanId;
+      redirect(`/dashboard/${targetId}`);
     }
 
     return (
@@ -187,17 +238,38 @@ export default async function DashboardPage({
     (org) => Number(org.organization_id) === numericOrgId
   );
 
-  if (!currentOrg) {
+  // Si es auditor y no pertenece como miembro a `currentOrg`, buscamos en sus scans auditados
+  const auditorMatch = isAuditor && !currentOrg
+    ? auditorScans.find((scan) => {
+      const scanOrgId = (scan as { organizationId: number }).organizationId;
+      return Number(scanOrgId ?? scan.scanId) === numericOrgId;
+    })
+    : undefined;
+
+  console.log({ auditorMatch })
+
+  if (!currentOrg && !auditorMatch) {
     console.error('[DASHBOARD] Organization not found:', {
       requestedOrgId: numericOrgId,
       availableOrganizations: organizations.map(org => org.organization_id),
+      isAuditor,
     });
 
     notFound();
   }
 
-  const scanIdToFetch = Number(currentOrg.last_scan_id ?? 0);
-  const rootDomain = currentOrg.root_domain;
+  const scanIdToFetch = currentOrg
+    ? Number(currentOrg.last_scan_id ?? 0)
+    : Number(auditorMatch?.scanId ?? 0);
+
+  console.log('[DASHBOARD] Fetching data for:', {
+    orgId: numericOrgId,
+    scanId: scanIdToFetch,
+    rootDomain: currentOrg?.root_domain ?? auditorMatch?.targetRoot,
+  });
+  const rootDomain = currentOrg
+    ? currentOrg.root_domain
+    : (auditorMatch?.targetRoot ?? '');
 
   const initialHosts = await getDeltaDashboardData(
     scanIdToFetch,

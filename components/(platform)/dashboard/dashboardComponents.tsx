@@ -1,9 +1,11 @@
 "use client";
-
 import { InitialHosts, MetricCard, ScanFilterOptions } from '@/app/types';
+import { useAuth } from '@/context/AuthContext';
 import { useScanner } from '@/context/ScannerProvider';
 import { getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
+import { TENANT_TYPES } from '@/helpers/dictionary';
 import React from "react";
+import { AuditorMiddleDashboardPanelClientComponent } from './auditorMiddleDashboardComponent';
 import { DashboardCard } from './container';
 import { DataTable } from "./data-table";
 import { MiddleDashboardPanel } from './middleDashboardPanel';
@@ -15,13 +17,13 @@ export function DashboardClientComponentContainer({
   initialHosts: InitialHosts;
 }) {
   const { hosts, loading, hydrateInitialHosts } = useScanner();
-  console.log({ initialHosts })
 
   React.useEffect(() => {
     hydrateInitialHosts(initialHosts);
   }, [initialHosts, hydrateInitialHosts]);
 
   const { cardsData } = useScannerVulnMetrics(hosts);
+  const { user } = useAuth()
 
   const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
     ASN: [...new Set(hosts.map((host) => host.asn).filter((value): value is string => Boolean(value)))],
@@ -39,7 +41,10 @@ export function DashboardClientComponentContainer({
           <DashboardCard item={item} key={item.id} loading={loading} />
         ))}
       </div>
-      <MiddleDashboardPanel />
+      {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL ? <MiddleDashboardPanel /> : <AuditorMiddleDashboardPanelClientComponent loading={loading} />
+
+
+      }
       <DataTable
         data={hosts}
         loading={loading}

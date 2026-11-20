@@ -133,10 +133,10 @@ export default function DashboardClientLayout({
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
         {/* Header estilo enterprise limpio */}
-        <SidebarHeader className="h-14 flex items-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2.5 font-bold">
-            <div className="size-3 rounded-full bg-blue-600 animate-pulse shadow-sm" />
-            <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs">
+        <SidebarHeader className="h-14 flex items-center justify-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center justify-center gap-2.5 font-bold">
+            <div className="size-3 shrink-0 rounded-full bg-blue-600 animate-pulse shadow-sm" />
+            <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs text-center">
               RADAR <span className="text-blue-600">{"//"}</span> CORE
             </span>
           </div>

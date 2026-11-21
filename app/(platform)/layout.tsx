@@ -4,17 +4,18 @@ import { ScannerProvider } from '@/context/ScannerProvider';
 import { OrganizationProvider } from '@/context/organizationProvider';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { jwtVerify } from "jose";
+import { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { ReactNode } from "react";
+import { ReactNode, cache } from "react";
 import DashboardClientLayout from '../../components/(platform)/dashboard/DashboardLayout';
 import { MyOrganizationScan, User } from '../types';
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
-async function getSessionAndAuditorScans(): Promise<{
+const getSessionAndAuditorScans = cache(async (): Promise<{
     initialUser: User | null;
     auditorOrganizationScans: MyOrganizationScan[];
-}> {
+}> => {
     const token = (await cookies()).get("auth_token")?.value;
     if (!token || JWT_SECRET.length === 0) {
         return { initialUser: null, auditorOrganizationScans: [] };
@@ -59,6 +60,26 @@ async function getSessionAndAuditorScans(): Promise<{
         console.error("Error verifying session in PlatformLayout:", error);
         return { initialUser: null, auditorOrganizationScans: [] };
     }
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+    const { initialUser } = await getSessionAndAuditorScans();
+
+    const isAuditor = initialUser?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+    const defaultTitle = isAuditor ? "MSSP Auditor Workspace" : "Attack Surface Platform";
+
+    return {
+        title: {
+            default: `${defaultTitle} | RADAR`,
+            template: "%s | RADAR",
+        },
+        description:
+            "Continuous attack surface monitoring, asset discovery, and delta change intelligence.",
+        robots: {
+            index: false,
+            follow: false,
+        },
+    };
 }
 
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
@@ -66,7 +87,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
 
     return (
         <AuthProvider initialUser={initialUser}>
-            <OrganizationProvider>
+            <OrganizationProvider auditorOrganizationScans={auditorOrganizationScans}>
                 <ScannerProvider>
                     <DashboardClientLayout auditorOrganizationScans={auditorOrganizationScans}>
                         <DashboardHeader />

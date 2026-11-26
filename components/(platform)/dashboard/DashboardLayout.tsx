@@ -1,12 +1,15 @@
 "use client";
 
 import { logoutAction } from '@/app/actions';
-import type { MyOrganizationScan } from '@/app/types';
+import type { MyOrganizationScan, OrganizationDTO } from '@/app/types';
 import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -45,6 +48,25 @@ const OrgValidationModal = dynamic(
     loading: () => <span className="font-sans text-xs text-blue-600 font-medium">Loading modal...</span>,
   },
 );
+
+/**
+ * TEMP MOCK: the current auditor fixture has no invited organizations.
+ * Reuse the first scanned organization's ID/domain so selecting this mock
+ * still opens a valid auditor workspace while the invitation API is pending.
+ * Replace this fallback with the invited OrganizationDTO[] from the backend.
+ */
+function getMockInvitedOrganizations(auditorOrganizationScans: MyOrganizationScan[]): OrganizationDTO[] {
+  const firstScannedOrganization = auditorOrganizationScans[0];
+  if (!firstScannedOrganization) return [];
+
+  return [{
+    organization_id: firstScannedOrganization.organizationId,
+    organization_name: firstScannedOrganization.organizationName ?? firstScannedOrganization.targetRoot,
+    root_domain: firstScannedOrganization.targetRoot,
+    granted_role: "external_auditor",
+    verified: 1,
+  }];
+}
 
 export default function DashboardClientLayout({
   children,
@@ -112,6 +134,17 @@ export default function DashboardClientLayout({
   if (!user) {
     return <SidebarWithNoUser />;
   }
+
+  const isAuditor = user.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+  const invitedOrganizations = isAuditor
+    ? organizations.length > 0
+      ? organizations
+      : getMockInvitedOrganizations(auditorOrganizationScans)
+    : [];
+  const invitedOrganizationIds = new Set(invitedOrganizations.map((org) => org.organization_id));
+  const historicalOrganizations = auditorOrganizationScans.filter(
+    (org) => !invitedOrganizationIds.has(org.organizationId),
+  );
 
   const [domainInput, setDomainInput] = React.useState("");
 

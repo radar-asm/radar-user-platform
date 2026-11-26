@@ -28,7 +28,7 @@ Versions and dependencies are taken from `package.json`:
 - Radix UI primitives and locally maintained UI components under `components/ui`.
 - shadcn tooling/configuration (`components.json`).
 - Lucide React icons.
-- Zod for runtime parsing/normalization of streamed host payloads.
+- Zod for browser form validation and runtime scanner contract/data parsing. See [the Zod validation boundary audit](docs/architecture/zod-validation-boundaries.md) for current coverage, gaps and recommended implementation order.
 - Recharts, TanStack Table/Virtual, React Hook Form, and other dependencies listed in `package.json`.
 
 The project uses the `@/*` TypeScript path alias, mapped to the repository root.

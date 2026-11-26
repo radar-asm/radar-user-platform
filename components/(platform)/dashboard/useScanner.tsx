@@ -50,7 +50,7 @@ export function useAsyncScannerLogic(
             if (existingIndex === -1) return [discoveredHost, ...prev];
 
             return prev.map((host, index) => (
-              index === existingIndex ? parseStreamHost({ ...host, ...discoveredHost }) : host
+              index === existingIndex ? parseStreamHost({ ...host, ...payload, host: discoveredHost.host }) : host
             ));
           });
         }

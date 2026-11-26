@@ -11,6 +11,7 @@ export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
 export type UserRole = "user" | "platform_admin" | "support";
 export type BinaryFlag = 0 | 1;
+export type INFRA_TYPE = 0 | 1 | 2;
 export type AnalysisPhase = 2 | 3;
 export type AnalysisState = "partial" | "complete" | "failed";
 export type AnalysisConfidence = "low" | "medium" | "high";
@@ -207,7 +208,7 @@ export interface SearchSploitOutput {
 
 export interface Classifier extends DnsPhase {
   priority: number;
-  infra_type: number;
+  infra_type: INFRA_TYPE;
   action: number;
 }
 

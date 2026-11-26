@@ -106,6 +106,3 @@ export const StartScanErrorSchema = z.object({
 }).passthrough();
 
 export type ScannerEvent = z.infer<typeof ScannerEventSchema>;
-export type CurrentActiveScanData = NonNullable<
-  z.infer<typeof CurrentActiveScanResponseSchema>["data"]
->;

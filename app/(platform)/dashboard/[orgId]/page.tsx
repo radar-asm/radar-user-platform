@@ -97,6 +97,7 @@ async function getDeltaDashboardData(
     targetRoot: rootDomain,
     previousAssetsCount: 0,
     hosts: [] as HostAsset[],
+    summary: null,
     history: [],
     deltaDetails: [],
   };
@@ -175,6 +176,7 @@ async function getDeltaDashboardData(
       targetRoot: rootDomain,
       previousAssetsCount: latestScan?.previousAssetsCount ?? 0,
       hosts: normalizedHostsData,
+      summary: latestScan?.summary ?? null,
       pagination: latestScan?.pagination,
       filters: latestScan?.filters,
       history: historicDelta?.data ?? [],

@@ -62,10 +62,10 @@ describe("authentication context", () => {
       ),
     );
 
-    expect(html).toContain('"email":"owner@example.com"');
-    expect(html).toContain('"isCompanyInternal":true');
-    expect(html).toContain('"isMssp":false');
-    expect(html).toContain('"isLoading":false');
+    expect(html).toContain('&quot;email&quot;:&quot;owner@example.com&quot;');
+    expect(html).toContain('&quot;isCompanyInternal&quot;:true');
+    expect(html).toContain('&quot;isMssp&quot;:false');
+    expect(html).toContain('&quot;isLoading&quot;:false');
   });
 
   test("derives auditor flags without treating the user as internal", () => {
@@ -84,8 +84,8 @@ describe("authentication context", () => {
       createElement(AuthProvider, { initialUser: auditor }, createElement(Probe)),
     );
 
-    expect(html).toContain('"internal":false');
-    expect(html).toContain('"auditor":true');
+    expect(html).toContain('&quot;internal&quot;:false');
+    expect(html).toContain('&quot;auditor&quot;:true');
   });
 
   test("throws when the auth hook is used outside its provider", () => {

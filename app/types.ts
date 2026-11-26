@@ -109,6 +109,8 @@ export interface BypassAttempt {
   header: string | null;
   status: number;
   size: number;
+  size_complete?: boolean;
+  error?: string;
   timestamp: ISODateString;
 }
 
@@ -130,10 +132,10 @@ export interface WhatWebPluginDetails {
 }
 
 export interface SecurityHeaders {
-  hsts: boolean;
-  csp: boolean;
-  xfo: boolean;
-  nosniff: boolean;
+  hsts: boolean | null;
+  csp: boolean | null;
+  xfo: boolean | null;
+  nosniff: boolean | null;
 }
 
 export interface HttpIntel {
@@ -142,8 +144,9 @@ export interface HttpIntel {
   security: SecurityHeaders;
   server: string | null;
   poweredBy: string | null;
-  cookies: boolean;
+  cookies: boolean | null;
   attempts: BypassAttempt[];
+  headers?: Record<string, string>;
   error?: string | null;
 }
 
@@ -156,8 +159,8 @@ export interface Fingerprint {
 export interface Intelligence {
   country: string | null;
   query: string | null;
-  hosting: boolean;
-  proxy: boolean;
+  hosting: boolean | null;
+  proxy: boolean | null;
   reverse: string | null;
   asname: string | null;
   as: string | null;
@@ -165,8 +168,8 @@ export interface Intelligence {
   regionName: string | null;
   status: string | null;
   message: string | null;
-  isProxy: boolean;
-  isCloud: boolean;
+  isProxy: boolean | null;
+  isCloud: boolean | null;
 }
 
 export interface ASNInAnalyzedTarget {
@@ -213,8 +216,8 @@ export interface WhoisIntel {
   creationDate: ISODateString | null;
   expirationDate: ISODateString | null;
   nameServers: string[];
-  status: string[];
-  emails: string | null;
+  status?: string[];
+  emails: string | null | string[];
   raw: string;
 }
 
@@ -227,7 +230,11 @@ export interface AnalyzedTarget extends Classifier, ASNInAnalyzedTarget, WebMeta
   open_ports: OpenPort[];
   vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
-  app_status: number;
+  app_status: 0 | 1;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
+  evidence?: AnalysisEvidence;
   whois: WhoisIntel;
   whois_raw: string | null;
 }
@@ -239,6 +246,9 @@ export interface EventPhaseEnd {
   status: "completed";
   total_stages_executed: number;
   total_subdomains_found: number;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
 }
 
 export interface EventSubdomainAnalysis extends AnalyzedTarget {
@@ -289,10 +299,11 @@ export interface TargetData {
   csp: boolean;
   xfo: boolean;
   nosniff: boolean;
-  analysis_phase?: number;
-  analysis_state?: string;
-  analysis_confidence?: string;
-  evidence?: TargetEvidence;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
+  evidence?: AnalysisEvidence;
+  vulnerabilities?: VulnerabilityRecord[];
 }
 
 export interface WhoisData {

@@ -82,14 +82,21 @@ export interface CurrentActiveScanDTO {
   id: number;
   tenant_id: number;
   organization_id: number;
-  status: ActiveScanContext["status"];
+  status: "running";
   created_at: ISODateString;
   target_root: string;
   scanId: number;
+  createdAt: ISODateString;
+  totalHosts: number;
   hosts: HostAsset[];
-  summary?: ScanSummary | null;
-  pagination?: ScanPagination;
-  filters?: ScanFilterOptions;
+  summary: ScanSummary | null;
+  pagination: ScanPagination;
+  filters: ScanFilterOptions;
+}
+
+export interface CurrentActiveScanResponseDTO {
+  success: true;
+  data: CurrentActiveScanDTO | null;
 }
 
 export interface UseAsyncScannerLogicReturn {

@@ -2,16 +2,20 @@
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { PopupModal } from "react-calendly";
+
+const subscribeToNothing = () => () => {};
+const getClientMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
 
 export default function Action() {
     const [isOpen, setIsOpen] = useState(false);
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
+    const isMounted = useSyncExternalStore(
+        subscribeToNothing,
+        getClientMountedSnapshot,
+        getServerMountedSnapshot,
+    );
 
     const email: string = process.env.NEXT_PUBLIC_CALENDLY_EMAIL || "EMAIL";
     const CALENDLY_URL = `https://calendly.com/${email}/30min`;

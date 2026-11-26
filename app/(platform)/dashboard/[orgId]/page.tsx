@@ -229,6 +229,7 @@ export default async function DashboardPage({
             previousAssetsCount: 0,
             hosts: [],
           }}
+          organizationId={0}
         />
       </DashboardClientComponent>
     );
@@ -283,6 +284,7 @@ export default async function DashboardPage({
     <DashboardClientComponent>
       <DashboardClientComponentContainer
         initialHosts={initialHosts}
+        organizationId={numericOrgId}
       />
     </DashboardClientComponent>
   );

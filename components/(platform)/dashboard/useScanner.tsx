@@ -54,8 +54,8 @@ export function useAsyncScannerLogic(
   onRequiresValidation?: (domain: string, message: string) => void,
 ): UseAsyncScannerLogicReturn {
   // Workspace history and active scan results are independent data sources.
-  const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
-  const [summary, setSummary] = useState(initialHosts?.summary ?? null);
+  const hosts = initialHosts?.hosts || [];
+  const summary = initialHosts?.summary ?? null;
   const [liveHosts, setLiveHosts] = useState<HostAsset[]>([]);
   const [liveSummary, setLiveSummary] = useState<ScanSummary | null>(null);
   const [activeScan, setActiveScan] = useState<ActiveScanContext | null>(null);
@@ -67,10 +67,6 @@ export function useAsyncScannerLogic(
   const activeScanResolvedRef = useRef(false);
   const pendingEventsRef = useRef<ScannerEvent[]>([]);
 
-  useEffect(() => {
-    setHosts(initialHosts?.hosts || []);
-    setSummary(initialHosts?.summary ?? null);
-  }, [initialHosts]);
 
   useEffect(() => {
     let cancelled = false;

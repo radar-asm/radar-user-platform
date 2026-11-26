@@ -534,7 +534,7 @@ export interface SavedAnalyzedTarget {
   http_intel: HttpIntel;
   http_stack_raw: string;
   open_ports_raw: string;
-  vulnerabilities: SearchSploitResult[];
+  vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
   app_status: number;
   whois: WhoisIntel;

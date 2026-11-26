@@ -60,6 +60,9 @@ export function DashboardClientComponentContainer({
   const tableScanId = currentActiveScan?.scanId ?? initialHosts.scanId;
   const tablePagination = showingLiveScan ? livePagination : initialHosts.pagination;
   const cardsSummary = showingLiveScan ? liveSummary : summary;
+  // Missing summary is an empty-data state, not a loading state.
+  // Skeletons are reserved for an active scan whose summary is still pending.
+  const cardsLoading = showingLiveScan && loading && !cardsSummary;
 
   const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
     ASN: [
@@ -142,7 +145,7 @@ export function DashboardClientComponentContainer({
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${tableLoading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
-          <DashboardCard item={item} key={item.id} loading={!cardsSummary} />
+          <DashboardCard item={item} key={item.id} loading={cardsLoading} />
         ))}
       </div>
 

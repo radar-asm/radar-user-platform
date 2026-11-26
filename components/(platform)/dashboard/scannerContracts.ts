@@ -42,6 +42,16 @@ const ScanFilterOptionsSchema = z.object({
   webTechStack: z.array(z.string()),
 }) satisfies z.ZodType<ScanFilterOptions>;
 
+export const InitialHostsSchema = z.object({
+  scanId: z.number().int().nonnegative(),
+  targetRoot: z.string(),
+  previousAssetsCount: z.number().int().nonnegative(),
+  hosts: z.array(z.unknown()).transform((hosts) => hosts.map(parseScannerHost)),
+  summary: ScanSummarySchema.nullable().optional(),
+  pagination: ScanPaginationSchema.optional(),
+  filters: ScanFilterOptionsSchema.optional(),
+}).passthrough();
+
 export const CurrentActiveScanResponseSchema = z.object({
   success: z.literal(true),
   data: z.object({

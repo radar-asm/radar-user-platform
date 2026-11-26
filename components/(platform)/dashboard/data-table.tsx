@@ -160,6 +160,32 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     },
   },
   {
+    accessorKey: "vulnerabilities",
+    header: "CVEs",
+    cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+      const vulnerabilities = row.original.vulnerabilities ?? [];
+      const criticalCount = vulnerabilities.filter((item) => item.severity === "CRITICAL").length;
+      if (vulnerabilities.length === 0) {
+        return <span className="text-slate-400 text-xs">—</span>;
+      }
+      return (
+        <div className="flex flex-col items-start gap-1">
+          <Badge variant="outline" className={criticalCount > 0
+            ? "border-rose-200 bg-rose-50 text-rose-700"
+            : "border-slate-200 bg-slate-50 text-slate-600"}>
+            {vulnerabilities.length} {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+          </Badge>
+          {criticalCount > 0 && (
+            <span className="text-[10px] font-semibold text-rose-600">
+              {criticalCount} critical
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "priority",
     header: "Risk Priority",
     cell: ({ row }) => {

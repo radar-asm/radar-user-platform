@@ -1,4 +1,4 @@
-import {
+import type {
   ActiveScanContext,
   CurrentActiveScanDTO,
   InitialHosts,
@@ -8,7 +8,8 @@ import {
 } from "@/app/types";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { HostAsset, parseStreamHost, ScanSummarySchema } from "./utils";
+import { parseStreamHost, ScanSummarySchema } from "./utils";
+import type { HostAsset } from "./utils";
 
 type ScanEvent = {
   event?: string;

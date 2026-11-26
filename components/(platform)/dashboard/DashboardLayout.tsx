@@ -170,41 +170,73 @@ export default function DashboardClientLayout({
         </SidebarHeader>
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
-          {/* SELECTOR DE WORKSPACE (Reemplaza la lista vieja de organizaciones) */}
-          {/* VISTA AUDITORES MSSP */}
-          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorOrganizationScans.length > 0 && (
-            <>
-              <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
-                <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
-                  Active Workspace
-                </SidebarGroupLabel>
-                <Select
-                  value={currentOrgId}
-                  onValueChange={(val) => setActiveOrgId(Number(val))}
-                >
-                  <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
-                    <div className="flex items-center gap-2 truncate">
-                      <Building2 className="size-3.5 text-blue-600 shrink-0" />
-                      <SelectValue placeholder={auditorOrganizationScans.length === 0 ? "Loading workspaces..." : "Select workspace"} />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl border-slate-200">
-                    {auditorOrganizationScans.map((org) => (
-                      <SelectItem
-                        key={org.organizationId}
-                        value={org.organizationId.toString()}
-                        className="text-xs font-medium cursor-pointer"
-                      >
-                        {org.organizationName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </SidebarGroup>
-              <SidebarSeparator className="bg-slate-100 my-1" />
-            </>
-          )}
-          {organizations.length > 0 ? (
+          {/* WORKSPACE SELECTOR */}
+          {isAuditor ? (
+            invitedOrganizations.length > 0 || historicalOrganizations.length > 0 ? (
+              <>
+                <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+                  <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
+                    Active Workspace
+                  </SidebarGroupLabel>
+                  <Select
+                    value={currentOrgId}
+                    onValueChange={(val) => setActiveOrgId(Number(val))}
+                  >
+                    <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
+                      <div className="flex items-center gap-2 truncate">
+                        <Building2 className="size-3.5 text-blue-600 shrink-0" />
+                        <SelectValue placeholder="Select workspace" />
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl border-slate-200">
+                      {invitedOrganizations.length > 0 && (
+                        <SelectGroup>
+                          <SelectLabel className="px-2 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                            Invited organizations
+                          </SelectLabel>
+                          {invitedOrganizations.map((org) => (
+                            <SelectItem
+                              key={org.organization_id}
+                              value={org.organization_id.toString()}
+                              className="bg-blue-50/80 text-xs font-semibold text-blue-900 focus:bg-blue-100 focus:text-blue-950"
+                            >
+                              <span className="flex w-full items-center justify-between gap-3">
+                                <span className="truncate">{org.organization_name}</span>
+                                <span className="shrink-0 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-blue-700">
+                                  Invited
+                                </span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )}
+
+                      {historicalOrganizations.length > 0 && (
+                        <>
+                          {invitedOrganizations.length > 0 && <SelectSeparator className="my-1 bg-slate-200" />}
+                          <SelectGroup>
+                            <SelectLabel className="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                              Scan history
+                            </SelectLabel>
+                            {historicalOrganizations.map((org) => (
+                              <SelectItem
+                                key={org.organizationId}
+                                value={org.organizationId.toString()}
+                                className="text-xs font-medium"
+                              >
+                                {org.organizationName ?? org.targetRoot}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </SidebarGroup>
+                <SidebarSeparator className="bg-slate-100 my-1" />
+              </>
+            ) : null
+          ) : organizations.length > 0 ? (
             <>
               <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
                 <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">

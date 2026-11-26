@@ -71,7 +71,7 @@ export function useAsyncScannerLogic(
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [summary, setSummary] = useState(initialHosts?.summary ?? null);
   const [liveHosts, setLiveHosts] = useState<HostAsset[]>([]);
-  const [liveSummary, setLiveSummary] = useState(initialHosts?.summary ?? null);
+  const [liveSummary, setLiveSummary] = useState<InitialHosts["summary"]>(null);
   const [activeScan, setActiveScan] = useState<ActiveScanContext | null>(null);
   const [livePagination, setLivePagination] = useState<ScanPagination>();
   const [liveFilters, setLiveFilters] = useState<ScanFilterOptions>();

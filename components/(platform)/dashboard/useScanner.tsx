@@ -1,9 +1,6 @@
 import type {
   ActiveScanContext,
   InitialHosts,
-  ScanFilterOptions,
-  ScanPagination,
-  ScanSummary,
   UseAsyncScannerLogicReturn,
 } from "@/app/types";
 import { useEffect, useRef, useState } from "react";
@@ -11,44 +8,16 @@ import { toast } from "sonner";
 import {
   CurrentActiveScanResponseSchema,
   InitialHostsSchema,
-  ScanStartedPayloadSchema,
-  ScannerEventSchema,
+  parseScannerSseMessage,
   StartScanErrorSchema,
   StartScanResponseSchema,
   type ScannerEvent,
-  parseScannerHost,
 } from "./scannerContracts";
-import { ScanSummarySchema } from "./utils";
-import type { HostAsset } from "./utils";
-
-function toActiveScanContext(
-  data: {
-    scanId: number;
-    organizationId: number;
-    tenantId?: number;
-    status: ActiveScanContext["status"];
-    targetRoot: string;
-    createdAt: string;
-  },
-): ActiveScanContext {
-  return {
-    scanId: data.scanId,
-    organizationId: data.organizationId,
-    ...(data.tenantId !== undefined ? { tenantId: data.tenantId } : {}),
-    status: data.status,
-    targetRoot: data.targetRoot,
-    createdAt: data.createdAt,
-  };
-}
-
-function isConnectedMessage(value: unknown): boolean {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "status" in value &&
-    value.status === "connected"
-  );
-}
+import {
+  createInitialScannerRuntimeState,
+  transitionScannerEvent,
+} from "./scannerEventState";
+import type { ScannerRuntimeState } from "./scannerEventState";
 
 export function useAsyncScannerLogic(
   initialHosts: InitialHosts,
@@ -58,108 +27,26 @@ export function useAsyncScannerLogic(
   const validatedInitialHosts = InitialHostsSchema.parse(initialHosts);
   const hosts = validatedInitialHosts.hosts;
   const summary = validatedInitialHosts.summary ?? null;
-  const [liveHosts, setLiveHosts] = useState<HostAsset[]>([]);
-  const [liveSummary, setLiveSummary] = useState<ScanSummary | null>(null);
-  const [activeScan, setActiveScan] = useState<ActiveScanContext | null>(null);
-  const [livePagination, setLivePagination] = useState<ScanPagination>();
-  const [liveFilters, setLiveFilters] = useState<ScanFilterOptions>();
-  const [loading, setLoading] = useState(false);
-
-  const activeScanRef = useRef<ActiveScanContext | null>(null);
+  const [runtimeState, setRuntimeState] = useState<ScannerRuntimeState>(
+    createInitialScannerRuntimeState,
+  );
+  const runtimeStateRef = useRef(runtimeState);
   const activeScanResolvedRef = useRef(false);
   const pendingEventsRef = useRef<ScannerEvent[]>([]);
+
+  const commitRuntimeState = (nextState: ScannerRuntimeState): void => {
+    runtimeStateRef.current = nextState;
+    setRuntimeState(nextState);
+  };
 
 
   useEffect(() => {
     let cancelled = false;
 
-    const setCurrentActiveScan = (scan: ActiveScanContext | null) => {
-      activeScanRef.current = scan;
-      setActiveScan(scan);
-    };
-
     const applyEvent = (parsed: ScannerEvent) => {
-      const eventType = parsed.event;
-      const payload = parsed.payload;
-
-      if (eventType === "scan:started") {
-        const startedPayload = ScanStartedPayloadSchema.parse(payload);
-        const nextScan = toActiveScanContext({
-          scanId: startedPayload.scanId,
-          organizationId: startedPayload.organizationId,
-          ...(parsed.tenantId !== undefined ? { tenantId: parsed.tenantId } : {}),
-          status: startedPayload.status,
-          targetRoot: startedPayload.targetRoot,
-          createdAt: startedPayload.createdAt,
-        });
-
-        if (activeScanRef.current?.scanId !== nextScan.scanId) {
-          setLiveHosts([]);
-          setLiveSummary(null);
-          setLivePagination(undefined);
-          setLiveFilters(undefined);
-        }
-
-        setCurrentActiveScan(nextScan);
-        setLoading(true);
-        return;
-      }
-
-      const rawEventScanId = payload.scanId ?? parsed.scanId;
-      if (
-        typeof rawEventScanId !== "number" ||
-        !Number.isSafeInteger(rawEventScanId) ||
-        rawEventScanId <= 0
-      ) {
-        return;
-      }
-
-      const currentScan = activeScanRef.current;
-      if (!currentScan || rawEventScanId !== currentScan.scanId) return;
-
-      if (eventType === "host:discovered" || eventType === "host:updated") {
-        if (currentScan.status !== "running") return;
-
-        const incomingHost = parseScannerHost(payload);
-        if (incomingHost.scanId !== currentScan.scanId) return;
-
-        setLiveHosts((previous) => {
-          const existingIndex = previous.findIndex((host) => host.host === incomingHost.host);
-          if (existingIndex < 0) return [incomingHost, ...previous];
-
-          return previous.map((host) =>
-            host.host === incomingHost.host
-              ? { ...host, ...incomingHost }
-              : host,
-          );
-        });
-        setLoading(true);
-        return;
-      }
-
-      if (
-        parsed.status === "completed" ||
-        eventType === "scan:finished" ||
-        eventType === "scan:completed"
-      ) {
-        setCurrentActiveScan({ ...currentScan, status: "completed" });
-
-        const summaryResult = ScanSummarySchema.safeParse(parsed.summary ?? payload.summary);
-        if (summaryResult.success) {
-          setLiveSummary(summaryResult.data);
-        } else {
-          toast.error("Scan completed, but its summary could not be loaded");
-        }
-
-        setLoading(false);
-        return;
-      }
-
-      if (eventType === "scan:failed" || parsed.status === "failed") {
-        setCurrentActiveScan({ ...currentScan, status: "failed" });
-        setLoading(false);
-        toast.error("The scan could not be finalized");
-      }
+      const transition = transitionScannerEvent(runtimeStateRef.current, parsed);
+      commitRuntimeState(transition.state);
+      if (transition.notification) toast.error(transition.notification);
     };
 
     const eventSource = new EventSource("/api/events", {
@@ -170,17 +57,17 @@ export function useAsyncScannerLogic(
 
     const handleMessage = (event: MessageEvent<string>) => {
       try {
-        const rawMessage: unknown = JSON.parse(event.data);
-        if (isConnectedMessage(rawMessage)) return;
+        const message = parseScannerSseMessage(event.data);
+        if (message.kind === "connected") return;
 
-        const parsed = ScannerEventSchema.parse(rawMessage);
+        const parsed = message.event;
 
         if (parsed.event === "scan:started") {
           applyEvent(parsed);
           return;
         }
 
-        if (!activeScanResolvedRef.current && !activeScanRef.current) {
+        if (!activeScanResolvedRef.current && !runtimeStateRef.current.activeScan) {
           if (parsed.payload.scanId !== undefined || parsed.scanId !== undefined) {
             pendingEventsRef.current.push(parsed);
           }
@@ -200,7 +87,7 @@ export function useAsyncScannerLogic(
       console.error("[SSE Proxy Error]:", error);
       if (
         eventSource.readyState === EventSource.CLOSED &&
-        activeScanRef.current?.status === "running"
+        runtimeStateRef.current.activeScan?.status === "running"
       ) {
         toast.error("Something went wrong while connecting to the scan");
       }
@@ -223,23 +110,26 @@ export function useAsyncScannerLogic(
 
         const response = CurrentActiveScanResponseSchema.parse(result);
         const data = response.data;
-        if (!data || activeScanRef.current) return;
+        if (!data || runtimeStateRef.current.activeScan) return;
 
-        const restoredScan = toActiveScanContext({
+        const restoredScan: ActiveScanContext = {
           scanId: data.scanId,
           organizationId: data.organization_id,
           tenantId: data.tenant_id,
           status: data.status,
           targetRoot: data.target_root,
           createdAt: data.created_at,
-        });
+        };
 
-        setCurrentActiveScan(restoredScan);
-        setLiveHosts(data.hosts);
-        setLiveSummary(data.summary);
-        setLivePagination(data.pagination);
-        setLiveFilters(data.filters);
-        setLoading(restoredScan.status === "running");
+        commitRuntimeState({
+          ...runtimeStateRef.current,
+          activeScan: restoredScan,
+          liveHosts: data.hosts,
+          liveSummary: data.summary,
+          livePagination: data.pagination,
+          liveFilters: data.filters,
+          loading: restoredScan.status === "running",
+        });
       })
       .catch((error) => {
         if (!cancelled) {
@@ -261,7 +151,7 @@ export function useAsyncScannerLogic(
   }, []);
 
   const handleStartScan = async (target: string, isOsintMode: boolean) => {
-    setLoading(true);
+    commitRuntimeState({ ...runtimeStateRef.current, loading: true });
 
     try {
       const response = await fetch("/api/scan", {
@@ -282,7 +172,7 @@ export function useAsyncScannerLogic(
             errorData.message ||
               "The organization does not exist or has not been verified through the Ownership Challenge.",
           );
-          setLoading(false);
+          commitRuntimeState({ ...runtimeStateRef.current, loading: false });
           return { success: false, requiresVerification: true };
         }
 
@@ -297,46 +187,52 @@ export function useAsyncScannerLogic(
           toast.error(errorData.message || "Unable to start scan");
         }
 
-        setLoading(false);
+        commitRuntimeState({ ...runtimeStateRef.current, loading: false });
         return { success: false };
       }
 
       const data = StartScanResponseSchema.parse(responseBody);
-      const startedScan = toActiveScanContext({
+      const startedScan: ActiveScanContext = {
         scanId: data.scanId,
         organizationId: data.organizationId,
-        targetRoot: data.target,
         status: data.scanStatus,
+        targetRoot: data.target,
         createdAt: data.createdAt,
-      });
+      };
 
-      if (activeScanRef.current?.scanId !== startedScan.scanId) {
-        setLiveHosts([]);
-        setLiveSummary(null);
-        setLivePagination(undefined);
-        setLiveFilters(undefined);
-        activeScanRef.current = startedScan;
-        setActiveScan(startedScan);
+      if (runtimeStateRef.current.activeScan?.scanId !== startedScan.scanId) {
+        commitRuntimeState({
+          ...runtimeStateRef.current,
+          activeScan: startedScan,
+          liveHosts: [],
+          liveSummary: null,
+          livePagination: undefined,
+          liveFilters: undefined,
+        });
       }
 
       return { success: true };
     } catch (error) {
       console.error("Failed to start scan:", error);
       toast.error("Something went wrong while connecting to the server");
-      setLoading(false);
+      commitRuntimeState({ ...runtimeStateRef.current, loading: false });
       return { success: false };
     }
   };
 
   return {
-    loading,
+    loading: runtimeState.loading,
     hosts,
     summary,
-    liveHosts,
-    liveSummary,
-    activeScan,
-    ...(livePagination !== undefined ? { livePagination } : {}),
-    ...(liveFilters !== undefined ? { liveFilters } : {}),
+    liveHosts: runtimeState.liveHosts,
+    liveSummary: runtimeState.liveSummary,
+    activeScan: runtimeState.activeScan,
+    ...(runtimeState.livePagination !== undefined
+      ? { livePagination: runtimeState.livePagination }
+      : {}),
+    ...(runtimeState.liveFilters !== undefined
+      ? { liveFilters: runtimeState.liveFilters }
+      : {}),
     handleStartScan,
   };
 }

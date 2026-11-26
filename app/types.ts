@@ -69,10 +69,38 @@ export interface ScanSummary {
   verifiedServers: number;
 }
 
+export interface ActiveScanContext {
+  scanId: number;
+  organizationId: number;
+  tenantId?: number;
+  status: "running" | "completed" | "failed" | "cancelled";
+  targetRoot: string;
+  createdAt: ISODateString;
+}
+
+export interface CurrentActiveScanDTO {
+  id: number;
+  tenant_id: number;
+  organization_id: number;
+  status: ActiveScanContext["status"];
+  created_at: ISODateString;
+  target_root: string;
+  scanId: number;
+  hosts: HostAsset[];
+  summary?: ScanSummary | null;
+  pagination?: ScanPagination;
+  filters?: ScanFilterOptions;
+}
+
 export interface UseAsyncScannerLogicReturn {
   loading: boolean;
   hosts: HostAsset[];
   summary: ScanSummary | null;
+  liveHosts: HostAsset[];
+  liveSummary: ScanSummary | null;
+  activeScan: ActiveScanContext | null;
+  livePagination?: ScanPagination;
+  liveFilters?: ScanFilterOptions;
   handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
 export interface ScanPagination {

@@ -537,14 +537,14 @@ export interface SavedAnalyzedTarget {
   open_ports_raw: string;
   vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
-  app_status: number;
+  app_status: 0 | 1;
   whois: WhoisIntel;
   whois_raw: string | null;
-  cookies: boolean;
-  hsts: boolean;
-  csp: boolean;
-  xfo: boolean;
-  nosniff: boolean;
+  cookies: boolean | null;
+  hsts: boolean | null;
+  csp: boolean | null;
+  xfo: boolean | null;
+  nosniff: boolean | null;
   createdAt: ISODateString;
   updatedAt: ISODateString;
 }

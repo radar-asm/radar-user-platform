@@ -1,11 +1,11 @@
 "use client";
 
 import { InitialHosts, MetricCard, ScanFilterOptions } from "@/app/types";
-import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useScanner } from "@/context/ScannerProvider";
 import { getHttpIntel, getWebTechBadges } from "@/helpers/badgeInfo";
 import { TENANT_TYPES } from "@/helpers/dictionary";
+import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
 import React from "react";
 import { AuditorMiddleDashboardPanelClientComponent } from "./auditorMiddleDashboardComponent";
 import { DashboardCard } from "./container";
@@ -62,9 +62,21 @@ export function DashboardClientComponentContainer({
   const cardsSummary = showingLiveScan ? liveSummary : summary;
 
   const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
-    ASN: [...new Set(tableHosts.map((host) => host.asn).filter((value): value is string => Boolean(value)))],
+    ASN: [
+      ...new Set(
+        tableHosts
+          .map((host) => host.asn)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ],
     httpStatus: [...new Set(tableHosts.map((host) => getHttpIntel(host)?.status ?? 0))],
-    Ports: [...new Set(tableHosts.flatMap((host) => host.open_ports.map(({ port }) => port)))],
+    Ports: [
+      ...new Set(
+        tableHosts.flatMap((host) =>
+          Array.isArray(host.open_ports) ? host.open_ports.map(({ port }) => port) : [],
+        ),
+      ),
+    ],
     webTechStack: [...new Set(tableHosts.flatMap(getWebTechBadges))],
   }), [tableHosts]);
 

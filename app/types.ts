@@ -99,8 +99,8 @@ export interface UseAsyncScannerLogicReturn {
   liveHosts: HostAsset[];
   liveSummary: ScanSummary | null;
   activeScan: ActiveScanContext | null;
-  livePagination?: ScanPagination;
-  liveFilters?: ScanFilterOptions;
+  livePagination?: ScanPagination | undefined;
+  liveFilters?: ScanFilterOptions | undefined;
   handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
 export interface ScanPagination {

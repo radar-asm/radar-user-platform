@@ -9,8 +9,8 @@ import type {
 } from "@/app/types";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { parseStreamHost, ScanSummarySchema } from "./utils";
 import type { HostAsset } from "./utils";
+import { ScanSummarySchema, parseStreamHost } from "./utils";
 
 type ScanEvent = {
   event?: string;
@@ -290,7 +290,7 @@ export function useAsyncScannerLogic(
           onRequiresValidation?.(
             target,
             data.message ||
-              "The organization does not exist or has not been verified through the Ownership Challenge.",
+            "The organization does not exist or has not been verified through the Ownership Challenge.",
           );
           setLoading(false);
           return { success: false, requiresVerification: true };
@@ -341,8 +341,8 @@ export function useAsyncScannerLogic(
     liveHosts,
     liveSummary,
     activeScan,
-    livePagination,
-    liveFilters,
+    ...(livePagination !== undefined ? { livePagination } : {}),
+    ...(liveFilters !== undefined ? { liveFilters } : {}),
     handleStartScan,
   };
 }

@@ -25,8 +25,8 @@ interface ScannerContextValue {
   liveSummary: ScanSummary | null;
   liveHosts: InitialHosts["hosts"];
   activeScan: ActiveScanContext | null;
-  livePagination?: ScanPagination;
-  liveFilters?: ScanFilterOptions;
+  livePagination?: ScanPagination | undefined;
+  liveFilters?: ScanFilterOptions | undefined;
   hasStartedScan: boolean;
   startScan: (target: string, isOsintMode: boolean) => Promise<void>;
   hydrateInitialHosts: (data: InitialHosts) => void;

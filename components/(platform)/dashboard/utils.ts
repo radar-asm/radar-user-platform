@@ -1,5 +1,12 @@
+import type {
+  HttpIntel,
+  OpenPort,
+  ScanSummary,
+  VulnerabilityRecord
+} from "@/app/types";
 import { z } from "zod";
-import type { ScanSummary, VulnerabilityRecord } from "@/app/types";
+
+const NumericIdSchema = z.union([z.number(), z.bigint()]);
 
 export const ScanSummarySchema = z.object({
   globalRiskScore: z.enum(["HIGH", "SAFE"]),
@@ -46,7 +53,7 @@ export const OpenPortSchema = z.object({
   protocol: z.number(),
   version: z.string().nullable(),
   transport: z.number(),
-});
+}) satisfies z.ZodType<OpenPort>;
 
 const VulnerabilityRecordSchema = z.object({
   cve_id: z.string(),
@@ -65,8 +72,8 @@ const AnalysisEvidenceSchema = z.object({
 });
 
 export const HostAssetSchema = z.object({
-  id: z.number(),
-  scanId: z.number(),
+  id: NumericIdSchema,
+  scanId: NumericIdSchema,
   host: z.string(),
   status: z.string(),
   ip: z.string().nullable().optional().transform((value) => value ?? "—"),
@@ -74,8 +81,8 @@ export const HostAssetSchema = z.object({
   asname: z.string().nullable().optional(),
   priority: z.number().nullable().optional().transform((value) => value ?? 0),
   webserver: z.string().nullable().optional(),
-  total_stages_executed: z.number().nullable().optional().default(0),
-  total_subdomains_found: z.number().nullable().optional().default(0),
+  total_stages_executed: z.number().nullish().transform((value) => value ?? 0),
+  total_subdomains_found: z.number().nullish().transform((value) => value ?? 0),
   open_ports: z.array(OpenPortSchema).nullable().optional().transform((value) => value ?? []),
   http_intel: z.union([HttpIntelSchema, z.array(HttpIntelSchema)]).nullable().optional().transform((value) => value ?? []),
   http_stack: z.array(z.object({ name: z.string(), version: z.string().nullable() })).optional().default([]),
@@ -88,12 +95,28 @@ export const HostAssetSchema = z.object({
   evidence: AnalysisEvidenceSchema.optional(),
 }).passthrough();
 
-export type HostAsset = Omit<z.infer<typeof HostAssetSchema>, "vulnerabilities"> & {
-  vulnerabilities: VulnerabilityRecord[];
-};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export type HostAsset = Omit<z.infer<typeof HostAssetSchema>, "vulnerabilities" | "http_intel"> & {
+  vulnerabilities: VulnerabilityRecord[];
+  http_intel: HttpIntel | HttpIntel[] | [];
+};
+function toNumericId(raw: unknown): number | bigint {
+  if (typeof raw === "bigint") return raw;
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
+  if (typeof raw === "string" && raw.trim() !== "") {
+    const asNum = Number(raw);
+    if (Number.isSafeInteger(asNum)) return asNum;
+    try {
+      return BigInt(raw);
+    } catch {
+      return 0;
+    }
+  }
+  return 0;
 }
 
 export const parseStreamHost = (value: unknown): HostAsset => {
@@ -103,16 +126,17 @@ export const parseStreamHost = (value: unknown): HostAsset => {
 
   const rawIntel = value.http_intel;
   const intelEntries = Array.isArray(rawIntel) ? rawIntel : rawIntel ? [rawIntel] : [];
-  const httpIntel = intelEntries.map((entry) => {
+  const httpIntel: HttpIntel[] = intelEntries.map((entry) => {
     const intel = isRecord(entry) ? entry : {};
     const security = isRecord(intel.security) ? intel.security : {};
     const securityValue = (...keys: string[]): boolean | null => {
-      const candidate = keys.map((key) => security[key]).find((item) => typeof item === "boolean" || item === null);
+      const candidate = keys
+        .map((key) => security[key])
+        .find((item) => typeof item === "boolean" || item === null);
       return typeof candidate === "boolean" || candidate === null ? candidate : null;
     };
 
     return {
-      ...intel,
       protocol: typeof intel.protocol === "number" ? intel.protocol : null,
       status: typeof intel.status === "number" ? intel.status : 0,
       security: {
@@ -120,29 +144,30 @@ export const parseStreamHost = (value: unknown): HostAsset => {
         csp: securityValue("csp", "content-security-policy"),
         xfo: securityValue("xfo", "x-frame-options"),
         nosniff: securityValue("nosniff", "x-content-type-options"),
-        "strict-transport-security": securityValue("strict-transport-security", "hsts"),
-        "content-security-policy": securityValue("content-security-policy", "csp"),
-        "x-frame-options": securityValue("x-frame-options", "xfo"),
-        "x-content-type-options": securityValue("x-content-type-options", "nosniff"),
       },
+      total_stages_executed: typeof value.total_stages_executed === "number" ? value.total_stages_executed : 0,
+      total_subdomains_found: typeof value.total_subdomains_found === "number" ? value.total_subdomains_found : 0,
       server: typeof intel.server === "string" ? intel.server : null,
       poweredBy: typeof intel.poweredBy === "string" ? intel.poweredBy : null,
       cookies: typeof intel.cookies === "boolean" ? intel.cookies : null,
-      attempts: Array.isArray(intel.attempts) ? intel.attempts : [],
+      attempts: Array.isArray(intel.attempts) ? (intel.attempts as HttpIntel["attempts"]) : [],
     };
   });
 
   const host = value.host ?? value.target;
-  const id = Number(value.id);
-  const scanId = Number(value.scanId);
 
-  return HostAssetSchema.parse({
+  const parsed = HostAssetSchema.parse({
     ...value,
-    id: Number.isFinite(id) ? id : 0,
-    scanId: Number.isFinite(scanId) ? scanId : 0,
+    id: toNumericId(value.id),
+    scanId: toNumericId(value.scanId),
     host: typeof host === "string" ? host : "",
     status: typeof value.status === "string" ? value.status : "process",
     http_intel: Array.isArray(rawIntel) ? httpIntel : httpIntel[0] ?? [],
     vulnerabilities: Array.isArray(value.vulnerabilities) ? value.vulnerabilities : [],
-  }) as HostAsset;
+  });
+
+  return {
+    ...parsed,
+    http_intel: Array.isArray(rawIntel) ? httpIntel : httpIntel[0] ?? [],
+  };
 };

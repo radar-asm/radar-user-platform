@@ -14,7 +14,7 @@ const PUBLIC_PROVIDERS = [
   "hotmail.com",
   "mozmail.com",
   "yahoo.com",
-  
+
 ];
 
 export const formSchema = z.object({

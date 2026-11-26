@@ -35,11 +35,22 @@ import { HostAsset } from "./utils";
 import type { ScanFilterOptions, ScanPagination } from '@/app/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const TableCellViewer = dynamic(() => import("../drawer/drawer"), {
-  ssr: false,
-  loading: () => <span className="font-sans text-xs text-blue-600">Loading...</span>,
-});
+import type { ComponentType } from "react";
 
+interface TableCellViewerProps {
+  item: HostAsset;
+}
+
+const TableCellViewer = dynamic<TableCellViewerProps>(
+  () =>
+    import("../drawer/drawer").then(
+      (mod) => mod.default as ComponentType<TableCellViewerProps>,
+    ),
+  {
+    ssr: false,
+    loading: () => <span className="font-sans text-xs text-blue-600">Loading...</span>,
+  },
+);
 
 const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
   {
@@ -71,11 +82,12 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       // SI ES UNA FILA HOJA O SUB-FILA
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
+      const asset = row.original as HostAsset;
 
       return (
         <div className={`flex flex-col gap-1 ${row.depth > 0 ? "pl-6" : "pl-0"}`}>
           <div className="flex flex-row w-full items-center gap-2">
-            <TableCellViewer item={row.original} />
+            <TableCellViewer item={asset} />
             {statusCode !== undefined && (
               <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${statusCode === 200
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -92,19 +104,23 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     },
   },
   {
-    accessorKey: "ip",
+    id: "ip",
+    accessorFn: (row) => (typeof row.ip === "string" ? row.ip : ""),
     header: "IP Address",
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
 
-      if (loading && !row.original.ip?.trim()) {
+      const asset = row.original as HostAsset;
+      const ip = typeof asset.ip === "string" ? asset.ip : "";
+
+      if (loading && !ip.trim()) {
         return <Skeleton className="w-24" />;
       }
 
-      const provider = getCloudProvider(row.original);
+      const provider = getCloudProvider(asset);
       return (
         <div className="flex flex-col gap-1 text-xs">
-          <span className="font-sans text-xs text-slate-700">{row.original.ip || "—"}</span>
+          <span className="font-sans text-xs text-slate-700">{ip || "—"}</span>
           {provider && (
             <Badge className="text-[10px] uppercase px-1.5 py-0.5 border border-blue-200 bg-blue-50 text-blue-700 w-fit">
               {provider}
@@ -131,11 +147,15 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     },
   },
   {
-    accessorKey: "open_ports",
+    id: "open_ports",
+    accessorFn: (row) => (Array.isArray(row.open_ports) ? row.open_ports : []),
     header: "Open Ports",
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
-      const ports = row.original.open_ports || [];
+
+      const asset = row.original as HostAsset;
+      const ports = Array.isArray(asset.open_ports) ? asset.open_ports : [];
+
       if (ports.length === 0) {
         return loading
           ? <>
@@ -143,6 +163,7 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
           </>
           : <span className="text-slate-400 text-xs">—</span>;
       }
+
       return (
         <div className="flex flex-wrap items-center gap-1 max-w-[220px]">
           {ports.slice(0, 4).map((p) => (
@@ -317,27 +338,61 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
   }, [scanId, initialPagination]);
 
   const visibleData = React.useMemo(() => {
-    if (!initialPagination || !pageData) return pageData ?? data;
+    if (!initialPagination) return data;
 
-    const pageHosts = new Set(pageData.map((host) => host.host));
-    const liveHosts = new Map(data.map((host): [string, HostAsset] => [host.host, host]));
+    const matchesCurrentFilters = (host: HostAsset) => {
+      const intel = getHttpIntel(host);
+      const asnValue = typeof host.asn === "string" && host.asn.trim() ? host.asn : null;
+      const openPorts = Array.isArray(host.open_ports)
+        ? host.open_ports.filter(
+          (entry): entry is { port: number } =>
+            typeof entry === "object" &&
+            entry !== null &&
+            "port" in entry &&
+            typeof entry.port === "number",
+        )
+        : [];
 
-    const updatedPage = pageData.map((host) => {
-      const liveHost = liveHosts.get(host.host);
-      return liveHost
-        ? {
-            ...host,
-            vulnerabilities: liveHost.vulnerabilities ?? host.vulnerabilities ?? [],
-            ...(liveHost.analysis_phase !== undefined ? { analysis_phase: liveHost.analysis_phase } : {}),
-            ...(liveHost.analysis_state !== undefined ? { analysis_state: liveHost.analysis_state } : {}),
-            ...(liveHost.analysis_confidence !== undefined ? { analysis_confidence: liveHost.analysis_confidence } : {}),
-          }
-        : host;
+      const values: Record<ScanFilterName, string[]> = {
+        asn: asnValue ? [asnValue] : [],
+        httpStatus: [String(intel?.status ?? 0)],
+        ports: openPorts.map(({ port }) => String(port)),
+        webTechStack: [host.webserver, intel?.server, intel?.poweredBy].filter(
+          (value): value is string => Boolean(value),
+        ),
+      };
+
+      return filterNames.every((name) => {
+        const included = includeFilters[name];
+        const excluded = excludeFilters[name];
+        const matchesInclude = included.length === 0 || included.some((value) =>
+          values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        const matchesExclude = excluded.every((value) =>
+          !values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        return matchesInclude && matchesExclude;
+      });
+    };
+
+    // Keep already-fetched pages, update them with SSE data, and add only
+    // streamed hosts that satisfy the active filters.
+    const hostsByName = new Map((pageData ?? []).map((host) => [host.host, host]));
+    data.forEach((host) => {
+      if (!matchesCurrentFilters(host)) {
+        hostsByName.delete(host.host);
+        return;
+      }
+
+      const persistedHost = hostsByName.get(host.host);
+      hostsByName.set(
+        host.host,
+        persistedHost ? { ...persistedHost, ...host } : host,
+      );
     });
 
-    const newlyStreamedHosts = data.filter((host) => !pageHosts.has(host.host));
-    return [...newlyStreamedHosts, ...updatedPage];
-  }, [data, initialPagination, pageData]);
+    return Array.from(hostsByName.values());
+  }, [data, excludeFilters, includeFilters, initialPagination, pageData]);
 
   const loadPage = React.useCallback(async (page: number, direction: "previous" | "next" | "replace") => {
     if (!scanId || !pageInfo || pageLoadingRef.current || page < 1 || page > pageInfo.totalPages) return;
@@ -413,10 +468,20 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
 
     return visibleData.filter((host) => {
       const intel = Array.isArray(host.http_intel) ? host.http_intel[0] : host.http_intel;
+      const asnValue = typeof host.asn === "string" && host.asn.trim() ? host.asn : null;
+      const openPorts = Array.isArray(host.open_ports)
+        ? host.open_ports.filter(
+          (entry): entry is { port: number } =>
+            typeof entry === "object" &&
+            entry !== null &&
+            "port" in entry &&
+            typeof entry.port === "number",
+        )
+        : [];
       const values: Record<ScanFilterName, string[]> = {
-        asn: host.asn ? [host.asn] : [],
+        asn: asnValue ? [asnValue] : [],
         httpStatus: [String(intel?.status ?? 0)],
-        ports: host.open_ports.map(({ port }) => String(port)),
+        ports: openPorts.map(({ port }) => String(port)),
         webTechStack: [host.webserver, intel?.server, intel?.poweredBy].filter(
           (value): value is string => Boolean(value),
         ),
@@ -435,9 +500,11 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
       });
     });
   }, [excludeFilters, includeFilters, initialPagination, visibleData]);
-
   const dataIds = React.useMemo<UniqueIdentifier[]>(
-    () => filteredData?.map(({ host }) => host) || [],
+    () =>
+      filteredData?.map((item): UniqueIdentifier =>
+        typeof item.host === "string" ? item.host : String(item.host),
+      ) || [],
     [filteredData],
   );
 
@@ -453,7 +520,7 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
     getGroupedRowModel: getGroupedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.host,
+    getRowId: (row) => (typeof row.host === "string" ? row.host : String(row.host)),
   });
 
   const toggleIpGrouping = () => {

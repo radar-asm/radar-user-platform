@@ -1,92 +1,200 @@
 "use client";
-import { InitialHosts, MetricCard, ScanFilterOptions } from '@/app/types';
-import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
-import { useAuth } from '@/context/AuthContext';
-import { useScanner } from '@/context/ScannerProvider';
-import { getHttpIntel, getWebTechBadges } from '@/helpers/badgeInfo';
-import { TENANT_TYPES } from '@/helpers/dictionary';
-import React from "react";
-import { AuditorMiddleDashboardPanelClientComponent } from './auditorMiddleDashboardComponent';
-import { DashboardCard } from './container';
-import { DataTable } from "./data-table";
-import { MiddleDashboardPanel } from './middleDashboardPanel';
 
+import { InitialHosts, MetricCard, ScanFilterOptions } from "@/app/types";
+import { useAuth } from "@/context/AuthContext";
+import { useScanner } from "@/context/ScannerProvider";
+import { getHttpIntel, getWebTechBadges } from "@/helpers/badgeInfo";
+import { TENANT_TYPES } from "@/helpers/dictionary";
+import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
+import React from "react";
+import { AuditorMiddleDashboardPanelClientComponent } from "./auditorMiddleDashboardComponent";
+import { DashboardCard } from "./container";
+import { DataTable } from "./data-table";
+import { MiddleDashboardPanel } from "./middleDashboardPanel";
 
 export function DashboardClientComponentContainer({
   initialHosts,
+  organizationId,
 }: {
   initialHosts: InitialHosts;
+  organizationId?: number;
 }) {
-  const { hosts, loading, summary, hydrateInitialHosts } = useScanner();
+  const {
+    hosts,
+    loading,
+    summary,
+    liveSummary,
+    liveHosts,
+    activeScan,
+    livePagination,
+    liveFilters,
+    hydrateInitialHosts,
+  } = useScanner();
+  const { user } = useAuth();
+  const [tableView, setTableView] = React.useState<"history" | "live">("history");
+  const previousOrganizationId = React.useRef(organizationId);
 
   React.useEffect(() => {
     hydrateInitialHosts(initialHosts);
   }, [initialHosts, hydrateInitialHosts]);
 
+  // An active scan is selected automatically when it is discovered or restored.
+  // Changing organizations always returns the table to that workspace's history.
+  React.useEffect(() => {
+    if (activeScan?.status === "running") {
+      setTableView("live");
+    }
+  }, [activeScan?.scanId, activeScan?.status]);
+
+  React.useEffect(() => {
+    if (previousOrganizationId.current !== organizationId) {
+      setTableView("history");
+      previousOrganizationId.current = organizationId;
+    }
+  }, [organizationId]);
+
+  const currentActiveScan = tableView === "live" ? activeScan : null;
+  const showingLiveScan = currentActiveScan !== null;
+  const tableHosts = showingLiveScan ? liveHosts : hosts;
+  const tableLoading = showingLiveScan && loading;
+  const tableScanId = currentActiveScan?.scanId ?? initialHosts.scanId;
+  const tablePagination = showingLiveScan ? livePagination : initialHosts.pagination;
+  const cardsSummary = showingLiveScan ? liveSummary : summary;
+
+  const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
+    ASN: [
+      ...new Set(
+        tableHosts
+          .map((host) => host.asn)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ],
+    httpStatus: [...new Set(tableHosts.map((host) => getHttpIntel(host)?.status ?? 0))],
+    Ports: [
+      ...new Set(
+        tableHosts.flatMap((host) =>
+          Array.isArray(host.open_ports) ? host.open_ports.map(({ port }) => port) : [],
+        ),
+      ),
+    ],
+    webTechStack: [...new Set(tableHosts.flatMap(getWebTechBadges))],
+  }), [tableHosts]);
+
+  const tableFilterOptions = React.useMemo<ScanFilterOptions>(() => {
+    if (!showingLiveScan || !liveFilters) {
+      return showingLiveScan
+        ? streamedFilterOptions
+        : initialHosts.filters || streamedFilterOptions;
+    }
+
+    return {
+      ASN: [...new Set([...liveFilters.ASN, ...streamedFilterOptions.ASN])],
+      httpStatus: [...new Set([...liveFilters.httpStatus, ...streamedFilterOptions.httpStatus])],
+      Ports: [...new Set([...liveFilters.Ports, ...streamedFilterOptions.Ports])],
+      webTechStack: [...new Set([...liveFilters.webTechStack, ...streamedFilterOptions.webTechStack])],
+    };
+  }, [initialHosts.filters, liveFilters, showingLiveScan, streamedFilterOptions]);
+
   const cardsData: MetricCard[] = [
     {
       id: 1,
       title: "global risk score",
-      bigNumber: summary?.globalRiskScore ?? "—",
+      bigNumber: cardsSummary?.globalRiskScore ?? "—",
       greyText: "Perimetral exposure rating",
       icon: <ShieldCheck />,
-      color: summary?.globalRiskScore === "HIGH" ? "text-red-500" : summary ? "text-emerald-500" : "text-zinc-500",
+      color: cardsSummary?.globalRiskScore === "HIGH"
+        ? "text-red-500"
+        : cardsSummary
+          ? "text-emerald-500"
+          : "text-zinc-500",
     },
     {
       id: 2,
       title: "total assets discovered",
-      bigNumber: summary?.totalAssets ?? "—",
+      bigNumber: cardsSummary?.totalAssets ?? "—",
       greyText: "Live infrastructure targets",
       icon: <Heart />,
-      color: summary && summary.totalAssets > 0 ? "text-blue-400" : "text-zinc-500",
+      color: cardsSummary && cardsSummary.totalAssets > 0 ? "text-blue-400" : "text-zinc-500",
     },
     {
       id: 3,
       title: "attack surface alerts",
-      bigNumber: summary?.totalVulnerabilities ?? "—",
-      greyText: summary ? `${summary.criticalHosts} hosts require urgent isolation` : "Awaiting scan finalization",
+      bigNumber: cardsSummary?.totalVulnerabilities ?? "—",
+      greyText: cardsSummary
+        ? `${cardsSummary.criticalHosts} hosts require urgent isolation`
+        : "Awaiting scan finalization",
       icon: <AlertTriangle />,
-      color: summary && summary.totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500",
+      color: cardsSummary && cardsSummary.totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500",
     },
     {
       id: 4,
       title: "server identity verification",
-      bigNumber: summary?.verifiedServers ?? "—",
+      bigNumber: cardsSummary?.verifiedServers ?? "—",
       greyText: "Hosts with active fingerprints",
       icon: <ShieldCheck />,
-      color: summary && summary.verifiedServers > 0 ? "text-amber-400" : "text-zinc-500",
+      color: cardsSummary && cardsSummary.verifiedServers > 0 ? "text-amber-400" : "text-zinc-500",
     },
   ];
-  const { user } = useAuth()
-
-  const streamedFilterOptions = React.useMemo<ScanFilterOptions>(() => ({
-    ASN: [...new Set(hosts.map((host) => host.asn).filter((value): value is string => Boolean(value)))],
-    httpStatus: [...new Set(hosts.map((host) => getHttpIntel(host)?.status ?? 0))],
-    Ports: [...new Set(hosts.flatMap((host) => host.open_ports.map(({ port }: { port: number }) => port)))],
-    webTechStack: [...new Set(hosts.flatMap(getWebTechBadges))],
-  }), [hosts]);
 
   return (
     <div className="space-y-6">
       <div
-        className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${loading ? "opacity-60" : "opacity-100"}`}
+        className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity duration-300 ${tableLoading ? "opacity-60" : "opacity-100"}`}
       >
         {cardsData.map((item: MetricCard) => (
-          <DashboardCard item={item} key={item.id} loading={!summary} />
+          <DashboardCard item={item} key={item.id} loading={!cardsSummary} />
         ))}
       </div>
-      {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL ? <MiddleDashboardPanel /> : <AuditorMiddleDashboardPanelClientComponent loading={loading} />
 
+      {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL
+        ? <MiddleDashboardPanel />
+        : <AuditorMiddleDashboardPanelClientComponent loading={loading} />}
 
-      }
-      <DataTable
-        data={hosts}
-        loading={loading}
-        scanId={initialHosts.scanId}
-        pagination={initialHosts.pagination || undefined}
-        filterOptions={initialHosts.filters || streamedFilterOptions}
-        filtersLoading={loading}
-      />
+      <section className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Scan data
+            </h3>
+            <p className="text-xs text-slate-400">
+              Workspace history and active scan results are kept separate.
+            </p>
+          </div>
+
+          <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <button
+              type="button"
+              onClick={() => setTableView("live")}
+              disabled={!activeScan}
+              aria-pressed={showingLiveScan}
+              className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${showingLiveScan ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+            >
+              {activeScan?.status === "running" ? "Live scan" : "Current scan"}
+              {activeScan?.status === "running" && (
+                <span className="ml-2 inline-block size-1.5 animate-pulse rounded-full bg-blue-600 align-middle" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTableView("history")}
+              aria-pressed={!showingLiveScan}
+              className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${!showingLiveScan ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+            >
+              Workspace history
+            </button>
+          </div>
+        </div>
+
+        <DataTable
+          key={`${showingLiveScan ? "live" : "history"}-${tableScanId}-${organizationId ?? "workspace"}`}
+          data={tableHosts}
+          loading={tableLoading}
+          scanId={tableScanId}
+          pagination={tablePagination}
+          filterOptions={tableFilterOptions}
+          filtersLoading={tableLoading}
+        />
+      </section>
     </div>
   );
 }

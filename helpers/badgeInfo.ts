@@ -48,7 +48,9 @@ export const getWebTechBadges = (item: HostAsset) => {
   const intel = getHttpIntel(item);
   const items = new Set<string>();
 
-  if (item.webserver) items.add(item.webserver);
+ if (typeof item.webserver === "string" && item.webserver.trim()) {
+  items.add(item.webserver);
+}
   if (intel?.server) items.add(intel.server);
   if (intel?.poweredBy) items.add(intel.poweredBy);
 

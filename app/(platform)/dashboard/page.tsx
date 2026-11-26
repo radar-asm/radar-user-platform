@@ -2,7 +2,7 @@ import { InitialHosts, MyOrganizationScan, OrganizationDTO, User } from '@/app/t
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
-import { jwtVerify } from "jose";
+import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ReactElement, cache } from 'react';
@@ -44,7 +44,6 @@ async function getMyOrganizations(
     return [];
   }
 }
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 // uso esta misma funcion en el layout
 const getSessionAndAuditorScans = cache(async (): Promise<{
@@ -52,24 +51,17 @@ const getSessionAndAuditorScans = cache(async (): Promise<{
   auditorOrganizationScans: MyOrganizationScan[];
 }> => {
   const token = (await cookies()).get("auth_token")?.value;
-  if (!token || JWT_SECRET.length === 0) {
+  if (!token) {
     return { initialUser: null, auditorOrganizationScans: [] };
   }
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const claims = await verifySessionToken(token);
+    if (!claims) {
+      return { initialUser: null, auditorOrganizationScans: [] };
+    }
 
-    // Mapeo adaptado exacto a tu payload real de JWT
-    const initialUser: User = {
-      tenant_id: Number(payload.tenantId ?? payload.sub ?? 0),
-      // userId: Number(payload.userId ?? 0),
-      // Si el JWT no trae email, ponemos un fallback basado en el ID para que no explote undefined
-      email: String(payload.email ?? `user_${payload.userId || "unknown"}@radar.core`),
-      tenant_type: (payload.tenant_type ?? payload.tenantType) as User["tenant_type"],
-      role: (payload.role ?? payload.role) as User["role"],
-      status: (payload.userStatus ?? payload.status) as User["status"],
-      planTier: (payload.planTier ?? payload.planTier) as User["planTier"],
-    };
+    const initialUser: User = toSessionUser(claims);
 
     // Si NO es auditor MSSP, no buscamos scans de auditores, pero SÍ devolvemos el initialUser
     if (initialUser.tenant_type !== TENANT_TYPES.MSSP_AUDITOR) {

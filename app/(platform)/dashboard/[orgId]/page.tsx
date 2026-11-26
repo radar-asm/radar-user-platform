@@ -3,25 +3,19 @@ import { DashboardClientComponent } from '@/components/(platform)/dashboard/cont
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
-import { jwtVerify } from 'jose';
+import { verifySessionToken } from "@/lib/auth/session";
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { ReactElement } from 'react';
 
 export const dynamic = 'force-dynamic';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET ?? '');
 
 async function getTenantTypeFromToken(token?: string): Promise<string | undefined> {
-  if (!token || JWT_SECRET.length === 0) return undefined;
+  if (!token) return undefined;
 
-  try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    return (payload.tenant_type ?? payload.tenantType) as string | undefined;
-  } catch (error) {
-    console.error('[DASHBOARD] Error verifying JWT:', error);
-    return undefined;
-  }
+  const claims = await verifySessionToken(token);
+  return claims?.tenant_type;
 }
 
 async function getAuditorScans(token?: string): Promise<MyOrganizationScan[]> {

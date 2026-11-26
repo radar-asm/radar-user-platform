@@ -43,11 +43,15 @@ export default function OrgValidationModal({
         if (!open || !domain) return;
 
         const currentOrgParam = new URLSearchParams(searchParamsString).get("org");
-        if (currentOrgParam !== domain) {
-            const params = new URLSearchParams(searchParamsString);
-            params.set("org", domain);
-            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-        }
+        if (currentOrgParam === domain) return;
+
+        const params = new URLSearchParams(searchParamsString);
+        params.set("org", domain);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    }, [domain, open, pathname, router, searchParamsString]);
+
+    React.useEffect(() => {
+        if (!open || !domain) return;
 
         let cancelled = false;
 
@@ -81,7 +85,7 @@ export default function OrgValidationModal({
         return () => {
             cancelled = true;
         };
-    }, [domain, open, pathname, router, searchParamsString]);
+    }, [domain, open]);
 
     const handleSubmit = async () => {
         if (!domain) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AnalysisConfidence, AnalysisEvidence, AnalysisPhase, AnalysisState, VulnerabilityRecord } from "@/app/types";
 
 // 1. ESQUEMA DE SEGURIDAD HTTP
 export const SecurityHeadersSchema = z.object({
@@ -79,7 +80,7 @@ export const parseStreamHost = (value: unknown): HostAsset => {
 
     return {
       ...intel,
-      protocol: typeof intel.protocol === "number" ? intel.protocol : 0,
+      protocol: typeof intel.protocol === "number" ? intel.protocol : null,
       status: typeof intel.status === "number" ? intel.status : 0,
       security: {
         hsts: securityValue("hsts", "strict-transport-security"),
@@ -91,7 +92,7 @@ export const parseStreamHost = (value: unknown): HostAsset => {
         "x-frame-options": securityValue("x-frame-options", "xfo"),
         "x-content-type-options": securityValue("x-content-type-options", "nosniff"),
       },
-      server: typeof intel.server === "string" ? intel.server : "",
+      server: typeof intel.server === "string" ? intel.server : null,
       poweredBy: typeof intel.poweredBy === "string" ? intel.poweredBy : null,
     };
   });

@@ -316,7 +316,28 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
     pageLoadingRef.current = false;
   }, [scanId, initialPagination]);
 
-  const visibleData = initialPagination ? pageData ?? data : data;
+  const visibleData = React.useMemo(() => {
+    if (!initialPagination || !pageData) return pageData ?? data;
+
+    const pageHosts = new Set(pageData.map((host) => host.host));
+    const liveHosts = new Map(data.map((host) => [host.host, host]));
+
+    const updatedPage = pageData.map((host) => {
+      const liveHost = liveHosts.get(host.host);
+      return liveHost
+        ? {
+            ...host,
+            vulnerabilities: liveHost.vulnerabilities ?? host.vulnerabilities ?? [],
+            analysis_phase: liveHost.analysis_phase ?? host.analysis_phase,
+            analysis_state: liveHost.analysis_state ?? host.analysis_state,
+            analysis_confidence: liveHost.analysis_confidence ?? host.analysis_confidence,
+          }
+        : host;
+    });
+
+    const newlyStreamedHosts = data.filter((host) => !pageHosts.has(host.host));
+    return [...newlyStreamedHosts, ...updatedPage];
+  }, [data, initialPagination, pageData]);
 
   const loadPage = React.useCallback(async (page: number, direction: "previous" | "next" | "replace") => {
     if (!scanId || !pageInfo || pageLoadingRef.current || page < 1 || page > pageInfo.totalPages) return;

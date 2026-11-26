@@ -190,6 +190,7 @@ export function useAsyncScannerLogic(
         applyEvent(parsed);
       } catch (error) {
         console.error("Invalid scanner SSE contract:", error);
+        toast.error("Received scanner data that does not match the backend contract");
       }
     };
 
@@ -243,6 +244,7 @@ export function useAsyncScannerLogic(
       .catch((error) => {
         if (!cancelled) {
           console.error("[Scanner] Invalid current-active response contract:", error);
+          toast.error("The active scan response does not match the backend contract");
         }
       })
       .finally(() => {

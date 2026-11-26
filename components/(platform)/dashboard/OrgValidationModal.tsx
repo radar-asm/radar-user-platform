@@ -24,6 +24,7 @@ export default function OrgValidationModal({
     const pathname = usePathname();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const searchParamsString = searchParams.toString();
     const tokenLoading = open && !token && !tokenError;
 
     const handleOpenChange = (nextOpen: boolean) => {
@@ -41,12 +42,16 @@ export default function OrgValidationModal({
     React.useEffect(() => {
         if (!open || !domain) return;
 
-        const currentOrgParam = searchParams.get("org");
-        if (currentOrgParam !== domain) {
-            const params = new URLSearchParams(searchParams.toString());
-            params.set("org", domain);
-            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-        }
+        const currentOrgParam = new URLSearchParams(searchParamsString).get("org");
+        if (currentOrgParam === domain) return;
+
+        const params = new URLSearchParams(searchParamsString);
+        params.set("org", domain);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    }, [domain, open, pathname, router, searchParamsString]);
+
+    React.useEffect(() => {
+        if (!open || !domain) return;
 
         let cancelled = false;
 
@@ -80,7 +85,7 @@ export default function OrgValidationModal({
         return () => {
             cancelled = true;
         };
-    }, [domain, open, pathname, router]);
+    }, [domain, open]);
 
     const handleSubmit = async () => {
         if (!domain) {

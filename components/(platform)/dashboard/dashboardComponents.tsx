@@ -31,29 +31,30 @@ export function DashboardClientComponentContainer({
     hydrateInitialHosts,
   } = useScanner();
   const { user } = useAuth();
-  const [tableView, setTableView] = React.useState<"history" | "live">("history");
-  const previousOrganizationId = React.useRef(organizationId);
+  const [tableViewSelection, setTableViewSelection] = React.useState<{
+    organizationId: number | undefined;
+    scanId: number | null;
+    view: "history" | "live";
+  } | null>(null);
+  const activeScanForWorkspace =
+    activeScan &&
+    (organizationId === undefined || activeScan.organizationId === organizationId)
+      ? activeScan
+      : null;
+  const selectedTableView =
+    tableViewSelection !== null &&
+    tableViewSelection.organizationId === organizationId &&
+    tableViewSelection.scanId === (activeScanForWorkspace?.scanId ?? null)
+      ? tableViewSelection.view
+      : null;
+  const tableView =
+    selectedTableView ?? (activeScanForWorkspace ? "live" : "history");
 
   React.useEffect(() => {
     hydrateInitialHosts(initialHosts);
   }, [initialHosts, hydrateInitialHosts]);
 
-  // An active scan is selected automatically when it is discovered or restored.
-  // Changing organizations always returns the table to that workspace's history.
-  React.useEffect(() => {
-    if (activeScan?.status === "running") {
-      setTableView("live");
-    }
-  }, [activeScan?.scanId, activeScan?.status]);
-
-  React.useEffect(() => {
-    if (previousOrganizationId.current !== organizationId) {
-      setTableView("history");
-      previousOrganizationId.current = organizationId;
-    }
-  }, [organizationId]);
-
-  const currentActiveScan = tableView === "live" ? activeScan : null;
+  const currentActiveScan = tableView === "live" ? activeScanForWorkspace : null;
   const showingLiveScan = currentActiveScan !== null;
   const tableHosts = showingLiveScan ? liveHosts : hosts;
   const tableLoading = showingLiveScan && loading;
@@ -167,19 +168,31 @@ export function DashboardClientComponentContainer({
           <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
-              onClick={() => setTableView("live")}
-              disabled={!activeScan}
+              onClick={() =>
+                setTableViewSelection({
+                  organizationId,
+                  scanId: activeScanForWorkspace?.scanId ?? null,
+                  view: "live",
+                })
+              }
+              disabled={!activeScanForWorkspace}
               aria-pressed={showingLiveScan}
               className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${showingLiveScan ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
             >
-              {activeScan?.status === "running" ? "Live scan" : "Current scan"}
-              {activeScan?.status === "running" && (
+              {activeScanForWorkspace?.status === "running" ? "Live scan" : "Current scan"}
+              {activeScanForWorkspace?.status === "running" && (
                 <span className="ml-2 inline-block size-1.5 animate-pulse rounded-full bg-blue-600 align-middle" />
               )}
             </button>
             <button
               type="button"
-              onClick={() => setTableView("history")}
+              onClick={() =>
+                setTableViewSelection({
+                  organizationId,
+                  scanId: activeScanForWorkspace?.scanId ?? null,
+                  view: "history",
+                })
+              }
               aria-pressed={!showingLiveScan}
               className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${!showingLiveScan ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
             >

@@ -106,3 +106,29 @@ export const StartScanErrorSchema = z.object({
 }).passthrough();
 
 export type ScannerEvent = z.infer<typeof ScannerEventSchema>;
+
+export type ParsedScannerMessage =
+  | { kind: "connected" }
+  | { kind: "event"; event: ScannerEvent };
+
+function isConnectedMessage(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "status" in value &&
+    value.status === "connected"
+  );
+}
+
+export function parseScannerSseMessage(data: string): ParsedScannerMessage {
+  const rawMessage: unknown = JSON.parse(data);
+
+  if (isConnectedMessage(rawMessage)) {
+    return { kind: "connected" };
+  }
+
+  return {
+    kind: "event",
+    event: ScannerEventSchema.parse(rawMessage),
+  };
+}

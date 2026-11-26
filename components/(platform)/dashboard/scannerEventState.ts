@@ -1,0 +1,180 @@
+import type {
+  ActiveScanContext,
+  ScanFilterOptions,
+  ScanPagination,
+  ScanSummary,
+} from "@/app/types";
+import { ScanStartedPayloadSchema, type ScannerEvent, parseScannerHost } from "./scannerContracts";
+import { ScanSummarySchema } from "./utils";
+import type { HostAsset } from "./utils";
+
+export interface ScannerRuntimeState {
+  activeScan: ActiveScanContext | null;
+  liveHosts: HostAsset[];
+  liveSummary: ScanSummary | null;
+  livePagination: ScanPagination | undefined;
+  liveFilters: ScanFilterOptions | undefined;
+  loading: boolean;
+}
+
+export interface ScannerEventTransition {
+  state: ScannerRuntimeState;
+  notification?: string;
+}
+
+export function createInitialScannerRuntimeState(): ScannerRuntimeState {
+  return {
+    activeScan: null,
+    liveHosts: [],
+    liveSummary: null,
+    livePagination: undefined,
+    liveFilters: undefined,
+    loading: false,
+  };
+}
+
+function toActiveScanContext(
+  data: {
+    scanId: number;
+    organizationId: number;
+    tenantId?: number;
+    status: ActiveScanContext["status"];
+    targetRoot: string;
+    createdAt: string;
+  },
+): ActiveScanContext {
+  return {
+    scanId: data.scanId,
+    organizationId: data.organizationId,
+    ...(data.tenantId !== undefined ? { tenantId: data.tenantId } : {}),
+    status: data.status,
+    targetRoot: data.targetRoot,
+    createdAt: data.createdAt,
+  };
+}
+
+/**
+ * Applies one validated backend event to the frontend's live scan state.
+ * This is deliberately pure so event ordering and stale-scan behavior can be
+ * tested without mocking React or EventSource.
+ */
+export function transitionScannerEvent(
+  state: ScannerRuntimeState,
+  parsed: ScannerEvent,
+): ScannerEventTransition {
+  const eventType = parsed.event;
+  const payload = parsed.payload;
+
+  if (eventType === "scan:started") {
+    const startedPayload = ScanStartedPayloadSchema.parse(payload);
+    const nextScan = toActiveScanContext({
+      scanId: startedPayload.scanId,
+      organizationId: startedPayload.organizationId,
+      ...(parsed.tenantId !== undefined ? { tenantId: parsed.tenantId } : {}),
+      status: startedPayload.status,
+      targetRoot: startedPayload.targetRoot,
+      createdAt: startedPayload.createdAt,
+    });
+
+    const isNewScan = state.activeScan?.scanId !== nextScan.scanId;
+
+    return {
+      state: {
+        ...state,
+        ...(isNewScan
+          ? {
+              liveHosts: [],
+              liveSummary: null,
+              livePagination: undefined,
+              liveFilters: undefined,
+            }
+          : {}),
+        activeScan: nextScan,
+        loading: true,
+      },
+    };
+  }
+
+  const rawEventScanId = payload.scanId ?? parsed.scanId;
+  if (
+    typeof rawEventScanId !== "number" ||
+    !Number.isSafeInteger(rawEventScanId) ||
+    rawEventScanId <= 0
+  ) {
+    return { state };
+  }
+
+  const currentScan = state.activeScan;
+  if (!currentScan || rawEventScanId !== currentScan.scanId) {
+    return { state };
+  }
+
+  if (eventType === "host:discovered" || eventType === "host:updated") {
+    if (currentScan.status !== "running") {
+      return { state };
+    }
+
+    const incomingHost = parseScannerHost(payload);
+    if (incomingHost.scanId !== currentScan.scanId) {
+      return { state };
+    }
+
+    const existingIndex = state.liveHosts.findIndex(
+      (host) => host.host === incomingHost.host,
+    );
+    const liveHosts =
+      existingIndex < 0
+        ? [incomingHost, ...state.liveHosts]
+        : state.liveHosts.map((host) =>
+            host.host === incomingHost.host ? { ...host, ...incomingHost } : host,
+          );
+
+    return {
+      state: {
+        ...state,
+        liveHosts,
+        loading: true,
+      },
+    };
+  }
+
+  if (
+    parsed.status === "completed" ||
+    eventType === "scan:finished" ||
+    eventType === "scan:completed"
+  ) {
+    const summaryResult = ScanSummarySchema.safeParse(parsed.summary ?? payload.summary);
+    const completedState: ScannerRuntimeState = {
+      ...state,
+      activeScan: { ...currentScan, status: "completed" },
+      loading: false,
+    };
+
+    if (!summaryResult.success) {
+      return {
+        state: completedState,
+        notification: "Scan completed, but its summary could not be loaded",
+      };
+    }
+
+    return {
+      state: {
+        ...completedState,
+        liveSummary: summaryResult.data,
+      },
+    };
+  }
+
+  if (eventType === "scan:failed" || parsed.status === "failed") {
+    return {
+      state: {
+        ...state,
+        activeScan: { ...currentScan, status: "failed" },
+        loading: false,
+      },
+      notification: "The scan could not be finalized",
+    };
+  }
+
+  return { state };
+}

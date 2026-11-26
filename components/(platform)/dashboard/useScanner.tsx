@@ -4,6 +4,7 @@ import type {
   InitialHosts,
   ScanFilterOptions,
   ScanPagination,
+  ScanSummary,
   UseAsyncScannerLogicReturn,
 } from "@/app/types";
 import { useEffect, useRef, useState } from "react";
@@ -72,7 +73,7 @@ export function useAsyncScannerLogic(
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
   const [summary, setSummary] = useState(initialHosts?.summary ?? null);
   const [liveHosts, setLiveHosts] = useState<HostAsset[]>([]);
-  const [liveSummary, setLiveSummary] = useState<InitialHosts["summary"]>(null);
+  const [liveSummary, setLiveSummary] = useState<ScanSummary | null>(null);
   const [activeScan, setActiveScan] = useState<ActiveScanContext | null>(null);
   const [livePagination, setLivePagination] = useState<ScanPagination>();
   const [liveFilters, setLiveFilters] = useState<ScanFilterOptions>();

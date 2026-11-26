@@ -11,6 +11,27 @@ export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
 export type UserRole = "user" | "platform_admin" | "support";
 export type BinaryFlag = 0 | 1;
+export type AnalysisPhase = 2 | 3;
+export type AnalysisState = "partial" | "complete" | "failed";
+export type AnalysisConfidence = "low" | "medium" | "high";
+export type VulnerabilitySeverity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
+
+/** Matches the backend VulnerabilityRecord persisted for an analyzed target. */
+export interface VulnerabilityRecord {
+  cve_id: string;
+  severity: VulnerabilitySeverity;
+  score: number | null;
+  description: string;
+}
+
+export interface AnalysisEvidence {
+  dns: boolean;
+  asn: boolean;
+  http: boolean;
+  whois: boolean;
+  nmap: boolean;
+  whatweb: boolean;
+}
 export type ISODateString = string;
 
 export enum ChangeType {
@@ -204,7 +225,7 @@ export interface AnalyzedTarget extends Classifier, ASNInAnalyzedTarget, WebMeta
   http_intel: HttpIntel;
   http_stack: Technology[];
   open_ports: OpenPort[];
-  vulnerabilities: SearchSploitResult[];
+  vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
   app_status: number;
   whois: WhoisIntel;
@@ -226,7 +247,7 @@ export interface EventSubdomainAnalysis extends AnalyzedTarget {
 
 export interface RadarWebhookRequest {
   event: string;
-  status: "process" | "completed";
+  status: "process" | "processing" | "success" | "completed" | "failed" | "partial";
   payload: EventPhaseEnd | EventSubdomainAnalysis;
 }
 

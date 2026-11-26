@@ -183,8 +183,7 @@ File: `context/ScannerProvider.tsx`
 | `useAuth` | `context/AuthContext.tsx` | Reads authentication/user context; throws when used outside its provider. |
 | `useOrganization` | `context/organizationProvider.tsx` | Reads organization selection, list and validation context; throws outside its provider. |
 | `useScanner` | `context/ScannerProvider.tsx` | Reads scan state/actions; throws outside its provider. |
-| `useAsyncScannerLogic` | `components/(platform)/dashboard/useScanner.tsx` | Submits scans, subscribes to the event stream and updates host state. |
-| `useScannerVulnMetrics` | `components/(platform)/dashboard/useScanner.tsx` | Derives dashboard metric-card data from the current host list. |
+| `useAsyncScannerLogic` | `components/(platform)/dashboard/useScanner.tsx` | Submits scans, updates streamed host state, and consumes the finalized `ScanSummary` event. Dashboard card metrics are calculated by the backend, not derived from the paginated host list. |
 | `useIsMobile` | `hooks/use-mobile.ts` | Uses `useSyncExternalStore` and `matchMedia` for the 768px mobile breakpoint. |
 
 Framework hooks such as `useParams`, `usePathname`, `useRouter`, `useSearchParams`, `useEffect`, `useMemo` and `useCallback` are also used throughout the application. Search their call sites when changing navigation or state behavior.

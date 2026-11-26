@@ -1,8 +1,7 @@
 import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
-import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
-import { HostAsset, parseStreamHost } from "./utils";
+import { HostAsset, parseStreamHost, ScanSummarySchema } from "./utils";
 
 
 export function useAsyncScannerLogic(
@@ -10,10 +9,12 @@ export function useAsyncScannerLogic(
   onRequiresValidation?: (domain: string, message: string) => void,
 ): UseAsyncScannerLogicReturn {
   const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
+  const [summary, setSummary] = useState(initialHosts?.summary ?? null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setHosts(initialHosts?.hosts || []);
+    setSummary(initialHosts?.summary ?? null);
   }, [initialHosts]);
 
   // Bandera para evitar que un evento tardío re-active el loading si ya finalizó
@@ -64,11 +65,19 @@ export function useAsyncScannerLogic(
           )));
         }
 
-        if (
-          eventType === "scan:finished" ||
-          eventType === "scan:completed" ||
-          parsed.status === "completed"
-        ) {
+        if (parsed.status === "completed") {
+          const parsedSummary = ScanSummarySchema.safeParse(parsed.summary);
+          if (parsedSummary.success) {
+            setSummary(parsedSummary.data);
+          } else {
+            toast.error("Scan completed, but its summary could not be loaded");
+          }
+          finishScanLoading();
+        } else if (eventType === "scan:failed" || parsed.status === "failed") {
+          finishScanLoading();
+          toast.error("The scan could not be finalized");
+        } else if (eventType === "scan:finished" || eventType === "scan:completed") {
+          // Compatibility with terminal event names that do not include a status.
           finishScanLoading();
         }
       } catch (err) {
@@ -96,6 +105,7 @@ export function useAsyncScannerLogic(
     streamEndedRef.current = false;
     setLoading(true);
     setHosts([]);
+    setSummary(null);
 
     try {
       const response = await fetch("/api/scan", {
@@ -137,87 +147,7 @@ export function useAsyncScannerLogic(
   return {
     loading,
     hosts,
+    summary,
     handleStartScan,
   };
-}
-
-export function useScannerVulnMetrics(hosts: HostAsset[]) {
-  const totalAssets = hosts.length;
-  const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
-  const verifiedServers = hosts.filter(
-    (h) => h.webserver && /(?:\/|\s)\d+(?:\.\d+)*/.test(h.webserver),
-  ).length;
-
-  // Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)
-  const totalVulnerabilities = hosts.reduce((sum, h) => {
-    const intel = Array.isArray(h.http_intel) ? h.http_intel[0] : h.http_intel;
-
-    if (!intel) {
-      return sum + (h.open_ports?.length || 0);
-    }
-
-    const sec = intel.security || {};
-
-    const hasHSTS =
-      sec["strict-transport-security"] !== undefined
-        ? sec["strict-transport-security"]
-        : sec.hsts;
-    const hasCSP =
-      sec["content-security-policy"] !== undefined
-        ? sec["content-security-policy"]
-        : sec.csp;
-    const hasXFO =
-      sec["x-frame-options"] !== undefined ? sec["x-frame-options"] : sec.xfo;
-    const hasNosniff =
-      sec["x-content-type-options"] !== undefined
-        ? sec["x-content-type-options"]
-        : sec.nosniff;
-
-    const missingHeaders = [hasHSTS, hasCSP, hasXFO, hasNosniff].filter(
-      (status) => status === false,
-    ).length;
-
-    const openPortsCount = h.open_ports?.length || 0;
-
-    return sum + missingHeaders + openPortsCount;
-  }, 0);
-
-  const cardsData = [
-    {
-      id: 1,
-      title: "global risk score",
-      bigNumber: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "HIGH" : "SAFE") : "NONE",
-      greyText: "Perimetral exposure rating",
-      icon: <ShieldCheck />,
-      color: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "text-red-500" : "text-emerald-500") : "text-zinc-500",
-    },
-    {
-      id: 2,
-      title: "total assets discovered",
-      bigNumber: totalAssets ?? "—",
-      greyText: "Live infrastructure targets",
-      icon: <Heart />,
-      color: totalAssets ? "text-blue-400" : "text-zinc-500",
-    },
-    {
-      id: 3,
-      title: "attack surface alerts",
-      bigNumber: totalVulnerabilities ?? "—",
-      greyText: typeof criticalHosts === "number"
-        ? `${criticalHosts} hosts require urgent isolation`
-        : "No infrastructure scanned yet",
-      icon: <AlertTriangle />,
-      color: totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500"
-    },
-    {
-      id: 4,
-      title: "server identity verification",
-      bigNumber: verifiedServers ?? "—",
-      greyText: "Hosts with active fingerprints",
-      icon: <ShieldCheck />,
-      color: verifiedServers ? "text-amber-400" : "text-zinc-500",
-    },
-  ];
-
-  return { cardsData };
 }

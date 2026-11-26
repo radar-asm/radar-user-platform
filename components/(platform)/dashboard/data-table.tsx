@@ -328,9 +328,9 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
         ? {
             ...host,
             vulnerabilities: liveHost.vulnerabilities ?? host.vulnerabilities ?? [],
-            analysis_phase: liveHost.analysis_phase ?? host.analysis_phase,
-            analysis_state: liveHost.analysis_state ?? host.analysis_state,
-            analysis_confidence: liveHost.analysis_confidence ?? host.analysis_confidence,
+            ...(liveHost.analysis_phase !== undefined ? { analysis_phase: liveHost.analysis_phase } : {}),
+            ...(liveHost.analysis_state !== undefined ? { analysis_state: liveHost.analysis_state } : {}),
+            ...(liveHost.analysis_confidence !== undefined ? { analysis_confidence: liveHost.analysis_confidence } : {}),
           }
         : host;
     });

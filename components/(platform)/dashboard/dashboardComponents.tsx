@@ -38,7 +38,7 @@ export function DashboardClientComponentContainer({
       bigNumber: summary?.totalAssets ?? "—",
       greyText: "Live infrastructure targets",
       icon: <Heart />,
-      color: summary ? "text-blue-400" : "text-zinc-500",
+      color: summary && summary.totalAssets > 0 ? "text-blue-400" : "text-zinc-500",
     },
     {
       id: 3,

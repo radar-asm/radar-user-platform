@@ -46,9 +46,12 @@ export function useAsyncScannerLogic(
         if (eventType === "host:discovered") {
           const discoveredHost = parseStreamHost(payload);
           setHosts((prev) => {
-            if (prev.some((host) => host.host === discoveredHost.host)) return prev;
+            const existingIndex = prev.findIndex((host) => host.host === discoveredHost.host);
+            if (existingIndex === -1) return [discoveredHost, ...prev];
 
-            return [discoveredHost, ...prev];
+            return prev.map((host, index) => (
+              index === existingIndex ? parseStreamHost({ ...host, ...discoveredHost }) : host
+            ));
           });
         }
 

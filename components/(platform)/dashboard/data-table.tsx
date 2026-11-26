@@ -317,27 +317,50 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
   }, [scanId, initialPagination]);
 
   const visibleData = React.useMemo(() => {
-    if (!initialPagination || !pageData) return pageData ?? data;
+    if (!initialPagination) return data;
 
-    const pageHosts = new Set(pageData.map((host) => host.host));
-    const liveHosts = new Map(data.map((host): [string, HostAsset] => [host.host, host]));
+    const matchesCurrentFilters = (host: HostAsset) => {
+      const intel = getHttpIntel(host);
+      const values: Record<ScanFilterName, string[]> = {
+        asn: host.asn ? [host.asn] : [],
+        httpStatus: [String(intel?.status ?? 0)],
+        ports: host.open_ports.map(({ port }) => String(port)),
+        webTechStack: [host.webserver, intel?.server, intel?.poweredBy].filter(
+          (value): value is string => Boolean(value),
+        ),
+      };
 
-    const updatedPage = pageData.map((host) => {
-      const liveHost = liveHosts.get(host.host);
-      return liveHost
-        ? {
-            ...host,
-            vulnerabilities: liveHost.vulnerabilities ?? host.vulnerabilities ?? [],
-            ...(liveHost.analysis_phase !== undefined ? { analysis_phase: liveHost.analysis_phase } : {}),
-            ...(liveHost.analysis_state !== undefined ? { analysis_state: liveHost.analysis_state } : {}),
-            ...(liveHost.analysis_confidence !== undefined ? { analysis_confidence: liveHost.analysis_confidence } : {}),
-          }
-        : host;
+      return filterNames.every((name) => {
+        const included = includeFilters[name];
+        const excluded = excludeFilters[name];
+        const matchesInclude = included.length === 0 || included.some((value) =>
+          values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        const matchesExclude = excluded.every((value) =>
+          !values[name].some((hostValue) => filterValuesMatch(name, hostValue, value)),
+        );
+        return matchesInclude && matchesExclude;
+      });
+    };
+
+    // Keep already-fetched pages, update them with SSE data, and add only
+    // streamed hosts that satisfy the active filters.
+    const hostsByName = new Map((pageData ?? []).map((host) => [host.host, host]));
+    data.forEach((host) => {
+      if (!matchesCurrentFilters(host)) {
+        hostsByName.delete(host.host);
+        return;
+      }
+
+      const persistedHost = hostsByName.get(host.host);
+      hostsByName.set(
+        host.host,
+        persistedHost ? { ...persistedHost, ...host } : host,
+      );
     });
 
-    const newlyStreamedHosts = data.filter((host) => !pageHosts.has(host.host));
-    return [...newlyStreamedHosts, ...updatedPage];
-  }, [data, initialPagination, pageData]);
+    return Array.from(hostsByName.values());
+  }, [data, excludeFilters, includeFilters, initialPagination, pageData]);
 
   const loadPage = React.useCallback(async (page: number, direction: "previous" | "next" | "replace") => {
     if (!scanId || !pageInfo || pageLoadingRef.current || page < 1 || page > pageInfo.totalPages) return;

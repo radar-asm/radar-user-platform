@@ -96,7 +96,7 @@ export function DeltaLogSkeleton() {
                     disabled
                     className="h-9 px-2.5 text-xs flex items-center gap-1.5 border rounded-none  cursor-pointer bg-zinc-950 border-zinc-800 text-zinc-400"
                 >
-                    "Flat View"
+                    Flat View
                 </button>
                 <button
                     disabled

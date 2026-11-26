@@ -76,6 +76,7 @@ export default function DashboardClientLayout({
   auditorOrganizationScans: MyOrganizationScan[];
 }) {
   const { user, logout } = useAuth();
+  const [domainInput, setDomainInput] = React.useState("");
   const {
     activeOrg,
     setActiveOrgId,
@@ -145,8 +146,6 @@ export default function DashboardClientLayout({
   const historicalOrganizations = auditorOrganizationScans.filter(
     (org) => !invitedOrganizationIds.has(org.organizationId),
   );
-
-  const [domainInput, setDomainInput] = React.useState("");
 
   const handleOpenAddOrgValidation = () => {
     const normalizedDomain = domainInput.trim();

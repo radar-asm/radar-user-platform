@@ -87,7 +87,7 @@ export function useAsyncScannerLogic(
         const nextScan = toActiveScanContext({
           scanId: startedPayload.scanId,
           organizationId: startedPayload.organizationId,
-          tenantId: parsed.tenantId,
+          ...(parsed.tenantId !== undefined ? { tenantId: parsed.tenantId } : {}),
           status: startedPayload.status,
           targetRoot: startedPayload.targetRoot,
           createdAt: startedPayload.createdAt,

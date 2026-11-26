@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AnalysisConfidence, AnalysisEvidence, AnalysisPhase, AnalysisState, VulnerabilityRecord } from "@/app/types";
+import type { VulnerabilityRecord } from "@/app/types";
 
 // 1. ESQUEMA DE SEGURIDAD HTTP
 export const SecurityHeadersSchema = z.object({
@@ -60,7 +60,7 @@ export const HostAssetSchema = z.object({
     .transform((val) => val ?? []),
 });
 
-export type HostAsset = z.infer<typeof HostAssetSchema>;
+export type HostAsset = Omit<z.infer<typeof HostAssetSchema>, "vulnerabilities"> & { vulnerabilities: VulnerabilityRecord[] };
 
 export const parseStreamHost = (value: unknown): HostAsset => {
   if (!value || typeof value !== "object") {

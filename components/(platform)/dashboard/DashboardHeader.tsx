@@ -29,6 +29,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
+const subscribeToNothing = () => () => {};
+const getClientMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
+
 export default function DashboardHeader() {
   const pathname = usePathname();
   const { activeOrg, auditorOrganizationScans } = useOrganization()
@@ -122,10 +126,11 @@ export function HeaderScanActions() {
   const { activeOrg } = useOrganization();
   const { loading, startScan } = useScanner();
   const { user } = useAuth()
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = React.useSyncExternalStore(
+    subscribeToNothing,
+    getClientMountedSnapshot,
+    getServerMountedSnapshot,
+  );
 
   const isDisabled = mounted ? !activeOrg || loading : false;
 

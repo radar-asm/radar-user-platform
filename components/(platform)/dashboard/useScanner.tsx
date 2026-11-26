@@ -1,6 +1,5 @@
 import type {
   ActiveScanContext,
-  CurrentActiveScanDTO,
   InitialHosts,
   ScanFilterOptions,
   ScanPagination,
@@ -9,60 +8,45 @@ import type {
 } from "@/app/types";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  CurrentActiveScanResponseSchema,
+  ScanStartedPayloadSchema,
+  ScannerEventSchema,
+  StartScanErrorSchema,
+  StartScanResponseSchema,
+  type ScannerEvent,
+  parseScannerHost,
+} from "./scannerContracts";
+import { ScanSummarySchema } from "./utils";
 import type { HostAsset } from "./utils";
-import { ScanSummarySchema, parseStreamHost } from "./utils";
 
-type ScanEvent = {
-  event?: string;
-  status?: string;
-  tenantId?: number;
-  scanId?: number;
-  summary?: unknown;
-  payload?: Record<string, unknown>;
-};
-
-function toActiveScanContext(data: Record<string, unknown>): ActiveScanContext | null {
-  const scanId = Number(data.scanId ?? data.id);
-  const organizationId = Number(data.organizationId ?? data.organization_id);
-
-  if (
-    !Number.isSafeInteger(scanId) ||
-    scanId <= 0 ||
-    !Number.isSafeInteger(organizationId) ||
-    organizationId <= 0
-  ) {
-    return null;
-  }
-
-  const rawStatus = data.status;
-  const status: ActiveScanContext["status"] =
-    rawStatus === "completed" || rawStatus === "failed" || rawStatus === "cancelled"
-      ? rawStatus
-      : "running";
-
-  const rawTenantId = data.tenantId ?? data.tenant_id;
-
+function toActiveScanContext(
+  data: {
+    scanId: number;
+    organizationId: number;
+    tenantId?: number;
+    status: ActiveScanContext["status"];
+    targetRoot: string;
+    createdAt: string;
+  },
+): ActiveScanContext {
   return {
-    scanId,
-    organizationId,
-    ...(Number.isSafeInteger(Number(rawTenantId)) ? { tenantId: Number(rawTenantId) } : {}),
-    status,
-    targetRoot: String(data.targetRoot ?? data.target_root ?? data.target ?? ""),
-    createdAt: String(data.createdAt ?? data.created_at ?? new Date().toISOString()),
+    scanId: data.scanId,
+    organizationId: data.organizationId,
+    ...(data.tenantId !== undefined ? { tenantId: data.tenantId } : {}),
+    status: data.status,
+    targetRoot: data.targetRoot,
+    createdAt: data.createdAt,
   };
 }
 
-function parsePersistedHosts(hosts: unknown): HostAsset[] {
-  if (!Array.isArray(hosts)) return [];
-
-  return hosts.flatMap((host): HostAsset[] => {
-    try {
-      return [parseStreamHost(host)];
-    } catch (error) {
-      console.error("[Scanner] Invalid persisted active-scan host:", error);
-      return [];
-    }
-  });
+function isConnectedMessage(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "status" in value &&
+    value.status === "connected"
+  );
 }
 
 export function useAsyncScannerLogic(
@@ -81,7 +65,7 @@ export function useAsyncScannerLogic(
 
   const activeScanRef = useRef<ActiveScanContext | null>(null);
   const activeScanResolvedRef = useRef(false);
-  const pendingEventsRef = useRef<ScanEvent[]>([]);
+  const pendingEventsRef = useRef<ScannerEvent[]>([]);
 
   useEffect(() => {
     setHosts(initialHosts?.hosts || []);
@@ -96,18 +80,20 @@ export function useAsyncScannerLogic(
       setActiveScan(scan);
     };
 
-    const applyEvent = (parsed: ScanEvent) => {
+    const applyEvent = (parsed: ScannerEvent) => {
       const eventType = parsed.event;
       const payload = parsed.payload;
 
       if (eventType === "scan:started") {
-        if (!payload) return;
-
+        const startedPayload = ScanStartedPayloadSchema.parse(payload);
         const nextScan = toActiveScanContext({
-          ...payload,
+          scanId: startedPayload.scanId,
+          organizationId: startedPayload.organizationId,
           tenantId: parsed.tenantId,
+          status: startedPayload.status,
+          targetRoot: startedPayload.targetRoot,
+          createdAt: startedPayload.createdAt,
         });
-        if (!nextScan) return;
 
         if (activeScanRef.current?.scanId !== nextScan.scanId) {
           setLiveHosts([]);
@@ -121,47 +107,49 @@ export function useAsyncScannerLogic(
         return;
       }
 
-      const eventScanId = Number(payload?.scanId ?? parsed.scanId);
-      const currentScan = activeScanRef.current;
-      if (!currentScan || !Number.isSafeInteger(eventScanId) || eventScanId !== currentScan.scanId) {
+      const rawEventScanId = payload.scanId ?? parsed.scanId;
+      if (
+        typeof rawEventScanId !== "number" ||
+        !Number.isSafeInteger(rawEventScanId) ||
+        rawEventScanId <= 0
+      ) {
         return;
       }
 
+      const currentScan = activeScanRef.current;
+      if (!currentScan || rawEventScanId !== currentScan.scanId) return;
+
       if (eventType === "host:discovered" || eventType === "host:updated") {
-        if (currentScan.status !== "running" || !payload) return;
+        if (currentScan.status !== "running") return;
 
-        try {
-          const incomingHost = parseStreamHost(payload);
-          setLiveHosts((previous) => {
-            const existingIndex = previous.findIndex((host) => host.host === incomingHost.host);
-            if (existingIndex < 0) return [incomingHost, ...previous];
+        const incomingHost = parseScannerHost(payload);
+        if (incomingHost.scanId !== currentScan.scanId) return;
 
-            return previous.map((host) =>
-              host.host === incomingHost.host
-                ? { ...host, ...incomingHost }
-                : host,
-            );
-          });
-          setLoading(true);
-        } catch (error) {
-          console.error("[SSE] Error processing active-scan host:", error);
-        }
+        setLiveHosts((previous) => {
+          const existingIndex = previous.findIndex((host) => host.host === incomingHost.host);
+          if (existingIndex < 0) return [incomingHost, ...previous];
+
+          return previous.map((host) =>
+            host.host === incomingHost.host
+              ? { ...host, ...incomingHost }
+              : host,
+          );
+        });
+        setLoading(true);
         return;
       }
 
       if (
         parsed.status === "completed" ||
-        parsed.status === "complete" ||
         eventType === "scan:finished" ||
         eventType === "scan:completed"
       ) {
-        const completedScan = { ...currentScan, status: "completed" as const };
-        setCurrentActiveScan(completedScan);
+        setCurrentActiveScan({ ...currentScan, status: "completed" });
 
-        const summaryResult = ScanSummarySchema.safeParse(parsed.summary ?? payload?.summary);
+        const summaryResult = ScanSummarySchema.safeParse(parsed.summary ?? payload.summary);
         if (summaryResult.success) {
           setLiveSummary(summaryResult.data);
-        } else if (parsed.status === "completed" || parsed.status === "complete") {
+        } else {
           toast.error("Scan completed, but its summary could not be loaded");
         }
 
@@ -184,8 +172,10 @@ export function useAsyncScannerLogic(
 
     const handleMessage = (event: MessageEvent<string>) => {
       try {
-        const parsed = JSON.parse(event.data) as ScanEvent;
-        if (parsed.status === "connected") return;
+        const rawMessage: unknown = JSON.parse(event.data);
+        if (isConnectedMessage(rawMessage)) return;
+
+        const parsed = ScannerEventSchema.parse(rawMessage);
 
         if (parsed.event === "scan:started") {
           applyEvent(parsed);
@@ -193,7 +183,7 @@ export function useAsyncScannerLogic(
         }
 
         if (!activeScanResolvedRef.current && !activeScanRef.current) {
-          if (parsed.payload?.scanId !== undefined || parsed.scanId !== undefined) {
+          if (parsed.payload.scanId !== undefined || parsed.scanId !== undefined) {
             pendingEventsRef.current.push(parsed);
           }
           return;
@@ -201,7 +191,7 @@ export function useAsyncScannerLogic(
 
         applyEvent(parsed);
       } catch (error) {
-        console.error("Error processing scanner SSE:", error);
+        console.error("Invalid scanner SSE contract:", error);
       }
     };
 
@@ -217,37 +207,44 @@ export function useAsyncScannerLogic(
       }
     };
 
-    // Restore the active scan and its persisted hosts after a refresh.
+    // Restore the active scan using the backend's current-active response DTO.
     fetch("/api/scan/current-active", {
       method: "GET",
       cache: "no-store",
       credentials: "same-origin",
     })
-      .then(async (response) => {
+      .then(async (response): Promise<unknown> => {
         if (!response.ok) {
           throw new Error("Unable to retrieve the current active scan");
         }
         return response.json();
       })
-      .then((result: { data?: CurrentActiveScanDTO | null }) => {
+      .then((result) => {
         if (cancelled) return;
 
-        const data = result?.data;
+        const response = CurrentActiveScanResponseSchema.parse(result);
+        const data = response.data;
         if (!data || activeScanRef.current) return;
 
-        const restoredScan = toActiveScanContext(data as unknown as Record<string, unknown>);
-        if (!restoredScan) return;
+        const restoredScan = toActiveScanContext({
+          scanId: data.scanId,
+          organizationId: data.organization_id,
+          tenantId: data.tenant_id,
+          status: data.status,
+          targetRoot: data.target_root,
+          createdAt: data.created_at,
+        });
 
         setCurrentActiveScan(restoredScan);
-        setLiveHosts(parsePersistedHosts(data.hosts));
-        setLiveSummary(data.summary ?? null);
+        setLiveHosts(data.hosts);
+        setLiveSummary(data.summary);
         setLivePagination(data.pagination);
         setLiveFilters(data.filters);
         setLoading(restoredScan.status === "running");
       })
       .catch((error) => {
         if (!cancelled) {
-          console.error("[Scanner] Error restoring active scan:", error);
+          console.error("[Scanner] Invalid current-active response contract:", error);
         }
       })
       .finally(() => {
@@ -273,50 +270,47 @@ export function useAsyncScannerLogic(
         body: JSON.stringify({ target, isOsintMode }),
       });
 
-      const data: {
-        requiresVerification?: boolean;
-        error?: string;
-        message?: string;
-        scanId?: number;
-        organizationId?: number;
-        target?: string;
-        targetRoot?: string;
-        scanStatus?: ActiveScanContext["status"];
-        createdAt?: string;
-      } = await response.json().catch(() => ({}));
+      const responseBody: unknown = await response.json().catch(() => null);
 
       if (!response.ok) {
-        if (data.requiresVerification) {
+        const errorResult = StartScanErrorSchema.safeParse(responseBody);
+        const errorData = errorResult.success ? errorResult.data : {};
+
+        if (errorData.requiresVerification) {
           onRequiresValidation?.(
             target,
-            data.message ||
-            "The organization does not exist or has not been verified through the Ownership Challenge.",
+            errorData.message ||
+              "The organization does not exist or has not been verified through the Ownership Challenge.",
           );
           setLoading(false);
           return { success: false, requiresVerification: true };
         }
 
-        if (data.message === "No perteneces a esta organización o el objetivo no ha sido registrado.") {
+        if (
+          errorData.message ===
+          "No perteneces a esta organización o el objetivo no ha sido registrado."
+        ) {
           toast.error(
             "This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link",
           );
         } else {
-          toast.error(data.message || "Unable to start scan");
+          toast.error(errorData.message || "Unable to start scan");
         }
 
         setLoading(false);
         return { success: false };
       }
 
+      const data = StartScanResponseSchema.parse(responseBody);
       const startedScan = toActiveScanContext({
-        scanId: data.scanId ?? 0,
-        organizationId: data.organizationId ?? 0,
-        targetRoot: data.targetRoot ?? data.target ?? target,
-        status: data.scanStatus ?? "running",
-        createdAt: data.createdAt ?? new Date().toISOString(),
+        scanId: data.scanId,
+        organizationId: data.organizationId,
+        targetRoot: data.target,
+        status: data.scanStatus,
+        createdAt: data.createdAt,
       });
 
-      if (startedScan && activeScanRef.current?.scanId !== startedScan.scanId) {
+      if (activeScanRef.current?.scanId !== startedScan.scanId) {
         setLiveHosts([]);
         setLiveSummary(null);
         setLivePagination(undefined);

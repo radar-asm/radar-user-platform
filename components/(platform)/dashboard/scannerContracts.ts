@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type {
+  CurrentActiveScanResponseDTO,
   ScanFilterOptions,
   ScanPagination,
 } from "@/app/types";
@@ -69,7 +70,7 @@ export const CurrentActiveScanResponseSchema = z.object({
     pagination: ScanPaginationSchema,
     hosts: z.array(z.unknown()).transform((hosts) => hosts.map(parseScannerHost)),
   }).passthrough().nullable(),
-});
+}) satisfies z.ZodType<CurrentActiveScanResponseDTO>;
 
 export const ScannerEventSchema = z.object({
   event: z.string().min(1),

@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   CurrentActiveScanResponseSchema,
+  InitialHostsSchema,
   ScanStartedPayloadSchema,
   ScannerEventSchema,
   StartScanErrorSchema,
@@ -54,8 +55,9 @@ export function useAsyncScannerLogic(
   onRequiresValidation?: (domain: string, message: string) => void,
 ): UseAsyncScannerLogicReturn {
   // Workspace history and active scan results are independent data sources.
-  const hosts = initialHosts?.hosts || [];
-  const summary = initialHosts?.summary ?? null;
+  const validatedInitialHosts = InitialHostsSchema.parse(initialHosts);
+  const hosts = validatedInitialHosts.hosts;
+  const summary = validatedInitialHosts.summary ?? null;
   const [liveHosts, setLiveHosts] = useState<HostAsset[]>([]);
   const [liveSummary, setLiveSummary] = useState<ScanSummary | null>(null);
   const [activeScan, setActiveScan] = useState<ActiveScanContext | null>(null);

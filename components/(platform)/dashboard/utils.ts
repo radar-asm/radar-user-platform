@@ -1,5 +1,13 @@
 import { z } from "zod";
-import type { VulnerabilityRecord } from "@/app/types";
+import type { ScanSummary, VulnerabilityRecord } from "@/app/types";
+
+export const ScanSummarySchema = z.object({
+  globalRiskScore: z.enum(["HIGH", "SAFE"]),
+  totalAssets: z.number().int().nonnegative(),
+  criticalHosts: z.number().int().nonnegative(),
+  totalVulnerabilities: z.number().int().nonnegative(),
+  verifiedServers: z.number().int().nonnegative(),
+}) satisfies z.ZodType<ScanSummary>;
 
 export const SecurityHeadersSchema = z.object({
   hsts: z.boolean().nullable(),

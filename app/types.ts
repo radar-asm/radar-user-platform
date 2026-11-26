@@ -1,5 +1,5 @@
 
-import { HostAsset } from '@/components/(platform)/dashboard/utils';
+import type { HostAsset } from '@/components/(platform)/dashboard/utils';
 // import { TENANT_TYPES } from '@/helpers/dictionary';
 import type { ReactNode } from 'react';
 
@@ -11,6 +11,28 @@ export type PlanTier = "free" | "premium";
 export type UserStatus = "active" | "unverified" | "suspended";
 export type UserRole = "user" | "platform_admin" | "support";
 export type BinaryFlag = 0 | 1;
+export type INFRA_TYPE = 0 | 1 | 2;
+export type AnalysisPhase = 2 | 3;
+export type AnalysisState = "partial" | "complete" | "failed";
+export type AnalysisConfidence = "low" | "medium" | "high";
+export type VulnerabilitySeverity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
+
+/** Matches the backend VulnerabilityRecord persisted for an analyzed target. */
+export interface VulnerabilityRecord {
+  cve_id: string;
+  severity: VulnerabilitySeverity;
+  score: number | null;
+  description: string;
+}
+
+export interface AnalysisEvidence {
+  dns: boolean;
+  asn: boolean;
+  http: boolean;
+  whois: boolean;
+  nmap: boolean;
+  whatweb: boolean;
+}
 export type ISODateString = string;
 
 export enum ChangeType {
@@ -88,6 +110,8 @@ export interface BypassAttempt {
   header: string | null;
   status: number;
   size: number;
+  size_complete?: boolean;
+  error?: string;
   timestamp: ISODateString;
 }
 
@@ -109,10 +133,10 @@ export interface WhatWebPluginDetails {
 }
 
 export interface SecurityHeaders {
-  hsts: boolean;
-  csp: boolean;
-  xfo: boolean;
-  nosniff: boolean;
+  hsts: boolean | null;
+  csp: boolean | null;
+  xfo: boolean | null;
+  nosniff: boolean | null;
 }
 
 export interface HttpIntel {
@@ -121,8 +145,9 @@ export interface HttpIntel {
   security: SecurityHeaders;
   server: string | null;
   poweredBy: string | null;
-  cookies: boolean;
+  cookies: boolean | null;
   attempts: BypassAttempt[];
+  headers?: Record<string, string>;
   error?: string | null;
 }
 
@@ -135,8 +160,8 @@ export interface Fingerprint {
 export interface Intelligence {
   country: string | null;
   query: string | null;
-  hosting: boolean;
-  proxy: boolean;
+  hosting: boolean | null;
+  proxy: boolean | null;
   reverse: string | null;
   asname: string | null;
   as: string | null;
@@ -144,8 +169,8 @@ export interface Intelligence {
   regionName: string | null;
   status: string | null;
   message: string | null;
-  isProxy: boolean;
-  isCloud: boolean;
+  isProxy: boolean | null;
+  isCloud: boolean | null;
 }
 
 export interface ASNInAnalyzedTarget {
@@ -183,7 +208,7 @@ export interface SearchSploitOutput {
 
 export interface Classifier extends DnsPhase {
   priority: number;
-  infra_type: number;
+  infra_type: INFRA_TYPE;
   action: number;
 }
 
@@ -192,8 +217,8 @@ export interface WhoisIntel {
   creationDate: ISODateString | null;
   expirationDate: ISODateString | null;
   nameServers: string[];
-  status: string[];
-  emails: string | null;
+  status?: string[];
+  emails: string | null | string[];
   raw: string;
 }
 
@@ -204,9 +229,13 @@ export interface AnalyzedTarget extends Classifier, ASNInAnalyzedTarget, WebMeta
   http_intel: HttpIntel;
   http_stack: Technology[];
   open_ports: OpenPort[];
-  vulnerabilities: SearchSploitResult[];
+  vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
-  app_status: number;
+  app_status: 0 | 1;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
+  evidence?: AnalysisEvidence;
   whois: WhoisIntel;
   whois_raw: string | null;
 }
@@ -218,6 +247,9 @@ export interface EventPhaseEnd {
   status: "completed";
   total_stages_executed: number;
   total_subdomains_found: number;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
 }
 
 export interface EventSubdomainAnalysis extends AnalyzedTarget {
@@ -226,7 +258,7 @@ export interface EventSubdomainAnalysis extends AnalyzedTarget {
 
 export interface RadarWebhookRequest {
   event: string;
-  status: "process" | "completed";
+  status: "process" | "processing" | "success" | "completed" | "failed" | "partial";
   payload: EventPhaseEnd | EventSubdomainAnalysis;
 }
 
@@ -268,10 +300,11 @@ export interface TargetData {
   csp: boolean;
   xfo: boolean;
   nosniff: boolean;
-  analysis_phase?: number;
-  analysis_state?: string;
-  analysis_confidence?: string;
-  evidence?: TargetEvidence;
+  analysis_phase?: AnalysisPhase;
+  analysis_state?: AnalysisState;
+  analysis_confidence?: AnalysisConfidence;
+  evidence?: AnalysisEvidence;
+  vulnerabilities?: VulnerabilityRecord[];
 }
 
 export interface WhoisData {
@@ -502,16 +535,16 @@ export interface SavedAnalyzedTarget {
   http_intel: HttpIntel;
   http_stack_raw: string;
   open_ports_raw: string;
-  vulnerabilities: SearchSploitResult[];
+  vulnerabilities: VulnerabilityRecord[];
   infra_status: number | null;
-  app_status: number;
+  app_status: 0 | 1;
   whois: WhoisIntel;
   whois_raw: string | null;
-  cookies: boolean;
-  hsts: boolean;
-  csp: boolean;
-  xfo: boolean;
-  nosniff: boolean;
+  cookies: boolean | null;
+  hsts: boolean | null;
+  csp: boolean | null;
+  xfo: boolean | null;
+  nosniff: boolean | null;
   createdAt: ISODateString;
   updatedAt: ISODateString;
 }

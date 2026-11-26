@@ -14,6 +14,8 @@ import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-re
 import { useCallback, useState } from "react";
 import { toast } from 'sonner';
 import CardDetail from './CardDetail';
+import { CriticalVulnerabilityCards } from "../dashboard/CriticalVulnerabilityCards";
+import type { VulnerabilityRecord } from "@/app/types";
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
@@ -283,20 +285,21 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
             {err}
           </div>
         ) : payload && target && (
-          <DrawerDetailCard payload={payload} target={target} missingHeaders={missingHeaders} />
+          <DrawerDetailCard payload={payload} target={target} missingHeaders={missingHeaders} vulnerabilities={item.vulnerabilities ?? []} affectedLabel={`${item.host} · ${item.webserver || "detected service"}`} />
         )}
       </DrawerContent>
     </Drawer>
   );
 }
 
-function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDetailPayload, target: TargetData, missingHeaders: string[] }) {
+function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, affectedLabel }: { payload: HostDetailPayload, target: TargetData, missingHeaders: string[], vulnerabilities: VulnerabilityRecord[], affectedLabel: string }) {
   const ports = payload?.ports || [];
   const httpStack = payload?.httpStack || [];
   const infra = payload?.infra;
   const recentChanges = payload?.recentChanges || [];
   const sharedInfra = payload?.sharedInfra || [];
   const whois = payload?.whois;
+  const criticalVulnerabilities = vulnerabilities.filter((vulnerability) => vulnerability.severity === "CRITICAL");
 
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
   const routingAnalysis = resolveTrafficRouting(infra, target?.cdn);
@@ -306,6 +309,11 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
       <DrawerDetail target={target} missingHeaders={missingHeaders} />
 
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
+        <CriticalVulnerabilityCards
+          vulnerabilities={criticalVulnerabilities}
+          affectedLabel={affectedLabel}
+          onInspect={(vulnerability) => window.open("https://nvd.nist.gov/vuln/detail/" + vulnerability.cve_id, "_blank", "noopener,noreferrer")}
+        />
         {activeMutation && (
           <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl font-sans text-xs text-amber-800 shadow-2xs">
             <Activity className="size-4 text-amber-600 shrink-0 mt-0.5" />

@@ -160,6 +160,32 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     },
   },
   {
+    accessorKey: "vulnerabilities",
+    header: "CVEs",
+    cell: ({ row }) => {
+      if (row.getIsGrouped()) return null;
+      const vulnerabilities = row.original.vulnerabilities ?? [];
+      const criticalCount = vulnerabilities.filter((item) => item.severity === "CRITICAL").length;
+      if (vulnerabilities.length === 0) {
+        return <span className="text-slate-400 text-xs">—</span>;
+      }
+      return (
+        <div className="flex flex-col items-start gap-1">
+          <Badge variant="outline" className={criticalCount > 0
+            ? "border-rose-200 bg-rose-50 text-rose-700"
+            : "border-slate-200 bg-slate-50 text-slate-600"}>
+            {vulnerabilities.length} {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+          </Badge>
+          {criticalCount > 0 && (
+            <span className="text-[10px] font-semibold text-rose-600">
+              {criticalCount} critical
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "priority",
     header: "Risk Priority",
     cell: ({ row }) => {
@@ -290,7 +316,28 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
     pageLoadingRef.current = false;
   }, [scanId, initialPagination]);
 
-  const visibleData = initialPagination ? pageData ?? data : data;
+  const visibleData = React.useMemo(() => {
+    if (!initialPagination || !pageData) return pageData ?? data;
+
+    const pageHosts = new Set(pageData.map((host) => host.host));
+    const liveHosts = new Map(data.map((host): [string, HostAsset] => [host.host, host]));
+
+    const updatedPage = pageData.map((host) => {
+      const liveHost = liveHosts.get(host.host);
+      return liveHost
+        ? {
+            ...host,
+            vulnerabilities: liveHost.vulnerabilities ?? host.vulnerabilities ?? [],
+            ...(liveHost.analysis_phase !== undefined ? { analysis_phase: liveHost.analysis_phase } : {}),
+            ...(liveHost.analysis_state !== undefined ? { analysis_state: liveHost.analysis_state } : {}),
+            ...(liveHost.analysis_confidence !== undefined ? { analysis_confidence: liveHost.analysis_confidence } : {}),
+          }
+        : host;
+    });
+
+    const newlyStreamedHosts = data.filter((host) => !pageHosts.has(host.host));
+    return [...newlyStreamedHosts, ...updatedPage];
+  }, [data, initialPagination, pageData]);
 
   const loadPage = React.useCallback(async (page: number, direction: "previous" | "next" | "replace") => {
     if (!scanId || !pageInfo || pageLoadingRef.current || page < 1 || page > pageInfo.totalPages) return;

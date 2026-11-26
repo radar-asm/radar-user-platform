@@ -320,7 +320,7 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
     if (!initialPagination || !pageData) return pageData ?? data;
 
     const pageHosts = new Set(pageData.map((host) => host.host));
-    const liveHosts = new Map(data.map((host) => [host.host, host]));
+    const liveHosts = new Map(data.map((host): [string, HostAsset] => [host.host, host]));
 
     const updatedPage = pageData.map((host) => {
       const liveHost = liveHosts.get(host.host);

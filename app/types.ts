@@ -61,9 +61,18 @@ export interface OrgValidationModalProps {
   onOpenChange: (open: boolean) => void;
   onValidated: () => void;
 }
+export interface ScanSummary {
+  globalRiskScore: "HIGH" | "SAFE";
+  totalAssets: number;
+  criticalHosts: number;
+  totalVulnerabilities: number;
+  verifiedServers: number;
+}
+
 export interface UseAsyncScannerLogicReturn {
   loading: boolean;
   hosts: HostAsset[];
+  summary: ScanSummary | null;
   handleStartScan: (target: string, isOsintMode: boolean) => Promise<{ success: boolean; requiresVerification?: boolean }>;
 }
 export interface ScanPagination {
@@ -273,6 +282,7 @@ export interface InitialHosts {
   targetRoot: string;
   previousAssetsCount: number;
   hosts: HostAsset[];
+  summary?: ScanSummary | null;
   pagination?: ScanPagination;
   filters?: ScanFilterOptions;
 }

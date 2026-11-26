@@ -38,13 +38,6 @@ export function DashboardClientComponentContainer({
     hydrateInitialHosts(initialHosts);
   }, [initialHosts, hydrateInitialHosts]);
 
-  React.useEffect(() => {
-    if (previousOrganizationId.current !== organizationId) {
-      setTableView("history");
-      previousOrganizationId.current = organizationId;
-    }
-  }, [organizationId]);
-
   // An active scan is selected automatically when it is discovered or restored.
   // Changing organizations always returns the table to that workspace's history.
   React.useEffect(() => {
@@ -52,6 +45,13 @@ export function DashboardClientComponentContainer({
       setTableView("live");
     }
   }, [activeScan?.scanId, activeScan?.status]);
+
+  React.useEffect(() => {
+    if (previousOrganizationId.current !== organizationId) {
+      setTableView("history");
+      previousOrganizationId.current = organizationId;
+    }
+  }, [organizationId]);
 
   const currentActiveScan = tableView === "live" ? activeScan : null;
   const showingLiveScan = currentActiveScan !== null;

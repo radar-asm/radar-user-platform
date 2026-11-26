@@ -37,5 +37,8 @@ jobs:
       - name: Run TypeScript
         run: bun run typecheck
 
+      - name: Run unit tests
+        run: bun run test
+
       - name: Build Next.js application
         run: bun run build

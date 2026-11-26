@@ -80,7 +80,7 @@ export default function OrgValidationModal({
         return () => {
             cancelled = true;
         };
-    }, [domain, open, pathname, router]);
+    }, [domain, open, pathname, router, searchParams]);
 
     const handleSubmit = async () => {
         if (!domain) {

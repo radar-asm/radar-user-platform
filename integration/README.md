@@ -45,7 +45,7 @@ Allowed requests in this suite:
 
 The suite follows the proposed sequence:
 
-1. **Authentication** — owner/auditor login response, JWT signature and claims through the frontend `verifySessionToken` and `SessionClaimsSchema`; invalid credentials are checked as an expected authentication rejection.
+1. **Authentication** — owner/auditor login response, JWT signature and claims through the frontend `verifySessionToken` and `SessionClaimsSchema`; a correctly signed expired JWT is rejected by the frontend verifier, and invalid credentials are checked as an expected authentication rejection.
 2. **Organizations** — `GET /api/my-organizations` parsed by `OrganizationListResponseSchema`.
 3. **Roles and membership** — owner reads members and invitations using `MembersResponseSchema` and `InvitationsResponseSchema`; auditor is denied access to an organization outside its membership.
 4. **Scanner read paths** — `GET /api/scan/current-active` is parsed by `CurrentActiveScanResponseSchema`; `GET /api/scan/last` is checked against its actual backend top-level shape and each host is parsed by `parseScannerHost` (there is no dedicated frontend Zod schema for the full latest-scan DTO yet).

@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from 'sonner';
 import { OrgValidationModalProps } from '@/app/types';
+import {
+    OrganizationTokenResponseSchema,
+    OrganizationValidationResponseSchema,
+    getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 import { ShieldCheck } from "lucide-react";
 
 export default function OrgValidationModal({
@@ -57,11 +62,20 @@ export default function OrgValidationModal({
 
         fetch(`/api/organization/token?org=${encodeURIComponent(domain)}`)
             .then(async (response) => {
-                const data = await response.json().catch(() => ({}));
+                const rawData: unknown = await response.json().catch(() => null);
                 if (!response.ok) {
-                    throw new Error(data?.message || data?.error || "Unable to retrieve the validation token.");
+                    throw new Error(
+                        getOrganizationErrorMessage(rawData, "Unable to retrieve the validation token."),
+                    );
                 }
-                return data?.data?.verification_token;
+
+                const parsedResponse = OrganizationTokenResponseSchema.safeParse(rawData);
+                if (!parsedResponse.success) {
+                    console.error("[ORGANIZATION TOKEN] Invalid response contract:", parsedResponse.error.issues);
+                    throw new Error("The organization service returned an invalid token response.");
+                }
+
+                return parsedResponse.data.data.verification_token;
             })
             .then((verificationToken) => {
                 if (!cancelled) {
@@ -109,15 +123,24 @@ export default function OrgValidationModal({
                 }),
             });
 
-            const data = await response.json().catch(() => ({}));
+            const rawData: unknown = await response.json().catch(() => null);
             if (!response.ok) {
-                const errMsg = data.message || "The organization could not be validated.";
+                const errMsg = getOrganizationErrorMessage(
+                    rawData,
+                    "The organization could not be validated.",
+                );
                 setError(errMsg);
                 toast.error(errMsg);
                 return;
             }
 
-            setSuccess(data?.message || "Validation requested successfully.");
+            const parsedResponse = OrganizationValidationResponseSchema.safeParse(rawData);
+            if (!parsedResponse.success) {
+                console.error("[ORGANIZATION VALIDATION] Invalid response contract:", parsedResponse.error.issues);
+                throw new Error("The organization service returned an invalid validation response.");
+            }
+
+            setSuccess(parsedResponse.data.message);
             onValidated();
             onOpenChange(false);
             toast.success("Organization validated");

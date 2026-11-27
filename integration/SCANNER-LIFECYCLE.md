@@ -6,12 +6,13 @@ This is a separate, opt-in integration test for the **real scanner lifecycle**. 
 
 1. owner login and JWT validation through the frontend session verifier;
 2. authenticated SSE connection and initial `connected` message;
-3. `POST /api/scan` response against `StartScanResponseSchema`;
-4. `scan:started` event against `ScannerEventSchema` and `ScanStartedPayloadSchema`;
-5. active scan restoration through `GET /api/scan/current-active`;
-6. progress events and host payloads against the frontend scanner event/host parsers;
-7. terminal completion event (or explicit failure);
-8. persisted scan-by-ID and latest-scan results against dedicated Zod response schemas, including host-to-scan identity consistency.
+3. preflight `GET /api/scan/current-active` and refuse to start if another scan is already running;
+4. `POST /api/scan` response against `StartScanResponseSchema`;
+5. `scan:started` event against `ScannerEventSchema` and `ScanStartedPayloadSchema`;
+6. active scan restoration through `GET /api/scan/current-active`;
+7. progress events and host payloads against the frontend scanner event/host parsers;
+8. terminal completion event (or explicit failure);
+9. persisted scan-by-ID and latest-scan results against dedicated Zod response schemas, including host-to-scan identity consistency.
 
 The test initiates **exactly one scan**. It is not part of `bun test`, the existing read-only backend integration command, or CI.
 
@@ -57,6 +58,8 @@ bun run test:integration:scanner-lifecycle
 ```
 
 ## Mutation and request safety
+
+Before making the scanner POST, the test checks `GET /api/scan/current-active` and refuses to proceed if another scan is already active.
 
 The harness permits only:
 

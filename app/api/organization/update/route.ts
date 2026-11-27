@@ -1,38 +1,71 @@
-import { apiUrl } from '@/helpers/dictionary';
-
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import {
+  MemberRoleUpdateRequestSchema,
+  MemberRoleUpdateResponseSchema,
+  OrganizationApiErrorResponseSchema,
+  getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value;
-    const bodyData = await request.json();
-    const targetUrl = new URL(`${apiUrl}/api/org/member/update`);
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED", message: "Unauthorized. Missing token." },
+        { status: 401 },
+      );
+    }
 
-    const backendRes = await fetch(targetUrl.toString(), {
+    const body: unknown = await request.json().catch(() => null);
+    const parsedBody = MemberRoleUpdateRequestSchema.safeParse(body);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { error: "INVALID_MEMBER_ROLE_REQUEST", message: parsedBody.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const backendRes = await fetch(new URL("/api/org/member/update", apiUrl), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
         Cookie: `auth_token=${token}`,
       },
-      body: JSON.stringify(bodyData),
+      body: JSON.stringify(parsedBody.data),
       cache: "no-store",
     });
 
-    const data = await backendRes.json();
-
+    const data: unknown = await backendRes.json().catch(() => null);
     if (!backendRes.ok) {
-      return NextResponse.json(data, { status: backendRes.status });
+      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
+      const message = parsedError.success
+        ? getOrganizationErrorMessage(parsedError.data, "The member role could not be updated.")
+        : "The member role could not be updated.";
+
+      return NextResponse.json(
+        { error: "MEMBER_ROLE_UPDATE_FAILED", message },
+        { status: backendRes.status },
+      );
     }
 
-    return NextResponse.json(data);
-  } catch (error: unknown) {
-    console.error("Error en proxy POST /api/organization/update:", error);
+    const parsedResponse = MemberRoleUpdateResponseSchema.safeParse(data);
+    if (!parsedResponse.success) {
+      console.error("[ORGANIZATION API] Invalid member role update response:", parsedResponse.error.issues);
+      return NextResponse.json(
+        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid role update response." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+  } catch (error) {
+    console.error("Error in member role update proxy:", error);
     return NextResponse.json(
-      { error: "Internal member update proxy error" },
-      { status: 500 }
+      { error: "MEMBER_ROLE_UPDATE_PROXY_ERROR", message: "Unable to update the member role." },
+      { status: 500 },
     );
   }
 }

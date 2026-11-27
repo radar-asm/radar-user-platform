@@ -4,6 +4,7 @@ import { DashboardClientComponentContainer } from '@/components/(platform)/dashb
 import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { verifySessionToken } from "@/lib/auth/session";
+import { OrganizationIdParamSchema, OrganizationListResponseSchema } from "@/lib/organizations/contracts";
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { ReactElement } from 'react';
@@ -76,9 +77,15 @@ async function getMyOrganizations(
     );
   }
 
-  const data = JSON.parse(responseText);
+  const data: unknown = JSON.parse(responseText);
+  const parsed = OrganizationListResponseSchema.safeParse(data);
 
-  return Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+  if (!parsed.success) {
+    console.error("[ORGANIZATIONS] Invalid response DTO:", parsed.error.issues);
+    throw new Error("Invalid organizations response");
+  }
+
+  return parsed.data.data;
 }
 
 async function getDeltaDashboardData(
@@ -229,7 +236,11 @@ export default async function DashboardPage({
     );
   }
 
-  const numericOrgId = Number(orgId);
+  const parsedOrgId = OrganizationIdParamSchema.safeParse(orgId);
+  if (!parsedOrgId.success) {
+    notFound();
+  }
+  const numericOrgId = parsedOrgId.data;
 
   const currentOrg = organizations.find(
     (org) => Number(org.organization_id) === numericOrgId

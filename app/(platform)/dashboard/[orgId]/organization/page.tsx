@@ -7,6 +7,12 @@ import { RemoveMemberButton } from '@/components/(platform)/dashboard/organizati
 import { UpdateMemberRoleSelect } from '@/components/(platform)/dashboard/organization/UpdateMemberRoleSelect';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { USER_ROLES, apiUrl } from '@/helpers/dictionary';
+import {
+    InvitationsResponseSchema,
+    MembersResponseSchema,
+    OrganizationIdParamSchema,
+    OrganizationListResponseSchema,
+} from '@/lib/organizations/contracts';
 import { Clock, Users } from "lucide-react";
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -54,6 +60,7 @@ const getStatusBadge = (status: InvitationStatus | null) => {
 async function getMembers(orgId: number): Promise<MemberDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
+    if (!token) return [];
     try {
         const baseUrl = apiUrl;
         const res = await fetch(`${baseUrl}/api/org/members?orgId=${orgId}`, {
@@ -65,9 +72,13 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
             cache: "no-store",
         });
         if (!res.ok) return [];
-        const data = await res.json();
-
-        return data.members || [];
+        const data: unknown = await res.json();
+        const parsed = MembersResponseSchema.safeParse(data);
+        if (!parsed.success) {
+            console.error("[ORGANIZATION PAGE] Invalid members response DTO:", parsed.error.issues);
+            return [];
+        }
+        return parsed.data.members;
     } catch {
         return [];
     }
@@ -76,6 +87,7 @@ async function getMembers(orgId: number): Promise<MemberDTO[]> {
 async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
+    if (!token) return [];
     try {
         const baseUrl = apiUrl;
         const res = await fetch(`${baseUrl}/api/org/invite/list?orgId=${orgId}`, {
@@ -87,9 +99,13 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
             cache: "no-store",
         });
         if (!res.ok) return [];
-        const data = await res.json();
-
-        return data.invites || [];
+        const data: unknown = await res.json();
+        const parsed = InvitationsResponseSchema.safeParse(data);
+        if (!parsed.success) {
+            console.error("[ORGANIZATION PAGE] Invalid invitations response DTO:", parsed.error.issues);
+            return [];
+        }
+        return parsed.data.invites;
     } catch {
         return [];
     }
@@ -98,6 +114,7 @@ async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
 async function getUserOrganizations(): Promise<OrganizationDTO[]> {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
+    if (!token) return [];
     try {
         const baseUrl = apiUrl;
         const res = await fetch(`${baseUrl}/api/my-organizations`, {
@@ -110,9 +127,13 @@ async function getUserOrganizations(): Promise<OrganizationDTO[]> {
         });
 
         if (!res.ok) return [];
-        const data = await res.json();
-
-        return data.data || [];
+        const data: unknown = await res.json();
+        const parsed = OrganizationListResponseSchema.safeParse(data);
+        if (!parsed.success) {
+            console.error("[ORGANIZATION PAGE] Invalid organization response DTO:", parsed.error.issues);
+            return [];
+        }
+        return parsed.data.data;
     } catch {
         return [];
     }
@@ -230,12 +251,12 @@ export default async function OrganizationDetailsView({
     params: Promise<{ orgId: string }>;
 }) {
     const { orgId } = await params;
-    const selectedId = Number(orgId);
+    const parsedOrgId = OrganizationIdParamSchema.safeParse(orgId);
 
-    // Validamos que el segmento de la URL sea un número válido
-    if (!selectedId || Number.isNaN(selectedId)) {
+    if (!parsedOrgId.success) {
         redirect('/dashboard');
     }
+    const selectedId = parsedOrgId.data;
 
     const userOrganizations = await getUserOrganizations();
     const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);

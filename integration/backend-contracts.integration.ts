@@ -227,7 +227,7 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     const { response, body } = await requestJson("/api/scan/last", { token: owner.token });
     expect(response.status).toBe(200);
 
-    expect(body).toBeObject();
+    expect(body !== null && typeof body === "object").toBe(true);
     const latest = body as { scanId?: unknown; hosts?: unknown };
     expect(typeof latest.scanId).toBe("number");
     expect(Array.isArray(latest.hosts)).toBe(true);
@@ -241,6 +241,20 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     expect((latest.hosts as unknown[]).length).toBeGreaterThan(0);
 
     latestHosts = (latest.hosts as unknown[]).map((host) => parseScannerHost(host));
+  });
+
+  test("host parser validates CVE enrichment records when present", async () => {
+    if (latestHosts.length === 0) throw new Error("A completed scan with hosts is required for CVE contract checks.");
+
+    for (const host of latestHosts) {
+      expect(Array.isArray(host.vulnerabilities)).toBe(true);
+      for (const vulnerability of host.vulnerabilities) {
+        expect(typeof vulnerability.cve_id).toBe("string");
+        expect(["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]).toContain(vulnerability.severity);
+        expect(vulnerability.score === null || typeof vulnerability.score === "number").toBe(true);
+        expect(typeof vulnerability.description).toBe("string");
+      }
+    }
   });
 
   test("scan detail, IP groups and IP-host endpoints return successful asset envelopes", async () => {
@@ -259,7 +273,7 @@ describe("Backend contract integration — scanner read paths and assets", () =>
 
     const firstHost = latestHosts[0];
     expect(firstHost).toBeDefined();
-    if (firstHost && typeof firstHost.ip === "string" && firstHost.ip.length > 0) {
+    if (firstHost && typeof firstHost.ip === "string" && firstHost.ip.length > 0 && firstHost.ip !== "—") {
       const ipHosts = await requestJson(
         "/api/scan/ip/hosts?scanId=" + latestScanId + "&ip=" + encodeURIComponent(firstHost.ip),
         { token: owner.token },

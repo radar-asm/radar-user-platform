@@ -5,6 +5,11 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
+import {
+    RevokeInvitationRequestSchema,
+    RevokeInvitationResponseSchema,
+    getOrganizationErrorMessage,
+} from '@/lib/organizations/contracts';
 import { toast } from 'sonner';
 
 interface RemoveMemberButtonProps {
@@ -20,21 +25,34 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
     const handleRemove = async () => {
         if (!confirm("Are you sure you want to remove this user from the organization?")) return;
 
+        const parsedRequest = RevokeInvitationRequestSchema.safeParse({ orgId, targetUserId, token });
+        if (!parsedRequest.success) {
+            toast.error(parsedRequest.error.issues[0]?.message ?? "Invalid invitation details.");
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await fetch(`/api/organization/invites/revoke`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ orgId, targetUserId, token }),
+                body: JSON.stringify(parsedRequest.data),
             });
 
-            if (res.ok) {
-                toast.success("Member removed successfully");
-                router.refresh();
-            } else {
-                const data = await res.json();
-                toast.error(data.message || "The user could not be removed");
+            const data: unknown = await res.json().catch(() => null);
+            if (!res.ok) {
+                toast.error(getOrganizationErrorMessage(data, "The invitation could not be revoked."));
+                return;
             }
+
+            const parsedResponse = RevokeInvitationResponseSchema.safeParse(data);
+            if (!parsedResponse.success) {
+                toast.error("The organization service returned an invalid revocation response.");
+                return;
+            }
+
+            toast.success(parsedResponse.data.message);
+            router.refresh();
         } catch (err: unknown) {
             const message =
                 err instanceof Error

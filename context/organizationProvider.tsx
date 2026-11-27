@@ -1,5 +1,6 @@
 "use client";
 import { MyOrganizationScan, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
+import { OrganizationIdSchema, OrganizationListResponseSchema } from '@/lib/organizations/contracts';
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
@@ -36,10 +37,14 @@ export function OrganizationProvider({
   const params = useParams();
 
   // 1. La única fuente de verdad es la URL actual
-  const activeOrgId = params?.orgId ? Number(params.orgId) : null;
+  const parsedActiveOrgId = params?.orgId
+    ? OrganizationIdSchema.safeParse(Number(params.orgId))
+    : null;
+  const activeOrgId = parsedActiveOrgId?.success ? parsedActiveOrgId.data : null;
   const currentOrgId = params?.orgId;
 
   const setActiveOrgId = useCallback((orgId: number | null) => {
+    if (orgId !== null && !OrganizationIdSchema.safeParse(orgId).success) return;
     if (orgId === null) {
       router.push("/dashboard");
       return;
@@ -64,8 +69,14 @@ export function OrganizationProvider({
 
         if (!response.ok) throw new Error("Error fetching orgs");
 
-        const data = await response.json();
-        const orgList: OrganizationDTO[] = data.data || [];
+        const data: unknown = await response.json();
+        const parsed = OrganizationListResponseSchema.safeParse(data);
+        if (!parsed.success) {
+          console.error("Invalid organization list response:", parsed.error.issues);
+          setOrganizations([]);
+          return;
+        }
+        const orgList: OrganizationDTO[] = parsed.data.data;
         setOrganizations(orgList);
       } catch (error) {
         console.error("Error fetching organizations:", error);

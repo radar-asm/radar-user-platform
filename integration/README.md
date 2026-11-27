@@ -48,7 +48,7 @@ The suite follows the proposed sequence:
 1. **Authentication** — owner/auditor login response, JWT signature and claims through the frontend `verifySessionToken` and `SessionClaimsSchema`; invalid credentials are checked as an expected authentication rejection.
 2. **Organizations** — `GET /api/my-organizations` parsed by `OrganizationListResponseSchema`.
 3. **Roles and membership** — owner reads members and invitations using `MembersResponseSchema` and `InvitationsResponseSchema`; auditor is denied access to an organization outside its membership.
-4. **Scanner read paths** — `GET /api/scan/current-active` parsed by `CurrentActiveScanResponseSchema`; `GET /api/scan/last` parsed by `InitialHostsSchema`.
+4. **Scanner read paths** — `GET /api/scan/current-active` is parsed by `CurrentActiveScanResponseSchema`; `GET /api/scan/last` is checked against its actual backend top-level shape and each host is parsed by `parseScannerHost` (there is no dedicated frontend Zod schema for the full latest-scan DTO yet).
 5. **Assets** — latest scan hosts are parsed through `parseScannerHost`; scan detail, IP groups, IP-hosts and host detail are checked for successful response envelopes.
 6. **Delta** — `GET /api/delta/historic` is parsed by `DeltaHistoricResponseSchema`; `POST /api/delta` is parsed by `DeltaDetailsResponseSchema`.
 7. **CVEs** — there is no standalone CVE route in the backend router currently inspected. CVE records are embedded in host data and validated by the frontend's `HostAssetSchema` through `parseScannerHost` (CVE ID, severity, score and description).
@@ -94,7 +94,7 @@ The integration suite prioritizes successful data contracts plus expected author
 | `GET /api/org/members`, `GET /api/org/invite/list` | 401/403/404, malformed member/invitation DTO, empty arrays | Show permission/load state; empty arrays render as empty state rather than contract failure |
 | `GET /api/scan/current-active` | `data: null`, 401, 5xx, malformed active-scan DTO | Treat null as no active scan; surface auth/service failures without interpreting them as empty scan results |
 | `GET /api/scan/last`, `GET /api/scan?scanId=...` | No completed scan, empty host list, invalid ID (400), inaccessible scan (404), malformed host | Distinguish no scan from failed request; do not render partially parsed host data |
-| `GET /api/scan/ips`, `GET /api/scan/ip/hosts`, `GET /api/scan/host` | Empty groups/hosts, invalid IP or scan ID (400), inaccessible scan (404), malformed asset DTO | Render explicit empty states and handle 4xx without breaking the dashboard |
+| `GET /api/scan/ips`, `GET /api/scan/ip/hosts`, `GET /api/scan/host` (the latter currently receives a target ID in the query parameter named `scanId`) | Empty groups/hosts, invalid IP or scan ID (400), inaccessible scan (404), malformed asset DTO | Render explicit empty states and handle 4xx without breaking the dashboard |
 | `GET /api/delta/historic`, `POST /api/delta` | No history (empty array), premium denial (403), invalid/inaccessible scan (400/404), malformed change item | Empty history is valid; permission and request errors must not be rendered as zero changes |
 | Host CVE/enrichment fields | No matching CVE, empty enrichment, unavailable enrichment, optional/missing vendor/version data | Treat absent enrichment as unknown/not enriched, not as proof that no vulnerability exists; do not invent severity or vulnerability status |
 | `GET /api/scan/report` | 401/403/404/429/5xx, non-PDF response | Show download failure; do not save an error JSON/text response with a PDF filename |

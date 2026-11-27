@@ -1,16 +1,20 @@
-import { apiUrl } from '@/helpers/dictionary';
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import {
+  OrganizationApiErrorResponseSchema,
+  OrganizationListResponseSchema,
+  getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value;
+    const token = (await cookies()).get("auth_token")?.value;
 
     if (!token) {
       return NextResponse.json(
-        { error: "Unauthorized. Missing token." },
-        { status: 401 }
+        { error: "UNAUTHORIZED", message: "Unauthorized. Missing token." },
+        { status: 401 },
       );
     }
 
@@ -23,18 +27,35 @@ export async function GET() {
       cache: "no-store",
     });
 
-    const data = await backendRes.json();
+    const data: unknown = await backendRes.json().catch(() => null);
 
     if (!backendRes.ok) {
-      return NextResponse.json(data, { status: backendRes.status });
+      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
+      const message = parsedError.success
+        ? getOrganizationErrorMessage(parsedError.data, "Unable to load organizations.")
+        : "Unable to load organizations.";
+
+      return NextResponse.json(
+        { error: "ORGANIZATION_REQUEST_FAILED", message },
+        { status: backendRes.status },
+      );
     }
 
-    return NextResponse.json(data);
+    const parsed = OrganizationListResponseSchema.safeParse(data);
+    if (!parsed.success) {
+      console.error("[ORGANIZATION API] Invalid organization list response:", parsed.error.issues);
+      return NextResponse.json(
+        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid response." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json(parsed.data);
   } catch (error) {
-    console.error("Error en proxy SSE /api/organizations:", error);
+    console.error("Error in organization proxy GET:", error);
     return NextResponse.json(
-      { error: "Unable to connect to the organization stream" },
-      { status: 500 }
+      { error: "ORGANIZATION_PROXY_ERROR", message: "Unable to connect to the organization service." },
+      { status: 500 },
     );
   }
 }

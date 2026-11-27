@@ -49,9 +49,9 @@ The suite follows the proposed sequence:
 2. **Organizations** — `GET /api/my-organizations` parsed by `OrganizationListResponseSchema`.
 3. **Roles and membership** — owner reads members and invitations using `MembersResponseSchema` and `InvitationsResponseSchema`; auditor is denied access to an organization outside its membership.
 4. **Scanner read paths** — `GET /api/scan/current-active` parsed by `CurrentActiveScanResponseSchema`; `GET /api/scan/last` parsed by `InitialHostsSchema`.
-5. **Assets** — latest scan hosts are parsed through `parseScannerHost`; scan detail, IP groups and host detail are checked for successful response envelopes.
-6. **Delta** — `GET /api/delta/historic` parsed by `DeltaHistoricResponseSchema`; `POST /api/delta` parsed by `DeltaDetailsResponseSchema`.
-7. **CVEs** — there is no standalone CVE route in the backend router currently inspected. CVE/enrichment data is consumed as part of host/asset data. The current suite exercises the host parser but does not yet assert a dedicated CVE DTO; this needs a separate contract once the actual host CVE shape is confirmed from live data.
+5. **Assets** — latest scan hosts are parsed through `parseScannerHost`; scan detail, IP groups, IP-hosts and host detail are checked for successful response envelopes.
+6. **Delta** — `GET /api/delta/historic` is parsed by `DeltaHistoricResponseSchema`; `POST /api/delta` is parsed by `DeltaDetailsResponseSchema`.
+7. **CVEs** — there is no standalone CVE route in the backend router currently inspected. CVE records are embedded in host data and validated by the frontend's `HostAssetSchema` through `parseScannerHost` (CVE ID, severity, score and description).
 8. **Reports** — `GET /api/scan/report?scanId=...` must return a non-empty PDF.
 9. **Security and tenant isolation** — protected reads reject missing/invalid tokens; auditor cannot read the owner's organization members or retrieve an owner scan by ID.
 
@@ -61,7 +61,7 @@ The scanner portion is intentionally **read-only**. It does not connect to SSE o
 
 **Execution status: pending live execution.**
 
-The suite has been authored against the frontend Zod contracts and backend route/controller definitions. It has not been executed against Render from the authoring environment because that environment does not provide an HTTP client capable of submitting the required login and Delta requests. No contract has therefore been marked as passing or failing, and no observed backend payload has been fabricated.
+The suite has been authored against the frontend Zod contracts and backend route/controller definitions. It has not been executed against Render from the authoring environment because outbound DNS/network access is unavailable there. No contract has therefore been marked as passing or failing, and no observed backend payload has been fabricated.
 
 When run locally, Bun's assertion output identifies the failing endpoint and Zod issue path. For every actual contract mismatch, append a result below with:
 
@@ -71,6 +71,13 @@ When run locally, Bun's assertion output identifies the failing endpoint and Zod
 - whether the frontend currently handles the response safely.
 
 Passing contracts should not be added to the mismatch log.
+
+### Contract gaps identified before live execution
+
+- `GET /api/scan/last` returns the backend `RadarReport` shape (`scanId`, `createdAt`, `previousAssetsCount`, `totalHosts`, `summary`, `filters`, `pagination`, `hosts`). The frontend currently has no dedicated Zod schema for this top-level response. `InitialHostsSchema` is not an appropriate substitute: it describes a different initial-host payload and requires `targetRoot`, which the backend `getLatestScanDashboard` response does not return. The integration suite therefore validates the actual top-level fields needed to continue and applies the existing `parseScannerHost` contract to each host. A dedicated `LatestScanResponseSchema` should be added after the live response is confirmed.
+- The frontend does have a host-level CVE contract inside `HostAssetSchema`; it is not exported independently. The suite exercises it by parsing real hosts and checks the normalized vulnerability records.
+
+These are static contract-surface findings from the current source, not observed live-response failures. Add actual mismatches below after running the suite.
 
 ### Observed contract mismatches
 

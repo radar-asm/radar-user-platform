@@ -291,6 +291,26 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
     "POST start, SSE lifecycle, active context and persisted results satisfy frontend contracts",
     async () => {
       const expectedTargetRoot = getExpectedTargetRoot(scanTarget);
+      const preflightActiveResponse = await requestJson("/api/scan/current-active", {
+        token: ownerToken,
+      });
+      expect(preflightActiveResponse.response.status).toBe(200);
+      const parsedPreflightActive = CurrentActiveScanResponseSchema.safeParse(
+        preflightActiveResponse.body,
+      );
+      expect(
+        parsedPreflightActive.success,
+        "Preflight current-active response must satisfy CurrentActiveScanResponseSchema",
+      ).toBe(true);
+      if (!parsedPreflightActive.success) {
+        throw new Error(parsedPreflightActive.error.message);
+      }
+      if (parsedPreflightActive.data.data) {
+        throw new Error(
+          `An active scan already exists (scanId=${parsedPreflightActive.data.data.scanId}); refusing to start another scan.`,
+        );
+      }
+
       const stream = await openScannerEventStream(ownerToken);
 
       try {

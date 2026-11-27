@@ -3,7 +3,8 @@ import { apiUrl } from '@/helpers/dictionary';
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-import { PageProps } from '@/app/types';
+import type { PageProps, ScanFilterOptions, ScanPagination } from "@/app/types";
+import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
 import {
   DeltaDetailsRequestSchema,
   DeltaDetailsResponseSchema,
@@ -22,12 +23,29 @@ import dynamic from "next/dynamic";
 
 
 
-async function getDeltaDashboardData(scanId?: number) {
+type DeltaPageData = {
+  hosts: HostAsset[];
+  scanId?: number;
+  pagination?: ScanPagination;
+  filters?: ScanFilterOptions;
+  history: DeltaHistoryItem[];
+  deltaDetails: DeltaDetailItem[];
+  isPremiumLocked: boolean;
+  isError: boolean;
+};
+
+async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
 
   if (!token) {
-    return { hosts: [], history: [], deltaDetails: [], isError: true };
+    return {
+      hosts: [],
+      history: [],
+      deltaDetails: [],
+      isPremiumLocked: false,
+      isError: true,
+    };
   }
 
   try {
@@ -44,7 +62,14 @@ async function getDeltaDashboardData(scanId?: number) {
     });
 
     if (scanResponse.status === 401 || scanResponse.status === 403) {
-      return { hosts: [], history: [], deltaDetails: [], isPremiumLocked: true };
+      return {
+        hosts: [],
+        history: [],
+        deltaDetails: [],
+        isPremiumLocked: true,
+        isError: false,
+        isError: false,
+      };
     }
 
     if (!scanResponse.ok) {
@@ -123,6 +148,7 @@ async function getDeltaDashboardData(scanId?: number) {
         history: parsedHistory.data.data,
         deltaDetails: [],
         isPremiumLocked: true,
+        isError: false,
       };
     }
     if (!detailsResponse.ok) {
@@ -150,10 +176,17 @@ async function getDeltaDashboardData(scanId?: number) {
       history: parsedHistory.data.data,
       deltaDetails: parsedDetails.data.data,
       isPremiumLocked: false,
+      isError: false,
     };
   } catch (error) {
     console.error("[DELTA PAGE] Failed to load delta data:", error);
-    return { hosts: [], history: [], deltaDetails: [], isError: true };
+    return {
+      hosts: [],
+      history: [],
+      deltaDetails: [],
+      isPremiumLocked: false,
+      isError: true,
+    };
   }
 }
 
@@ -184,7 +217,13 @@ export default async function DeltaPage({ searchParams }: PageProps) {
   const hasInvalidScanId = parsedScanId !== undefined && !parsedScanId.success;
 
   const data = hasInvalidScanId
-    ? { hosts: [], history: [], deltaDetails: [], isError: true }
+    ? {
+        hosts: [],
+        history: [],
+        deltaDetails: [],
+        isPremiumLocked: false,
+        isError: true,
+      }
     : await getDeltaDashboardData(parsedScanId?.success ? parsedScanId.data : undefined);
 
   const {
@@ -212,7 +251,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     <Suspense fallback={
       <DeltaLogSkeleton />
     }>
-      <DashboardClientComponent key={scanId}>
+      <DashboardClientComponent key={activeScanId ?? "latest"}>
         {
           isPremiumLocked ? (
             <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">

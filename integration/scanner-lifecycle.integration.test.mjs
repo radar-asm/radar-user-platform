@@ -7,6 +7,7 @@ import {
   ScanByIdResponseSchema,
   ScanStartedPayloadSchema,
   ScannerEventSchema,
+  StartScanRequestSchema,
   StartScanResponseSchema,
   parseScannerHost,
   parseScannerSseMessage,
@@ -316,10 +317,14 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
       try {
         await readInitialConnection(stream);
 
+        const scanRequest = StartScanRequestSchema.parse({
+          target: scanTarget,
+          isOsintMode: scanIsOsint,
+        });
         const { response, body } = await requestJson("/api/scan", {
           method: "POST",
           token: ownerToken,
-          body: { target: scanTarget, isOsintMode: scanIsOsint },
+          body: scanRequest,
         });
 
         expect(response.status, "POST /api/scan must accept the explicitly authorized target").toBe(200);

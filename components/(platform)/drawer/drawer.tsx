@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { HostAsset } from "../dashboard/utils";
 
+import type { VulnerabilityRecord } from "@/app/types";
 import { HostDetailPayload, TargetData } from '@/app/types';
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -13,18 +14,20 @@ import resolveTrafficRouting from '@/helpers/traficcRoutingResolver';
 import { Activity, Globe, Server, ShieldAlert, Terminal, Users } from "lucide-react";
 import { useCallback, useState } from "react";
 import { toast } from 'sonner';
+import { CriticalVulnerabilityCards } from "../dashboard/CriticalVulnerabilityCards";
 import CardDetail from './CardDetail';
 
 // ==========================================
 // 🛡️ CONTRATO DE TIPOS COMPLETO (ASM RADAR CONTRACT)
 // ==========================================
 //
-const handleCopy = async (text: string | null) => {
+const handleCopy = async (text: string | null | string[]) => {
   if (!text) {
     return;
   }
+  const isArray = typeof text === 'object' && Array.isArray(text);
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(isArray ? text.join(", ") : text);
     toast.success("URL copied");
   } catch (err) {
     console.error("Error al copiar:", err);
@@ -164,8 +167,8 @@ function DrawerDetail({ target, missingHeaders }:
 }
 
 // 4. DRAWER LATERAL: EXTRACCIÓN DETALLADA DE PUERTOS Y HUELLAS DE SERVIDOR
-const detailCache = new Map<number, HostDetailPayload>();
-const detailPromises = new Map<number, Promise<HostDetailPayload | null>>();
+const detailCache = new Map<number | bigint, HostDetailPayload>();
+const detailPromises = new Map<number | bigint, Promise<HostDetailPayload | null>>();
 
 export default function TableCellViewer({ item }: { item: HostAsset }) {
   const [loading, setLoading] = useState(false);
@@ -173,14 +176,22 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   const [payload, setPayload] = useState<HostDetailPayload | null | undefined>(null);
   const isMobile = useIsMobile();
 
-  const fetchDetail = useCallback(async (id: number): Promise<HostDetailPayload | null> => {
+  const assetId: number | bigint =
+    typeof item.id === "number" || typeof item.id === "bigint"
+      ? item.id
+      : Number(item.id) || 0;
+  const assetHost = typeof item.host === "string" ? item.host : String(item.host);
+  const assetWebserver = typeof item.webserver === "string" ? item.webserver : "";
+  const assetVulnerabilities = Array.isArray(item.vulnerabilities) ? item.vulnerabilities : [];
+
+  const fetchDetail = useCallback(async (id: number | bigint): Promise<HostDetailPayload | null> => {
     if (detailCache.has(id)) {
-      return detailCache.get(id)!;
+      return detailCache.get(id) ?? null;
     }
 
     const pendingRequest = detailPromises.get(id);
-
     if (pendingRequest) return pendingRequest;
+
     const request = fetch(`/api/scanById?scanId=${id}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
@@ -197,8 +208,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           throw new Error("Payload de respuesta inválido");
         }
 
-        detailCache.set(id, targetData.data);
-        return targetData.data as HostDetailPayload;
+        const parsed = targetData.data as HostDetailPayload;
+        detailCache.set(id, parsed);
+        return parsed;
       })
       .finally(() => {
         detailPromises.delete(id);
@@ -209,12 +221,10 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   }, []);
 
   const handleClick = async () => {
-    if (detailCache.has(item.id)) {
-      const cachedData = detailCache.get(item.id);
-      if (cachedData) {
-        setPayload(cachedData);
-        return;
-      }
+    const cachedData = detailCache.get(assetId);
+    if (cachedData) {
+      setPayload(cachedData);
+      return;
     }
 
     try {
@@ -222,7 +232,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
       setLoading(true);
       let data: HostDetailPayload | null = null;
       for (let attempt = 0; attempt < 6; attempt += 1) {
-        data = await fetchDetail(item.id);
+        data = await fetchDetail(assetId);
         if (data) break;
         if (attempt < 5) {
           await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -240,9 +250,9 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
   };
 
   const handlePrefetch = () => {
-    if (detailCache.has(item.id)) return;
+    if (detailCache.has(assetId)) return;
 
-    void fetchDetail(item.id)
+    void fetchDetail(assetId)
       .then((data) => {
         if (data) setPayload(data);
       })
@@ -258,7 +268,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
-      <DrawerTrigger asChild className='text-xs'>
+      <DrawerTrigger asChild className="text-xs">
         <Button
           onClick={handleClick}
           onMouseEnter={handlePrefetch}
@@ -266,13 +276,13 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           variant="link"
           className="p-0 h-auto text-left font-mono text-blue-600 hover:text-blue-700 transition-colors md:max-w-[200px] max-w-40 truncate font-semibold"
         >
-          {item.host}
+          {assetHost}
         </Button>
       </DrawerTrigger>
 
       <DrawerContent className="bg-white border-l border-slate-200 text-[#1a1f26] md:max-w-xl ml-auto h-full flex flex-col font-sans p-0 shadow-2xl">
         {!(payload && target) && (
-          <DrawerTitle className="sr-only">Inspect {item.host}</DrawerTitle>
+          <DrawerTitle className="sr-only">Inspect {assetHost}</DrawerTitle>
         )}
         {loading ? (
           <div className="flex justify-center items-center h-full w-full">
@@ -283,20 +293,27 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
             {err}
           </div>
         ) : payload && target && (
-          <DrawerDetailCard payload={payload} target={target} missingHeaders={missingHeaders} />
+          <DrawerDetailCard
+            payload={payload}
+            target={target}
+            missingHeaders={missingHeaders}
+            vulnerabilities={assetVulnerabilities}
+            affectedLabel={`${assetHost} · ${assetWebserver || "detected service"}`}
+          />
         )}
       </DrawerContent>
     </Drawer>
   );
 }
 
-function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDetailPayload, target: TargetData, missingHeaders: string[] }) {
+function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, affectedLabel }: { payload: HostDetailPayload, target: TargetData, missingHeaders: string[], vulnerabilities: VulnerabilityRecord[], affectedLabel: string }) {
   const ports = payload?.ports || [];
   const httpStack = payload?.httpStack || [];
   const infra = payload?.infra;
   const recentChanges = payload?.recentChanges || [];
   const sharedInfra = payload?.sharedInfra || [];
   const whois = payload?.whois;
+  const criticalVulnerabilities = vulnerabilities.filter((vulnerability) => vulnerability.severity === "CRITICAL");
 
   const activeMutation = recentChanges.find((c) => c.changeType === 3);
   const routingAnalysis = resolveTrafficRouting(infra, target?.cdn);
@@ -306,6 +323,11 @@ function DrawerDetailCard({ payload, target, missingHeaders }: { payload: HostDe
       <DrawerDetail target={target} missingHeaders={missingHeaders} />
 
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
+        <CriticalVulnerabilityCards
+          vulnerabilities={criticalVulnerabilities}
+          affectedLabel={affectedLabel}
+          onInspect={(vulnerability) => window.open("https://nvd.nist.gov/vuln/detail/" + vulnerability.cve_id, "_blank", "noopener,noreferrer")}
+        />
         {activeMutation && (
           <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl font-sans text-xs text-amber-800 shadow-2xs">
             <Activity className="size-4 text-amber-600 shrink-0 mt-0.5" />

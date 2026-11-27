@@ -1,5 +1,6 @@
 "use client";
 import { MyOrganizationScan, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
+import { OrganizationIdParamSchema, OrganizationIdSchema, OrganizationListResponseSchema } from '@/lib/organizations/contracts';
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
@@ -9,6 +10,7 @@ interface OrganizationContextValue {
   activeOrg: OrganizationDTO | null;
   setActiveOrgId: (orgId: number | null) => void;
   isLoading: boolean;
+  hasLoadError: boolean;
   refreshOrganizations: () => Promise<void>;
   auditorOrganizationScans: MyOrganizationScan[];
   validationRequest: OrganizationValidationRequest | null;
@@ -27,6 +29,7 @@ export function OrganizationProvider({
   auditorOrganizationScans = [],
 }: OrganizationProviderProps) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
+  const [hasLoadError, setHasLoadError] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
 
@@ -36,10 +39,14 @@ export function OrganizationProvider({
   const params = useParams();
 
   // 1. La única fuente de verdad es la URL actual
-  const activeOrgId = params?.orgId ? Number(params.orgId) : null;
+  const parsedActiveOrgId = params?.orgId
+    ? OrganizationIdParamSchema.safeParse(params.orgId)
+    : null;
+  const activeOrgId = parsedActiveOrgId?.success ? parsedActiveOrgId.data : null;
   const currentOrgId = params?.orgId;
 
   const setActiveOrgId = useCallback((orgId: number | null) => {
+    if (orgId !== null && !OrganizationIdSchema.safeParse(orgId).success) return;
     if (orgId === null) {
       router.push("/dashboard");
       return;
@@ -56,6 +63,7 @@ export function OrganizationProvider({
   // 3. El fetch solo trae la lista para el selector del Sidebar (ya no adivina cuál está activa)
   const fetchMyOrganizations = useCallback(async () => {
     startTransition(async () => {
+      setHasLoadError(false);
       try {
         const response = await fetch("/api/organization", {
           method: "GET",
@@ -64,11 +72,18 @@ export function OrganizationProvider({
 
         if (!response.ok) throw new Error("Error fetching orgs");
 
-        const data = await response.json();
-        const orgList: OrganizationDTO[] = data.data || [];
+        const data: unknown = await response.json();
+        const parsed = OrganizationListResponseSchema.safeParse(data);
+        if (!parsed.success) {
+          console.error("Invalid organization list response:", parsed.error.issues);
+          setHasLoadError(true);
+          return;
+        }
+        const orgList: OrganizationDTO[] = parsed.data.data;
         setOrganizations(orgList);
       } catch (error) {
         console.error("Error fetching organizations:", error);
+        setHasLoadError(true);
       }
     });
   }, []);
@@ -98,6 +113,7 @@ export function OrganizationProvider({
         activeOrg,
         setActiveOrgId,
         isLoading: isPending,
+        hasLoadError,
         refreshOrganizations: fetchMyOrganizations,
         validationRequest,
         requestValidation,

@@ -1,11 +1,9 @@
-import React from 'react';
-// import { useState } from 'react';
 import { DeltaDetailItem } from '@/app/types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-// import { Input } from '../ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import React from 'react';
 
 type HostChange = { oldValue: string | null; newValue: string | null };
 type GroupedHost = {
@@ -17,23 +15,23 @@ type GroupedHost = {
 
 // el eliminado tambien deberia aparecer como el agregado
 export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
-    // const [filter, setFilter] = useState('');
 
     const groupedHosts = Object.values(
         data.reduce<Record<string, GroupedHost>>((acc, curr) => {
             const { host, changeType, field, oldValue, newValue, createdAt } = curr;
 
-            if (!acc[host]) {
-                acc[host] = {
+            let entry = acc[host];
+            if (!entry) {
+                entry = {
                     host,
-                    changeType, // Asumiendo que el tipo de cambio general es uniforme por scan
+                    changeType,
                     createdAt,
-                    changes: {}
+                    changes: {},
                 };
+                acc[host] = entry;
             }
 
-            acc[host].changes[field ?? "Unknown field"] = { oldValue, newValue };
-
+            entry.changes[field ?? "Unknown field"] = { oldValue, newValue };
             return acc;
         }, {})
     );

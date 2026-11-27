@@ -1,6 +1,12 @@
 "use client";
 
-import { InitialHosts } from "@/app/types";
+import type {
+  ActiveScanContext,
+  InitialHosts,
+  ScanFilterOptions,
+  ScanPagination,
+  ScanSummary,
+} from "@/app/types";
 import { useAsyncScannerLogic } from '@/components/(platform)/dashboard/useScanner';
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { useOrganization } from "./organizationProvider";
@@ -15,6 +21,12 @@ const EMPTY_INITIAL_HOSTS: InitialHosts = {
 interface ScannerContextValue {
   hosts: InitialHosts["hosts"];
   loading: boolean;
+  summary: ScanSummary | null;
+  liveSummary: ScanSummary | null;
+  liveHosts: InitialHosts["hosts"];
+  activeScan: ActiveScanContext | null;
+  livePagination?: ScanPagination | undefined;
+  liveFilters?: ScanFilterOptions | undefined;
   hasStartedScan: boolean;
   startScan: (target: string, isOsintMode: boolean) => Promise<void>;
   hydrateInitialHosts: (data: InitialHosts) => void;
@@ -34,10 +46,17 @@ export function ScannerProvider({ children }: { children: React.ReactNode }) {
     [requestValidation]
   );
 
-  const { loading, hosts, handleStartScan } = useAsyncScannerLogic(
-    initialData,
-    handleRequiresValidation
-  );
+  const {
+    loading,
+    hosts,
+    summary,
+    liveSummary,
+    liveHosts,
+    activeScan,
+    livePagination,
+    liveFilters,
+    handleStartScan,
+  } = useAsyncScannerLogic(initialData, handleRequiresValidation);
 
   const startScan = useCallback(
     async (target: string, isOsintMode: boolean) => {
@@ -57,6 +76,12 @@ export function ScannerProvider({ children }: { children: React.ReactNode }) {
       value={{
         hosts,
         loading,
+        summary,
+        liveSummary,
+        liveHosts,
+        activeScan,
+        livePagination,
+        liveFilters,
         hasStartedScan,
         startScan,
         hydrateInitialHosts,

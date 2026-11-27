@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { TENANT_TYPES } from '@/helpers/dictionary';
 import { AuthformSchema as formSchema } from "@/lib/utils";
+import { AuthErrorResponseSchema, LoginSessionResponseSchema, SignupSuccessResponseSchema } from "@/lib/auth/contracts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Check, KeyRound, Mail, ShieldAlert, UserCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -124,10 +125,25 @@ function SignupFormContent() {
           companyName: values.companyName
         })
       });
-      const resData = await data.json().catch(() => null);
+      const rawSignupResponse: unknown = await data.json().catch(() => null);
 
-      if (resData?.status === "success") {
-        try {
+      if (!data.ok) {
+        const errorResponse = AuthErrorResponseSchema.safeParse(rawSignupResponse);
+        setError(
+          errorResponse.success
+            ? errorResponse.data.error || errorResponse.data.message || "Unable to register user"
+            : "The registration service returned an invalid error response",
+        );
+        return;
+      }
+
+      const signupResponse = SignupSuccessResponseSchema.safeParse(rawSignupResponse);
+      if (!signupResponse.success) {
+        setError("The registration service returned an invalid response");
+        return;
+      }
+
+      try {
           const res = await fetch("/api/login", {
             method: "POST",
             headers: {
@@ -139,10 +155,15 @@ function SignupFormContent() {
             }),
           });
 
-          const logindata = await res.json();
-          if (!logindata.user || !logindata.token) {
-            setError("The server response does not include valid session information");
-            setLoading(false);
+          const rawLoginResponse: unknown = await res.json().catch(() => null);
+          const loginResponse = LoginSessionResponseSchema.safeParse(rawLoginResponse);
+          if (!res.ok || !loginResponse.success) {
+            const errorResponse = AuthErrorResponseSchema.safeParse(rawLoginResponse);
+            setError(
+              errorResponse.success
+                ? errorResponse.data.error || errorResponse.data.message || "Unable to create a session"
+                : "The server response does not include valid session information",
+            );
             return;
           }
           router.push("/dashboard");
@@ -152,9 +173,6 @@ function SignupFormContent() {
           setLoading(false);
           console.error(e);
         }
-      } else {
-        setError(resData?.error || resData?.message || "Unable to register user");
-      }
     } catch (e) {
       setError("Something went wrong");
       console.error(e);

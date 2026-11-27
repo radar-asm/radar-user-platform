@@ -1,6 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { apiUrl } from "@/helpers/dictionary";
+import {
+    InvitationAcceptQuerySchema,
+    InvitationAcceptResponseSchema,
+    getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -9,40 +14,47 @@ interface ValidationPageProps {
     searchParams: Promise<{ token?: string | string[] }>;
 }
 
-interface VerificationResponse {
-    message?: string;
-    error?: string;
-}
-
 async function verifyUser(token: string): Promise<{ ok: boolean; message: string }> {
-    const cookieStore = await cookies();
-    const btoken = cookieStore.get("auth_token")?.value;
-
     try {
+        const cookieStore = await cookies();
+        const authToken = cookieStore.get("auth_token")?.value;
+
         const response = await fetch(
             `${apiUrl}/api/org/invite/accept?token=${encodeURIComponent(token)}`,
             {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
-                    Authorization: `Bearer ${btoken}`,
-                    Cookie: `auth_token=${btoken}`,
+                    ...(authToken
+                        ? { Authorization: `Bearer ${authToken}`, Cookie: `auth_token=${authToken}` }
+                        : {}),
                 },
                 cache: "no-store",
             },
         );
-        const data = (await response.json().catch(() => ({}))) as VerificationResponse;
+
+        const data: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+            return {
+                ok: false,
+                message: getOrganizationErrorMessage(data, "We could not verify this invitation."),
+            };
+        }
+
+        const parsedResponse = InvitationAcceptResponseSchema.safeParse(data);
+        if (!parsedResponse.success || !parsedResponse.data.data) {
+            return {
+                ok: false,
+                message: "The invitation service returned an invalid acceptance response.",
+            };
+        }
 
         return {
-            ok: response.ok,
-            message:
-                data.message ||
-                data.error ||
-                (response.ok
-                    ? "Your email has been verified successfully."
-                    : "We could not verify your email."),
+            ok: true,
+            message: parsedResponse.data.message,
         };
-    } catch {
+    } catch (error) {
+        console.error("[Invitation verification error]:", error);
         return {
             ok: false,
             message: "The verification service is temporarily unavailable. Please try again later.",
@@ -52,13 +64,12 @@ async function verifyUser(token: string): Promise<{ ok: boolean; message: string
 
 export default async function ValidationPage({ searchParams }: ValidationPageProps) {
     const params = await searchParams;
-    const tokenValue = params.token;
-    const token = Array.isArray(tokenValue) ? tokenValue[0] : tokenValue;
-    const result = token
-        ? await verifyUser(token)
+    const parsedQuery = InvitationAcceptQuerySchema.safeParse({ token: params.token });
+    const result = parsedQuery.success
+        ? await verifyUser(parsedQuery.data.token)
         : {
             ok: false,
-            message: "This verification link is missing its token.",
+            message: "This verification link is missing a valid token.",
         };
 
     return (

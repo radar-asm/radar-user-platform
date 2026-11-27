@@ -1,9 +1,8 @@
 import { apiUrl } from '@/helpers/dictionary';
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-import { jwtVerify } from "jose";
+import { verifySessionToken } from "@/lib/auth/session";
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 export async function GET(request: NextRequest) {
   try {
@@ -48,30 +47,17 @@ export async function POST(request: Request) {
     const body = await request.json();
     let requestBody = { ...body };
 
-    if (JWT_SECRET.length > 0) {
-      try {
-        const { payload } = await jwtVerify(token, JWT_SECRET);
-        const jwtPayload = payload as Record<string, unknown>;
-        const tenantType = String(
-          jwtPayload.tenant_type ?? jwtPayload.tenantType ?? ""
-        );
-        const organizationDomain = String(
-          jwtPayload.organizationDomain ??
-          jwtPayload.organization_domain ??
-          (typeof jwtPayload.organization === "object" && jwtPayload.organization !== null
-            ? (jwtPayload.organization as Record<string, unknown>).domain ?? ""
-            : "") ??
-          ""
-        );
+    const claims = await verifySessionToken(token);
+    const organizationDomain =
+      claims?.organizationDomain ??
+      claims?.organization_domain ??
+      claims?.organization?.domain;
 
-        if (["company_internal", "internal_owner"].includes(tenantType) && organizationDomain) {
-          requestBody = {
-            ...requestBody,
-            target: organizationDomain,
-          };
-        }
-      } catch {
-      }
+    if (claims?.tenant_type === "company_internal" && organizationDomain) {
+      requestBody = {
+        ...requestBody,
+        target: organizationDomain,
+      };
     }
 
     const res = await fetch(`${apiUrl}/api/scan`, {

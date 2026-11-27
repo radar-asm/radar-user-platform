@@ -1,220 +1,240 @@
-import { InitialHosts, UseAsyncScannerLogicReturn } from '@/app/types';
-import { AlertTriangle, Heart, ShieldCheck } from "lucide-react";
+import type {
+  ActiveScanContext,
+  InitialHosts,
+  UseAsyncScannerLogicReturn,
+} from "@/app/types";
 import { useEffect, useRef, useState } from "react";
-import { toast } from 'sonner';
-import { HostAsset, parseStreamHost } from "./utils";
-
+import { toast } from "sonner";
+import {
+  CurrentActiveScanResponseSchema,
+  InitialHostsSchema,
+  parseScannerSseMessage,
+  StartScanErrorSchema,
+  StartScanRequestSchema,
+  StartScanResponseSchema,
+  type ScannerEvent,
+} from "./scannerContracts";
+import {
+  createInitialScannerRuntimeState,
+  transitionScannerEvent,
+} from "./scannerEventState";
+import type { ScannerRuntimeState } from "./scannerEventState";
 
 export function useAsyncScannerLogic(
   initialHosts: InitialHosts,
   onRequiresValidation?: (domain: string, message: string) => void,
 ): UseAsyncScannerLogicReturn {
-  const [hosts, setHosts] = useState<HostAsset[]>(initialHosts?.hosts || []);
-  const [loading, setLoading] = useState(false);
+  // Workspace history and active scan results are independent data sources.
+  const validatedInitialHosts = InitialHostsSchema.parse(initialHosts);
+  const hosts = validatedInitialHosts.hosts;
+  const summary = validatedInitialHosts.summary ?? null;
+  const [runtimeState, setRuntimeState] = useState<ScannerRuntimeState>(
+    createInitialScannerRuntimeState,
+  );
+  const runtimeStateRef = useRef(runtimeState);
+  const activeScanResolvedRef = useRef(false);
+  const pendingEventsRef = useRef<ScannerEvent[]>([]);
 
-  useEffect(() => {
-    setHosts(initialHosts?.hosts || []);
-  }, [initialHosts]);
-
-  // Bandera para evitar que un evento tardío re-active el loading si ya finalizó
-  const streamEndedRef = useRef(false);
-
-  const finishScanLoading = () => {
-    streamEndedRef.current = true;
-    setLoading(false);
+  const commitRuntimeState = (nextState: ScannerRuntimeState): void => {
+    runtimeStateRef.current = nextState;
+    setRuntimeState(nextState);
   };
 
+
   useEffect(() => {
-    streamEndedRef.current = false;
+    let cancelled = false;
+
+    const applyEvent = (parsed: ScannerEvent) => {
+      const transition = transitionScannerEvent(runtimeStateRef.current, parsed);
+      commitRuntimeState(transition.state);
+      if (transition.notification) toast.error(transition.notification);
+    };
 
     const eventSource = new EventSource("/api/events", {
       withCredentials: true,
     });
 
+    activeScanResolvedRef.current = false;
+
     const handleMessage = (event: MessageEvent<string>) => {
       try {
-        const parsed = JSON.parse(event.data);
-        if (parsed.status === "connected") return;
+        const message = parseScannerSseMessage(event.data);
+        if (message.kind === "connected") return;
 
-        if (!streamEndedRef.current) {
-          setLoading(true);
+        const parsed = message.event;
+
+        if (parsed.event === "scan:started") {
+          applyEvent(parsed);
+          return;
         }
 
-        const eventType = parsed.event;
-        const payload = parsed.payload;
-
-        if (eventType === "host:discovered") {
-          const discoveredHost = parseStreamHost(payload);
-          setHosts((prev) => {
-            if (prev.some((host) => host.host === discoveredHost.host)) return prev;
-
-            return [discoveredHost, ...prev];
-          });
+        if (!activeScanResolvedRef.current && !runtimeStateRef.current.activeScan) {
+          if (parsed.payload.scanId !== undefined || parsed.scanId !== undefined) {
+            pendingEventsRef.current.push(parsed);
+          }
+          return;
         }
 
-        if (eventType === "host:updated") {
-          const targetHost = payload.host || payload.target;
-          setHosts((prev) => prev.map((host) => (
-            host.host === targetHost
-              ? parseStreamHost({ ...host, ...payload, host: targetHost })
-              : host
-          )));
-        }
-
-        if (
-          eventType === "scan:finished" ||
-          eventType === "scan:completed" ||
-          parsed.status === "completed"
-        ) {
-          finishScanLoading();
-        }
-      } catch (err) {
-        console.error("Error procesando SSE:", err);
+        applyEvent(parsed);
+      } catch (error) {
+        console.error("Invalid scanner SSE contract:", error);
+        toast.error("Received scanner data that does not match the backend contract");
       }
     };
 
     eventSource.onmessage = handleMessage;
     eventSource.addEventListener("radar_event", handleMessage);
-    eventSource.onerror = (err) => {
-      console.error("[SSE Proxy Error]:", err);
-      // EventSource retries automatically. Closing here turns a transient
-      // tunnel/serverless timeout into a permanent disconnect
-      if (eventSource.readyState === EventSource.CLOSED && !streamEndedRef.current) {
+    eventSource.onerror = (error) => {
+      console.error("[SSE Proxy Error]:", error);
+      if (
+        eventSource.readyState === EventSource.CLOSED &&
+        runtimeStateRef.current.activeScan?.status === "running"
+      ) {
         toast.error("Something went wrong while connecting to the scan");
       }
     };
 
+    // Restore the active scan using the backend's current-active response DTO.
+    fetch("/api/scan/current-active", {
+      method: "GET",
+      cache: "no-store",
+      credentials: "same-origin",
+    })
+      .then(async (response): Promise<unknown> => {
+        if (!response.ok) {
+          throw new Error("Unable to retrieve the current active scan");
+        }
+        return response.json();
+      })
+      .then((result) => {
+        if (cancelled) return;
+
+        const response = CurrentActiveScanResponseSchema.parse(result);
+        const data = response.data;
+        if (!data || runtimeStateRef.current.activeScan) return;
+
+        const restoredScan: ActiveScanContext = {
+          scanId: data.scanId,
+          organizationId: data.organization_id,
+          tenantId: data.tenant_id,
+          status: data.status,
+          targetRoot: data.target_root,
+          createdAt: data.created_at,
+        };
+
+        commitRuntimeState({
+          ...runtimeStateRef.current,
+          activeScan: restoredScan,
+          liveHosts: data.hosts,
+          liveSummary: data.summary,
+          livePagination: data.pagination,
+          liveFilters: data.filters,
+          loading: restoredScan.status === "running",
+        });
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("[Scanner] Invalid current-active response contract:", error);
+          toast.error("The active scan response does not match the backend contract");
+        }
+      })
+      .finally(() => {
+        if (cancelled) return;
+        activeScanResolvedRef.current = true;
+        const queuedEvents = pendingEventsRef.current.splice(0);
+        queuedEvents.forEach(applyEvent);
+      });
+
     return () => {
+      cancelled = true;
       eventSource.close();
     };
   }, []);
 
   const handleStartScan = async (target: string, isOsintMode: boolean) => {
-    streamEndedRef.current = false;
-    setLoading(true);
-    setHosts([]);
+    commitRuntimeState({ ...runtimeStateRef.current, loading: true });
 
     try {
+      const requestBody = StartScanRequestSchema.parse({ target, isOsintMode });
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, isOsintMode }),
+        body: JSON.stringify(requestBody),
       });
 
-      const data: { requiresVerification: boolean, error: string, message: string } = await response.json().catch(() => ({}));
+      const responseBody: unknown = await response.json().catch(() => null);
+
       if (!response.ok) {
-        if (data?.requiresVerification) {
+        const errorResult = StartScanErrorSchema.safeParse(responseBody);
+        const errorData = errorResult.success ? errorResult.data : {};
+
+        if (errorData.requiresVerification) {
           onRequiresValidation?.(
             target,
-            data.message ||
-            "The organization does not exist or has not been verified through the Ownership Challenge.",
+            errorData.message ||
+              "The organization does not exist or has not been verified through the Ownership Challenge.",
           );
-          finishScanLoading();
+          commitRuntimeState({ ...runtimeStateRef.current, loading: false });
           return { success: false, requiresVerification: true };
         }
-        if (data.message === "No perteneces a esta organización o el objetivo no ha sido registrado.") {
-          finishScanLoading();
-          toast.error("This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link")
+
+        if (
+          errorData.message ===
+          "No perteneces a esta organización o el objetivo no ha sido registrado."
+        ) {
+          toast.error(
+            "This target is managed by an existing organization. Please contact your infrastructure administrator to receive an invitation code/link",
+          );
         } else {
-          toast.error(data.message || "Unable to start scan");
-          finishScanLoading();
-          return { success: false };
+          toast.error(errorData.message || "Unable to start scan");
         }
+
+        commitRuntimeState({ ...runtimeStateRef.current, loading: false });
+        return { success: false };
+      }
+
+      const data = StartScanResponseSchema.parse(responseBody);
+      const startedScan: ActiveScanContext = {
+        scanId: data.scanId,
+        organizationId: data.organizationId,
+        status: data.scanStatus,
+        targetRoot: data.target,
+        createdAt: data.createdAt,
+      };
+
+      if (runtimeStateRef.current.activeScan?.scanId !== startedScan.scanId) {
+        commitRuntimeState({
+          ...runtimeStateRef.current,
+          activeScan: startedScan,
+          liveHosts: [],
+          liveSummary: null,
+          livePagination: undefined,
+          liveFilters: undefined,
+        });
       }
 
       return { success: true };
-    } catch (err) {
-      console.error("Falló el handleStartScan:", err);
+    } catch (error) {
+      console.error("Failed to start scan:", error);
       toast.error("Something went wrong while connecting to the server");
-      finishScanLoading();
+      commitRuntimeState({ ...runtimeStateRef.current, loading: false });
       return { success: false };
     }
   };
 
   return {
-    loading,
+    loading: runtimeState.loading,
     hosts,
+    summary,
+    liveHosts: runtimeState.liveHosts,
+    liveSummary: runtimeState.liveSummary,
+    activeScan: runtimeState.activeScan,
+    ...(runtimeState.livePagination !== undefined
+      ? { livePagination: runtimeState.livePagination }
+      : {}),
+    ...(runtimeState.liveFilters !== undefined
+      ? { liveFilters: runtimeState.liveFilters }
+      : {}),
     handleStartScan,
   };
-}
-
-export function useScannerVulnMetrics(hosts: HostAsset[]) {
-  const totalAssets = hosts.length;
-  const criticalHosts = hosts.filter((h) => h.priority >= 2).length;
-  const verifiedServers = hosts.filter(
-    (h) => h.webserver && /(?:\/|\s)\d+(?:\.\d+)*/.test(h.webserver),
-  ).length;
-
-  // Sumatoria total de la superficie de ataque física expuesta (Fallas de cabeceras + Puertos)
-  const totalVulnerabilities = hosts.reduce((sum, h) => {
-    const intel = Array.isArray(h.http_intel) ? h.http_intel[0] : h.http_intel;
-
-    if (!intel) {
-      return sum + (h.open_ports?.length || 0);
-    }
-
-    const sec = intel.security || {};
-
-    const hasHSTS =
-      sec["strict-transport-security"] !== undefined
-        ? sec["strict-transport-security"]
-        : sec.hsts;
-    const hasCSP =
-      sec["content-security-policy"] !== undefined
-        ? sec["content-security-policy"]
-        : sec.csp;
-    const hasXFO =
-      sec["x-frame-options"] !== undefined ? sec["x-frame-options"] : sec.xfo;
-    const hasNosniff =
-      sec["x-content-type-options"] !== undefined
-        ? sec["x-content-type-options"]
-        : sec.nosniff;
-
-    const missingHeaders = [hasHSTS, hasCSP, hasXFO, hasNosniff].filter(
-      (status) => status === false,
-    ).length;
-
-    const openPortsCount = h.open_ports?.length || 0;
-
-    return sum + missingHeaders + openPortsCount;
-  }, 0);
-
-  const cardsData = [
-    {
-      id: 1,
-      title: "global risk score",
-      bigNumber: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "HIGH" : "SAFE") : "NONE",
-      greyText: "Perimetral exposure rating",
-      icon: <ShieldCheck />,
-      color: typeof criticalHosts === "number" ? (criticalHosts > 0 ? "text-red-500" : "text-emerald-500") : "text-zinc-500",
-    },
-    {
-      id: 2,
-      title: "total assets discovered",
-      bigNumber: totalAssets ?? "—",
-      greyText: "Live infrastructure targets",
-      icon: <Heart />,
-      color: totalAssets ? "text-blue-400" : "text-zinc-500",
-    },
-    {
-      id: 3,
-      title: "attack surface alerts",
-      bigNumber: totalVulnerabilities ?? "—",
-      greyText: typeof criticalHosts === "number"
-        ? `${criticalHosts} hosts require urgent isolation`
-        : "No infrastructure scanned yet",
-      icon: <AlertTriangle />,
-      color: totalVulnerabilities > 0 ? "text-red-500" : "text-zinc-500"
-    },
-    {
-      id: 4,
-      title: "server identity verification",
-      bigNumber: verifiedServers ?? "—",
-      greyText: "Hosts with active fingerprints",
-      icon: <ShieldCheck />,
-      color: verifiedServers ? "text-amber-400" : "text-zinc-500",
-    },
-  ];
-
-  return { cardsData };
 }

@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { formSchema } from "@/lib/utils";
+import { AuthErrorResponseSchema, LoginSessionResponseSchema } from "@/lib/auth/contracts";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import * as z from "zod";
@@ -51,13 +52,20 @@ export default function AuthForm() {
           }),
         });
 
-        const data = await res.json();
+        const rawResponse: unknown = await res.json().catch(() => null);
 
         if (!res.ok) {
-          setApiError(data.message || "Invalid credentials");
+          const errorResponse = AuthErrorResponseSchema.safeParse(rawResponse);
+          setApiError(
+            errorResponse.success
+              ? errorResponse.data.message || errorResponse.data.error || "Invalid credentials"
+              : "The authentication service returned an invalid error response",
+          );
           return;
         }
-        if (!data.user || !data.token) {
+
+        const sessionResponse = LoginSessionResponseSchema.safeParse(rawResponse);
+        if (!sessionResponse.success) {
           setApiError("The server response does not include valid session information");
           return;
         }

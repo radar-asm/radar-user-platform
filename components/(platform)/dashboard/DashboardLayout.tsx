@@ -1,12 +1,15 @@
 "use client";
 
 import { logoutAction } from '@/app/actions';
-import type { MyOrganizationScan } from '@/app/types';
+import type { MyOrganizationScan, OrganizationDTO } from '@/app/types';
 import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -28,6 +31,7 @@ import {
   Building2,
   History,
   LayoutGrid,
+  ListChecks,
   LogOut,
   Plus,
   Users,
@@ -46,6 +50,20 @@ const OrgValidationModal = dynamic(
   },
 );
 
+
+function getMockInvitedOrganizations(auditorOrganizationScans: MyOrganizationScan[]): OrganizationDTO[] {
+  const firstScannedOrganization = auditorOrganizationScans[0];
+  if (!firstScannedOrganization) return [];
+
+  return [{
+    organization_id: firstScannedOrganization.organizationId,
+    organization_name: firstScannedOrganization.organizationName ?? firstScannedOrganization.targetRoot,
+    root_domain: firstScannedOrganization.targetRoot,
+    granted_role: "external_auditor",
+    verified: 1,
+  }];
+}
+
 export default function DashboardClientLayout({
   children,
   auditorOrganizationScans,
@@ -54,6 +72,7 @@ export default function DashboardClientLayout({
   auditorOrganizationScans: MyOrganizationScan[];
 }) {
   const { user, logout } = useAuth();
+  const [domainInput, setDomainInput] = React.useState("");
   const {
     activeOrg,
     setActiveOrgId,
@@ -61,6 +80,7 @@ export default function DashboardClientLayout({
     requestValidation,
     closeValidation,
     organizations,
+    hasLoadError: organizationLoadError,
   } = useOrganization();
 
   console.log({ auditorOrganizationScans })
@@ -74,7 +94,21 @@ export default function DashboardClientLayout({
     return pathname === itemUrl;
   };
 
-  // Los 3 links fijos sincronizados con [orgId]
+
+  const isAuditor = user?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+
+  const deltaLogUrl = activeOrg?.last_scan_id ? `/dashboard/${currentOrgId}/delta-log?targetId=${activeOrg.last_scan_id}` : `/dashboard/${currentOrgId}/delta-log`;
+  const auditorOrgScanId = auditorOrganizationScans.find((org) => org.organizationId.toString() === currentOrgId)?.scanId
+  console.log({ auditorOrgScanId, currentOrgId, auditorOrganizationScans });
+  const auditorDeltaLogUrl = auditorOrgScanId ? `/dashboard/${currentOrgId}/delta-log?targetId=${auditorOrgScanId}` : `/dashboard/${currentOrgId}/delta-log`;
+  console.log(auditorDeltaLogUrl)
+
+  const deltaUrl = isAuditor ? auditorDeltaLogUrl : deltaLogUrl;
+  const canReadCveInventory =
+    activeOrg !== null &&
+    ["viewer", "internal_owner", "external_auditor"].includes(activeOrg.granted_role);
+
+  // Navigation links are exposed only for organization memberships allowed by the API.
   const platformNavItems = React.useMemo(() => {
     if (!currentOrgId) return [];
 
@@ -86,12 +120,20 @@ export default function DashboardClientLayout({
       },
       {
         title: "Scan History & Deltas",
-        url: `/dashboard/${currentOrgId}/delta-log`,
+        url: deltaUrl,
         icon: <History className="size-4" />,
       },
     ];
 
-    // Team & Access visible si es interno (si activeOrg aún carga, permitimos verlo o validamos por rol de usuario)
+    if (canReadCveInventory) {
+      items.push({
+        title: "CVE Inventory",
+        url: `/dashboard/${currentOrgId}/cve-inventory`,
+        icon: <ListChecks className="size-4" />,
+      });
+    }
+
+    // Team & Access remains restricted to company workspaces.
     if (user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL) {
       items.push({
         title: "Team & Access",
@@ -101,7 +143,8 @@ export default function DashboardClientLayout({
     }
 
     return items;
-  }, [currentOrgId, user?.tenant_type]);
+  }, [currentOrgId, deltaUrl, canReadCveInventory, user?.tenant_type]);
+
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -109,11 +152,16 @@ export default function DashboardClientLayout({
     logout();
   };
 
-  if (!user) {
-    return <SidebarWithNoUser />;
-  }
 
-  const [domainInput, setDomainInput] = React.useState("");
+  const invitedOrganizations = isAuditor
+    ? organizations.length > 0
+      ? organizations
+      : getMockInvitedOrganizations(auditorOrganizationScans)
+    : [];
+  const invitedOrganizationIds = new Set(invitedOrganizations.map((org) => org.organization_id));
+  const historicalOrganizations = auditorOrganizationScans.filter(
+    (org) => !invitedOrganizationIds.has(org.organizationId),
+  );
 
   const handleOpenAddOrgValidation = () => {
     const normalizedDomain = domainInput.trim();
@@ -122,6 +170,10 @@ export default function DashboardClientLayout({
       "Enter your domain and verify technical ownership to add a new workspace."
     );
   };
+
+  if (!user) {
+    return <SidebarWithNoUser />;
+  }
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -137,41 +189,84 @@ export default function DashboardClientLayout({
         </SidebarHeader>
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
-          {/* SELECTOR DE WORKSPACE (Reemplaza la lista vieja de organizaciones) */}
-          {/* VISTA AUDITORES MSSP */}
-          {user.tenant_type === TENANT_TYPES.MSSP_AUDITOR && auditorOrganizationScans.length > 0 && (
-            <>
-              <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
-                <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
-                  Active Workspace
-                </SidebarGroupLabel>
-                <Select
-                  value={currentOrgId}
-                  onValueChange={(val) => setActiveOrgId(Number(val))}
-                >
-                  <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
-                    <div className="flex items-center gap-2 truncate">
-                      <Building2 className="size-3.5 text-blue-600 shrink-0" />
-                      <SelectValue placeholder={auditorOrganizationScans.length === 0 ? "Loading workspaces..." : "Select workspace"} />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl border-slate-200">
-                    {auditorOrganizationScans.map((org) => (
-                      <SelectItem
-                        key={org.organizationId}
-                        value={org.organizationId.toString()}
-                        className="text-xs font-medium cursor-pointer"
-                      >
-                        {org.organizationName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </SidebarGroup>
-              <SidebarSeparator className="bg-slate-100 my-1" />
-            </>
+          {organizationLoadError && (
+            <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700"
+              >
+                Unable to load organizations. The service response could not be validated. Refresh to retry.
+              </div>
+            </SidebarGroup>
           )}
-          {organizations.length > 0 ? (
+
+          {/* WORKSPACE SELECTOR */}
+          {isAuditor ? (
+            invitedOrganizations.length > 0 || historicalOrganizations.length > 0 ? (
+              <>
+                <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+                  <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
+                    Active Workspace
+                  </SidebarGroupLabel>
+                  <Select
+                    value={currentOrgId}
+                    onValueChange={(val) => setActiveOrgId(Number(val))}
+                  >
+                    <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
+                      <div className="flex items-center gap-2 truncate">
+                        <Building2 className="size-3.5 text-blue-600 shrink-0" />
+                        <SelectValue placeholder="Select workspace" />
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl border-slate-200">
+                      {invitedOrganizations.length > 0 && (
+                        <SelectGroup>
+                          <SelectLabel className="px-2 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                            Invited organizations
+                          </SelectLabel>
+                          {invitedOrganizations.map((org) => (
+                            <SelectItem
+                              key={org.organization_id}
+                              value={org.organization_id.toString()}
+                              className="bg-blue-50/80 text-xs font-semibold text-blue-900 focus:bg-blue-100 focus:text-blue-950"
+                            >
+                              <span className="flex w-full items-center justify-between gap-3">
+                                <span className="truncate">{org.organization_name}</span>
+                                <span className="shrink-0 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-blue-700">
+                                  Invited
+                                </span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )}
+
+                      {historicalOrganizations.length > 0 && (
+                        <>
+                          {invitedOrganizations.length > 0 && <SelectSeparator className="my-1 bg-slate-200" />}
+                          <SelectGroup>
+                            <SelectLabel className="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                              Scan history
+                            </SelectLabel>
+                            {historicalOrganizations.map((org) => (
+                              <SelectItem
+                                key={org.organizationId}
+                                value={org.organizationId.toString()}
+                                className="text-xs font-medium"
+                              >
+                                {org.organizationName ?? org.targetRoot}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </SidebarGroup>
+                <SidebarSeparator className="bg-slate-100 my-1" />
+              </>
+            ) : null
+          ) : organizations.length > 0 ? (
             <>
               <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
                 <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">

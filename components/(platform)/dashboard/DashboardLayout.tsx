@@ -97,7 +97,19 @@ export default function DashboardClientLayout({
   const checkIsActive = (itemUrl: string) => {
     return pathname === itemUrl;
   };
+  if (!user) {
+    return <SidebarWithNoUser />;
+  }
 
+  const isAuditor = user.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+
+  const deltaLogUrl = activeOrg?.last_scan_id ? `/dashboard/${currentOrgId}/delta-log?targetId=${activeOrg.last_scan_id}` : `/dashboard/${currentOrgId}/delta-log`;
+  const auditorOrgScanId = auditorOrganizationScans.find((org) => org.organizationId.toString() === currentOrgId)?.scanId
+  console.log({ auditorOrgScanId, currentOrgId, auditorOrganizationScans });
+  const auditorDeltaLogUrl = auditorOrgScanId ? `/dashboard/${currentOrgId}/delta-log?targetId=${auditorOrgScanId}` : `/dashboard/${currentOrgId}/delta-log`;
+  console.log(auditorDeltaLogUrl)
+
+  const deltaUrl = isAuditor ? auditorDeltaLogUrl : deltaLogUrl
   // Los 3 links fijos sincronizados con [orgId]
   const platformNavItems = React.useMemo(() => {
     if (!currentOrgId) return [];
@@ -110,7 +122,7 @@ export default function DashboardClientLayout({
       },
       {
         title: "Scan History & Deltas",
-        url: `/dashboard/${currentOrgId}/delta-log`,
+        url: deltaUrl,
         icon: <History className="size-4" />,
       },
     ];
@@ -133,11 +145,7 @@ export default function DashboardClientLayout({
     logout();
   };
 
-  if (!user) {
-    return <SidebarWithNoUser />;
-  }
 
-  const isAuditor = user.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
   const invitedOrganizations = isAuditor
     ? organizations.length > 0
       ? organizations

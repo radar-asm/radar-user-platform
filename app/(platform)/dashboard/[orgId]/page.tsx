@@ -1,16 +1,16 @@
-import { MyOrganizationScan, OrganizationDTO, InitialHosts } from "@/app/types";
+import { InitialHosts, MyOrganizationScan, OrganizationDTO } from "@/app/types";
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { verifySessionToken } from "@/lib/auth/session";
-import { OrganizationDomainSchema, OrganizationIdParamSchema, OrganizationListResponseSchema } from "@/lib/organizations/contracts";
+import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
 import {
   DeltaDetailsRequestSchema,
   DeltaDetailsResponseSchema,
   DeltaHistoricResponseSchema,
 } from "@/lib/delta/contracts";
-import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
+import { OrganizationDomainSchema, OrganizationIdParamSchema, OrganizationListResponseSchema } from "@/lib/organizations/contracts";
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { ReactElement } from 'react';
@@ -137,11 +137,16 @@ async function getDeltaDashboardData(
         },
       },
     );
-
     if (scanResponse.status === 401 || scanResponse.status === 403) {
       return {
         ...emptyResponse,
         isPremiumLocked: true,
+      };
+    }
+    if (scanResponse.status === 404) {
+      return {
+        ...emptyResponse,
+        isPremiumLocked: false,
       };
     }
     if (!scanResponse.ok) {
@@ -152,6 +157,7 @@ async function getDeltaDashboardData(
     const responseBody = await scanResponse.json();
     const latestScan = responseBody?.data ?? responseBody;
 
+    console.log("[PARSE DOMAIN] Latest scan data:", responseBody);
     const historicResponse = await fetch(
       `${apiUrl}/api/delta/historic?domain=${encodeURIComponent(parsedDomain.data)}`,
       {
@@ -202,8 +208,8 @@ async function getDeltaDashboardData(
       },
       body: JSON.stringify(parsedRequest.data),
     });
-
-    if (detailsResponse.status === 403) {
+    console.log("[DASHBOARD] Delta details response status:", detailsResponse);
+    if (detailsResponse.status === 403 || detailsResponse.status === 404) {
       return {
         ...emptyResponse,
         scanId,
@@ -218,6 +224,7 @@ async function getDeltaDashboardData(
       };
     }
     if (!detailsResponse.ok) {
+      console.log("[DASHBOARD] Delta details response payload:", detailsResponse);
       throw new Error(`Delta details request failed with status ${detailsResponse.status}`);
     }
 

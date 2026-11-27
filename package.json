@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "test:integration:backend": "bun test integration/backend-contracts.integration.mjs"
+    "test:integration:backend": "bun test integration/backend-contracts.integration.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -263,7 +263,7 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     const [scan, ipGroups, hostDetail] = await Promise.all([
       requestJson(`/api/scan?scanId=${latestScanId}`, { token: owner.token }),
       requestJson(`/api/scan/ips?scanId=${latestScanId}`, { token: owner.token }),
-      requestJson(`/api/scan/host?scanId=${latestScanId}`, { token: owner.token }),
+      requestJson("/api/scan/host?scanId=" + String(latestHosts[0]?.id), { token: owner.token }),
     ]);
 
     for (const result of [scan, ipGroups, hostDetail]) {

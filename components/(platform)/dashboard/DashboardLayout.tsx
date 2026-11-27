@@ -49,12 +49,7 @@ const OrgValidationModal = dynamic(
   },
 );
 
-/**
- * TEMP MOCK: the current auditor fixture has no invited organizations.
- * Reuse the first scanned organization's ID/domain so selecting this mock
- * still opens a valid auditor workspace while the invitation API is pending.
- * Replace this fallback with the invited OrganizationDTO[] from the backend.
- */
+
 function getMockInvitedOrganizations(auditorOrganizationScans: MyOrganizationScan[]): OrganizationDTO[] {
   const firstScannedOrganization = auditorOrganizationScans[0];
   if (!firstScannedOrganization) return [];
@@ -97,11 +92,9 @@ export default function DashboardClientLayout({
   const checkIsActive = (itemUrl: string) => {
     return pathname === itemUrl;
   };
-  if (!user) {
-    return <SidebarWithNoUser />;
-  }
 
-  const isAuditor = user.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+
+  const isAuditor = user?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
 
   const deltaLogUrl = activeOrg?.last_scan_id ? `/dashboard/${currentOrgId}/delta-log?targetId=${activeOrg.last_scan_id}` : `/dashboard/${currentOrgId}/delta-log`;
   const auditorOrgScanId = auditorOrganizationScans.find((org) => org.organizationId.toString() === currentOrgId)?.scanId
@@ -139,6 +132,7 @@ export default function DashboardClientLayout({
     return items;
   }, [currentOrgId, user?.tenant_type]);
 
+
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     await logoutAction();
@@ -163,6 +157,10 @@ export default function DashboardClientLayout({
       "Enter your domain and verify technical ownership to add a new workspace."
     );
   };
+
+  if (!user) {
+    return <SidebarWithNoUser />;
+  }
 
   return (
     <SidebarProvider defaultOpen={true}>

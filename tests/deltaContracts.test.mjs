@@ -37,7 +37,7 @@ describe("delta request contracts", () => {
     expect(DeltaDetailsRequestSchema.safeParse({ currentScanId: 12, previousScanId: -1 }).success).toBe(false);
     expect(DeltaDetailsRequestSchema.safeParse({
       currentScanId: 12,
-      filters: { ports: [70000] },
+      filters: { ports: [22.5] },
     }).success).toBe(false);
     expect(DeltaDetailsRequestSchema.safeParse({
       currentScanId: 12,

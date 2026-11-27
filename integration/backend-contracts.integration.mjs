@@ -241,36 +241,43 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     }
   });
 
-  test("scan detail, IP groups, IP-hosts and host detail return successful asset envelopes", async () => {
+  test("scan detail endpoint returns its success envelope", async () => {
     if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
+    const { response, body } = await requestJson(`/api/scan?scanId=${latestScanId}`, { token: owner.token });
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({ success: true });
+  });
 
-    const [scan, ipGroups] = await Promise.all([
-      requestJson(`/api/scan?scanId=${latestScanId}`, { token: owner.token }),
-      requestJson(`/api/scan/ips?scanId=${latestScanId}`, { token: owner.token }),
-    ]);
+  test("IP groups endpoint returns its success envelope", async () => {
+    if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
+    const { response, body } = await requestJson(`/api/scan/ips?scanId=${latestScanId}`, { token: owner.token });
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({ success: true });
+  });
 
-    for (const result of [scan, ipGroups]) {
-      expect(result.response.status).toBe(200);
-      expect(result.body).toMatchObject({ success: true });
-    }
+  test("IP-hosts endpoint returns its success envelope for a discovered IP", async () => {
+    if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
+    const hostWithIp = latestHosts.find((host) => typeof host.ip === "string" && host.ip.length > 0 && host.ip !== "—");
+    if (!hostWithIp) throw new Error("The latest scan must contain at least one host with a resolved IP.");
 
-    const firstHost = latestHosts[0];
-    expect(firstHost).toBeDefined();
+    const { response, body } = await requestJson(
+      `/api/scan/ip/hosts?scanId=${latestScanId}&ip=${encodeURIComponent(hostWithIp.ip)}`,
+      { token: owner.token },
+    );
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({ success: true });
+  });
 
-    if (firstHost && typeof firstHost.ip === "string" && firstHost.ip.length > 0 && firstHost.ip !== "—") {
-      const [ipHosts, hostDetail] = await Promise.all([
-        requestJson(
-          `/api/scan/ip/hosts?scanId=${latestScanId}&ip=${encodeURIComponent(firstHost.ip)}`,
-          { token: owner.token },
-        ),
-        requestJson("/api/scan/host?scanId=" + String(firstHost.id), { token: owner.token }),
-      ]);
+  test("host detail endpoint returns its success envelope for a discovered target", async () => {
+    const host = latestHosts[0];
+    if (!host) throw new Error("A completed scan with hosts is required for host detail integration tests.");
 
-      expect(ipHosts.response.status).toBe(200);
-      expect(ipHosts.body).toMatchObject({ success: true });
-      expect(hostDetail.response.status).toBe(200);
-      expect(hostDetail.body).toMatchObject({ success: true });
-    }
+    const { response, body } = await requestJson(
+      "/api/scan/host?scanId=" + String(host.id),
+      { token: owner.token },
+    );
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({ success: true });
   });
 
   test("report endpoint returns a PDF for an accessible completed scan", async () => {

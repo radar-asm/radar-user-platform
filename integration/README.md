@@ -76,6 +76,7 @@ Passing contracts should not be added to the mismatch log.
 
 - `GET /api/scan/last` returns the backend `RadarReport` shape (`scanId`, `createdAt`, `previousAssetsCount`, `totalHosts`, `summary`, `filters`, `pagination`, `hosts`). The frontend currently has no dedicated Zod schema for this top-level response. `InitialHostsSchema` is not an appropriate substitute: it describes a different initial-host payload and requires `targetRoot`, which the backend `getLatestScanDashboard` response does not return. The integration suite therefore validates the actual top-level fields needed to continue and applies the existing `parseScannerHost` contract to each host. A dedicated `LatestScanResponseSchema` should be added after the live response is confirmed.
 - The frontend does have a host-level CVE contract inside `HostAssetSchema`; it is not exported independently. The suite exercises it by parsing real hosts and checks the normalized vulnerability records.
+- The scan-by-ID, IP-group, IP-host and host-detail endpoints currently have no dedicated frontend Zod DTOs in the scanner contract module. The suite checks their HTTP success envelopes; detailed port, HTTP-stack and vulnerability records are covered through `parseScannerHost` where the latest-scan endpoint exposes them. A typed host-detail/IP-group contract remains a separate follow-up.
 
 These are static contract-surface findings from the current source, not observed live-response failures. Add actual mismatches below after running the suite.
 

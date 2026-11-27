@@ -1,51 +1,75 @@
-import { apiUrl } from '@/helpers/dictionary';
-
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
+import {
+  OrganizationApiErrorResponseSchema,
+  OrganizationDomainSchema,
+  OrganizationTokenResponseSchema,
+  getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("org");
+    const rawDomain = searchParams.get("org");
+    const parsedDomain = OrganizationDomainSchema.safeParse(rawDomain);
 
-    if (!id) {
+    if (!parsedDomain.success) {
       return NextResponse.json(
-        { error: "The required 'org' parameter is missing." },
-        { status: 400 }
+        { error: "INVALID_ORGANIZATION_DOMAIN", message: "A valid organization domain is required." },
+        { status: 400 },
       );
     }
 
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value;
-
+    const token = (await cookies()).get("auth_token")?.value;
     if (!token) {
       return NextResponse.json(
-        { error: "Unauthorized. Missing token." },
-        { status: 401 }
+        { error: "UNAUTHORIZED", message: "Unauthorized. Missing token." },
+        { status: 401 },
       );
     }
 
-    const res = await fetch(`${apiUrl}/api/org/token?domain=${id}`, {
+    const targetUrl = new URL("/api/org/token", apiUrl);
+    targetUrl.searchParams.set("domain", parsedDomain.data);
+
+    const backendResponse = await fetch(targetUrl, {
       method: "GET",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        Cookie: `auth_token=${token}`,
       },
+      cache: "no-store",
     });
 
-    const data = await res.json();
+    const data: unknown = await backendResponse.json().catch(() => null);
+    if (!backendResponse.ok) {
+      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
+      const message = parsedError.success
+        ? getOrganizationErrorMessage(parsedError.data, "Unable to retrieve the organization validation token.")
+        : "Unable to retrieve the organization validation token.";
 
-    if (!res.ok) {
-      return NextResponse.json(data, { status: res.status });
+      return NextResponse.json(
+        { error: "ORGANIZATION_TOKEN_REQUEST_FAILED", message },
+        { status: backendResponse.status },
+      );
     }
 
-    return NextResponse.json(data);
+    const parsedResponse = OrganizationTokenResponseSchema.safeParse(data);
+    if (!parsedResponse.success) {
+      console.error("[ORGANIZATION API] Invalid organization token response:", parsedResponse.error.issues);
+      return NextResponse.json(
+        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid token response." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json(parsedResponse.data, { status: backendResponse.status });
   } catch (error) {
-    console.error("Error en proxy /api/organization/token:", error);
+    console.error("Error in organization token proxy:", error);
     return NextResponse.json(
-      { error: "Unable to communicate with the server" },
-      { status: 500 }
+      { error: "ORGANIZATION_TOKEN_PROXY_ERROR", message: "Unable to retrieve the organization validation token." },
+      { status: 500 },
     );
   }
 }

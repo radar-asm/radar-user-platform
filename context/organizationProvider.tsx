@@ -10,6 +10,7 @@ interface OrganizationContextValue {
   activeOrg: OrganizationDTO | null;
   setActiveOrgId: (orgId: number | null) => void;
   isLoading: boolean;
+  hasLoadError: boolean;
   refreshOrganizations: () => Promise<void>;
   auditorOrganizationScans: MyOrganizationScan[];
   validationRequest: OrganizationValidationRequest | null;
@@ -28,6 +29,7 @@ export function OrganizationProvider({
   auditorOrganizationScans = [],
 }: OrganizationProviderProps) {
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
+  const [hasLoadError, setHasLoadError] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
 
@@ -61,6 +63,7 @@ export function OrganizationProvider({
   // 3. El fetch solo trae la lista para el selector del Sidebar (ya no adivina cuál está activa)
   const fetchMyOrganizations = useCallback(async () => {
     startTransition(async () => {
+      setHasLoadError(false);
       try {
         const response = await fetch("/api/organization", {
           method: "GET",
@@ -73,13 +76,14 @@ export function OrganizationProvider({
         const parsed = OrganizationListResponseSchema.safeParse(data);
         if (!parsed.success) {
           console.error("Invalid organization list response:", parsed.error.issues);
-          setOrganizations([]);
+          setHasLoadError(true);
           return;
         }
         const orgList: OrganizationDTO[] = parsed.data.data;
         setOrganizations(orgList);
       } catch (error) {
         console.error("Error fetching organizations:", error);
+        setHasLoadError(true);
       }
     });
   }, []);
@@ -109,6 +113,7 @@ export function OrganizationProvider({
         activeOrg,
         setActiveOrgId,
         isLoading: isPending,
+        hasLoadError,
         refreshOrganizations: fetchMyOrganizations,
         validationRequest,
         requestValidation,

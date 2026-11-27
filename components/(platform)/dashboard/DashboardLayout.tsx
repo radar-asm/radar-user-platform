@@ -84,6 +84,7 @@ export default function DashboardClientLayout({
     requestValidation,
     closeValidation,
     organizations,
+    hasLoadError: organizationLoadError,
   } = useOrganization();
 
   console.log({ auditorOrganizationScans })
@@ -169,6 +170,17 @@ export default function DashboardClientLayout({
         </SidebarHeader>
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
+          {organizationLoadError && (
+            <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700"
+              >
+                Unable to load organizations. The service response could not be validated. Refresh to retry.
+              </div>
+            </SidebarGroup>
+          )}
+
           {/* WORKSPACE SELECTOR */}
           {isAuditor ? (
             invitedOrganizations.length > 0 || historicalOrganizations.length > 0 ? (

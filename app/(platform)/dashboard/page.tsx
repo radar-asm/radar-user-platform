@@ -3,6 +3,7 @@ import { DashboardClientComponent } from '@/components/(platform)/dashboard/cont
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
+import { OrganizationListResponseSchema } from "@/lib/organizations/contracts";
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ReactElement, cache } from 'react';
@@ -35,10 +36,13 @@ async function getMyOrganizations(
       return [];
     }
 
-    const data = await response.json();
-    if (Array.isArray(data)) return data;
-    if (Array.isArray(data?.data)) return data.data;
-    return [];
+    const data: unknown = await response.json();
+    const parsed = OrganizationListResponseSchema.safeParse(data);
+    if (!parsed.success) {
+      console.error("[DASHBOARD] Invalid organization response DTO:", parsed.error.issues);
+      return [];
+    }
+    return parsed.data.data;
   } catch (error) {
     console.error('[DASHBOARD] Error fetching organizations:', error);
     return [];

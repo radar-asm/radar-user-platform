@@ -1,43 +1,73 @@
-import { apiUrl } from '@/helpers/dictionary';
-
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import {
+  OrganizationApiErrorResponseSchema,
+  RevokeInvitationRequestSchema,
+  RevokeInvitationResponseSchema,
+  getOrganizationErrorMessage,
+} from "@/lib/organizations/contracts";
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("auth_token")?.value;
-    const bodyData = await request.json();
-    const { searchParams } = new URL(request.url);
-    const orgId = searchParams.get("orgId");
-    const targetUrl = new URL(`${apiUrl}/api/org/invite/revoke`);
-
-    if (orgId) {
-      targetUrl.searchParams.set("orgId", orgId);
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED", message: "Unauthorized. Missing token." },
+        { status: 401 },
+      );
     }
-    const backendRes = await fetch(targetUrl.toString(), {
+
+    const body: unknown = await request.json().catch(() => null);
+    const parsedBody = RevokeInvitationRequestSchema.safeParse(body);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { error: "INVALID_INVITATION_REVOCATION_REQUEST", message: parsedBody.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const targetUrl = new URL("/api/org/invite/revoke", apiUrl);
+    targetUrl.searchParams.set("orgId", String(parsedBody.data.orgId));
+
+    const backendRes = await fetch(targetUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
-        Cookie: `auth_token=${token}`,
       },
-      body: JSON.stringify(bodyData),
+      body: JSON.stringify(parsedBody.data),
       cache: "no-store",
     });
 
-    const data = await backendRes.json();
-
+    const data: unknown = await backendRes.json().catch(() => null);
     if (!backendRes.ok) {
-      return NextResponse.json(data, { status: backendRes.status });
+      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
+      const message = parsedError.success
+        ? getOrganizationErrorMessage(parsedError.data, "The invitation could not be revoked.")
+        : "The invitation could not be revoked.";
+
+      return NextResponse.json(
+        { error: "INVITATION_REVOCATION_FAILED", message },
+        { status: backendRes.status },
+      );
     }
 
-    return NextResponse.json(data);
-  } catch (error: unknown) {
-    console.error("Error en proxy POST /api/organization/revoke:", error);
+    const parsedResponse = RevokeInvitationResponseSchema.safeParse(data);
+    if (!parsedResponse.success) {
+      console.error("[ORGANIZATION API] Invalid invitation revocation response:", parsedResponse.error.issues);
+      return NextResponse.json(
+        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid revocation response." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+  } catch (error) {
+    console.error("Error in invitation revocation proxy:", error);
     return NextResponse.json(
-      { error: "Internal invitation proxy error" },
-      { status: 500 }
+      { error: "INVITATION_REVOCATION_PROXY_ERROR", message: "Unable to revoke the invitation." },
+      { status: 500 },
     );
   }
 }

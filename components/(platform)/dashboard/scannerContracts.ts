@@ -109,6 +109,11 @@ export const ScanStartedPayloadSchema = z.object({
   createdAt: IsoDateSchema,
 }).passthrough();
 
+export const StartScanRequestSchema = z.object({
+  target: z.string().trim().min(1),
+  isOsintMode: z.boolean(),
+});
+
 export const StartScanResponseSchema = z.object({
   status: z.literal("processing"),
   target: z.string().min(1),

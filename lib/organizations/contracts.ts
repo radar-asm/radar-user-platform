@@ -132,6 +132,19 @@ export const OrganizationApiErrorResponseSchema = z.object({
   message: OrganizationErrorMessageSchema.optional(),
 }).passthrough();
 
+export const OrganizationDomainSchema = z.string().trim().min(1).max(253);
+
+export const OrganizationTokenResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    id: OrganizationIdSchema,
+    name: z.string().min(1),
+    rootDomain: OrganizationDomainSchema,
+    verification_token: InvitationTokenSchema.nullable(),
+    verified: z.union([z.literal(0), z.literal(1)]),
+  }),
+});
+
 export type GrantedRole = z.infer<typeof GrantedRoleSchema>;
 export type InvitationRole = z.infer<typeof InvitationRoleSchema>;
 export type InvitableRole = z.infer<typeof InvitableRoleSchema>;

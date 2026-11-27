@@ -35,6 +35,7 @@ type DeltaPageData = {
 };
 
 async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
+  console.log("[DELTA PAGE] Fetching delta dashboard data for scanId:", scanId);
   const emptyData: DeltaPageData = {
     hosts: [],
     history: [],
@@ -193,6 +194,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
 
   const resolvedParams = await searchParams;
   const rawScanId = resolvedParams.targetId;
+  console.log("[DELTA PAGE] Received searchParams:", resolvedParams, "rawScanId:", rawScanId);
   const parsedScanId = rawScanId === undefined
     ? undefined
     : DeltaScanIdParamSchema.safeParse(rawScanId);

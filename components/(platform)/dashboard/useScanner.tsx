@@ -10,6 +10,7 @@ import {
   InitialHostsSchema,
   parseScannerSseMessage,
   StartScanErrorSchema,
+  StartScanRequestSchema,
   StartScanResponseSchema,
   type ScannerEvent,
 } from "./scannerContracts";
@@ -154,10 +155,11 @@ export function useAsyncScannerLogic(
     commitRuntimeState({ ...runtimeStateRef.current, loading: true });
 
     try {
+      const requestBody = StartScanRequestSchema.parse({ target, isOsintMode });
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, isOsintMode }),
+        body: JSON.stringify(requestBody),
       });
 
       const responseBody: unknown = await response.json().catch(() => null);

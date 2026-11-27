@@ -16,36 +16,41 @@ const EMPTY_HOSTS: InitialHosts = {
   hosts: [],
 };
 
+type OrganizationListLoadResult =
+  | { organizations: OrganizationDTO[]; hasError: false }
+  | { organizations: []; hasError: true };
+
 async function getMyOrganizations(
   token: string | undefined
-): Promise<OrganizationDTO[]> {
-  if (!token) return [];
+): Promise<OrganizationListLoadResult> {
+  if (!token) return { organizations: [], hasError: true };
 
   try {
     const response = await fetch(`${apiUrl}/api/my-organizations`, {
-      method: 'GET',
-      cache: 'no-store',
+      method: "GET",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
     if (!response.ok) {
-      console.error('[DASHBOARD] Failed to fetch organizations:', response.status);
-      return [];
+      console.error("[DASHBOARD] Failed to fetch organizations:", response.status);
+      return { organizations: [], hasError: true };
     }
 
-    const data: unknown = await response.json();
-    const parsed = OrganizationListResponseSchema.safeParse(data);
+    const rawData: unknown = await response.json().catch(() => null);
+    const parsed = OrganizationListResponseSchema.safeParse(rawData);
     if (!parsed.success) {
       console.error("[DASHBOARD] Invalid organization response DTO:", parsed.error.issues);
-      return [];
+      return { organizations: [], hasError: true };
     }
-    return parsed.data.data;
+
+    return { organizations: parsed.data.data, hasError: false };
   } catch (error) {
-    console.error('[DASHBOARD] Error fetching organizations:', error);
-    return [];
+    console.error("[DASHBOARD] Error fetching organizations:", error);
+    return { organizations: [], hasError: true };
   }
 }
 
@@ -97,8 +102,26 @@ const getSessionAndAuditorScans = cache(async (): Promise<{
 export default async function DashboardPage(): Promise<ReactElement> {
   const cookieStore = await cookies();
   const token = cookieStore.get('auth_token')?.value;
-  const organizations = await getMyOrganizations(token);
+  const organizationLoad = await getMyOrganizations(token);
   const { auditorOrganizationScans } = await getSessionAndAuditorScans();
+
+  if (organizationLoad.hasError && auditorOrganizationScans.length === 0) {
+    return (
+      <DashboardClientComponent>
+        <div
+          role="alert"
+          className="flex min-h-[400px] w-full flex-col items-center justify-center gap-2 p-8 text-center"
+        >
+          <h2 className="text-lg font-semibold text-rose-600">Unable to load organizations</h2>
+          <p className="text-sm text-slate-500">
+            The organization service response could not be validated. Refresh the page to retry.
+          </p>
+        </div>
+      </DashboardClientComponent>
+    );
+  }
+
+  const organizations = organizationLoad.organizations;
   // Redirección inmediata a la primera organización del usuario
   const firstOrgId = organizations[0]?.organization_id;
   const firstAuditorOrgId: number | undefined = auditorOrganizationScans[0]?.organizationId

@@ -140,32 +140,38 @@ describe("Backend contract integration — organizations and roles", () => {
     const { response, body } = await requestJson("/api/my-organizations", { token: owner.token });
     expect(response.status).toBe(200);
 
+    ownerOrganizations =
+      body !== null && typeof body === "object" && Array.isArray(body.data) ? body.data : [];
+
     const parsed = OrganizationListResponseSchema.safeParse(body);
     expect(parsed.success, "GET /api/my-organizations response must satisfy OrganizationListResponseSchema").toBe(true);
-    if (!parsed.success) throw new Error(parsed.error.message);
-
-    ownerOrganizations = parsed.data.data;
+    if (parsed.success) ownerOrganizations = parsed.data.data;
     expect(ownerOrganizations.length).toBeGreaterThan(0);
   });
 
-  test("owner can read members and invitations for each organization", async () => {
+  test("owner can read member DTOs for each organization", async () => {
     expect(ownerOrganizations.length).toBeGreaterThan(0);
-
     for (const organization of ownerOrganizations) {
-      const [members, invitations] = await Promise.all([
-        requestJson(`/api/org/members?orgId=${organization.organization_id}`, { token: owner.token }),
-        requestJson(`/api/org/invite/list?orgId=${organization.organization_id}`, { token: owner.token }),
-      ]);
+      const { response, body } = await requestJson(
+        `/api/org/members?orgId=${organization.organization_id}`,
+        { token: owner.token },
+      );
+      expect(response.status).toBe(200);
+      const parsed = MembersResponseSchema.safeParse(body);
+      expect(parsed.success, "GET /api/org/members must satisfy MembersResponseSchema").toBe(true);
+    }
+  });
 
-      expect(members.response.status).toBe(200);
-      const parsedMembers = MembersResponseSchema.safeParse(members.body);
-      expect(parsedMembers.success, "GET /api/org/members must satisfy MembersResponseSchema").toBe(true);
-      if (!parsedMembers.success) throw new Error(parsedMembers.error.message);
-
-      expect(invitations.response.status).toBe(200);
-      const parsedInvitations = InvitationsResponseSchema.safeParse(invitations.body);
-      expect(parsedInvitations.success, "GET /api/org/invite/list must satisfy InvitationsResponseSchema").toBe(true);
-      if (!parsedInvitations.success) throw new Error(parsedInvitations.error.message);
+  test("owner can read invitation DTOs for each organization", async () => {
+    expect(ownerOrganizations.length).toBeGreaterThan(0);
+    for (const organization of ownerOrganizations) {
+      const { response, body } = await requestJson(
+        `/api/org/invite/list?orgId=${organization.organization_id}`,
+        { token: owner.token },
+      );
+      expect(response.status).toBe(200);
+      const parsed = InvitationsResponseSchema.safeParse(body);
+      expect(parsed.success, "GET /api/org/invite/list must satisfy InvitationsResponseSchema").toBe(true);
     }
   });
 
@@ -209,7 +215,16 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     expect(latestScanId).not.toBeNull();
     expect(latest.hosts.length).toBeGreaterThan(0);
 
-    latestHosts = latest.hosts.map((host) => parseScannerHost(host));
+    const hostParseFailures = [];
+    latestHosts = latest.hosts.flatMap((host) => {
+      try {
+        return [parseScannerHost(host)];
+      } catch (error) {
+        hostParseFailures.push(error instanceof Error ? error.message : String(error));
+        return [];
+      }
+    });
+    expect(hostParseFailures, "Every latest-scan host must satisfy parseScannerHost").toEqual([]);
   });
 
   test("host parser validates CVE enrichment records when present", () => {

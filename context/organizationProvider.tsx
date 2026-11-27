@@ -1,6 +1,6 @@
 "use client";
 import { MyOrganizationScan, OrganizationDTO, OrganizationValidationRequest } from '@/app/types';
-import { OrganizationIdSchema, OrganizationListResponseSchema } from '@/lib/organizations/contracts';
+import { OrganizationIdParamSchema, OrganizationIdSchema, OrganizationListResponseSchema } from '@/lib/organizations/contracts';
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useAuth } from './AuthContext';
@@ -38,7 +38,7 @@ export function OrganizationProvider({
 
   // 1. La única fuente de verdad es la URL actual
   const parsedActiveOrgId = params?.orgId
-    ? OrganizationIdSchema.safeParse(Number(params.orgId))
+    ? OrganizationIdParamSchema.safeParse(params.orgId)
     : null;
   const activeOrgId = parsedActiveOrgId?.success ? parsedActiveOrgId.data : null;
   const currentOrgId = params?.orgId;

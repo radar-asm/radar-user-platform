@@ -7,7 +7,7 @@ This is a separate, opt-in integration test for the **real scanner lifecycle**. 
 1. owner login and JWT validation through the frontend session verifier;
 2. authenticated SSE connection and initial `connected` message;
 3. preflight `GET /api/scan/current-active` and refuse to start if another scan is already running;
-4. `POST /api/scan` response against `StartScanResponseSchema`;
+4. frontend request body against `StartScanRequestSchema` and `POST /api/scan` response against `StartScanResponseSchema`;
 5. `scan:started` event against `ScannerEventSchema` and `ScanStartedPayloadSchema`;
 6. active scan restoration through `GET /api/scan/current-active`;
 7. progress events and host payloads against the frontend scanner event/host parsers;
@@ -76,7 +76,7 @@ The existing `bun run test:integration:backend` suite remains read-only with res
 
 A passing run means that, for the selected target and execution:
 
-- the backend accepted the scan request and returned the expected start DTO;
+- the frontend validated the request payload with `StartScanRequestSchema`, and the backend accepted it and returned the expected start DTO;
 - the SSE stream delivered the start event and a terminal completion event;
 - events associated with the scan passed the frontend event contract;
 - discovered/updated host payloads passed `parseScannerHost`;

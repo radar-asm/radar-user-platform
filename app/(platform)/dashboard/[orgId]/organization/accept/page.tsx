@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { apiUrl } from '@/helpers/dictionary';
+import {
+    InvitationAcceptQuerySchema,
+    InvitationAcceptResponseSchema,
+    getOrganizationErrorMessage,
+} from '@/lib/organizations/contracts';
 
 import { Suspense } from "react";
 
 interface ValidationPageProps {
     searchParams: Promise<{ token?: string | string[] }>;
-}
-
-interface VerificationResponse {
-    message?: string;
-    error?: string;
 }
 
 async function verifyUser(token: string): Promise<{ ok: boolean; message: string }> {
@@ -30,16 +30,26 @@ async function verifyUser(token: string): Promise<{ ok: boolean; message: string
             },
         );
 
-        const data = (await response.json().catch(() => ({}))) as VerificationResponse;
+        const data: unknown = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            return {
+                ok: false,
+                message: getOrganizationErrorMessage(data, "The invitation could not be processed."),
+            };
+        }
+
+        const parsedResponse = InvitationAcceptResponseSchema.safeParse(data);
+        if (!parsedResponse.success || !parsedResponse.data.data) {
+            return {
+                ok: false,
+                message: "The invitation service returned an invalid acceptance response.",
+            };
+        }
 
         return {
-            ok: response.ok,
-            message:
-                data.message ||
-                data.error ||
-                (response.ok
-                    ? "You have joined the organization successfully."
-                    : "The invitation could not be processed."),
+            ok: true,
+            message: parsedResponse.data.message,
         };
     } catch (e) {
         console.error("[verifyUser Error]:", e);
@@ -52,11 +62,12 @@ async function verifyUser(token: string): Promise<{ ok: boolean; message: string
 
 export default async function ValidationPage({ searchParams }: ValidationPageProps) {
     const params = await searchParams;
-    const tokenValue = params.token;
-    const token = Array.isArray(tokenValue) ? tokenValue[0] : tokenValue;
+    const parsedQuery = InvitationAcceptQuerySchema.safeParse({
+        token: params.token,
+    });
 
-    const result = token
-        ? await verifyUser(token)
+    const result = parsedQuery.success
+        ? await verifyUser(parsedQuery.data.token)
         : {
             ok: false,
             message: "The invitation link does not contain a valid token.",

@@ -53,6 +53,25 @@ export const InitialHostsSchema = z.object({
   filters: ScanFilterOptionsSchema.optional(),
 }).passthrough();
 
+export const ScanResultsDataSchema = z.object({
+  scanId: PositiveIdSchema,
+  createdAt: IsoDateSchema,
+  totalHosts: z.number().int().nonnegative(),
+  summary: ScanSummarySchema.nullable(),
+  filters: ScanFilterOptionsSchema,
+  pagination: ScanPaginationSchema,
+  hosts: z.array(z.unknown()).transform((hosts) => hosts.map(parseScannerHost)),
+}).passthrough();
+
+export const LatestScanResponseSchema = ScanResultsDataSchema.extend({
+  previousAssetsCount: z.number().int().nonnegative(),
+}).passthrough();
+
+export const ScanByIdResponseSchema = z.object({
+  success: z.literal(true),
+  data: ScanResultsDataSchema,
+}).passthrough();
+
 export const CurrentActiveScanResponseSchema = z.object({
   success: z.literal(true),
   data: z.object({
@@ -89,6 +108,11 @@ export const ScanStartedPayloadSchema = z.object({
   status: z.literal("running"),
   createdAt: IsoDateSchema,
 }).passthrough();
+
+export const StartScanRequestSchema = z.object({
+  target: z.string().trim().min(1),
+  isOsintMode: z.boolean(),
+});
 
 export const StartScanResponseSchema = z.object({
   status: z.literal("processing"),

@@ -3,7 +3,15 @@ import { apiUrl } from '@/helpers/dictionary';
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-import { PageProps } from '@/app/types';
+import type { PageProps, ScanFilterOptions, ScanPagination } from "@/app/types";
+import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
+import {
+  DeltaDetailsRequestSchema,
+  DeltaDetailsResponseSchema,
+  DeltaHistoricResponseSchema,
+  DeltaScanIdParamSchema,
+} from "@/lib/delta/contracts";
+import { OrganizationDomainSchema } from "@/lib/organizations/contracts";
 
 import { Suspense } from "react";
 
@@ -15,86 +23,153 @@ import dynamic from "next/dynamic";
 
 
 
-async function getDeltaDashboardData(scanId?: string) {
+type DeltaPageData = {
+  hosts: HostAsset[];
+  scanId?: number;
+  pagination?: ScanPagination;
+  filters?: ScanFilterOptions;
+  history: DeltaHistoryItem[];
+  deltaDetails: DeltaDetailItem[];
+  isPremiumLocked: boolean;
+  isError: boolean;
+};
+
+async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
+  console.log("[DELTA PAGE] Fetching delta dashboard data for scanId:", scanId);
+  const emptyData: DeltaPageData = {
+    hosts: [],
+    history: [],
+    deltaDetails: [],
+    isPremiumLocked: false,
+    isError: false,
+  };
+
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
+  if (!token) return { ...emptyData, isError: true };
+
   try {
     const scanUrl = scanId
       ? `${apiUrl}/api/scan?scanId=${scanId}`
       : `${apiUrl}/api/scan/last`;
 
-    const res = await fetch(scanUrl, {
+    const scanResponse = await fetch(scanUrl, {
       cache: "no-store",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-      }
-    });
-
-
-    if (res.status === 401 || res.status === 403) {
-      return { hosts: [], history: [], deltaDetails: [], isPremiumLocked: true };
-    }
-
-    if (!res.ok) {
-      console.warn(`[Scan Fetch] Status: ${res.status}`);
-      return { hosts: [], history: [], deltaDetails: [], isError: true };
-    }
-
-    const responseBody = await res.json();
-    const latestScan = responseBody?.data ?? responseBody;
-
-    const activeScanId = scanId ? scanId : latestScan?.scanId;
-    if (!activeScanId) {
-      return { hosts: [], history: [], deltaDetails: [] };
-    }
-
-    const domainParts = latestScan?.hosts?.[0]?.host?.split(".");
-    const domain = domainParts?.slice().join(".");
-
-    const deltaRes = await fetch(`${apiUrl}/api/delta/historic?domain=${domain}`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
       },
-      cache: "no-store",
     });
-    const historicDelta = deltaRes.ok ? await deltaRes.json() : { data: [] };
 
-    const detailsDeltaByScanId = await fetch(`${apiUrl}/api/delta`, {
+    if (scanResponse.status === 401 || scanResponse.status === 403) {
+      return { ...emptyData, isPremiumLocked: true };
+    }
+    if (!scanResponse.ok) {
+      throw new Error(`Scan data request failed with status ${scanResponse.status}`);
+    }
+
+    // The scan endpoint is intentionally not changed or exercised by this Zod boundary work.
+    const responseBody = await scanResponse.json();
+    const latestScan = responseBody?.data ?? responseBody;
+    const activeScanId = scanId ?? Number(latestScan?.scanId);
+
+    const firstHost = Array.isArray(latestScan)
+      ? latestScan[0]?.host
+      : latestScan?.hosts?.[0]?.host;
+    const parsedDomain = OrganizationDomainSchema.safeParse(firstHost);
+    if (!parsedDomain.success) {
+      throw new Error("The scan response did not contain a valid domain for delta history.");
+    }
+
+    const historicResponse = await fetch(
+      `${apiUrl}/api/delta/historic?domain=${encodeURIComponent(parsedDomain.data)}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+      },
+    );
+
+    const hosts: HostAsset[] = Array.isArray(latestScan)
+      ? latestScan
+      : Array.isArray(latestScan?.hosts)
+        ? latestScan.hosts
+        : [];
+
+    if (historicResponse.status === 403) {
+      return {
+        ...emptyData,
+        hosts,
+        scanId: activeScanId,
+        pagination: latestScan?.pagination,
+        filters: latestScan?.filters,
+        isPremiumLocked: true,
+      };
+    }
+    if (!historicResponse.ok) {
+      throw new Error(`Historic delta request failed with status ${historicResponse.status}`);
+    }
+
+    const historicPayload: unknown = await historicResponse.json().catch(() => null);
+    const parsedHistory = DeltaHistoricResponseSchema.safeParse(historicPayload);
+    if (!parsedHistory.success) {
+      console.error("[DELTA] Invalid historic response contract:", parsedHistory.error.issues);
+      throw new Error("The historic delta response does not match the expected contract.");
+    }
+
+    const parsedRequest = DeltaDetailsRequestSchema.safeParse({ currentScanId: activeScanId });
+    if (!parsedRequest.success) {
+      console.error("[DELTA] Invalid details request contract:", parsedRequest.error.issues);
+      throw new Error("The scan ID does not match the delta request contract.");
+    }
+
+    const detailsResponse = await fetch(`${apiUrl}/api/delta`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({ currentScanId: activeScanId }),
+      body: JSON.stringify(parsedRequest.data),
       cache: "no-store",
     });
 
-    const details = detailsDeltaByScanId.ok ? await detailsDeltaByScanId.json() : { data: [] };
+    if (detailsResponse.status === 403) {
+      return {
+        ...emptyData,
+        hosts,
+        scanId: activeScanId,
+        pagination: latestScan?.pagination,
+        filters: latestScan?.filters,
+        history: parsedHistory.data.data,
+        isPremiumLocked: true,
+      };
+    }
+    if (!detailsResponse.ok) {
+      throw new Error(`Delta details request failed with status ${detailsResponse.status}`);
+    }
 
-
-    let normalizedHostsData: HostAsset[] = [];
-    if (Array.isArray(latestScan)) {
-      normalizedHostsData = latestScan;
-    } else if (latestScan?.hosts && Array.isArray(latestScan.hosts)) {
-      normalizedHostsData = latestScan.hosts;
+    const detailsPayload: unknown = await detailsResponse.json().catch(() => null);
+    const parsedDetails = DeltaDetailsResponseSchema.safeParse(detailsPayload);
+    if (!parsedDetails.success) {
+      console.error("[DELTA] Invalid details response contract:", parsedDetails.error.issues);
+      throw new Error("The delta details response does not match the expected contract.");
     }
 
     return {
-      hosts: normalizedHostsData,
+      ...emptyData,
+      hosts,
       scanId: activeScanId,
       pagination: latestScan?.pagination,
       filters: latestScan?.filters,
-      history: historicDelta.data || [],
-      deltaDetails: details.data || [],
-      isPremiumLocked: deltaRes.status === 403 ? true : false,
+      history: parsedHistory.data.data,
+      deltaDetails: parsedDetails.data.data,
     };
-
   } catch (error) {
-    console.error("❌ Error crítico en Server Side Fetch:", error);
-    return { hosts: [], history: [], deltaDetails: [], isError: true };
+    console.error("[DELTA PAGE] Failed to load delta data:", error);
+    return { ...emptyData, isError: true };
   }
 }
 
@@ -116,9 +191,36 @@ const DataTable = dynamic(
 
 
 export default async function DeltaPage({ searchParams }: PageProps) {
+
   const resolvedParams = await searchParams;
-  const scanId = resolvedParams.targetId as string | undefined;
-  const { hosts, scanId: activeScanId, pagination, filters, history, deltaDetails, isPremiumLocked, isError } = await getDeltaDashboardData(scanId);
+  const rawScanId = resolvedParams.targetId;
+  console.log("[DELTA PAGE] Received searchParams:", resolvedParams, "rawScanId:", rawScanId);
+  const parsedScanId = rawScanId === undefined
+    ? undefined
+    : DeltaScanIdParamSchema.safeParse(rawScanId);
+  const hasInvalidScanId = parsedScanId !== undefined && !parsedScanId.success;
+
+  const invalidScanData: DeltaPageData = {
+    hosts: [],
+    history: [],
+    deltaDetails: [],
+    isPremiumLocked: false,
+    isError: true,
+  };
+  const data: DeltaPageData = hasInvalidScanId
+    ? invalidScanData
+    : await getDeltaDashboardData(parsedScanId?.success ? parsedScanId.data : undefined);
+
+  const {
+    hosts,
+    scanId: activeScanId,
+    pagination,
+    filters,
+    history,
+    deltaDetails,
+    isPremiumLocked,
+    isError,
+  } = data;
 
 
   if (isError) {
@@ -134,7 +236,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     <Suspense fallback={
       <DeltaLogSkeleton />
     }>
-      <DashboardClientComponent key={scanId}>
+      <DashboardClientComponent key={activeScanId ?? "latest"}>
         {
           isPremiumLocked ? (
             <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
@@ -162,7 +264,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
             </div>
           ) : (
             <>
-              <TopDeltaDashboardComponent history={history} scanId={scanId} />
+              <TopDeltaDashboardComponent history={history} scanId={activeScanId ? String(activeScanId) : undefined} />
               <DeltaDetails data={deltaDetails} />
             </>
           )}

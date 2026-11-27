@@ -49,12 +49,7 @@ const OrgValidationModal = dynamic(
   },
 );
 
-/**
- * TEMP MOCK: the current auditor fixture has no invited organizations.
- * Reuse the first scanned organization's ID/domain so selecting this mock
- * still opens a valid auditor workspace while the invitation API is pending.
- * Replace this fallback with the invited OrganizationDTO[] from the backend.
- */
+
 function getMockInvitedOrganizations(auditorOrganizationScans: MyOrganizationScan[]): OrganizationDTO[] {
   const firstScannedOrganization = auditorOrganizationScans[0];
   if (!firstScannedOrganization) return [];
@@ -84,6 +79,7 @@ export default function DashboardClientLayout({
     requestValidation,
     closeValidation,
     organizations,
+    hasLoadError: organizationLoadError,
   } = useOrganization();
 
   console.log({ auditorOrganizationScans })
@@ -97,6 +93,16 @@ export default function DashboardClientLayout({
     return pathname === itemUrl;
   };
 
+
+  const isAuditor = user?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
+
+  const deltaLogUrl = activeOrg?.last_scan_id ? `/dashboard/${currentOrgId}/delta-log?targetId=${activeOrg.last_scan_id}` : `/dashboard/${currentOrgId}/delta-log`;
+  const auditorOrgScanId = auditorOrganizationScans.find((org) => org.organizationId.toString() === currentOrgId)?.scanId
+  console.log({ auditorOrgScanId, currentOrgId, auditorOrganizationScans });
+  const auditorDeltaLogUrl = auditorOrgScanId ? `/dashboard/${currentOrgId}/delta-log?targetId=${auditorOrgScanId}` : `/dashboard/${currentOrgId}/delta-log`;
+  console.log(auditorDeltaLogUrl)
+
+  const deltaUrl = isAuditor ? auditorDeltaLogUrl : deltaLogUrl
   // Los 3 links fijos sincronizados con [orgId]
   const platformNavItems = React.useMemo(() => {
     if (!currentOrgId) return [];
@@ -109,7 +115,7 @@ export default function DashboardClientLayout({
       },
       {
         title: "Scan History & Deltas",
-        url: `/dashboard/${currentOrgId}/delta-log`,
+        url: deltaUrl,
         icon: <History className="size-4" />,
       },
     ];
@@ -126,17 +132,14 @@ export default function DashboardClientLayout({
     return items;
   }, [currentOrgId, user?.tenant_type]);
 
+
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     await logoutAction();
     logout();
   };
 
-  if (!user) {
-    return <SidebarWithNoUser />;
-  }
 
-  const isAuditor = user.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
   const invitedOrganizations = isAuditor
     ? organizations.length > 0
       ? organizations
@@ -155,6 +158,10 @@ export default function DashboardClientLayout({
     );
   };
 
+  if (!user) {
+    return <SidebarWithNoUser />;
+  }
+
   return (
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
@@ -169,6 +176,17 @@ export default function DashboardClientLayout({
         </SidebarHeader>
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
+          {organizationLoadError && (
+            <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700"
+              >
+                Unable to load organizations. The service response could not be validated. Refresh to retry.
+              </div>
+            </SidebarGroup>
+          )}
+
           {/* WORKSPACE SELECTOR */}
           {isAuditor ? (
             invitedOrganizations.length > 0 || historicalOrganizations.length > 0 ? (

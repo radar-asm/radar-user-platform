@@ -32,6 +32,7 @@ export async function POST(request: Request) {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
+        Cookie: `auth_token=${token}`,
       },
       body: JSON.stringify(parsedBody.data),
       cache: "no-store",

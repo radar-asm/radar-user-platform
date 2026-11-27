@@ -19,7 +19,7 @@ export const OrganizationIdSchema = z.number().int().positive().max(Number.MAX_S
 
 export const OrganizationIdParamSchema = z
   .string()
-  .regex(/^[1-9]\\d*$/, "Organization ID must be a positive integer")
+  .regex(/^[1-9]\d*$/, "Organization ID must be a positive integer")
   .transform(Number)
   .pipe(OrganizationIdSchema);
 

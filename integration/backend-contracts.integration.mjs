@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { LoginUpstreamSuccessSchema, SessionClaimsSchema } from "../lib/auth/contracts";
 import { verifySessionToken } from "../lib/auth/session";
+import { SignJWT } from "jose";
 import {
   MembersResponseSchema,
   InvitationsResponseSchema,
@@ -93,6 +94,7 @@ async function login(email, password) {
     email: parsed.data.user.email,
     token: parsed.data.token,
     tenantType: parsed.data.user.tenant_type,
+    claims: parsedClaims.data,
   };
 }
 
@@ -121,6 +123,17 @@ describe("Backend contract integration — authentication", () => {
   test("owner and auditor login responses and JWT claims satisfy frontend contracts", () => {
     expect(owner.email).toBe(ownerEmail);
     expect(auditor.email).toBe(auditorEmail);
+  });
+
+  test("frontend session verifier rejects a correctly signed but expired JWT", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const expiredToken = await new SignJWT(owner.claims)
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt(now - 120)
+      .setExpirationTime(now - 60)
+      .sign(new TextEncoder().encode(process.env.JWT_SECRET));
+
+    expect(await verifySessionToken(expiredToken)).toBeNull();
   });
 
   test("invalid credentials are rejected without a successful session envelope", async () => {

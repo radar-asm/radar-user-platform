@@ -15,7 +15,7 @@ export const InvitationRoleSchema = z.enum([
 
 export const InvitableRoleSchema = z.enum(["external_auditor", "viewer"]);
 
-export const OrganizationIdSchema = z.number().int().positive().safe();
+export const OrganizationIdSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
 export const OrganizationIdParamSchema = z
   .string()

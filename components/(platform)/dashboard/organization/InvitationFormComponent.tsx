@@ -57,10 +57,10 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
             setEmail("");
             router.refresh();
         } catch (err: unknown) {
-            if (err instanceof Error && err.message) {
-                toast.error(err.message)
-            }
-            toast.error("Network error");
+            const message = err instanceof Error && err.message
+                ? err.message
+                : "Network error";
+            toast.error(message);
         } finally {
             setLoading(false);
         }

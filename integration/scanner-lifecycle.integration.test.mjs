@@ -351,6 +351,9 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
 
         expect(parsedDetail.data.data.scanId).toBe(started.scanId);
         expect(parsedDetail.data.data.pagination.total).toBe(parsedDetail.data.data.totalHosts);
+        if (parsedDetail.data.data.hosts.length > 0) {
+          expect(lifecycle.matchingHostEvents).toBeGreaterThan(0);
+        }
         for (const host of parsedDetail.data.data.hosts) {
           expect(Number(host.scanId)).toBe(started.scanId);
         }
@@ -369,6 +372,10 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
 
         expect(parsedLatest.data.scanId).toBe(started.scanId);
         expect(parsedLatest.data.pagination.total).toBe(parsedLatest.data.totalHosts);
+        expect(parsedLatest.data.totalHosts).toBe(parsedDetail.data.data.totalHosts);
+        expect(parsedLatest.data.hosts.map((host) => Number(host.id))).toEqual(
+          parsedDetail.data.data.hosts.map((host) => Number(host.id)),
+        );
         for (const host of parsedLatest.data.hosts) {
           expect(Number(host.scanId)).toBe(started.scanId);
         }

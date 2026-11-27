@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { LoginUpstreamSuccessSchema, SessionClaimsSchema } from "../lib/auth/contracts";
 import { verifySessionToken } from "../lib/auth/session";
-import { SignJWT } from "jose";
+import { decodeProtectedHeader, jwtVerify, SignJWT } from "jose";
 import {
   MembersResponseSchema,
   InvitationsResponseSchema,
@@ -80,11 +80,96 @@ async function login(email, password) {
   expect(parsed.success, "Backend login response must satisfy LoginUpstreamSuccessSchema").toBe(true);
   if (!parsed.success) throw new Error(parsed.error.message);
 
+  // Diagnostics intentionally exclude the raw JWT, secret, and email value.
+  const configuredSecret = process.env.JWT_SECRET;
+  let protectedHeader;
+  try {
+    protectedHeader = decodeProtectedHeader(parsed.data.token);
+    console.info("[AUTH DEBUG] JWT protected header:", {
+      alg: protectedHeader.alg ?? null,
+      typ: protectedHeader.typ ?? null,
+      kidPresent: typeof protectedHeader.kid === "string",
+    });
+  } catch (error) {
+    console.error("[AUTH DEBUG] Could not decode JWT protected header:", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  console.info("[AUTH DEBUG] Local JWT verification configuration:", {
+    secretConfigured: Boolean(configuredSecret?.trim()),
+    secretLength: configuredSecret?.length ?? 0,
+    expectedAlgorithm: "HS256",
+  });
+
+  let verifiedPayload;
+  let signatureVerificationError;
+  try {
+    const verified = await jwtVerify(
+      parsed.data.token,
+      new TextEncoder().encode(configuredSecret ?? ""),
+      { algorithms: ["HS256"] },
+    );
+    verifiedPayload = verified.payload;
+    console.info("[AUTH DEBUG] JWT cryptographic verification: PASS");
+  } catch (error) {
+    signatureVerificationError = error;
+    console.error("[AUTH DEBUG] JWT cryptographic verification: FAIL", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  if (verifiedPayload) {
+    const safeClaimsSummary = {
+      keys: Object.keys(verifiedPayload),
+      userId: verifiedPayload.userId ?? null,
+      tenantId: verifiedPayload.tenantId ?? null,
+      emailPresent: typeof verifiedPayload.email === "string",
+      role: verifiedPayload.role ?? null,
+      tenant_type: verifiedPayload.tenant_type ?? null,
+      planTier: verifiedPayload.planTier ?? null,
+      userStatus: verifiedPayload.userStatus ?? null,
+      purpose: verifiedPayload.purpose ?? null,
+      iat: verifiedPayload.iat ?? null,
+      exp: verifiedPayload.exp ?? null,
+    };
+    console.info("[AUTH DEBUG] Verified JWT claims (sensitive values omitted):", safeClaimsSummary);
+
+    const claimsValidation = SessionClaimsSchema.safeParse(verifiedPayload);
+    console.info("[AUTH DEBUG] SessionClaimsSchema validation:", {
+      success: claimsValidation.success,
+      ...(claimsValidation.success
+        ? {}
+        : {
+            issues: claimsValidation.error.issues.map((issue) => ({
+              path: issue.path.join(".") || "<root>",
+              code: issue.code,
+              message: issue.message,
+            })),
+          }),
+    });
+  }
+
   const claims = await verifySessionToken(parsed.data.token);
-  expect(claims, "Login JWT must verify with the frontend session verifier").not.toBeNull();
-  const parsedClaims = SessionClaimsSchema.safeParse(claims);
-  expect(parsedClaims.success, "Verified JWT claims must satisfy SessionClaimsSchema").toBe(true);
+  console.info("[AUTH DEBUG] Frontend verifySessionToken result:", {
+    accepted: claims !== null,
+    signatureVerificationFailed: Boolean(signatureVerificationError),
+  });
+  expect(
+    verifiedPayload,
+    "JWT signature verification failed; inspect [AUTH DEBUG] output above",
+  ).toBeDefined();
+
+  const parsedClaims = SessionClaimsSchema.safeParse(verifiedPayload);
+  expect(
+    parsedClaims.success,
+    "Verified JWT payload must satisfy SessionClaimsSchema; inspect [AUTH DEBUG] output above",
+  ).toBe(true);
   if (!parsedClaims.success) throw new Error(parsedClaims.error.message);
+
+  expect(claims, "Frontend verifySessionToken must accept a valid JWT and claims").not.toBeNull();
 
   expect(parsedClaims.data.email).toBe(parsed.data.user.email);
   expect(parsedClaims.data.role).toBe(parsed.data.user.role);

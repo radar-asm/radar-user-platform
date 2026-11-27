@@ -57,90 +57,123 @@ const getStatusBadge = (status: InvitationStatus | null) => {
     }
 };
 
-async function getMembers(orgId: number): Promise<MemberDTO[]> {
+type LoadResult<T> =
+    | { data: T; hasError: false }
+    | { data: null; hasError: true };
+
+async function getMembers(orgId: number): Promise<LoadResult<MemberDTO[]>> {
     const cookieStore = await cookies();
-    const token = cookieStore.get('auth_token')?.value;
-    if (!token) return [];
+    const token = cookieStore.get("auth_token")?.value;
+    if (!token) return { data: null, hasError: true };
+
     try {
-        const baseUrl = apiUrl;
-        const res = await fetch(`${baseUrl}/api/org/members?orgId=${orgId}`, {
+        const res = await fetch(`${apiUrl}/api/org/members?orgId=${orgId}`, {
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
                 Cookie: `auth_token=${token}`,
             },
             cache: "no-store",
         });
-        if (!res.ok) return [];
-        const data: unknown = await res.json();
-        const parsed = MembersResponseSchema.safeParse(data);
+        if (!res.ok) {
+            console.error("[ORGANIZATION PAGE] Members request failed:", res.status);
+            return { data: null, hasError: true };
+        }
+
+        const rawData: unknown = await res.json().catch(() => null);
+        const parsed = MembersResponseSchema.safeParse(rawData);
         if (!parsed.success) {
             console.error("[ORGANIZATION PAGE] Invalid members response DTO:", parsed.error.issues);
-            return [];
+            return { data: null, hasError: true };
         }
-        return parsed.data.members;
-    } catch {
-        return [];
+
+        return { data: parsed.data.members, hasError: false };
+    } catch (error) {
+        console.error("[ORGANIZATION PAGE] Failed to load members:", error);
+        return { data: null, hasError: true };
     }
 }
 
-async function getInvitations(orgId: number): Promise<InvitationDTO[]> {
+async function getInvitations(orgId: number): Promise<LoadResult<InvitationDTO[]>> {
     const cookieStore = await cookies();
-    const token = cookieStore.get('auth_token')?.value;
-    if (!token) return [];
+    const token = cookieStore.get("auth_token")?.value;
+    if (!token) return { data: null, hasError: true };
+
     try {
-        const baseUrl = apiUrl;
-        const res = await fetch(`${baseUrl}/api/org/invite/list?orgId=${orgId}`, {
+        const res = await fetch(`${apiUrl}/api/org/invite/list?orgId=${orgId}`, {
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
                 Cookie: `auth_token=${token}`,
             },
             cache: "no-store",
         });
-        if (!res.ok) return [];
-        const data: unknown = await res.json();
-        const parsed = InvitationsResponseSchema.safeParse(data);
+        if (!res.ok) {
+            console.error("[ORGANIZATION PAGE] Invitations request failed:", res.status);
+            return { data: null, hasError: true };
+        }
+
+        const rawData: unknown = await res.json().catch(() => null);
+        const parsed = InvitationsResponseSchema.safeParse(rawData);
         if (!parsed.success) {
             console.error("[ORGANIZATION PAGE] Invalid invitations response DTO:", parsed.error.issues);
-            return [];
+            return { data: null, hasError: true };
         }
-        return parsed.data.invites;
-    } catch {
-        return [];
+
+        return { data: parsed.data.invites, hasError: false };
+    } catch (error) {
+        console.error("[ORGANIZATION PAGE] Failed to load invitations:", error);
+        return { data: null, hasError: true };
     }
 }
 
-async function getUserOrganizations(): Promise<OrganizationDTO[]> {
+async function getUserOrganizations(): Promise<LoadResult<OrganizationDTO[]>> {
     const cookieStore = await cookies();
-    const token = cookieStore.get('auth_token')?.value;
-    if (!token) return [];
+    const token = cookieStore.get("auth_token")?.value;
+    if (!token) return { data: null, hasError: true };
+
     try {
-        const baseUrl = apiUrl;
-        const res = await fetch(`${baseUrl}/api/my-organizations`, {
+        const res = await fetch(`${apiUrl}/api/my-organizations`, {
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
                 Cookie: `auth_token=${token}`,
             },
             cache: "no-store",
         });
+        if (!res.ok) {
+            console.error("[ORGANIZATION PAGE] Organization request failed:", res.status);
+            return { data: null, hasError: true };
+        }
 
-        if (!res.ok) return [];
-        const data: unknown = await res.json();
-        const parsed = OrganizationListResponseSchema.safeParse(data);
+        const rawData: unknown = await res.json().catch(() => null);
+        const parsed = OrganizationListResponseSchema.safeParse(rawData);
         if (!parsed.success) {
             console.error("[ORGANIZATION PAGE] Invalid organization response DTO:", parsed.error.issues);
-            return [];
+            return { data: null, hasError: true };
         }
-        return parsed.data.data;
-    } catch {
-        return [];
+
+        return { data: parsed.data.data, hasError: false };
+    } catch (error) {
+        console.error("[ORGANIZATION PAGE] Failed to load organizations:", error);
+        return { data: null, hasError: true };
     }
 }
 
 async function OrganizationMembersTable({ selectedId }: { selectedId: number }) {
-    const members = await getMembers(selectedId);
+    const result = await getMembers(selectedId);
+
+    if (result.hasError) {
+        return (
+            <Card className="border border-rose-200 bg-rose-50/50 shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
+                <CardContent role="alert" className="text-center py-8 text-rose-700 font-sans text-xs">
+                    Unable to load organization members. The service response could not be validated.
+                </CardContent>
+            </Card>
+        );
+    }
+
+    const members = result.data;
 
     if (members.length === 0) {
         return (
@@ -196,7 +229,19 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
 }
 
 async function ListInvitations({ selectedId }: { selectedId: number }) {
-    const invitations = await getInvitations(selectedId);
+    const result = await getInvitations(selectedId);
+
+    if (result.hasError) {
+        return (
+            <Card className="border border-rose-200 bg-rose-50/50 shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
+                <CardContent role="alert" className="text-center py-8 text-rose-700 font-sans text-xs">
+                    Unable to load pending invitations. The service response could not be validated.
+                </CardContent>
+            </Card>
+        );
+    }
+
+    const invitations = result.data;
 
     if (invitations.length === 0) {
         return null;
@@ -258,8 +303,16 @@ export default async function OrganizationDetailsView({
     }
     const selectedId = parsedOrgId.data;
 
-    const userOrganizations = await getUserOrganizations();
-    const activeOrg = userOrganizations.find((org) => org.organization_id === selectedId);
+    const organizationsResult = await getUserOrganizations();
+    if (organizationsResult.hasError) {
+        return (
+            <div role="alert" className="flex min-h-[300px] w-full items-center justify-center p-8 text-center text-sm text-rose-700">
+                Unable to load organization details. The service response could not be validated.
+            </div>
+        );
+    }
+
+    const activeOrg = organizationsResult.data.find((org) => org.organization_id === selectedId);
 
     if (!activeOrg || activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER) {
         redirect('/dashboard');

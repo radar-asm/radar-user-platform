@@ -311,7 +311,7 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
         const started = parsedStart.data;
         expect(started.status).toBe("processing");
         expect(started.scanStatus).toBe("running");
-        expect(started.target).toBe(scanTarget);
+        expect(started.target).toBe(expectedTargetRoot);
 
         const activeResponse = await requestJson("/api/scan/current-active", { token: ownerToken });
         expect(activeResponse.response.status).toBe(200);
@@ -322,6 +322,7 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
         ).toBe(true);
         if (!parsedActive.success) throw new Error(parsedActive.error.message);
 
+        expect(parsedActive.data.data, "The newly started scan must be visible through current-active").not.toBeNull();
         if (parsedActive.data.data) {
           expect(parsedActive.data.data.scanId).toBe(started.scanId);
           expect(parsedActive.data.data.organization_id).toBe(started.organizationId);

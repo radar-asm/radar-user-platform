@@ -42,7 +42,7 @@ export const DeltaDetailsResponseSchema = z.object({
 });
 
 export const DeltaFiltersSchema = z.object({
-  ports: z.array(z.number().int().min(1).max(65535)).optional(),
+  ports: z.array(z.number().int()).optional(),
   webservers: z.array(z.string().min(1)).optional(),
   has_security_flaws: z.boolean().optional(),
   missing_headers: z.array(z.enum(["hsts", "csp", "xfo", "nosniff"])).optional(),
@@ -51,7 +51,7 @@ export const DeltaFiltersSchema = z.object({
     isProxy: z.boolean().optional(),
     countries: z.array(z.string().min(1)).optional(),
   }).optional(),
-  app_status: z.array(z.union([z.literal(0), z.literal(1)])).optional(),
+  app_status: z.array(z.number().int()).optional(),
 }).strict();
 
 export const DeltaDetailsRequestSchema = z.object({

@@ -35,18 +35,17 @@ type DeltaPageData = {
 };
 
 async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
+  const emptyData: DeltaPageData = {
+    hosts: [],
+    history: [],
+    deltaDetails: [],
+    isPremiumLocked: false,
+    isError: false,
+  };
+
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
-
-  if (!token) {
-    return {
-      hosts: [],
-      history: [],
-      deltaDetails: [],
-      isPremiumLocked: false,
-      isError: true,
-    };
-  }
+  if (!token) return { ...emptyData, isError: true };
 
   try {
     const scanUrl = scanId
@@ -62,16 +61,8 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
     });
 
     if (scanResponse.status === 401 || scanResponse.status === 403) {
-      return {
-        hosts: [],
-        history: [],
-        deltaDetails: [],
-        isPremiumLocked: true,
-        isError: false,
-        isError: false,
-      };
+      return { ...emptyData, isPremiumLocked: true };
     }
-
     if (!scanResponse.ok) {
       throw new Error(`Scan data request failed with status ${scanResponse.status}`);
     }
@@ -101,14 +92,19 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
       },
     );
 
+    const hosts: HostAsset[] = Array.isArray(latestScan)
+      ? latestScan
+      : Array.isArray(latestScan?.hosts)
+        ? latestScan.hosts
+        : [];
+
     if (historicResponse.status === 403) {
       return {
-        hosts: Array.isArray(latestScan) ? latestScan : latestScan?.hosts ?? [],
+        ...emptyData,
+        hosts,
         scanId: activeScanId,
         pagination: latestScan?.pagination,
         filters: latestScan?.filters,
-        history: [],
-        deltaDetails: [],
         isPremiumLocked: true,
       };
     }
@@ -141,14 +137,13 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
 
     if (detailsResponse.status === 403) {
       return {
-        hosts: Array.isArray(latestScan) ? latestScan : latestScan?.hosts ?? [],
+        ...emptyData,
+        hosts,
         scanId: activeScanId,
         pagination: latestScan?.pagination,
         filters: latestScan?.filters,
         history: parsedHistory.data.data,
-        deltaDetails: [],
         isPremiumLocked: true,
-        isError: false,
       };
     }
     if (!detailsResponse.ok) {
@@ -162,31 +157,18 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
       throw new Error("The delta details response does not match the expected contract.");
     }
 
-    const normalizedHostsData: HostAsset[] = Array.isArray(latestScan)
-      ? latestScan
-      : Array.isArray(latestScan?.hosts)
-        ? latestScan.hosts
-        : [];
-
     return {
-      hosts: normalizedHostsData,
+      ...emptyData,
+      hosts,
       scanId: activeScanId,
       pagination: latestScan?.pagination,
       filters: latestScan?.filters,
       history: parsedHistory.data.data,
       deltaDetails: parsedDetails.data.data,
-      isPremiumLocked: false,
-      isError: false,
     };
   } catch (error) {
     console.error("[DELTA PAGE] Failed to load delta data:", error);
-    return {
-      hosts: [],
-      history: [],
-      deltaDetails: [],
-      isPremiumLocked: false,
-      isError: true,
-    };
+    return { ...emptyData, isError: true };
   }
 }
 
@@ -216,14 +198,15 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     : DeltaScanIdParamSchema.safeParse(rawScanId);
   const hasInvalidScanId = parsedScanId !== undefined && !parsedScanId.success;
 
-  const data = hasInvalidScanId
-    ? {
-        hosts: [],
-        history: [],
-        deltaDetails: [],
-        isPremiumLocked: false,
-        isError: true,
-      }
+  const invalidScanData: DeltaPageData = {
+    hosts: [],
+    history: [],
+    deltaDetails: [],
+    isPremiumLocked: false,
+    isError: true,
+  };
+  const data: DeltaPageData = hasInvalidScanId
+    ? invalidScanData
     : await getDeltaDashboardData(parsedScanId?.success ? parsedScanId.data : undefined);
 
   const {

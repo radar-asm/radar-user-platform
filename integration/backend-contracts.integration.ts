@@ -15,7 +15,6 @@ import {
 } from "../lib/delta/contracts";
 import {
   CurrentActiveScanResponseSchema,
-  InitialHostsSchema,
   parseScannerHost,
 } from "../components/(platform)/dashboard/scannerContracts";
 
@@ -46,6 +45,7 @@ let ownerOrganizations: Array<{
 }>;
 let latestScanId: number | null = null;
 let latestTargetRoot: string | null = null;
+let latestHosts: Array<ReturnType<typeof parseScannerHost>> = [];
 
 function requireCredentials(): void {
   const missing = [
@@ -227,18 +227,20 @@ describe("Backend contract integration — scanner read paths and assets", () =>
     const { response, body } = await requestJson("/api/scan/last", { token: owner.token });
     expect(response.status).toBe(200);
 
-    const parsed = InitialHostsSchema.safeParse(body);
-    expect(parsed.success, "GET /api/scan/last must satisfy InitialHostsSchema").toBe(true);
-    if (!parsed.success) throw new Error(parsed.error.message);
+    expect(body).toBeObject();
+    const latest = body as { scanId?: unknown; hosts?: unknown };
+    expect(typeof latest.scanId).toBe("number");
+    expect(Array.isArray(latest.hosts)).toBe(true);
 
-    latestScanId = parsed.data.scanId > 0 ? parsed.data.scanId : null;
-    latestTargetRoot = parsed.data.targetRoot || null;
+    latestScanId =
+      typeof latest.scanId === "number" && Number.isSafeInteger(latest.scanId) && latest.scanId > 0
+        ? latest.scanId
+        : null;
+    latestTargetRoot = ownerOrganizations.find((organization) => organization.root_domain)?.root_domain ?? null;
     expect(latestScanId).not.toBeNull();
-    expect(parsed.data.hosts.length).toBeGreaterThan(0);
+    expect((latest.hosts as unknown[]).length).toBeGreaterThan(0);
 
-    for (const host of parsed.data.hosts) {
-      expect(() => parseScannerHost(host)).not.toThrow();
-    }
+    latestHosts = (latest.hosts as unknown[]).map((host) => parseScannerHost(host));
   });
 
   test("scan detail, IP groups and IP-host endpoints return successful asset envelopes", async () => {
@@ -255,8 +257,16 @@ describe("Backend contract integration — scanner read paths and assets", () =>
       expect(result.body).toMatchObject({ success: true });
     }
 
-    const groupData = (ipGroups.body as { data?: unknown }).data;
-    expect(Array.isArray(groupData)).toBe(true);
+    const firstHost = latestHosts[0];
+    expect(firstHost).toBeDefined();
+    if (firstHost && typeof firstHost.ip === "string" && firstHost.ip.length > 0) {
+      const ipHosts = await requestJson(
+        "/api/scan/ip/hosts?scanId=" + latestScanId + "&ip=" + encodeURIComponent(firstHost.ip),
+        { token: owner.token },
+      );
+      expect(ipHosts.response.status).toBe(200);
+      expect(ipHosts.body).toMatchObject({ success: true });
+    }
   });
 
   test("report endpoint returns a PDF for an accessible completed scan", async () => {

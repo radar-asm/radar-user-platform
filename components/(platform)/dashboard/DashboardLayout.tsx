@@ -31,6 +31,7 @@ import {
   Building2,
   History,
   LayoutGrid,
+  ListChecks,
   LogOut,
   Plus,
   Users,
@@ -102,8 +103,12 @@ export default function DashboardClientLayout({
   const auditorDeltaLogUrl = auditorOrgScanId ? `/dashboard/${currentOrgId}/delta-log?targetId=${auditorOrgScanId}` : `/dashboard/${currentOrgId}/delta-log`;
   console.log(auditorDeltaLogUrl)
 
-  const deltaUrl = isAuditor ? auditorDeltaLogUrl : deltaLogUrl
-  // Los 3 links fijos sincronizados con [orgId]
+  const deltaUrl = isAuditor ? auditorDeltaLogUrl : deltaLogUrl;
+  const canReadCveInventory =
+    activeOrg !== null &&
+    ["viewer", "internal_owner", "external_auditor"].includes(activeOrg.granted_role);
+
+  // Navigation links are exposed only for organization memberships allowed by the API.
   const platformNavItems = React.useMemo(() => {
     if (!currentOrgId) return [];
 
@@ -120,7 +125,15 @@ export default function DashboardClientLayout({
       },
     ];
 
-    // Team & Access visible si es interno (si activeOrg aún carga, permitimos verlo o validamos por rol de usuario)
+    if (canReadCveInventory) {
+      items.push({
+        title: "CVE Inventory",
+        url: `/dashboard/${currentOrgId}/cve-inventory`,
+        icon: <ListChecks className="size-4" />,
+      });
+    }
+
+    // Team & Access remains restricted to company workspaces.
     if (user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL) {
       items.push({
         title: "Team & Access",
@@ -130,7 +143,7 @@ export default function DashboardClientLayout({
     }
 
     return items;
-  }, [currentOrgId, user?.tenant_type]);
+  }, [currentOrgId, deltaUrl, canReadCveInventory, user?.tenant_type]);
 
 
   const handleLogout = async (event: React.MouseEvent<HTMLButtonElement>) => {

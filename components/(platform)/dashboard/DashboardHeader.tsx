@@ -39,6 +39,7 @@ export default function DashboardHeader() {
   const breadcrumbSegments = pathname.split("/").filter(Boolean).slice(1);
   const breadcrumbLabels: Record<string, string> = {
     "delta-log": "Last Scan Details",
+    "cve-inventory": "CVE Inventory",
     organization: "Organization",
     accept: "Accept Invitation",
   };

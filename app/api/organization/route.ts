@@ -22,6 +22,7 @@ export async function GET() {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
+        Cookie: `auth_token=${token}`,
         "Content-Type": "application/json",
       },
       cache: "no-store",

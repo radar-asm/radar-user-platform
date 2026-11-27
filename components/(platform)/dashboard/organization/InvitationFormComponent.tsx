@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { USER_ROLES } from '@/helpers/dictionary';
 import {
     InvitableRole,
+    InvitableRoleSchema,
     InviteMemberRequestSchema,
     InviteMemberResponseSchema,
     getOrganizationErrorMessage,
@@ -89,7 +90,10 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
 
                     <select
                         value={role}
-                        onChange={(e) => setRole(e.target.value)}
+                        onChange={(e) => {
+                            const parsedRole = InvitableRoleSchema.safeParse(e.target.value);
+                            if (parsedRole.success) setRole(parsedRole.data);
+                        }}
                         className="w-full md:w-48 h-10 border border-slate-200 rounded-xl px-3 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 font-sans shadow-xs cursor-pointer font-medium"
                     >
                         <option value={USER_ROLES.EXTERNAL_AUDITOR}>MSSP Auditor</option>

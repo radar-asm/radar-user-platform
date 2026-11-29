@@ -54,7 +54,8 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
       : `${apiUrl}/api/scan/last`;
 
     const scanResponse = await fetch(scanUrl, {
-      cache: "no-store",
+      cache: scanId !== undefined ? "force-cache" : "no-store",
+      ...(scanId !== undefined ? { next: { revalidate: 60 } } : {}),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -89,7 +90,8 @@ async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        cache: "no-store",
+        cache: "force-cache",
+        next: { revalidate: 60 },
       },
     );
 

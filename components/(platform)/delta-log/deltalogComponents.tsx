@@ -1,4 +1,7 @@
 "use client"
+import type { DeltaPageProps, History } from "@/app/types";
+import { GenerateReportButton } from '@/components/(platform)/PdfButton/PdfButton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Bar,
     BarChart,
@@ -8,10 +11,7 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import type { History, DeltaPageProps } from "@/app/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClientDeltaComponent } from './deltaClientcomponent';
-import { GenerateReportButton } from '@/components/(platform)/PdfButton/PdfButton';
 
 export default function TopDeltaDashboardComponent({ history, scanId }: DeltaPageProps) {
 

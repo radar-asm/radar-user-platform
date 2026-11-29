@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
 import { apiUrl } from '@/helpers/dictionary';
+import { cookies } from "next/headers";
 
 import { NextRequest, NextResponse } from "next/server";
 

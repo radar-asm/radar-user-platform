@@ -131,7 +131,8 @@ async function getDeltaDashboardData(
       `${apiUrl}/api/scan?scanId=${scanId}`,
       {
         method: "GET",
-        cache: "no-store",
+        cache: "force-cache",
+        next: { revalidate: 60 },
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -162,7 +163,8 @@ async function getDeltaDashboardData(
       `${apiUrl}/api/delta/historic?domain=${encodeURIComponent(parsedDomain.data)}`,
       {
         method: "GET",
-        cache: "no-store",
+        cache: "force-cache",
+        next: { revalidate: 60 },
         headers: {
           Authorization: `Bearer ${token}`,
         },

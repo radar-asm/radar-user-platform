@@ -261,7 +261,7 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="border-b border-slate-200 bg-white/80 py-20 sm:py-24">
+        <section id="pipeline" className="scroll-mt-28 border-b border-slate-200 bg-white/80 py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeading
               eyebrow="How it works"
@@ -316,7 +316,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-b border-slate-200 py-20 sm:py-24">
+        <section id="architecture" className="scroll-mt-28 border-b border-slate-200 py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeading
               eyebrow="Architecture & engineering decisions"

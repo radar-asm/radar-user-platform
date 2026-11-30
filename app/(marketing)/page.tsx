@@ -4,10 +4,8 @@ import {
   ArrowUpRight,
   Boxes,
   Code2,
-  Database,
   Fingerprint,
   GitBranch,
-  Network,
   Radar,
   ScanSearch,
   ShieldCheck,
@@ -232,15 +230,15 @@ export default function Home() {
                   </div>
                   <div className="mt-4 space-y-2">
                     {[
-                      { type: "ADDED", asset: "staging.example.org", detail: "Newly discovered hostname", tone: "emerald" },
-                      { type: "MUTATION", asset: "api.example.org", detail: "TLS configuration changed", tone: "amber" },
-                      { type: "REMOVED", asset: "legacy.example.org", detail: "No longer present in latest scan", tone: "slate" },
+                      { type: "ADDED", asset: "staging.example.org", detail: "Newly discovered hostname", badge: "bg-emerald-50 text-emerald-700" },
+                      { type: "MUTATION", asset: "api.example.org", detail: "TLS configuration changed", badge: "bg-amber-50 text-amber-700" },
+                      { type: "REMOVED", asset: "legacy.example.org", detail: "No longer present in latest scan", badge: "bg-slate-100 text-slate-600" },
                     ].map((change) => (
                       <div
                         key={change.type}
                         className="flex flex-wrap items-center gap-2 border-t border-slate-100 py-2.5 first:border-0"
                       >
-                        <span className={`min-w-20 rounded-md px-2 py-1 text-center text-[9px] font-bold tracking-wide bg-${change.tone}-50 text-${change.tone}-700`}>
+                        <span className={`min-w-20 rounded-md px-2 py-1 text-center text-[9px] font-bold tracking-wide ${change.badge}`}>
                           {change.type}
                         </span>
                         <span className="font-mono text-[10px] text-slate-700">

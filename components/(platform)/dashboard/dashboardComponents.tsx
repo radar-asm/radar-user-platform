@@ -10,7 +10,6 @@ import React from "react";
 import { AuditorMiddleDashboardPanelClientComponent } from "./auditorMiddleDashboardComponent";
 import { DashboardCard } from "./container";
 import { DataTable } from "./data-table";
-import { MiddleDashboardPanel } from "./middleDashboardPanel";
 
 export function DashboardClientComponentContainer({
   initialHosts,
@@ -38,13 +37,13 @@ export function DashboardClientComponentContainer({
   } | null>(null);
   const activeScanForWorkspace =
     activeScan &&
-    (organizationId === undefined || activeScan.organizationId === organizationId)
+      (organizationId === undefined || activeScan.organizationId === organizationId)
       ? activeScan
       : null;
   const selectedTableView =
     tableViewSelection !== null &&
-    tableViewSelection.organizationId === organizationId &&
-    tableViewSelection.scanId === (activeScanForWorkspace?.scanId ?? null)
+      tableViewSelection.organizationId === organizationId &&
+      tableViewSelection.scanId === (activeScanForWorkspace?.scanId ?? null)
       ? tableViewSelection.view
       : null;
   const tableView =
@@ -140,6 +139,7 @@ export function DashboardClientComponentContainer({
     },
   ];
 
+  console.log({ tableHosts, tableLoading })
   return (
     <div className="space-y-6">
       <div
@@ -151,7 +151,7 @@ export function DashboardClientComponentContainer({
       </div>
 
       {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL
-        ? <MiddleDashboardPanel />
+        ? <></>
         : <AuditorMiddleDashboardPanelClientComponent loading={loading} />}
 
       <section className="space-y-3">

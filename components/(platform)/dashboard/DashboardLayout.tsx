@@ -178,8 +178,10 @@ export default function DashboardClientLayout({
   return (
     <SidebarProvider defaultOpen={true}>
       <Sidebar variant="sidebar" collapsible="icon" side="left" className="border-r border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
+
         {/* Header estilo enterprise limpio */}
         <SidebarHeader className="h-14 flex items-center justify-center px-4 border-b border-slate-100 bg-white group-data-[collapsible=icon]:hidden">
+
           <div className="flex items-center justify-center gap-2.5 font-bold">
             <div className="size-3 shrink-0 rounded-full bg-blue-600 animate-pulse shadow-sm" />
             <span className="tracking-wider text-[#1a1f26] font-bold font-sans uppercase text-xs text-center">
@@ -324,7 +326,7 @@ export default function DashboardClientLayout({
             )}
         </SidebarContent>
 
-        {/* Footer limpio con + Add Organization + Logout */}
+        {/* Footer Add Organization + Logout */}
         <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3 space-y-2">
           {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
             <div className="space-y-1.5 group-data-[collapsible=icon]:hidden">
@@ -348,6 +350,7 @@ export default function DashboardClientLayout({
             </div>
           )}
 
+          {/** LOG OUT  */}
           <SidebarMenuButton
             onClick={handleLogout}
             className="rounded-xl hover:bg-slate-100 hover:text-rose-600 text-slate-600 font-sans text-xs transition-colors h-9 px-2 cursor-pointer"

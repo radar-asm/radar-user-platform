@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
-const isGuestOnlyPage = pathname === "/" || pathname === "/login" || pathname === "/signup";
+const isGuestOnlyPage = pathname === "/login" || pathname === "/signup";
   const isValidToken = token ? Boolean(await verifySessionToken(token)) : false;
 
   

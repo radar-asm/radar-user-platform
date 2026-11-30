@@ -62,7 +62,8 @@ async function getMyOrganizations(
 
   const response = await fetch(url, {
     method: 'GET',
-    cache: 'no-store',
+    cache: "force-cache",
+    next: { revalidate: 60 },
     headers: {
       Authorization: `Bearer ${token}`,
       Cookie: `auth_token=${token}`,

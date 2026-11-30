@@ -24,12 +24,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useScanner } from '@/context/ScannerProvider';
 import { useOrganization } from "@/context/organizationProvider";
 import { TENANT_TYPES } from '@/helpers/dictionary';
-import { ChevronDown, Loader2, Lock, Play } from "lucide-react";
+import { ChevronDown, Loader2, Play } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
-const subscribeToNothing = () => () => {};
+const subscribeToNothing = () => () => { };
 const getClientMountedSnapshot = () => true;
 const getServerMountedSnapshot = () => false;
 
@@ -144,7 +144,7 @@ export function HeaderScanActions() {
   return (
     <div className="flex items-center gap-2.5">
       {/* Botón Scheduled Scans PRO */}
-      <Link
+      {/* <Link
         href={
           activeOrg?.organization_id
             ? `/dashboard/${activeOrg.organization_id}/platform-pricing`
@@ -163,7 +163,7 @@ export function HeaderScanActions() {
             PRO
           </Badge>
         </Button>
-      </Link>
+      </Link> */}
 
       {user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
 

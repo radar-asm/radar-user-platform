@@ -76,7 +76,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
     const { initialUser, auditorOrganizationScans } = await getSessionAndAuditorScans();
-
     return (
         <AuthProvider initialUser={initialUser}>
             <OrganizationProvider auditorOrganizationScans={auditorOrganizationScans}>

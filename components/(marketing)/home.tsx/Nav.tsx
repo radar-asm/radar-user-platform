@@ -5,7 +5,7 @@ import { ArrowUpRight, Menu, Radar } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-const SOURCE_URL = "https://github.com/radar-asm";
+const SOURCE_URL = "https://github.com/radar-asm/radar-worker";
 
 export default function HomeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,12 +24,12 @@ export default function HomeNav() {
         </Link>
 
         <div className="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
-          <a href="/#pipeline" className="transition-colors hover:text-blue-600">
+          <Link href="/#pipeline" className="transition-colors hover:text-blue-600">
             How It Works
-          </a>
-          <a href="/#architecture" className="transition-colors hover:text-blue-600">
+          </Link>
+          <Link href="/#architecture" className="transition-colors hover:text-blue-600">
             Architecture
-          </a>
+          </Link>
           <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-blue-600">
             Source Code <ArrowUpRight className="size-3.5" />
           </a>
@@ -62,12 +62,12 @@ export default function HomeNav() {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-1 text-sm font-medium">
-              <a href="/#pipeline" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
+              <Link href="/#pipeline" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 How It Works
-              </a>
-              <a href="/#architecture" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
+              </Link>
+              <Link href="/#architecture" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 Architecture
-              </a>
+              </Link>
               <Link href="/login" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 Sign In
               </Link>

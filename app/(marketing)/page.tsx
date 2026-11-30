@@ -1,3 +1,4 @@
+import ContinueAsGuestButtom from '@/components/(marketing)/home.tsx/GuestButtom';
 import {
   ArrowDown,
   ArrowRight,
@@ -157,15 +158,9 @@ export default function Home() {
             </p>
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/login?demo=true"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 sm:w-auto"
-              >
-                Continue as Guest
-                <ArrowRight className="size-4" />
-              </Link>
+              <ContinueAsGuestButtom />
               <a
-                href="https://github.com/radar-asm"
+                href="https://github.com/radar-asm/radar-worker"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:w-auto"
@@ -373,9 +368,9 @@ export function Footer() {
             <Radar className="size-4 text-blue-600" />
             RADAR
           </Link>
-          <p className="mt-2 text-xs text-slate-500">
+          {/* <p className="mt-2 text-xs text-slate-500">
             Built by Leo · Full-Stack &amp; Security Engineering Portfolio
-          </p>
+          </p> */}
         </div>
         <nav aria-label="Project repositories" className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-600">
           <a href="https://github.com/radar-asm" target="_blank" rel="noreferrer" className="hover:text-blue-600">

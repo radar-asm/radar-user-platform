@@ -36,6 +36,48 @@ function SectionSkeleton({ sectionName, times }: { sectionName: string, times: n
     )
 }
 
+function LoadingDashboardInset() {
+    return (
+        <SidebarInset className="bg-[#f2f4f7] min-h-screen font-sans">
+            <header className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 shadow-xs">
+                <div className="flex items-center gap-2 px-2 w-full">
+                    <SidebarTrigger className="-ml-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
+                    <Separator
+                        orientation="vertical"
+                        className="mr-2 data-[orientation=vertical]:h-4 bg-slate-200"
+                    />
+                    <Breadcrumb>
+                        <BreadcrumbList>
+                            <BreadcrumbItem className="hidden md:block">
+                                <BreadcrumbLink href="#">
+                                    <Skeleton className="h-4 w-40 rounded-lg shadow-2xs" />
+                                </BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator className="hidden md:block text-slate-300" />
+                            <BreadcrumbItem>
+                                <Skeleton className="h-4 w-40 rounded-lg shadow-2xs" />
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                </div>
+            </header>
+            <div className="flex flex-1 flex-col gap-4 p-6 pt-6">
+                <div className="grid auto-rows-min gap-4 md:grid-cols-4">
+                    <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
+                    <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
+                    <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
+                    <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
+                </div>
+                <div className="flex items-center justify-center min-h-[400px] flex-1 rounded-2xl bg-white border border-slate-200/80 shadow-sm md:min-h-min p-12">
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest font-sans animate-pulse">
+                        Loading session context...
+                    </p>
+                </div>
+            </div>
+        </SidebarInset>
+    );
+}
+
 export default function SidebarWithNoUser() {
     return (
         <SidebarProvider defaultOpen={true}>
@@ -61,43 +103,7 @@ export default function SidebarWithNoUser() {
                         </SidebarMenuButton>
                     </SidebarFooter>
                 </Sidebar>
-                <SidebarInset className="bg-[#f2f4f7] min-h-screen font-sans">
-                    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 shadow-xs">
-                        <div className="flex items-center gap-2 px-2 w-full">
-                            <SidebarTrigger className="-ml-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
-                            <Separator
-                                orientation="vertical"
-                                className="mr-2 data-[orientation=vertical]:h-4 bg-slate-200"
-                            />
-                            <Breadcrumb>
-                                <BreadcrumbList>
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="#">
-                                            <Skeleton className="h-4 w-40 rounded-lg shadow-2xs" />
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator className="hidden md:block text-slate-300" />
-                                    <BreadcrumbItem>
-                                        <Skeleton className="h-4 w-40 rounded-lg shadow-2xs" />
-                                    </BreadcrumbItem>
-                                </BreadcrumbList>
-                            </Breadcrumb>
-                        </div>
-                    </header>
-                    <div className="flex flex-1 flex-col gap-4 p-6 pt-6">
-                        <div className="grid auto-rows-min gap-4 md:grid-cols-4">
-                            <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
-                            <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
-                            <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
-                            <Skeleton className="aspect-video rounded-2xl bg-white shadow-sm border border-slate-200/80" />
-                        </div>
-                        <div className="flex items-center justify-center min-h-[400px] flex-1 rounded-2xl bg-white border border-slate-200/80 shadow-sm md:min-h-min p-12">
-                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest font-sans animate-pulse">
-                                Loading session context...
-                            </p>
-                        </div>
-                    </div>
-                </SidebarInset>
+                <LoadingDashboardInset />
             </>
         </SidebarProvider>
     );

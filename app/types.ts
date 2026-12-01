@@ -410,6 +410,8 @@ export interface User {
   tenant_type: TenantType;
   tenant_id: number;
   planTier: PlanTier;
+  /** Guest (demo) session: the API rejects every mutation. */
+  readOnly?: boolean;
 }
 
 export interface TenantRow {

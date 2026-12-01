@@ -198,6 +198,14 @@ The browser session is represented by the `auth_token` cookie.
 - Platform server components independently read and verify the cookie to initialize user context and fetch protected data.
 - `app/actions.ts` exports `logoutAction`, which deletes the cookie and redirects to `/login`.
 
+### Guest (demo) sessions
+
+The Home page's **Continue as Guest** button (`components/(marketing)/home.tsx/GuestButtom.tsx`) calls `app/api/login/demo/route.ts`. That route calls the API's `POST /api/auth/guest`. No credentials exist for this flow, and no demo credentials are configured in the frontend.
+
+The route forwards the visitor's `X-Forwarded-For`, so the API's per-visitor rate limit applies to the visitor and not to the frontend server. It stores the token only after checking that the token is a guest session (`sessionKind: "guest"`, `readOnly: true`). It then returns the demo `organizationId`, and the button navigates straight to `/dashboard/{organizationId}`.
+
+`toSessionUser` exposes `readOnly` on the user. The header shows a "Demo · Read-only" badge instead of scan controls. Hiding these controls is only a UX choice: the API rejects every mutation from a guest session. API setup (`DEMO_GUEST_ENABLED`, `bun run seed:demo`) is described in the radar-api README.
+
 The middleware is route gating, not a replacement for backend authorization. API access control and organization/tenant ownership must remain enforced by the backend. When changing authentication, inspect the login route, middleware, platform layout, relevant API proxy routes and backend contract together.
 
 ## 7. API communication

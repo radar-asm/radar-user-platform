@@ -28,6 +28,17 @@ export const LoginSessionResponseSchema = z.object({
   user: LoginResponseUserSchema,
 });
 
+// POST /api/auth/guest (API) — read-only demo session, issued without credentials.
+export const GuestSessionUpstreamSchema = LoginUpstreamSuccessSchema.extend({
+  sessionKind: z.literal("guest"),
+  readOnly: z.literal(true),
+  organizationId: z.number().int().positive(),
+});
+
+export const GuestSessionResponseSchema = LoginSessionResponseSchema.extend({
+  organizationId: z.number().int().positive(),
+});
+
 export const SignupSuccessResponseSchema = z.object({
   status: z.literal("success"),
   message: z.string(),
@@ -56,6 +67,8 @@ export const SessionClaimsSchema = z.object({
   organizationDomain: z.string().optional(),
   organization_domain: z.string().optional(),
   organization: z.object({ domain: z.string() }).optional(),
+  sessionKind: z.literal("guest").optional(),
+  readOnly: z.boolean().optional(),
 }).passthrough();
 
 export type LoginSessionResponse = z.infer<typeof LoginSessionResponseSchema>;

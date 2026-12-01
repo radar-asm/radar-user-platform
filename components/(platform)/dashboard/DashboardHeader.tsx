@@ -24,7 +24,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useScanner } from '@/context/ScannerProvider';
 import { useOrganization } from "@/context/organizationProvider";
 import { TENANT_TYPES } from '@/helpers/dictionary';
-import { ChevronDown, Loader2, Play } from "lucide-react";
+import { ArrowLeft, ChevronDown, Loader2, Play } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
@@ -47,6 +47,14 @@ export default function DashboardHeader() {
   console.log({ auditorOrganizationScans })
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm px-4 font-sans text-[#1a1f26]">
+      <Link
+        href="/"
+        aria-label="Back to home"
+        title="Back to home"
+        className="inline-flex size-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+      >
+        <ArrowLeft className="size-4" />
+      </Link>
       <SidebarTrigger className="text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg" />
       <Separator orientation="vertical" className="h-4 bg-slate-200" />
       <Breadcrumb>
@@ -141,6 +149,18 @@ export function HeaderScanActions() {
     const isOsintMode = scanType === "passive";
     await startScan(activeOrg.root_domain, isOsintMode);
   };
+  if (user?.readOnly) {
+    // Guest demo session: the API rejects scans, so offer no scan controls.
+    return (
+      <Badge
+        variant="outline"
+        className="rounded-lg border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800"
+      >
+        Demo · Read-only
+      </Badge>
+    );
+  }
+
   return (
     <div className="flex items-center gap-2.5">
       {/* Botón Scheduled Scans PRO */}

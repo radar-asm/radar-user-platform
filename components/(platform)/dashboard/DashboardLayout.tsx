@@ -328,7 +328,8 @@ export default function DashboardClientLayout({
 
         {/* Footer Add Organization + Logout */}
         <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3 space-y-2">
-          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && (
+          {/* Guest demo sessions are read-only: the API rejects adding organizations. */}
+          {user.tenant_type === TENANT_TYPES.COMPANY_INTERNAL && !user.readOnly && (
             <div className="space-y-1.5 group-data-[collapsible=icon]:hidden">
               <input
                 type="text"

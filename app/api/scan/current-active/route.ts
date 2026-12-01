@@ -9,7 +9,10 @@ export async function GET() {
     const token = (await cookies()).get("auth_token")?.value;
 
     if (!token) {
-      return NextResponse.json({ error: "Unauthorized. Missing token." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized. Missing token." },
+        { status: 401 },
+      );
     }
 
     const response = await fetch(`${apiUrl}/api/scan/current-active`, {

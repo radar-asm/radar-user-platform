@@ -28,16 +28,20 @@ export async function POST(request: Request) {
     if (!parsedBody.success) return parsedBody.response;
 
     const backendRes = await fetch(
-      organizationApiUrl("/api/org/invite/revoke", "orgId", String(parsedBody.data.orgId)),
+      organizationApiUrl(
+        "/api/org/invite/revoke",
+        "orgId",
+        String(parsedBody.data.orgId),
+      ),
       {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        Cookie: `auth_token=${token}`,
-      },
-      body: JSON.stringify(parsedBody.data),
-      cache: "no-store",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          Cookie: `auth_token=${token}`,
+        },
+        body: JSON.stringify(parsedBody.data),
+        cache: "no-store",
       },
     );
 
@@ -53,18 +57,30 @@ export async function POST(request: Request) {
 
     const parsedResponse = RevokeInvitationResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid invitation revocation response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid invitation revocation response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid revocation response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message:
+            "The organization service returned an invalid revocation response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendRes.status,
+    });
   } catch (error) {
     console.error("Error in invitation revocation proxy:", error);
     return NextResponse.json(
-      { error: "INVITATION_REVOCATION_PROXY_ERROR", message: "Unable to revoke the invitation." },
+      {
+        error: "INVITATION_REVOCATION_PROXY_ERROR",
+        message: "Unable to revoke the invitation.",
+      },
       { status: 500 },
     );
   }

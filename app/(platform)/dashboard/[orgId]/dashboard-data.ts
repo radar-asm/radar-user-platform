@@ -11,7 +11,12 @@ import {
   DeltaDetailsResponseSchema,
   DeltaHistoricResponseSchema,
 } from "@/lib/delta/contracts";
-import { OrganizationDomainSchema, OrganizationIdParamSchema, OrganizationListResponseSchema, parseMyOrganizationScans } from "@/lib/organizations/contracts";
+import {
+  OrganizationDomainSchema,
+  OrganizationIdParamSchema,
+  OrganizationListResponseSchema,
+  parseMyOrganizationScans,
+} from "@/lib/organizations/contracts";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { ScanDetails } from "./dashboard-data-contracts";
@@ -57,7 +62,10 @@ function createAuthorizationHeaders(token: string): Headers {
 
 class PremiumAccessError extends Error {}
 
-async function fetchScanDetails(scanId: number, token: string): Promise<ScanDetails> {
+async function fetchScanDetails(
+  scanId: number,
+  token: string,
+): Promise<ScanDetails> {
   const response = await fetch(`${apiUrl}/api/scan?scanId=${String(scanId)}`, {
     method: "GET",
     cache: "force-cache",
@@ -72,13 +80,18 @@ async function fetchScanDetails(scanId: number, token: string): Promise<ScanDeta
     return { previousAssetsCount: 0, hosts: [], summary: null };
   }
   if (!response.ok) {
-    throw new Error(`Scan data request failed with status ${String(response.status)}`);
+    throw new Error(
+      `Scan data request failed with status ${String(response.status)}`,
+    );
   }
 
   return parseScanDetails(await response.json());
 }
 
-async function fetchDeltaHistory(domain: string, token: string): Promise<DeltaHistoryItem[]> {
+async function fetchDeltaHistory(
+  domain: string,
+  token: string,
+): Promise<DeltaHistoryItem[]> {
   const response = await fetch(
     `${apiUrl}/api/delta/historic?domain=${encodeURIComponent(domain)}`,
     {
@@ -93,14 +106,21 @@ async function fetchDeltaHistory(domain: string, token: string): Promise<DeltaHi
     throw new PremiumAccessError();
   }
   if (!response.ok) {
-    throw new Error(`Historic delta request failed with status ${String(response.status)}`);
+    throw new Error(
+      `Historic delta request failed with status ${String(response.status)}`,
+    );
   }
 
   const payload: unknown = await response.json().catch(() => null);
   const parsed = DeltaHistoricResponseSchema.safeParse(payload);
   if (!parsed.success) {
-    console.error("[DASHBOARD] Invalid historic delta response:", parsed.error.issues);
-    throw new Error("The historic delta response does not match the expected contract.");
+    console.error(
+      "[DASHBOARD] Invalid historic delta response:",
+      parsed.error.issues,
+    );
+    throw new Error(
+      "The historic delta response does not match the expected contract.",
+    );
   }
   return parsed.data.data;
 }
@@ -109,9 +129,14 @@ async function fetchDeltaDetails(
   scanId: number,
   token: string,
 ): Promise<DeltaDetailItem[]> {
-  const parsedRequest = DeltaDetailsRequestSchema.safeParse({ currentScanId: scanId });
+  const parsedRequest = DeltaDetailsRequestSchema.safeParse({
+    currentScanId: scanId,
+  });
   if (!parsedRequest.success) {
-    console.error("[DASHBOARD] Invalid delta details request:", parsedRequest.error.issues);
+    console.error(
+      "[DASHBOARD] Invalid delta details request:",
+      parsedRequest.error.issues,
+    );
     throw new Error("The scan ID does not match the delta request contract.");
   }
 
@@ -125,28 +150,33 @@ async function fetchDeltaDetails(
     throw new PremiumAccessError();
   }
   if (!response.ok) {
-    throw new Error(`Delta details request failed with status ${String(response.status)}`);
+    throw new Error(
+      `Delta details request failed with status ${String(response.status)}`,
+    );
   }
 
   const payload: unknown = await response.json().catch(() => null);
   const parsed = DeltaDetailsResponseSchema.safeParse(payload);
   if (!parsed.success) {
-    console.error("[DASHBOARD] Invalid delta details response:", parsed.error.issues);
-    throw new Error("The delta details response does not match the expected contract.");
+    console.error(
+      "[DASHBOARD] Invalid delta details response:",
+      parsed.error.issues,
+    );
+    throw new Error(
+      "The delta details response does not match the expected contract.",
+    );
   }
   return parsed.data.data;
 }
 
-function scanResultData(
-  {
-    scanId,
-    rootDomain,
-    scan,
-    history = [],
-    deltaDetails = [],
-    isPremiumLocked = false,
-  }: ScanResultOptions,
-): DashboardDeltaData {
+function scanResultData({
+  scanId,
+  rootDomain,
+  scan,
+  history = [],
+  deltaDetails = [],
+  isPremiumLocked = false,
+}: ScanResultOptions): DashboardDeltaData {
   return {
     scanId,
     targetRoot: rootDomain,
@@ -171,7 +201,10 @@ async function getDeltaDashboardData(
 
   const parsedDomain = OrganizationDomainSchema.safeParse(rootDomain);
   if (!parsedDomain.success) {
-    console.error("[DASHBOARD] Invalid domain for delta history:", parsedDomain.error.issues);
+    console.error(
+      "[DASHBOARD] Invalid domain for delta history:",
+      parsedDomain.error.issues,
+    );
     return { ...emptyData, isError: true };
   }
 
@@ -185,7 +218,13 @@ async function getDeltaDashboardData(
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan
-        ? scanResultData({ scanId, rootDomain, scan, history, isPremiumLocked: true })
+        ? scanResultData({
+            scanId,
+            rootDomain,
+            scan,
+            history,
+            isPremiumLocked: true,
+          })
         : { ...emptyData, isPremiumLocked: true };
     }
 
@@ -229,7 +268,9 @@ async function getMyOrganizations(token?: string): Promise<OrganizationDTO[]> {
 
   const responseText = await response.text();
   if (!response.ok) {
-    throw new Error(`Organizations API failed: ${String(response.status)} - ${responseText}`);
+    throw new Error(
+      `Organizations API failed: ${String(response.status)} - ${responseText}`,
+    );
   }
 
   let data: unknown;
@@ -268,7 +309,13 @@ export async function resolveDashboardPageData(
     return { kind: "empty" };
   }
 
-  return getOrganizationDashboardData(orgId, token, organizations, auditorScans, isAuditor);
+  return getOrganizationDashboardData(
+    orgId,
+    token,
+    organizations,
+    auditorScans,
+    isAuditor,
+  );
 }
 
 async function loadAuditorScans(
@@ -289,8 +336,13 @@ async function getOrganizationDashboardData(
   const { organizationId, currentOrganization, auditorMatch } =
     getDashboardOrganization(orgId, organizations, auditorScans, isAuditor);
   const scanId = currentOrganization?.last_scan_id ?? auditorMatch?.scanId ?? 0;
-  const rootDomain = currentOrganization?.root_domain ?? auditorMatch?.targetRoot ?? "";
-  const initialHosts = await getDeltaDashboardData(scanId, rootDomain, token ?? "");
+  const rootDomain =
+    currentOrganization?.root_domain ?? auditorMatch?.targetRoot ?? "";
+  const initialHosts = await getDeltaDashboardData(
+    scanId,
+    rootDomain,
+    token ?? "",
+  );
   return createDashboardPageData(initialHosts, organizationId);
 }
 

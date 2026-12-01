@@ -1,22 +1,26 @@
-import { apiUrl } from '@/helpers/dictionary';
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken } from "@/lib/auth/session";
 import { StartScanRequestSchema } from "@/components/(platform)/dashboard/scannerContracts";
 
-
 export async function GET(request: NextRequest) {
   try {
     const token = (await cookies()).get("auth_token")?.value;
     if (!token) {
-      return NextResponse.json({ error: "Unauthorized. Missing token." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized. Missing token." },
+        { status: 401 },
+      );
     }
 
     const query = request.nextUrl.searchParams;
     const scanId = query.get("scanId");
     const endpoint = scanId ? "/api/scan" : "/api/scan/last";
     const upstreamUrl = new URL(endpoint, apiUrl);
-    query.forEach((value, key) => { upstreamUrl.searchParams.append(key, value); });
+    query.forEach((value, key) => {
+      upstreamUrl.searchParams.append(key, value);
+    });
 
     const response = await fetch(upstreamUrl, {
       headers: { Authorization: `Bearer ${token}` },
@@ -28,7 +32,7 @@ export async function GET(request: NextRequest) {
     console.error("Error en proxy GET /api/scan:", error);
     return NextResponse.json(
       { error: "Unable to communicate with the scanning server" },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }
@@ -41,7 +45,7 @@ export async function POST(request: Request) {
     if (!token) {
       return NextResponse.json(
         { error: "Unauthorized. Missing token." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -59,7 +63,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(requestBody),
     });
@@ -75,7 +79,7 @@ export async function POST(request: Request) {
     console.error("Error en proxy /api/scan:", error);
     return NextResponse.json(
       { error: "Unable to communicate with the scanning server" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -28,8 +28,14 @@ const COMMUNITY_FEATURES: PlanFeature[] = [
 ];
 
 const ENTERPRISE_FEATURES: PlanFeature[] = [
-  { title: "Full Historical Delta Logs", detail: " (Track asset mutations over time)" },
-  { title: "Scheduled Automated Scans", detail: " (Continuous Cron Monitoring)" },
+  {
+    title: "Full Historical Delta Logs",
+    detail: " (Track asset mutations over time)",
+  },
+  {
+    title: "Scheduled Automated Scans",
+    detail: " (Continuous Cron Monitoring)",
+  },
   { label: "Active probing & Port Inspection (Verified Orgs & MSSP)" },
   { label: "Unlimited Surface, ASN & Subdomain Discovery" },
   { label: "Dedicated Advisory & Incident Response Support" },
@@ -60,7 +66,9 @@ function PlanFeatureList({
             )}
             {feature.title ? (
               <span>
-                <strong className="text-slate-900 font-medium">{feature.title}</strong>
+                <strong className="text-slate-900 font-medium">
+                  {feature.title}
+                </strong>
                 {feature.detail}
               </span>
             ) : (
@@ -91,7 +99,8 @@ function CommunityPlanCard() {
             COMMUNITY / FREE
           </CardTitle>
           <CardDescription className="text-slate-500 text-xs mt-1">
-            Basic manual reconnaissance for independent research or single target checks.
+            Basic manual reconnaissance for independent research or single
+            target checks.
           </CardDescription>
         </div>
         <div className="pt-2">
@@ -134,7 +143,8 @@ function EnterprisePlanCard() {
             ENTERPRISE / PRO
           </CardTitle>
           <CardDescription className="text-slate-500 text-xs mt-1">
-            Continuous perimeter surveillance, automated scans, and custom scope monitoring.
+            Continuous perimeter surveillance, automated scans, and custom scope
+            monitoring.
           </CardDescription>
         </div>
         <div className="pt-2 flex items-baseline gap-2">
@@ -171,7 +181,8 @@ export default function PricingPlans() {
           SURFACE SCANNING PLANS
         </h2>
         <p className="text-slate-500 text-xs md:text-sm max-w-xl">
-          Scale your continuous asset discovery and attack surface intelligence based on your infrastructure footprint.
+          Scale your continuous asset discovery and attack surface intelligence
+          based on your infrastructure footprint.
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">

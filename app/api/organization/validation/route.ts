@@ -50,18 +50,30 @@ export async function POST(request: Request) {
 
     const parsedResponse = OrganizationValidationResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid organization validation response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid organization validation response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid validation response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message:
+            "The organization service returned an invalid validation response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendRes.status,
+    });
   } catch (error) {
     console.error("Error in organization validation proxy:", error);
     return NextResponse.json(
-      { error: "ORGANIZATION_VALIDATION_PROXY_ERROR", message: "Unable to validate organization ownership." },
+      {
+        error: "ORGANIZATION_VALIDATION_PROXY_ERROR",
+        message: "Unable to validate organization ownership.",
+      },
       { status: 500 },
     );
   }

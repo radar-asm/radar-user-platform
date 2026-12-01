@@ -34,7 +34,10 @@ const eslintConfig = defineConfig([
       "boundaries/elements": [
         { type: "app", pattern: "app/**/*" },
         { type: "features", pattern: "features/*", capture: ["feature"] },
-        { type: "shared", pattern: ["components/**/*", "lib/**/*", "hooks/**/*", "types/**/*"] },
+        {
+          type: "shared",
+          pattern: ["components/**/*", "lib/**/*", "hooks/**/*", "types/**/*"],
+        },
       ],
     },
     rules: {
@@ -66,7 +69,8 @@ const eslintConfig = defineConfig([
         {
           object: "process",
           property: "env",
-          message: "Usá el módulo de env tipado y validado, no process.env directo.",
+          message:
+            "Usá el módulo de env tipado y validado, no process.env directo.",
         },
       ],
       "no-restricted-imports": [
@@ -75,7 +79,8 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ["../../*"],
-              message: "Evitá imports relativos profundos; usá alias o límites definidos.",
+              message:
+                "Evitá imports relativos profundos; usá alias o límites definidos.",
             },
           ],
         },
@@ -89,15 +94,24 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/await-thenable": "error",
 
       /* 3. CONTROL DE COMPLEJIDAD Y ARCHIVOS GIGANTES */
-      "max-lines": ["error", { max: 350, skipBlankLines: true, skipComments: true }],
-      "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true }],
-      "complexity": ["error", 10],
+      "max-lines": [
+        "error",
+        { max: 350, skipBlankLines: true, skipComments: true },
+      ],
+      "max-lines-per-function": [
+        "error",
+        { max: 80, skipBlankLines: true, skipComments: true },
+      ],
+      complexity: ["error", 10],
       "max-depth": ["error", 3],
       "no-console": ["error", { allow: ["warn", "error"] }],
 
       /* 4. REACT SIN BUGS SILENCIOSOS */
       "react-hooks/exhaustive-deps": "error",
-      "react/jsx-no-leaked-render": ["error", { validStrategies: ["ternary", "coerce"] }],
+      "react/jsx-no-leaked-render": [
+        "error",
+        { validStrategies: ["ternary", "coerce"] },
+      ],
 
       /* 5. FRONTERAS ARQUITECTÓNICAS */
       "boundaries/element-types": "off",

@@ -26,7 +26,9 @@ function DashboardLoadError() {
       role="alert"
       className="flex min-h-[400px] w-full flex-col items-center justify-center gap-2 p-8 text-center"
     >
-      <h2 className="text-lg font-semibold text-rose-600">Unable to load dashboard data</h2>
+      <h2 className="text-lg font-semibold text-rose-600">
+        Unable to load dashboard data
+      </h2>
       <p className="text-sm text-slate-500">
         One or more backend responses did not match the expected data contract.
       </p>

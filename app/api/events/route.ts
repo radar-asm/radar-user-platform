@@ -1,4 +1,4 @@
-import { apiUrl } from '@/helpers/dictionary'; 
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     if (!token) {
       return NextResponse.json(
         { error: "Unauthorized. Missing token." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -35,11 +35,13 @@ export async function GET(request: Request) {
         "Accept-Encoding": "identity",
       },
       cache: "no-store",
-      signal: controller.signal,// aborta el fetch al backend si el cliente corta
+      signal: controller.signal, // aborta el fetch al backend si el cliente corta
     });
 
     if (!backendRes.ok || !backendRes.body) {
-      return new Response("Unable to connect to the event stream", { status: backendRes.status });
+      return new Response("Unable to connect to the event stream", {
+        status: backendRes.status,
+      });
     }
 
     return new Response(backendRes.body, {
@@ -59,7 +61,7 @@ export async function GET(request: Request) {
     console.error("Error en proxy SSE /api/events:", error);
     return NextResponse.json(
       { error: "Unable to connect to the event stream" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

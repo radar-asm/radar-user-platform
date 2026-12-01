@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,15 +15,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import PrefetchLink from "@/components/ui/link/prefetchLink";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useAuth } from '@/context/AuthContext';
-import { useScanner } from '@/context/ScannerProvider';
+import { useAuth } from "@/context/AuthContext";
+import { useScanner } from "@/context/ScannerProvider";
 import { useOrganization } from "@/context/organizationProvider";
-import { TENANT_TYPES } from '@/helpers/dictionary';
+import { TENANT_TYPES } from "@/helpers/dictionary";
 import { ChevronDown, Loader2, Play } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,20 +46,23 @@ function getBreadcrumbLabel(
   activeOrg: ReturnType<typeof useOrganization>["activeOrg"],
   auditorScans: ReturnType<typeof useOrganization>["auditorOrganizationScans"],
 ): string {
-  const matchedAuditorScan = findAuditorScanForSegment(segment, activeOrg, auditorScans);
+  const matchedAuditorScan = findAuditorScanForSegment(
+    segment,
+    activeOrg,
+    auditorScans,
+  );
   if (activeOrg && String(activeOrg.organization_id) === segment) {
     return activeOrg.root_domain;
   }
   if (matchedAuditorScan) {
-    return (
-      matchedAuditorScan.organizationName ??
-      matchedAuditorScan.targetRoot
-    );
+    return matchedAuditorScan.organizationName ?? matchedAuditorScan.targetRoot;
   }
 
   return (
     breadcrumbLabels[segment] ??
-    segment.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+    segment
+      .replace(/[-_]/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
   );
 }
 
@@ -177,7 +180,9 @@ function ScanModeItem({
       className="flex flex-col items-start gap-1.5 rounded-xl p-3 cursor-pointer focus:bg-slate-50"
     >
       <div className="flex w-full items-center justify-between gap-2">
-        <span className="text-xs font-bold text-slate-900 leading-tight">{title}</span>
+        <span className="text-xs font-bold text-slate-900 leading-tight">
+          {title}
+        </span>
         <Badge
           variant="outline"
           className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold ${badgeClassName}`}
@@ -185,7 +190,9 @@ function ScanModeItem({
           {badge}
         </Badge>
       </div>
-      <p className="text-[11px] leading-relaxed text-slate-500">{description}</p>
+      <p className="text-[11px] leading-relaxed text-slate-500">
+        {description}
+      </p>
     </DropdownMenuItem>
   );
 }
@@ -234,10 +241,12 @@ export function HeaderScanActions() {
 
   const handleTriggerScan = (scanType: ScanType) => {
     if (!activeOrg?.root_domain || loading) return;
-    void startScan(activeOrg.root_domain, scanType === "passive").catch((error: unknown) => {
-      console.error("Failed to start scan from dashboard header:", error);
-      toast.error("Something went wrong while connecting to the server");
-    });
+    void startScan(activeOrg.root_domain, scanType === "passive").catch(
+      (error: unknown) => {
+        console.error("Failed to start scan from dashboard header:", error);
+        toast.error("Something went wrong while connecting to the server");
+      },
+    );
   };
 
   return (

@@ -51,11 +51,11 @@ bun install
 
 ### Environment
 
-| Variable | Purpose | Source/default |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Base URL used by server-side route handlers and server components to reach the RADAR API. | `helpers/dictionary.ts` falls back to `http://localhost:8080`. |
-| `NEXT_PUBLIC_CALENDLY_EMAIL` | Calendly account name used by the demo scheduling link. | `components/ui/action/calendly.tsx` falls back to `EMAIL`. |
-| `JWT_SECRET` | Secret used by middleware, server layouts/pages and selected route handlers to verify the `auth_token` JWT. | Read from the environment; no fallback secret is defined. |
+| Variable                     | Purpose                                                                                                     | Source/default                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`        | Base URL used by server-side route handlers and server components to reach the RADAR API.                   | `helpers/dictionary.ts` falls back to `http://localhost:8080`. |
+| `NEXT_PUBLIC_CALENDLY_EMAIL` | Calendly account name used by the demo scheduling link.                                                     | `components/ui/action/calendly.tsx` falls back to `EMAIL`.     |
+| `JWT_SECRET`                 | Secret used by middleware, server layouts/pages and selected route handlers to verify the `auth_token` JWT. | Read from the environment; no fallback secret is defined.      |
 
 Do not commit real secrets. `JWT_SECRET` must match the secret used to sign tokens accepted by the API. The API URL must point to the backend environment you intend to use.
 
@@ -69,12 +69,12 @@ Next.js prints the local URL when the development server starts (normally `http:
 
 ### Available package scripts
 
-| Command | What it runs |
-|---|---|
-| `bun run dev` | `next dev` |
+| Command         | What it runs |
+| --------------- | ------------ |
+| `bun run dev`   | `next dev`   |
 | `bun run build` | `next build` |
 | `bun run start` | `next start` |
-| `bun run lint` | ESLint |
+| `bun run lint`  | ESLint       |
 
 There is no `test`, `typecheck`, or `format` script defined in the current `package.json`. Do not assume a test suite exists or report tests as passing without adding/running an actual test command. TypeScript checking can be invoked directly with `bunx tsc --noEmit`; linting is `bun run lint`.
 
@@ -179,13 +179,13 @@ File: `context/ScannerProvider.tsx`
 
 ### Custom hooks
 
-| Hook | Location | Responsibility |
-|---|---|---|
-| `useAuth` | `context/AuthContext.tsx` | Reads authentication/user context; throws when used outside its provider. |
-| `useOrganization` | `context/organizationProvider.tsx` | Reads organization selection, list and validation context; throws outside its provider. |
-| `useScanner` | `context/ScannerProvider.tsx` | Reads scan state/actions; throws outside its provider. |
+| Hook                   | Location                                         | Responsibility                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useAuth`              | `context/AuthContext.tsx`                        | Reads authentication/user context; throws when used outside its provider.                                                                                                                   |
+| `useOrganization`      | `context/organizationProvider.tsx`               | Reads organization selection, list and validation context; throws outside its provider.                                                                                                     |
+| `useScanner`           | `context/ScannerProvider.tsx`                    | Reads scan state/actions; throws outside its provider.                                                                                                                                      |
 | `useAsyncScannerLogic` | `components/(platform)/dashboard/useScanner.tsx` | Submits scans, updates streamed host state, and consumes the finalized `ScanSummary` event. Dashboard card metrics are calculated by the backend, not derived from the paginated host list. |
-| `useIsMobile` | `hooks/use-mobile.ts` | Uses `useSyncExternalStore` and `matchMedia` for the 768px mobile breakpoint. |
+| `useIsMobile`          | `hooks/use-mobile.ts`                            | Uses `useSyncExternalStore` and `matchMedia` for the 768px mobile breakpoint.                                                                                                               |
 
 Framework hooks such as `useParams`, `usePathname`, `useRouter`, `useSearchParams`, `useEffect`, `useMemo` and `useCallback` are also used throughout the application. Search their call sites when changing navigation or state behavior.
 
@@ -213,17 +213,17 @@ The browser commonly calls Next.js routes under `/api/*`. These handlers read th
 
 Current route-handler groups include:
 
-| Frontend route | Method(s) | Backend responsibility / forwarding target |
-|---|---|---|
-| `/api/login` | POST | `/api/user/login`; also sets the session cookie. |
-| `/api/signup` | POST | `/api/user/signup`. |
-| `/api/organization` | GET | `/api/my-organizations`. |
-| `/api/organization/add` | POST | `/api/org/invite`. |
-| `/api/org/member/update` | POST | `/api/org/member/update`. |
-| `/api/scan` | GET, POST | Scan retrieval and scan creation; GET selects `/api/scan` or `/api/scan/last`. |
-| `/api/scanById` | GET | `/api/scan/host?scanId=...`. |
-| `/api/events` | GET | Proxies the backend `/api/events` event stream. |
-| `/api/homeDelta` | GET | `/api/delta/global`. |
+| Frontend route           | Method(s) | Backend responsibility / forwarding target                                     |
+| ------------------------ | --------- | ------------------------------------------------------------------------------ |
+| `/api/login`             | POST      | `/api/user/login`; also sets the session cookie.                               |
+| `/api/signup`            | POST      | `/api/user/signup`.                                                            |
+| `/api/organization`      | GET       | `/api/my-organizations`.                                                       |
+| `/api/organization/add`  | POST      | `/api/org/invite`.                                                             |
+| `/api/org/member/update` | POST      | `/api/org/member/update`.                                                      |
+| `/api/scan`              | GET, POST | Scan retrieval and scan creation; GET selects `/api/scan` or `/api/scan/last`. |
+| `/api/scanById`          | GET       | `/api/scan/host?scanId=...`.                                                   |
+| `/api/events`            | GET       | Proxies the backend `/api/events` event stream.                                |
+| `/api/homeDelta`         | GET       | `/api/delta/global`.                                                           |
 
 Additional organization, invitation, token, validation, report and scan routes exist under `app/api`. Read the corresponding `route.ts` before using or modifying them. This table is a guide to the principal routes inspected, not an exhaustive API specification.
 
@@ -259,12 +259,14 @@ Host event normalization is implemented in `components/(platform)/dashboard/util
 ### Dashboard
 
 Routes:
+
 - `/dashboard`
 - `/dashboard/[orgId]`
 
 The unscoped dashboard page loads the user's organizations and redirects to the first organization when available. The organization-scoped page resolves the requested organization (or an auditor-assigned scan), fetches scan data and delta information server-side, then passes initial data to the client dashboard.
 
 Main UI files:
+
 - `components/(platform)/dashboard/dashboardComponents.tsx`
 - `components/(platform)/dashboard/container.tsx`
 - `components/(platform)/dashboard/middleDashboardPanel.tsx`
@@ -292,6 +294,7 @@ The server page fetches a scan, historical delta data and per-scan delta details
 ### Organization and access management
 
 Organization-related routes and UI are located under:
+
 - `app/(platform)/dashboard/[orgId]/organization`
 - `app/(platform)/dashboard/[orgId]/invitation`
 - `components/(platform)/dashboard/organization`
@@ -334,6 +337,7 @@ Before implementing a change:
 The project-specific skill `.agents/skills/codebase-first-pragmatic-dev/SKILL.md` is the primary engineering guide for code changes. It requires a codebase audit before editing, strict type safety, reuse of existing code, tenant-aware security, scope discipline and verification before declaring work complete.
 
 Other installed skills under `.agents/skills` cover:
+
 - `frontend-design`
 - `vercel-composition-patterns`
 - `vercel-react-best-practices`
@@ -369,18 +373,18 @@ These are observations from the current source, not proposed architecture:
 
 ## 14. Useful entry points
 
-| Task | Start here |
-|---|---|
-| Change root providers, fonts or global theme | `app/layout.tsx` |
-| Change authenticated shell or provider composition | `app/(platform)/layout.tsx` |
-| Change login/session behavior | `app/api/login/route.ts`, `middleware.ts`, `context/AuthContext.tsx`, `app/actions.ts` |
-| Change organization selection | `context/organizationProvider.tsx`, `components/(platform)/dashboard/DashboardLayout.tsx` |
-| Change scan submission or live updates | `context/ScannerProvider.tsx`, `components/(platform)/dashboard/useScanner.tsx`, `app/api/events/route.ts`, `app/api/scan/route.ts` |
-| Change host payload normalization | `components/(platform)/dashboard/utils.ts`, `app/types.ts` |
-| Change dashboard metrics/table | `components/(platform)/dashboard/dashboardComponents.tsx`, `data-table.tsx`, `useScanner.tsx` |
-| Change historical delta view | `app/(platform)/dashboard/[orgId]/delta-log/page.tsx`, `components/(platform)/delta-log` |
-| Change organization/team flows | `app/(platform)/dashboard/[orgId]/organization`, `components/(platform)/dashboard/organization`, `app/api/organization` |
-| Change shared UI primitives | `components/ui` |
+| Task                                               | Start here                                                                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Change root providers, fonts or global theme       | `app/layout.tsx`                                                                                                                    |
+| Change authenticated shell or provider composition | `app/(platform)/layout.tsx`                                                                                                         |
+| Change login/session behavior                      | `app/api/login/route.ts`, `middleware.ts`, `context/AuthContext.tsx`, `app/actions.ts`                                              |
+| Change organization selection                      | `context/organizationProvider.tsx`, `components/(platform)/dashboard/DashboardLayout.tsx`                                           |
+| Change scan submission or live updates             | `context/ScannerProvider.tsx`, `components/(platform)/dashboard/useScanner.tsx`, `app/api/events/route.ts`, `app/api/scan/route.ts` |
+| Change host payload normalization                  | `components/(platform)/dashboard/utils.ts`, `app/types.ts`                                                                          |
+| Change dashboard metrics/table                     | `components/(platform)/dashboard/dashboardComponents.tsx`, `data-table.tsx`, `useScanner.tsx`                                       |
+| Change historical delta view                       | `app/(platform)/dashboard/[orgId]/delta-log/page.tsx`, `components/(platform)/delta-log`                                            |
+| Change organization/team flows                     | `app/(platform)/dashboard/[orgId]/organization`, `components/(platform)/dashboard/organization`, `app/api/organization`             |
+| Change shared UI primitives                        | `components/ui`                                                                                                                     |
 
 ---
 

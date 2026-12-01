@@ -1,8 +1,7 @@
-import { apiUrl } from '@/helpers/dictionary';
+import { apiUrl } from "@/helpers/dictionary";
 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
 
 export async function GET(request: Request) {
   try {
@@ -12,7 +11,7 @@ export async function GET(request: Request) {
     if (!id) {
       return NextResponse.json(
         { error: "The required 'scanId' parameter is missing." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -22,7 +21,7 @@ export async function GET(request: Request) {
     if (!token) {
       return NextResponse.json(
         { error: "Unauthorized. Missing token." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -31,7 +30,7 @@ export async function GET(request: Request) {
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -46,7 +45,7 @@ export async function GET(request: Request) {
     console.error("Error en proxy /api/scanById:", error);
     return NextResponse.json(
       { error: "Unable to communicate with the scanning server" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

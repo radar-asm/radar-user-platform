@@ -1,4 +1,4 @@
-import { apiUrl } from '@/helpers/dictionary';
+import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -11,12 +11,16 @@ async function createReportHeaders(request: NextRequest): Promise<Headers> {
     : request.headers.get("authorization");
   if (authorizationHeader) headers.set("Authorization", authorizationHeader);
 
-  const cookieHeader = token ? `auth_token=${token}` : request.headers.get("cookie");
+  const cookieHeader = token
+    ? `auth_token=${token}`
+    : request.headers.get("cookie");
   if (cookieHeader) headers.set("Cookie", cookieHeader);
   return headers;
 }
 
-async function createReportErrorResponse(upstream: Response): Promise<NextResponse> {
+async function createReportErrorResponse(
+  upstream: Response,
+): Promise<NextResponse> {
   const contentType = upstream.headers.get("content-type");
   if (contentType?.includes("application/json")) {
     const errorData: unknown = await upstream.json();
@@ -69,7 +73,7 @@ export async function GET(request: NextRequest) {
     console.error("Error en proxy GET /api/scan/report:", error);
     return NextResponse.json(
       { error: "No se pudo conectar con la API." },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

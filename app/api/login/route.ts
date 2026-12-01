@@ -14,7 +14,8 @@ function parseUpstreamError(value: unknown): unknown {
     ? parsed.data
     : {
         error: "AUTH_UPSTREAM_ERROR",
-        message: "The authentication service returned an invalid error response.",
+        message:
+          "The authentication service returned an invalid error response.",
       };
 }
 
@@ -24,7 +25,10 @@ export async function POST(request: Request) {
 
   if (!parsedBody.success) {
     return NextResponse.json(
-      { error: "INVALID_LOGIN_PAYLOAD", message: "The login payload is invalid." },
+      {
+        error: "INVALID_LOGIN_PAYLOAD",
+        message: "The login payload is invalid.",
+      },
       { status: 400 },
     );
   }
@@ -37,7 +41,9 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
 
-    const rawResponse: unknown = await upstreamResponse.json().catch(() => null);
+    const rawResponse: unknown = await upstreamResponse
+      .json()
+      .catch(() => null);
 
     if (!upstreamResponse.ok) {
       return NextResponse.json(parseUpstreamError(rawResponse), {
@@ -51,7 +57,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: "INVALID_AUTH_RESPONSE",
-          message: "The authentication service returned an invalid session response.",
+          message:
+            "The authentication service returned an invalid session response.",
         },
         { status: 502 },
       );
@@ -61,7 +68,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error proxying login request:", error);
     return NextResponse.json(
-      { error: "AUTH_SERVICE_UNAVAILABLE", message: "Unable to communicate with the authentication service." },
+      {
+        error: "AUTH_SERVICE_UNAVAILABLE",
+        message: "Unable to communicate with the authentication service.",
+      },
       { status: 502 },
     );
   }

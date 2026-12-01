@@ -50,18 +50,30 @@ export async function POST(request: Request) {
 
     const parsedResponse = MemberRoleUpdateResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid legacy member role update response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid legacy member role update response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid role update response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message:
+            "The organization service returned an invalid role update response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendRes.status,
+    });
   } catch (error) {
     console.error("Error in legacy member role update proxy:", error);
     return NextResponse.json(
-      { error: "MEMBER_ROLE_UPDATE_PROXY_ERROR", message: "Unable to update the member role." },
+      {
+        error: "MEMBER_ROLE_UPDATE_PROXY_ERROR",
+        message: "Unable to update the member role.",
+      },
       { status: 500 },
     );
   }

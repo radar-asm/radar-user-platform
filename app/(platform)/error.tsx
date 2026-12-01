@@ -71,7 +71,9 @@ export default function PlatformError({ error, reset }: PlatformErrorProps) {
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
-            onClick={() => { reset(); }}
+            onClick={() => {
+              reset();
+            }}
             className="h-9 gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
           >
             <RotateCcw className="size-3.5" />

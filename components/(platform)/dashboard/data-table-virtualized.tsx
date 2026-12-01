@@ -12,9 +12,9 @@ import {
   type Table as TanstackTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import type { HostAsset } from "./utils";
-import { VirtualizedTable } from "./data-table-renderer";
 import * as React from "react";
+import { VirtualizedTable } from "./data-table-renderer";
+import type { HostAsset } from "./utils";
 
 type PageDirection = "previous" | "next";
 
@@ -41,6 +41,7 @@ function useDashboardAssetTable(
   grouping: GroupingState,
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>,
 ): TanstackTable<HostAsset> {
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table/Virtual are skipped by React Compiler
   return useReactTable({
     data,
     columns,
@@ -61,6 +62,7 @@ function useVirtualizedRows(
   pendingScrollHeight: React.RefObject<number | null>,
 ) {
   const rows = table.getRowModel().rows;
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table/Virtual are skipped by React Compiler
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollElement.current,

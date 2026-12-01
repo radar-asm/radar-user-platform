@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
 import type { PageProps } from "@/app/types";
@@ -8,24 +8,31 @@ import { getDeltaDashboardData } from "./data";
 
 import { Suspense } from "react";
 
-import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
-import { DeltaDetails } from '@/components/(platform)/delta-log/deltaHistoricsChanges';
-import { DeltaLogSkeleton } from '@/components/ui/DeltaLogSkeleton';
+import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
+import { DeltaDetails } from "@/components/(platform)/delta-log/deltaHistoricsChanges";
+import { DeltaLogSkeleton } from "@/components/ui/DeltaLogSkeleton";
 import dynamic from "next/dynamic";
 
 const TopDeltaDashboardComponent = dynamic(
   () => import("@/components/(platform)/delta-log/deltalogComponents"),
   {
-    loading: () => <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-none" />,
-    ssr: true
-  }
+    loading: () => (
+      <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-none" />
+    ),
+    ssr: true,
+  },
 );
 
 const DataTable = dynamic(
-  () => import("@/components/(platform)/dashboard/data-table").then((mod) => mod.DataTable),
+  () =>
+    import("@/components/(platform)/dashboard/data-table").then(
+      (mod) => mod.DataTable,
+    ),
   {
-    loading: () => <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-none" />,
-  }
+    loading: () => (
+      <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-none" />
+    ),
+  },
 );
 
 function PremiumUpgradeNotice() {
@@ -56,7 +63,9 @@ function PremiumUpgradeNotice() {
   );
 }
 
-async function getDeltaPageData(searchParams: PageProps["searchParams"]): Promise<DeltaPageData> {
+async function getDeltaPageData(
+  searchParams: PageProps["searchParams"],
+): Promise<DeltaPageData> {
   const resolvedParams = await searchParams;
   const rawScanId = resolvedParams["targetId"];
   if (rawScanId === undefined) {
@@ -91,30 +100,39 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     isError,
   } = data;
 
-
   if (isError) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center text-white p-4">
         <h2 className="text-xl font-bold text-red-400">Connection Error</h2>
-        <p className="text-zinc-400 text-sm mt-1">Unable to fetch latest security infrastructure intelligence.</p>
+        <p className="text-zinc-400 text-sm mt-1">
+          Unable to fetch latest security infrastructure intelligence.
+        </p>
       </div>
     );
   }
 
   return (
-    <Suspense fallback={
-      <DeltaLogSkeleton />
-    }>
+    <Suspense fallback={<DeltaLogSkeleton />}>
       <DashboardClientComponent key={activeScanId ?? "latest"}>
-        {
-          isPremiumLocked ? <PremiumUpgradeNotice /> : (
-            <>
-              <TopDeltaDashboardComponent history={history} scanId={activeScanId ? String(activeScanId) : undefined} />
-              <DeltaDetails data={deltaDetails} />
-            </>
-          )}
+        {isPremiumLocked ? (
+          <PremiumUpgradeNotice />
+        ) : (
+          <>
+            <TopDeltaDashboardComponent
+              history={history}
+              scanId={activeScanId ? String(activeScanId) : undefined}
+            />
+            <DeltaDetails data={deltaDetails} />
+          </>
+        )}
 
-        <DataTable data={hosts} loading={false} scanId={activeScanId} pagination={pagination} filterOptions={filters} />
+        <DataTable
+          data={hosts}
+          loading={false}
+          scanId={activeScanId}
+          pagination={pagination}
+          filterOptions={filters}
+        />
       </DashboardClientComponent>
     </Suspense>
   );

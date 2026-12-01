@@ -1,4 +1,3 @@
-
 const nextConfig = {
   typedRoutes: true, // Valida en compile-time que todos los <Link href="..."> existan realmente
   reactStrictMode: true,

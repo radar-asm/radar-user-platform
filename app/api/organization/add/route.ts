@@ -28,16 +28,20 @@ export async function POST(request: Request) {
     if (!parsedBody.success) return parsedBody.response;
 
     const backendRes = await fetch(
-      organizationApiUrl("/api/org/invite", "orgId", String(parsedBody.data.orgId)),
+      organizationApiUrl(
+        "/api/org/invite",
+        "orgId",
+        String(parsedBody.data.orgId),
+      ),
       {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        Cookie: `auth_token=${token}`,
-      },
-      body: JSON.stringify(parsedBody.data),
-      cache: "no-store",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          Cookie: `auth_token=${token}`,
+        },
+        body: JSON.stringify(parsedBody.data),
+        cache: "no-store",
       },
     );
 
@@ -53,18 +57,29 @@ export async function POST(request: Request) {
 
     const parsedResponse = InviteMemberResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid invitation response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid invitation response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The invitation service returned an invalid response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message: "The invitation service returned an invalid response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendRes.status,
+    });
   } catch (error) {
     console.error("Error in organization invitation proxy:", error);
     return NextResponse.json(
-      { error: "INVITATION_PROXY_ERROR", message: "Unable to process the invitation." },
+      {
+        error: "INVITATION_PROXY_ERROR",
+        message: "Unable to process the invitation.",
+      },
       { status: 500 },
     );
   }

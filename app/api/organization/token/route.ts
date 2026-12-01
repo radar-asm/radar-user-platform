@@ -17,7 +17,10 @@ export async function GET(request: Request) {
 
     if (!parsedDomain.success) {
       return NextResponse.json(
-        { error: "INVALID_ORGANIZATION_DOMAIN", message: "A valid organization domain is required." },
+        {
+          error: "INVALID_ORGANIZATION_DOMAIN",
+          message: "A valid organization domain is required.",
+        },
         { status: 400 },
       );
     }
@@ -33,13 +36,13 @@ export async function GET(request: Request) {
     const backendResponse = await fetch(
       organizationApiUrl("/api/org/token", "domain", parsedDomain.data),
       {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-        Cookie: `auth_token=${token}`,
-      },
-      cache: "no-store",
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+          Cookie: `auth_token=${token}`,
+        },
+        cache: "no-store",
       },
     );
 
@@ -55,18 +58,30 @@ export async function GET(request: Request) {
 
     const parsedResponse = OrganizationTokenResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid organization token response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid organization token response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid token response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message:
+            "The organization service returned an invalid token response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendResponse.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendResponse.status,
+    });
   } catch (error) {
     console.error("Error in organization token proxy:", error);
     return NextResponse.json(
-      { error: "ORGANIZATION_TOKEN_PROXY_ERROR", message: "Unable to retrieve the organization validation token." },
+      {
+        error: "ORGANIZATION_TOKEN_PROXY_ERROR",
+        message: "Unable to retrieve the organization validation token.",
+      },
       { status: 500 },
     );
   }

@@ -1,5 +1,5 @@
-import PricingPlans from '@/app/(marketing)/pricing/page';
+import PricingPlans from "@/components/(marketing)/PricingPlans";
 
 export default function PlatformPricingPlans() {
-  return <PricingPlans />
+  return <PricingPlans />;
 }

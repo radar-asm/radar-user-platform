@@ -23,7 +23,10 @@ export async function POST(request: Request) {
 
   if (!parsedBody.success) {
     return NextResponse.json(
-      { error: "INVALID_SIGNUP_PAYLOAD", message: "The signup payload is invalid." },
+      {
+        error: "INVALID_SIGNUP_PAYLOAD",
+        message: "The signup payload is invalid.",
+      },
       { status: 400 },
     );
   }
@@ -36,7 +39,9 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
 
-    const rawResponse: unknown = await upstreamResponse.json().catch(() => null);
+    const rawResponse: unknown = await upstreamResponse
+      .json()
+      .catch(() => null);
 
     if (!upstreamResponse.ok) {
       return NextResponse.json(parseUpstreamError(rawResponse), {
@@ -62,7 +67,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Error proxying signup request:", error);
     return NextResponse.json(
-      { error: "SIGNUP_SERVICE_UNAVAILABLE", message: "Unable to communicate with the registration service." },
+      {
+        error: "SIGNUP_SERVICE_UNAVAILABLE",
+        message: "Unable to communicate with the registration service.",
+      },
       { status: 502 },
     );
   }

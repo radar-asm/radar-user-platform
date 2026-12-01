@@ -1,20 +1,37 @@
-"use client"
-import { Button } from '@/components/ui/button';
-import { AuthErrorResponseSchema, LoginSessionResponseSchema } from "@/lib/auth/contracts";
+"use client";
+import { Button } from "@/components/ui/button";
+import {
+  AuthErrorResponseSchema,
+  LoginSessionResponseSchema,
+} from "@/lib/auth/contracts";
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { toast } from 'sonner';
+import { toast } from "sonner";
 
+function getDemoLoginErrorMessage(response: unknown): string {
+  const errorResponse = AuthErrorResponseSchema.safeParse(response);
+  if (!errorResponse.success) {
+    return "The authentication service returned an invalid error response";
+  }
+
+  if (errorResponse.data.message) {
+    return errorResponse.data.message;
+  }
+
+  if (errorResponse.data.error) {
+    return errorResponse.data.error;
+  }
+
+  return "Invalid credentials";
+}
 
 export default function ContinueAsGuestButtom() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-
-  async function onSubmit() {
-
+  function onSubmit() {
     startTransition(async () => {
       try {
         const res = await fetch("/api/login/demo", {
@@ -27,26 +44,24 @@ export default function ContinueAsGuestButtom() {
         const rawResponse: unknown = await res.json().catch(() => null);
 
         if (!res.ok) {
-          const errorResponse = AuthErrorResponseSchema.safeParse(rawResponse);
-          toast.error(
-            errorResponse.success
-              ? errorResponse.data.message || errorResponse.data.error || "Invalid credentials"
-              : "The authentication service returned an invalid error response",
-          );
+          toast.error(getDemoLoginErrorMessage(rawResponse));
           return;
         }
 
-        const sessionResponse = LoginSessionResponseSchema.safeParse(rawResponse);
+        const sessionResponse =
+          LoginSessionResponseSchema.safeParse(rawResponse);
         if (!sessionResponse.success) {
-          toast.error("The server response does not include valid session information");
+          toast.error(
+            "The server response does not include valid session information",
+          );
           return;
         }
 
         router.replace("/dashboard");
         router.refresh();
-      } catch (e) {
+      } catch (error: unknown) {
         toast.error("Unable to connect to the server");
-        console.error(e);
+        console.error(error);
       }
     });
   }
@@ -59,5 +74,5 @@ export default function ContinueAsGuestButtom() {
       {isPending ? "Connecting..." : "Continue as Guest"}
       <ArrowRight className="size-4" />
     </Button>
-  )
+  );
 }

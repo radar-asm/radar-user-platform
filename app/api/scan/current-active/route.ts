@@ -9,7 +9,10 @@ export async function GET() {
     const token = (await cookies()).get("auth_token")?.value;
 
     if (!token) {
-      return NextResponse.json({ error: "Unauthorized. Missing token." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized. Missing token." },
+        { status: 401 },
+      );
     }
 
     const response = await fetch(`${apiUrl}/api/scan/current-active`, {
@@ -18,7 +21,7 @@ export async function GET() {
       cache: "no-store",
     });
 
-    const data = await response.json();
+    const data: unknown = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error("Error en proxy GET /api/scan/current-active:", error);

@@ -1,25 +1,25 @@
 import { apiUrl } from "@/helpers/dictionary";
 import {
   AuthErrorResponseSchema,
-  LoginSessionResponseSchema,
-  LoginUpstreamSuccessSchema
+  LoginUpstreamSuccessSchema,
 } from "@/lib/auth/contracts";
-import { verifySessionToken } from "@/lib/auth/session";
+import { createLoginSessionResponse } from "@/lib/auth/login-response";
+import { env } from "@/lib/env";
 import { NextResponse } from "next/server";
 
-const demoEmail = process.env.RADAR_DEMO_USER_EMAIL
-const demoPassword = process.env.RADAR_DEMO_USER_PASSWORD
+const demoEmail = env.RADAR_DEMO_USER_EMAIL;
+const demoPassword = env.RADAR_DEMO_USER_PASSWORD;
 
 function parseUpstreamError(value: unknown): unknown {
-
   const parsed = AuthErrorResponseSchema.safeParse(value);
 
   return parsed.success
     ? parsed.data
     : {
-      error: "AUTH_UPSTREAM_ERROR",
-      message: "The authentication service returned an invalid error response.",
-    };
+        error: "AUTH_UPSTREAM_ERROR",
+        message:
+          "The authentication service returned an invalid error response.",
+      };
 }
 
 export async function POST() {
@@ -36,12 +36,14 @@ export async function POST() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: demoEmail,
-        password: demoPassword
+        password: demoPassword,
       }),
       cache: "no-store",
     });
 
-    const rawResponse: unknown = await upstreamResponse.json().catch(() => null);
+    const rawResponse: unknown = await upstreamResponse
+      .json()
+      .catch(() => null);
 
     if (!upstreamResponse.ok) {
       return NextResponse.json(parseUpstreamError(rawResponse), {
@@ -55,46 +57,21 @@ export async function POST() {
       return NextResponse.json(
         {
           error: "INVALID_AUTH_RESPONSE",
-          message: "The authentication service returned an invalid session response.",
+          message:
+            "The authentication service returned an invalid session response.",
         },
         { status: 502 },
       );
     }
 
-    const claims = await verifySessionToken(parsedResponse.data.token);
-    if (
-      !claims ||
-      claims.email !== parsedResponse.data.user.email ||
-      claims.role !== parsedResponse.data.user.role ||
-      claims.tenant_type !== parsedResponse.data.user.tenant_type
-    ) {
-      return NextResponse.json(
-        {
-          error: "INVALID_AUTH_TOKEN",
-          message: "The authentication service returned an invalid session token.",
-        },
-        { status: 502 },
-      );
-    }
-
-    const sessionResponse = LoginSessionResponseSchema.parse({
-      user: parsedResponse.data.user,
-    });
-    const response = NextResponse.json(sessionResponse);
-
-    response.cookies.set("auth_token", parsedResponse.data.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: parsedResponse.data.expiresIn ?? 60 * 60 * 2,
-    });
-
-    return response;
+    return await createLoginSessionResponse(parsedResponse.data);
   } catch (error) {
     console.error("Error proxying login request:", error);
     return NextResponse.json(
-      { error: "AUTH_SERVICE_UNAVAILABLE", message: "Unable to communicate with the authentication service." },
+      {
+        error: "AUTH_SERVICE_UNAVAILABLE",
+        message: "Unable to communicate with the authentication service.",
+      },
       { status: 502 },
     );
   }

@@ -1,12 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
-    "allowJs": true,
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -17,43 +13,34 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    /* --- MODO HIPER-ESTRICTO --- */
-    // Obliga a manejar el 'undefined' al acceder a arrays u objetos por índice (ej: arr[0] puede dar undefined)
     "noUncheckedIndexedAccess": true,
-    // Exige que todas las ramas lógicas de una función devuelvan un valor explícitamente
     "noImplicitReturns": true,
-    // Prohíbe que un 'case' en un switch pase al siguiente por accidente (olvidar el break)
     "noFallthroughCasesInSwitch": true,
-    // Lanza error si dejás variables locales declaradas que nunca se leen
     "noUnusedLocals": true,
-    // Lanza error si dejás parámetros en funciones que nunca se utilizan
     "noUnusedParameters": true,
-    // Exige usar la palabra reservada 'override' cuando sobrescribís métodos de una clase
     "noImplicitOverride": true,
-    // Distingue estrictamente entre una propiedad opcional omitida y una explícitamente seteada como undefined
     "exactOptionalPropertyTypes": true,
-    // Evita inconsistencias de mayúsculas y minúsculas en las rutas de los archivos
     "forceConsistentCasingInFileNames": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "verbatimModuleSyntax": true,
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"]
     }
   },
   "include": [
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    "**/*.ts",
+    "**/*.tsx"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

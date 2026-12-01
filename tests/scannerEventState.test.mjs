@@ -73,8 +73,20 @@ describe("scanner live state transitions", () => {
       ...createRunningState(7),
       liveHosts: [{ host: "old.example.com" }],
       liveSummary: summary,
-      livePagination: { page: 1, limit: 10, total: 1, totalPages: 1, hasNext: false, hasPrevious: false },
-      liveFilters: { httpStatus: [200], Ports: [443], ASN: [], webTechStack: [] },
+      livePagination: {
+        page: 1,
+        limit: 10,
+        total: 1,
+        totalPages: 1,
+        hasNext: false,
+        hasPrevious: false,
+      },
+      liveFilters: {
+        httpStatus: [200],
+        Ports: [443],
+        ASN: [],
+        webTechStack: [],
+      },
     };
 
     const sameScan = transitionScannerEvent(state, createStartedEvent(7));
@@ -102,18 +114,15 @@ describe("scanner live state transitions", () => {
       priority: 25,
     });
 
-    const updated = transitionScannerEvent(
-      discovered.state,
-      {
-        ...createHostEvent({
-          status: "processing",
-          ip: "203.0.113.20",
-          priority: 45,
-        }),
-        event: "host:updated",
-        status: "success",
-      },
-    );
+    const updated = transitionScannerEvent(discovered.state, {
+      ...createHostEvent({
+        status: "processing",
+        ip: "203.0.113.20",
+        priority: 45,
+      }),
+      event: "host:updated",
+      status: "success",
+    });
 
     expect(updated.state.liveHosts).toHaveLength(1);
     expect(updated.state.liveHosts[0]).toMatchObject({
@@ -145,7 +154,10 @@ describe("scanner live state transitions", () => {
       payload: { scanId: 7, summary },
     }).state;
 
-    const afterCompletion = transitionScannerEvent(completed, createHostEvent());
+    const afterCompletion = transitionScannerEvent(
+      completed,
+      createHostEvent(),
+    );
     expect(afterCompletion.state).toBe(completed);
     expect(afterCompletion.state.activeScan?.status).toBe("completed");
   });
@@ -194,7 +206,13 @@ describe("scanner live state transitions", () => {
       transitionScannerEvent(createInitialScannerRuntimeState(), {
         event: "scan:started",
         status: "processing",
-        payload: { scanId: 0, organizationId: 9, targetRoot: "", status: "running", createdAt: "bad" },
+        payload: {
+          scanId: 0,
+          organizationId: 9,
+          targetRoot: "",
+          status: "running",
+          createdAt: "bad",
+        },
       }),
     ).toThrow();
   });

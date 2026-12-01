@@ -4,9 +4,11 @@ import { NextResponse } from "next/server";
 import {
   MemberRoleUpdateRequestSchema,
   MemberRoleUpdateResponseSchema,
-  OrganizationApiErrorResponseSchema,
-  getOrganizationErrorMessage,
 } from "@/lib/organizations/contracts";
+import {
+  organizationProxyErrorResponse,
+  readValidatedRequestBody,
+} from "@/lib/organizations/proxy";
 
 export async function POST(request: Request) {
   try {
@@ -18,14 +20,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const body: unknown = await request.json().catch(() => null);
-    const parsedBody = MemberRoleUpdateRequestSchema.safeParse(body);
-    if (!parsedBody.success) {
-      return NextResponse.json(
-        { error: "INVALID_MEMBER_ROLE_REQUEST", message: parsedBody.error.flatten() },
-        { status: 400 },
-      );
-    }
+    const parsedBody = await readValidatedRequestBody(
+      request,
+      MemberRoleUpdateRequestSchema,
+      "INVALID_MEMBER_ROLE_REQUEST",
+    );
+    if (!parsedBody.success) return parsedBody.response;
 
     const backendRes = await fetch(new URL("/api/org/member/update", apiUrl), {
       method: "POST",
@@ -40,31 +40,40 @@ export async function POST(request: Request) {
 
     const data: unknown = await backendRes.json().catch(() => null);
     if (!backendRes.ok) {
-      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
-      const message = parsedError.success
-        ? getOrganizationErrorMessage(parsedError.data, "The member role could not be updated.")
-        : "The member role could not be updated.";
-
-      return NextResponse.json(
-        { error: "MEMBER_ROLE_UPDATE_FAILED", message },
-        { status: backendRes.status },
+      return organizationProxyErrorResponse(
+        data,
+        backendRes.status,
+        "MEMBER_ROLE_UPDATE_FAILED",
+        "The member role could not be updated.",
       );
     }
 
     const parsedResponse = MemberRoleUpdateResponseSchema.safeParse(data);
     if (!parsedResponse.success) {
-      console.error("[ORGANIZATION API] Invalid member role update response:", parsedResponse.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid member role update response:",
+        parsedResponse.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid role update response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message:
+            "The organization service returned an invalid role update response.",
+        },
         { status: 502 },
       );
     }
 
-    return NextResponse.json(parsedResponse.data, { status: backendRes.status });
+    return NextResponse.json(parsedResponse.data, {
+      status: backendRes.status,
+    });
   } catch (error) {
     console.error("Error in member role update proxy:", error);
     return NextResponse.json(
-      { error: "MEMBER_ROLE_UPDATE_PROXY_ERROR", message: "Unable to update the member role." },
+      {
+        error: "MEMBER_ROLE_UPDATE_PROXY_ERROR",
+        message: "Unable to update the member role.",
+      },
       { status: 500 },
     );
   }

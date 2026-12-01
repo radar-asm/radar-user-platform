@@ -27,6 +27,13 @@ const scanConfirmation = "I_AUTHORIZE_ONE_SCAN";
 const maxScanWaitMs = Number(
   process.env.RADAR_TEST_SCAN_TIMEOUT_MS ?? 1_200_000,
 );
+const scannerIntegrationAuthorized =
+  Boolean(
+    ownerEmail && ownerPassword && scanTarget && process.env.JWT_SECRET,
+  ) &&
+  process.env.RADAR_ALLOW_SCAN_MUTATION === "true" &&
+  process.env.RADAR_TEST_SCAN_CONFIRMATION === scanConfirmation;
+const scannerIntegration = describe.skipIf(!scannerIntegrationAuthorized);
 
 let ownerToken;
 let scanStartAttempts = 0;
@@ -344,172 +351,181 @@ async function waitForScanLifecycle(
 }
 
 beforeAll(async () => {
+  if (!scannerIntegrationAuthorized) return;
   requireScanAuthorization();
   await loginOwner();
 }, 30_000);
 
-describe("Backend contract integration — scanner lifecycle (one authorized scan)", () => {
-  test(
-    "POST start, SSE lifecycle, active context and persisted results satisfy frontend contracts",
-    async () => {
-      const expectedTargetRoot = getExpectedTargetRoot(scanTarget);
-      const preflightActiveResponse = await requestJson(
-        "/api/scan/current-active",
-        {
-          token: ownerToken,
-        },
-      );
-      expect(preflightActiveResponse.response.status).toBe(200);
-      const parsedPreflightActive = CurrentActiveScanResponseSchema.safeParse(
-        preflightActiveResponse.body,
-      );
-      expect(
-        parsedPreflightActive.success,
-        "Preflight current-active response must satisfy CurrentActiveScanResponseSchema",
-      ).toBe(true);
-      if (!parsedPreflightActive.success) {
-        throw new Error(parsedPreflightActive.error.message);
-      }
-      if (parsedPreflightActive.data.data) {
-        throw new Error(
-          `An active scan already exists (scanId=${parsedPreflightActive.data.data.scanId}); refusing to start another scan.`,
-        );
-      }
-
-      const stream = await openScannerEventStream(ownerToken);
-
-      try {
-        await readInitialConnection(stream);
-
-        const scanRequest = StartScanRequestSchema.parse({
-          target: scanTarget,
-          isOsintMode: scanIsOsint,
-        });
-        const { response, body } = await requestJson("/api/scan", {
-          method: "POST",
-          token: ownerToken,
-          body: scanRequest,
-        });
-
-        expect(
-          response.status,
-          "POST /api/scan must accept the explicitly authorized target",
-        ).toBe(200);
-
-        const parsedStart = StartScanResponseSchema.safeParse(body);
-        expect(
-          parsedStart.success,
-          "POST /api/scan response must satisfy StartScanResponseSchema",
-        ).toBe(true);
-        if (!parsedStart.success) throw new Error(parsedStart.error.message);
-
-        const started = parsedStart.data;
-        expect(started.status).toBe("processing");
-        expect(started.scanStatus).toBe("running");
-        expect(started.target).toBe(expectedTargetRoot);
-
-        const activeResponse = await requestJson("/api/scan/current-active", {
-          token: ownerToken,
-        });
-        expect(activeResponse.response.status).toBe(200);
-        const parsedActive = CurrentActiveScanResponseSchema.safeParse(
-          activeResponse.body,
-        );
-        expect(
-          parsedActive.success,
-          "GET /api/scan/current-active must satisfy CurrentActiveScanResponseSchema after start",
-        ).toBe(true);
-        if (!parsedActive.success) throw new Error(parsedActive.error.message);
-
-        expect(
-          parsedActive.data.data,
-          "The newly started scan must be visible through current-active",
-        ).not.toBeNull();
-        if (parsedActive.data.data) {
-          expect(parsedActive.data.data.scanId).toBe(started.scanId);
-          expect(parsedActive.data.data.organization_id).toBe(
-            started.organizationId,
-          );
-          expect(parsedActive.data.data.target_root).toBe(expectedTargetRoot);
-          expect(parsedActive.data.data.status).toBe("running");
-        }
-
-        const lifecycle = await waitForScanLifecycle(
-          stream,
-          started.scanId,
-          expectedTargetRoot,
-          started.organizationId,
-          started.createdAt,
-        );
-
-        const detailResponse = await requestJson(
-          `/api/scan?scanId=${started.scanId}`,
+scannerIntegration(
+  "Backend contract integration — scanner lifecycle (one authorized scan)",
+  () => {
+    test(
+      "POST start, SSE lifecycle, active context and persisted results satisfy frontend contracts",
+      async () => {
+        const expectedTargetRoot = getExpectedTargetRoot(scanTarget);
+        const preflightActiveResponse = await requestJson(
+          "/api/scan/current-active",
           {
             token: ownerToken,
           },
         );
-        expect(detailResponse.response.status).toBe(200);
-        const parsedDetail = ScanByIdResponseSchema.safeParse(
-          detailResponse.body,
+        expect(preflightActiveResponse.response.status).toBe(200);
+        const parsedPreflightActive = CurrentActiveScanResponseSchema.safeParse(
+          preflightActiveResponse.body,
         );
         expect(
-          parsedDetail.success,
-          "GET /api/scan?scanId must satisfy ScanByIdResponseSchema after completion",
+          parsedPreflightActive.success,
+          "Preflight current-active response must satisfy CurrentActiveScanResponseSchema",
         ).toBe(true);
-        if (!parsedDetail.success) throw new Error(parsedDetail.error.message);
-
-        expect(parsedDetail.data.data.scanId).toBe(started.scanId);
-        expect(parsedDetail.data.data.pagination.total).toBe(
-          parsedDetail.data.data.totalHosts,
-        );
-        if (parsedDetail.data.data.hosts.length > 0) {
-          expect(lifecycle.matchingHostEvents).toBeGreaterThan(0);
+        if (!parsedPreflightActive.success) {
+          throw new Error(parsedPreflightActive.error.message);
         }
-        for (const host of parsedDetail.data.data.hosts) {
-          expect(Number(host.scanId)).toBe(started.scanId);
+        if (parsedPreflightActive.data.data) {
+          throw new Error(
+            `An active scan already exists (scanId=${parsedPreflightActive.data.data.scanId}); refusing to start another scan.`,
+          );
         }
 
-        const latestResponse = await requestJson(
-          `/api/scan/last?target=${encodeURIComponent(expectedTargetRoot)}`,
-          { token: ownerToken },
-        );
-        expect(latestResponse.response.status).toBe(200);
-        const parsedLatest = LatestScanResponseSchema.safeParse(
-          latestResponse.body,
-        );
-        expect(
-          parsedLatest.success,
-          "GET /api/scan/last must satisfy LatestScanResponseSchema after completion",
-        ).toBe(true);
-        if (!parsedLatest.success) throw new Error(parsedLatest.error.message);
+        const stream = await openScannerEventStream(ownerToken);
 
-        expect(parsedLatest.data.scanId).toBe(started.scanId);
-        expect(parsedLatest.data.pagination.total).toBe(
-          parsedLatest.data.totalHosts,
-        );
-        expect(parsedLatest.data.totalHosts).toBe(
-          parsedDetail.data.data.totalHosts,
-        );
-        expect(parsedLatest.data.hosts.map((host) => Number(host.id))).toEqual(
-          parsedDetail.data.data.hosts.map((host) => Number(host.id)),
-        );
-        for (const host of parsedLatest.data.hosts) {
-          expect(Number(host.scanId)).toBe(started.scanId);
+        try {
+          await readInitialConnection(stream);
+
+          const scanRequest = StartScanRequestSchema.parse({
+            target: scanTarget,
+            isOsintMode: scanIsOsint,
+          });
+          const { response, body } = await requestJson("/api/scan", {
+            method: "POST",
+            token: ownerToken,
+            body: scanRequest,
+          });
+
+          expect(
+            response.status,
+            "POST /api/scan must accept the explicitly authorized target",
+          ).toBe(200);
+
+          const parsedStart = StartScanResponseSchema.safeParse(body);
+          expect(
+            parsedStart.success,
+            "POST /api/scan response must satisfy StartScanResponseSchema",
+          ).toBe(true);
+          if (!parsedStart.success) throw new Error(parsedStart.error.message);
+
+          const started = parsedStart.data;
+          expect(started.status).toBe("processing");
+          expect(started.scanStatus).toBe("running");
+          expect(started.target).toBe(expectedTargetRoot);
+
+          const activeResponse = await requestJson("/api/scan/current-active", {
+            token: ownerToken,
+          });
+          expect(activeResponse.response.status).toBe(200);
+          const parsedActive = CurrentActiveScanResponseSchema.safeParse(
+            activeResponse.body,
+          );
+          expect(
+            parsedActive.success,
+            "GET /api/scan/current-active must satisfy CurrentActiveScanResponseSchema after start",
+          ).toBe(true);
+          if (!parsedActive.success)
+            throw new Error(parsedActive.error.message);
+
+          expect(
+            parsedActive.data.data,
+            "The newly started scan must be visible through current-active",
+          ).not.toBeNull();
+          if (parsedActive.data.data) {
+            expect(parsedActive.data.data.scanId).toBe(started.scanId);
+            expect(parsedActive.data.data.organization_id).toBe(
+              started.organizationId,
+            );
+            expect(parsedActive.data.data.target_root).toBe(expectedTargetRoot);
+            expect(parsedActive.data.data.status).toBe("running");
+          }
+
+          const lifecycle = await waitForScanLifecycle(
+            stream,
+            started.scanId,
+            expectedTargetRoot,
+            started.organizationId,
+            started.createdAt,
+          );
+
+          const detailResponse = await requestJson(
+            `/api/scan?scanId=${started.scanId}`,
+            {
+              token: ownerToken,
+            },
+          );
+          expect(detailResponse.response.status).toBe(200);
+          const parsedDetail = ScanByIdResponseSchema.safeParse(
+            detailResponse.body,
+          );
+          expect(
+            parsedDetail.success,
+            "GET /api/scan?scanId must satisfy ScanByIdResponseSchema after completion",
+          ).toBe(true);
+          if (!parsedDetail.success)
+            throw new Error(parsedDetail.error.message);
+
+          expect(parsedDetail.data.data.scanId).toBe(started.scanId);
+          expect(parsedDetail.data.data.pagination.total).toBe(
+            parsedDetail.data.data.totalHosts,
+          );
+          if (parsedDetail.data.data.hosts.length > 0) {
+            expect(lifecycle.matchingHostEvents).toBeGreaterThan(0);
+          }
+          for (const host of parsedDetail.data.data.hosts) {
+            expect(Number(host.scanId)).toBe(started.scanId);
+          }
+
+          const latestResponse = await requestJson(
+            `/api/scan/last?target=${encodeURIComponent(expectedTargetRoot)}`,
+            { token: ownerToken },
+          );
+          expect(latestResponse.response.status).toBe(200);
+          const parsedLatest = LatestScanResponseSchema.safeParse(
+            latestResponse.body,
+          );
+          expect(
+            parsedLatest.success,
+            "GET /api/scan/last must satisfy LatestScanResponseSchema after completion",
+          ).toBe(true);
+          if (!parsedLatest.success)
+            throw new Error(parsedLatest.error.message);
+
+          expect(parsedLatest.data.scanId).toBe(started.scanId);
+          expect(parsedLatest.data.pagination.total).toBe(
+            parsedLatest.data.totalHosts,
+          );
+          expect(parsedLatest.data.totalHosts).toBe(
+            parsedDetail.data.data.totalHosts,
+          );
+          expect(
+            parsedLatest.data.hosts.map((host) => Number(host.id)),
+          ).toEqual(
+            parsedDetail.data.data.hosts.map((host) => Number(host.id)),
+          );
+          for (const host of parsedLatest.data.hosts) {
+            expect(Number(host.scanId)).toBe(started.scanId);
+          }
+
+          console.info("[SCANNER INTEGRATION] Lifecycle contract passed:", {
+            scanId: started.scanId,
+            organizationId: started.organizationId,
+            targetRoot: expectedTargetRoot,
+            matchingEvents: lifecycle.matchingEvents,
+            matchingHostEvents: lifecycle.matchingHostEvents,
+            persistedHosts: parsedDetail.data.data.hosts.length,
+            totalHosts: parsedDetail.data.data.totalHosts,
+          });
+        } finally {
+          await stream.close();
         }
-
-        console.info("[SCANNER INTEGRATION] Lifecycle contract passed:", {
-          scanId: started.scanId,
-          organizationId: started.organizationId,
-          targetRoot: expectedTargetRoot,
-          matchingEvents: lifecycle.matchingEvents,
-          matchingHostEvents: lifecycle.matchingHostEvents,
-          persistedHosts: parsedDetail.data.data.hosts.length,
-          totalHosts: parsedDetail.data.data.totalHosts,
-        });
-      } finally {
-        await stream.close();
-      }
-    },
-    maxScanWaitMs + 60_000,
-  );
-});
+      },
+      maxScanWaitMs + 60_000,
+    );
+  },
+);

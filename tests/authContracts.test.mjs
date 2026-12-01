@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { SignJWT } from "jose";
+import { env } from "../lib/env";
 import {
   AuthErrorResponseSchema,
   LoginRequestSchema,
@@ -28,15 +29,11 @@ const validClaims = {
 };
 
 const originalFetch = globalThis.fetch;
-const originalSecret = process.env.JWT_SECRET;
+const originalSecret = env.JWT_SECRET;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
-  if (originalSecret === undefined) {
-    delete process.env.JWT_SECRET;
-  } else {
-    process.env.JWT_SECRET = originalSecret;
-  }
+  env.JWT_SECRET = originalSecret;
 });
 
 async function signToken(claims = validClaims, signingSecret = secret) {
@@ -148,7 +145,7 @@ describe("auth request and response contracts", () => {
 
 describe("verified JWT session claims", () => {
   test("accepts the backend's signed session claim contract", async () => {
-    process.env.JWT_SECRET = secret;
+    env.JWT_SECRET = secret;
     const token = await signToken();
 
     const parsed = SessionClaimsSchema.safeParse(validClaims);
@@ -162,7 +159,7 @@ describe("verified JWT session claims", () => {
   });
 
   test("rejects missing claims, invalid enums and non-session token purposes", async () => {
-    process.env.JWT_SECRET = secret;
+    env.JWT_SECRET = secret;
 
     const missingRole = { ...validClaims };
     delete missingRole.role;
@@ -183,7 +180,7 @@ describe("verified JWT session claims", () => {
   });
 
   test("rejects an invalid signature, an expired token and a missing secret", async () => {
-    process.env.JWT_SECRET = secret;
+    env.JWT_SECRET = secret;
     const wrongSignature = await signToken(validClaims, "another-secret");
     expect(await verifySessionToken(wrongSignature)).toBeNull();
 
@@ -194,7 +191,7 @@ describe("verified JWT session claims", () => {
       .sign(new TextEncoder().encode(secret));
     expect(await verifySessionToken(expiredToken)).toBeNull();
 
-    delete process.env.JWT_SECRET;
+    env.JWT_SECRET = undefined;
     const validToken = await signToken();
     expect(await verifySessionToken(validToken)).toBeNull();
   });
@@ -218,7 +215,7 @@ describe("login route cookie boundary", () => {
   });
 
   test("sets the session cookie only after validating response and signed claims", async () => {
-    process.env.JWT_SECRET = secret;
+    env.JWT_SECRET = secret;
     const token = await signToken();
 
     globalThis.fetch = async () =>
@@ -280,7 +277,7 @@ describe("login route cookie boundary", () => {
   });
 
   test("rejects invalid signed claims without setting a cookie", async () => {
-    process.env.JWT_SECRET = secret;
+    env.JWT_SECRET = secret;
     const invalidClaimsToken = await signToken({
       ...validClaims,
       purpose: "email_verification",

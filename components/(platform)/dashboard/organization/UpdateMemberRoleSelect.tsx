@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
+import type { GrantedRole } from '@/lib/organizations/contracts';
 import {
-    GrantedRole,
     GrantedRoleSchema,
     MemberRoleUpdateRequestSchema,
     MemberRoleUpdateResponseSchema,
@@ -39,6 +39,38 @@ const roleLabels: Record<GrantedRole, string> = {
     banned: 'Banned',
 };
 
+async function requestMemberRoleUpdate(
+    orgId: number,
+    memberId: number,
+    role: GrantedRole,
+): Promise<void> {
+    const parsedPayload = MemberRoleUpdateRequestSchema.safeParse({
+        orgId,
+        targetUserId: memberId,
+        newRole: role,
+    });
+    if (!parsedPayload.success) {
+        throw new Error("Invalid member role update details.");
+    }
+
+    const response = await fetch("/api/organization/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(parsedPayload.data),
+    });
+    const responseData: unknown = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(getOrganizationErrorMessage(responseData, "No se pudo actualizar el rol"));
+    }
+
+    const parsedResponse = MemberRoleUpdateResponseSchema.safeParse(responseData);
+    if (!parsedResponse.success) {
+        throw new Error("The organization service returned an invalid role update response.");
+    }
+}
+
 export function UpdateMemberRoleSelect({
     orgId,
     memberId,
@@ -48,7 +80,7 @@ export function UpdateMemberRoleSelect({
     const [selectedRole, setSelectedRole] = useState<GrantedRole>(currentRole);
     const [loading, setLoading] = useState(false);
 
-    const handleRoleChange = async (value: string) => {
+    const handleRoleChange = async (value: string): Promise<void> => {
         const parsedRole = GrantedRoleSchema.safeParse(value);
         if (!parsedRole.success) {
             toast.error("Invalid organization role.");
@@ -62,35 +94,7 @@ export function UpdateMemberRoleSelect({
         setLoading(true);
 
         try {
-            const parsedPayload = MemberRoleUpdateRequestSchema.safeParse({
-                orgId,
-                targetUserId: memberId,
-                newRole: nextRole,
-            });
-            if (!parsedPayload.success) {
-                throw new Error("Invalid member role update details.");
-            }
-
-            const res = await fetch(`/api/organization/update`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify(parsedPayload.data),
-            });
-
-            const data: unknown = await res.json().catch(() => null);
-
-            if (!res.ok) {
-                throw new Error(getOrganizationErrorMessage(data, 'No se pudo actualizar el rol'));
-            }
-
-            const parsedResponse = MemberRoleUpdateResponseSchema.safeParse(data);
-            if (!parsedResponse.success) {
-                throw new Error("The organization service returned an invalid role update response.");
-            }
-
+            await requestMemberRoleUpdate(orgId, memberId, nextRole);
             toast.success('Rol actualizado correctamente');
             router.refresh();
         } catch (error: unknown) {
@@ -105,7 +109,9 @@ export function UpdateMemberRoleSelect({
     return (
         <Select
             value={selectedRole}
-            onValueChange={handleRoleChange}
+            onValueChange={(value) => {
+                void handleRoleChange(value);
+            }}
             disabled={loading}
         >
             <SelectTrigger className="w-[150px] h-9 rounded-xl border-slate-200 bg-white text-slate-700 font-sans text-xs shadow-xs focus:ring-blue-600 focus:border-blue-600 cursor-pointer font-medium">

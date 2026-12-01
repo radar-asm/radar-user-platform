@@ -41,8 +41,6 @@ function useDashboardAssetTable(
   grouping: GroupingState,
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>,
 ): TanstackTable<HostAsset> {
-  // TanStack exposes mutable APIs that React Compiler must not memoize.
-  // eslint-disable-next-line react-hooks/incompatible-library
   return useReactTable({
     data,
     columns,
@@ -63,8 +61,6 @@ function useVirtualizedRows(
   pendingScrollHeight: React.RefObject<number | null>,
 ) {
   const rows = table.getRowModel().rows;
-  // TanStack exposes mutable APIs that React Compiler must not memoize.
-  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollElement.current,

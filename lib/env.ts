@@ -3,6 +3,7 @@ import { z } from "zod";
 
 const EnvironmentSchema = z.object({
   NEXT_PUBLIC_API_URL: z.url().optional(),
+  NEXT_PUBLIC_CALENDLY_EMAIL: z.string().optional(),
   RADAR_DEMO_USER_EMAIL: z.string().optional(),
   RADAR_DEMO_USER_PASSWORD: z.string().optional(),
   JWT_SECRET: z.string().optional(),

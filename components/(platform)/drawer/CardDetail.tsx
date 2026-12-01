@@ -19,11 +19,9 @@ function CardDetail({ p }: { p: NetworkPort }) {
         <span>Protocol: <strong className="text-slate-700 font-medium">{p.protocol}</strong></span>
         <span>Transport: <strong className="text-slate-700 font-medium">{p.transport}</strong></span>
       </div>
-      {p.version && (
-        <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 font-mono text-[11px] text-slate-700 text-left overflow-x-auto whitespace-pre-wrap shadow-2xs">
+      {p.version ? <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 font-mono text-[11px] text-slate-700 text-left overflow-x-auto whitespace-pre-wrap shadow-2xs">
           {p.version}
-        </div>
-      )}
+        </div> : null}
     </div>
   );
 }

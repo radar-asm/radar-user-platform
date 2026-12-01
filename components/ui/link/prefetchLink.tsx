@@ -18,8 +18,8 @@ export default function PrefetchLink({ url, name, className, children }: { url: 
             href={url}
             className={cn("font-medium", className)}
             prefetch={true}
-            onMouseEnter={() => handlePrefetch(url)}
-            onFocus={() => handlePrefetch(url)}
+            onMouseEnter={() => { handlePrefetch(url); }}
+            onFocus={() => { handlePrefetch(url); }}
         >  {children ? children : name}
         </Link>
     )

@@ -1,7 +1,7 @@
 // @/helpers/traficcRoutingResolver.ts
 import { HostDetailPayload } from '@/app/types';
 
-export type TrafficRoutingAnalysis = {
+export interface TrafficRoutingAnalysis {
   // Estado para la badge de Traffic Proxy / WAF
   trafficProxy: {
     label: string;
@@ -14,7 +14,7 @@ export type TrafficRoutingAnalysis = {
     isCloud: boolean;
     badgeStyle: string;
   };
-};
+}
 
 export default function resolveTrafficRouting(
   infra?: HostDetailPayload["infra"], 

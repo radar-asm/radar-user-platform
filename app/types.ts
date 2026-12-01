@@ -42,14 +42,14 @@ export enum ChangeType {
 }
 
 
-export type MetricCard = {
+export interface MetricCard {
   id: number;
   title: string;
   bigNumber: number | string;
   greyText: string;
   icon: ReactNode;
   color: string;
-};
+}
 
 export interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -430,13 +430,13 @@ export interface UserSessionPayload {
   tenantName: string;
   tenantType: TenantType;
   planTier: PlanTier;
-  associatedDomains: Array<{
+  associatedDomains: {
     organization_id: number;
     organization_name: string;
     root_domain: string;
     verified: BinaryFlag;
     granted_role: GrantedRole;
-  }>;
+  }[];
 }
 
 export interface UserRow {
@@ -606,14 +606,14 @@ export interface LandingStatsDTO {
     unencryptedServicesPercentage: number;
     proxyOrCloudHostedPercentage: number;
   };
-  geoDistribution: Array<{
+  geoDistribution: {
     country: string;
     totalIps: number;
     proxyCount: number;
-  }>;
-  topExposedPorts: Array<{
+  }[];
+  topExposedPorts: {
     port: number;
     service: string;
     count: number;
-  }>;
+  }[];
 }

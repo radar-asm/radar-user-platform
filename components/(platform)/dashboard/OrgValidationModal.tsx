@@ -190,7 +190,7 @@ export default function OrgValidationModal({
                         <div className="grid grid-cols-2 gap-2.5">
                             <button
                                 type="button"
-                                onClick={() => setMethod("http")}
+                                onClick={() => { setMethod("http"); }}
                                 className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all cursor-pointer ${method === "http"
                                         ? "border-blue-600 bg-blue-50 text-blue-700 shadow-2xs"
                                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -200,7 +200,7 @@ export default function OrgValidationModal({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setMethod("dns")}
+                                onClick={() => { setMethod("dns"); }}
                                 className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all cursor-pointer ${method === "dns"
                                         ? "border-blue-600 bg-blue-50 text-blue-700 shadow-2xs"
                                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -246,17 +246,13 @@ export default function OrgValidationModal({
                         )}
                     </div>
 
-                    {error && (
-                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                    {error ? <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
                             {error}
-                        </div>
-                    )}
+                        </div> : null}
 
-                    {success && (
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+                    {success ? <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
                             {success}
-                        </div>
-                    )}
+                        </div> : null}
                 </div>
 
                 <SheetFooter className="p-6 pt-4 border-t border-slate-100 bg-slate-50/50">
@@ -273,7 +269,7 @@ export default function OrgValidationModal({
                             type="button"
                             variant="outline"
                             className="w-full h-10 rounded-xl border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#1a1f26] font-medium text-xs cursor-pointer"
-                            onClick={() => handleOpenChange(false)}
+                            onClick={() => { handleOpenChange(false); }}
                         >
                             Close
                         </Button>

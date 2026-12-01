@@ -123,11 +123,9 @@ export default function AuthForm() {
                         />
                       </div>
                     </FormControl>
-                    {fieldState.error && (
-                      <p className="text-rose-600 text-[11px] font-medium pt-1">
+                    {fieldState.error ? <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
-                      </p>
-                    )}
+                      </p> : null}
                   </FormItem>
                 )}
               />
@@ -160,24 +158,20 @@ export default function AuthForm() {
                         />
                       </div>
                     </FormControl>
-                    {fieldState.error && (
-                      <p className="text-rose-600 text-[11px] font-medium pt-1">
+                    {fieldState.error ? <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
-                      </p>
-                    )}
+                      </p> : null}
                   </FormItem>
                 )}
               />
 
-              {apiError && (
-                <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 rounded-xl flex items-start gap-3">
+              {apiError ? <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 rounded-xl flex items-start gap-3">
                   <ShieldAlert className="size-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold uppercase block">Authentication Failed</span>
                     <span>{apiError}</span>
                   </div>
-                </div>
-              )}
+                </div> : null}
             </CardContent>
             <CardFooter className="flex flex-col space-y-4 p-0 pt-6 bg-transparent">
               <Button

@@ -65,11 +65,9 @@ export function NavLinksItems({
                                     className="rounded-xl text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 data-[active=true]:bg-blue-50 data-[active=true]:text-blue-700 data-[active=true]:font-semibold font-sans transition-colors h-9 px-3"
                                 >
                                     <PrefetchLink url={item.url} name={item.url} className="flex items-center gap-2.5 w-full">
-                                        {item.icon && (
-                                            <span className={active ? "text-blue-600" : "text-slate-400"}>
+                                        {item.icon ? <span className={active ? "text-blue-600" : "text-slate-400"}>
                                                 {item.icon}
-                                            </span>
-                                        )}
+                                            </span> : null}
                                         <span>{item.title}</span>
                                     </PrefetchLink>
                                 </SidebarMenuButton>

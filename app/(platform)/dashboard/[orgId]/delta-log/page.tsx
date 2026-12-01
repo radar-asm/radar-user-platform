@@ -23,7 +23,7 @@ import dynamic from "next/dynamic";
 
 
 
-type DeltaPageData = {
+interface DeltaPageData {
   hosts: HostAsset[];
   scanId?: number;
   pagination?: ScanPagination;
@@ -32,7 +32,7 @@ type DeltaPageData = {
   deltaDetails: DeltaDetailItem[];
   isPremiumLocked: boolean;
   isError: boolean;
-};
+}
 
 async function getDeltaDashboardData(scanId?: number): Promise<DeltaPageData> {
   console.log("[DELTA PAGE] Fetching delta dashboard data for scanId:", scanId);

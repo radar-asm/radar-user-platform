@@ -120,14 +120,12 @@ function DrawerDetail({ target, missingHeaders }:
           Priority {target.priority >= 2 ? "High Risk" : "Standard"}
         </Badge>
 
-        {target.analysis_confidence && (
-          <Badge variant="outline" className={`font-sans text-[10px] font-medium uppercase px-2 py-0.5 rounded-lg border ${target.analysis_confidence === 'high' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+        {target.analysis_confidence ? <Badge variant="outline" className={`font-sans text-[10px] font-medium uppercase px-2 py-0.5 rounded-lg border ${target.analysis_confidence === 'high' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
             target.analysis_confidence === 'medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
               'bg-slate-100 text-slate-700 border-slate-200'
             }`}>
             Phase {target.analysis_phase ?? 2} &bull; Confidence: {target.analysis_confidence}
-          </Badge>
-        )}
+          </Badge> : null}
       </div>
 
       <div className="flex justify-between lg:items-start mt-2">
@@ -328,8 +326,7 @@ function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, af
           affectedLabel={affectedLabel}
           onInspect={(vulnerability) => window.open("https://nvd.nist.gov/vuln/detail/" + vulnerability.cve_id, "_blank", "noopener,noreferrer")}
         />
-        {activeMutation && (
-          <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl font-sans text-xs text-amber-800 shadow-2xs">
+        {activeMutation ? <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl font-sans text-xs text-amber-800 shadow-2xs">
             <Activity className="size-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-amber-900 uppercase text-[10px] block mb-0.5 tracking-wider">Live Delta Mutation Detected</span>
@@ -337,8 +334,7 @@ function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, af
               <span className="text-rose-600 font-bold line-through">{activeMutation.oldValue || "N/A"}</span> &rarr;{" "}
               <span className="text-emerald-700 font-bold">{activeMutation.newValue}</span>
             </div>
-          </div>
-        )}
+          </div> : null}
 
         <div className="flex flex-col gap-3">
           <Label className="text-slate-400 uppercase tracking-wider font-semibold font-sans text-[11px] flex items-center gap-1.5">
@@ -453,15 +449,13 @@ function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, af
                 </div>
               </div>
 
-              {infra.reverse && (
-                <>
+              {infra.reverse ? <>
                   <Separator className="bg-slate-200/80" />
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase font-semibold">Reverse DNS (PTR)</span>
                     <span className="text-slate-700 font-mono text-xs block break-all mt-0.5 bg-white p-2 rounded-xl border border-slate-200/80">{infra.reverse}</span>
                   </div>
-                </>
-              )}
+                </> : null}
             </div>
           ) : (
             <div className="text-center py-4 text-slate-400 font-sans border border-dashed border-slate-200 rounded-2xl text-xs">
@@ -547,14 +541,11 @@ function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, af
           </div>
         </div>
 
-        {payload?.proximityNotice && (
-          <div className="border border-amber-200 bg-amber-50 rounded-2xl p-4 text-amber-800 font-sans text-xs shadow-2xs">
+        {payload?.proximityNotice ? <div className="border border-amber-200 bg-amber-50 rounded-2xl p-4 text-amber-800 font-sans text-xs shadow-2xs">
             {payload.proximityNotice}
-          </div>
-        )}
+          </div> : null}
 
-        {target.evidence && (
-          <div className="flex flex-col gap-3 py-2">
+        {target.evidence ? <div className="flex flex-col gap-3 py-2">
             <Label className="text-slate-400 uppercase tracking-wider font-semibold font-sans text-[11px] flex items-center gap-1.5">
               <ShieldAlert className="size-3.5 text-slate-500" /> Fingerprinting Evidence Pipeline
             </Label>
@@ -574,8 +565,7 @@ function DrawerDetailCard({ payload, target, missingHeaders, vulnerabilities, af
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          </div> : null}
       </div>
 
       {/* DRAWER FOOTER ACCIÓN */}

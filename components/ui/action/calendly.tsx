@@ -35,7 +35,7 @@ export default function Action() {
     return (
         <>
             <Button
-                onClick={() => setIsOpen(true)}
+                onClick={() => { setIsOpen(true); }}
                 className="w-full bg-blue-500 rounded-md hover:bg-blue-600 text-white font-bold text-xs h-10 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
             >
                 <Calendar className="size-4" />
@@ -46,7 +46,7 @@ export default function Action() {
                 url={CALENDLY_URL}
                 rootElement={document.body}
                 open={isOpen}
-                onModalClose={() => setIsOpen(false)}
+                onModalClose={() => { setIsOpen(false); }}
             />
         </>
     );

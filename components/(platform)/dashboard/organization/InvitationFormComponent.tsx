@@ -83,7 +83,7 @@ export function InviteMemberForm({ orgId }: { orgId: number }) {
                         type="email"
                         placeholder="colleague@company.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => { setEmail(e.target.value); }}
                         required
                         className="w-full md:flex-1 h-10 rounded-xl border-slate-200 bg-white text-slate-700 text-xs shadow-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 font-sans"
                     />

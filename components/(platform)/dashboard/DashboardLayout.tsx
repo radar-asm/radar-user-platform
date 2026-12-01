@@ -191,16 +191,14 @@ export default function DashboardClientLayout({
         </SidebarHeader>
 
         <SidebarContent className="bg-white text-slate-600 pt-3">
-          {organizationLoadError && (
-            <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
+          {organizationLoadError ? <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
               <div
                 role="alert"
                 className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700"
               >
                 Unable to load organizations. The service response could not be validated. Refresh to retry.
               </div>
-            </SidebarGroup>
-          )}
+            </SidebarGroup> : null}
 
           {/* WORKSPACE SELECTOR */}
           {isAuditor ? (
@@ -212,7 +210,7 @@ export default function DashboardClientLayout({
                   </SidebarGroupLabel>
                   <Select
                     value={currentOrgId}
-                    onValueChange={(val) => setActiveOrgId(Number(val))}
+                    onValueChange={(val) => { setActiveOrgId(Number(val)); }}
                   >
                     <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
                       <div className="flex items-center gap-2 truncate">
@@ -276,7 +274,7 @@ export default function DashboardClientLayout({
                 </SidebarGroupLabel>
                 <Select
                   value={currentOrgId}
-                  onValueChange={(val) => setActiveOrgId(Number(val))}
+                  onValueChange={(val) => { setActiveOrgId(Number(val)); }}
                 >
                   <SelectTrigger className="w-full h-9 rounded-xl border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-800 shadow-2xs focus:ring-blue-600">
                     <div className="flex items-center gap-2 truncate">
@@ -333,7 +331,7 @@ export default function DashboardClientLayout({
               <input
                 type="text"
                 value={domainInput}
-                onChange={(e) => setDomainInput(e.target.value)}
+                onChange={(e) => { setDomainInput(e.target.value); }}
                 placeholder="example.com"
                 aria-label="Organization domain"
                 className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"

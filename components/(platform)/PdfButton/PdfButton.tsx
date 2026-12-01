@@ -3,10 +3,10 @@
 import * as React from "react";
 import { toast } from 'sonner';
 
-type GenerateReportButtonProps = {
+interface GenerateReportButtonProps {
     scanId: string;
     token?: string;
-};
+}
 
 export function GenerateReportButton({
     scanId,

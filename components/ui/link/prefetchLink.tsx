@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React from "react";
 import { cn } from "@/lib/utils";
 
 export default function PrefetchLink({
@@ -14,26 +12,12 @@ export default function PrefetchLink({
   className: string;
   children?: React.ReactNode;
 }) {
-  const router = useRouter();
-  const handlePrefetch = React.useCallback(
-    (url: string) => {
-      if (url) {
-        router.prefetch(url);
-      }
-    },
-    [router],
-  );
+  const parsedUrl = new URL(url, "http://radar.local");
   return (
     <Link
-      href={url}
+      href={{ pathname: parsedUrl.pathname, search: parsedUrl.search }}
       className={cn("font-medium", className)}
       prefetch={true}
-      onMouseEnter={() => {
-        handlePrefetch(url);
-      }}
-      onFocus={() => {
-        handlePrefetch(url);
-      }}
     >
       {" "}
       {children ?? name}

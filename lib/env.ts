@@ -1,4 +1,3 @@
-import { env as runtimeEnv } from "node:process";
 import { z } from "zod";
 
 const EnvironmentSchema = z.object({
@@ -9,5 +8,14 @@ const EnvironmentSchema = z.object({
   JWT_SECRET: z.string().optional(),
   NODE_ENV: z.enum(["development", "production", "test"]).optional(),
 });
+
+const runtimeEnv = {
+  NEXT_PUBLIC_API_URL: process.env["NEXT_PUBLIC_API_URL"],
+  NEXT_PUBLIC_CALENDLY_EMAIL: process.env["NEXT_PUBLIC_CALENDLY_EMAIL"],
+  RADAR_DEMO_USER_EMAIL: process.env["RADAR_DEMO_USER_EMAIL"],
+  RADAR_DEMO_USER_PASSWORD: process.env["RADAR_DEMO_USER_PASSWORD"],
+  JWT_SECRET: process.env["JWT_SECRET"],
+  NODE_ENV: process.env.NODE_ENV,
+};
 
 export const env = EnvironmentSchema.parse(runtimeEnv);

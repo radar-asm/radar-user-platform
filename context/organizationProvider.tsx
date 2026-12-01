@@ -18,6 +18,7 @@ import React, {
   useState,
   useTransition,
 } from "react";
+import type { Route } from "next";
 import { useAuth } from "./AuthContext";
 
 async function fetchOrganizationList(): Promise<OrganizationDTO[]> {
@@ -41,13 +42,49 @@ function getOrganizationPath(
   pathname: string,
   currentOrgId: string | undefined,
   nextOrgId: number,
-): string {
+): Route<OrganizationDashboardRoute> {
+  let organizationPath: string;
   if (!currentOrgId || !pathname.includes(`/dashboard/${currentOrgId}`)) {
-    return `/dashboard/${String(nextOrgId)}`;
+    organizationPath = `/dashboard/${String(nextOrgId)}`;
+  } else {
+    const dashboardPath = `/dashboard/${String(nextOrgId)}`;
+    const currentDashboardPath = `/dashboard/${currentOrgId}`;
+    const nestedPath = pathname.slice(currentDashboardPath.length);
+
+    switch (nestedPath) {
+      case "/cve-inventory":
+      case "/delta-log":
+      case "/invitation":
+      case "/organization":
+      case "/organization/accept":
+      case "/platform-pricing":
+        organizationPath = `${dashboardPath}${nestedPath}`;
+        break;
+      default:
+        organizationPath = dashboardPath;
+    }
   }
-  return pathname.replace(
-    `/dashboard/${currentOrgId}`,
-    `/dashboard/${String(nextOrgId)}`,
+
+  if (!isOrganizationDashboardRoute(organizationPath)) {
+    throw new Error("Unable to create a valid organization dashboard route.");
+  }
+  return organizationPath;
+}
+
+type OrganizationDashboardRoute =
+  | `/dashboard/${string}`
+  | `/dashboard/${string}/cve-inventory`
+  | `/dashboard/${string}/delta-log`
+  | `/dashboard/${string}/invitation`
+  | `/dashboard/${string}/organization`
+  | `/dashboard/${string}/organization/accept`
+  | `/dashboard/${string}/platform-pricing`;
+
+function isOrganizationDashboardRoute(
+  path: string,
+): path is Route<OrganizationDashboardRoute> {
+  return /^\/dashboard\/[^/?#]+(?:\/(?:cve-inventory|delta-log|invitation|organization(?:\/accept)?|platform-pricing))?$/.test(
+    path,
   );
 }
 

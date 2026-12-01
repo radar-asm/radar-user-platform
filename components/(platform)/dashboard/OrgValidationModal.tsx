@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { OrgValidationModalProps } from "@/app/types";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { OrganizationValidationSheet } from "./OrganizationValidationSheet";
 import { useOrganizationValidation } from "./useOrganizationValidation";
 
@@ -20,7 +20,6 @@ export default function OrgValidationModal({
     onValidated,
   });
   const pathname = usePathname();
-  const router = useRouter();
   const searchParamsString = useSearchParams().toString();
 
   React.useEffect(() => {
@@ -30,8 +29,8 @@ export default function OrgValidationModal({
     if (params.get("org") === domain) return;
 
     params.set("org", domain);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [domain, open, pathname, router, searchParamsString]);
+    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
+  }, [domain, open, pathname, searchParamsString]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) validation.reset();

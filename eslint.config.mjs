@@ -151,6 +151,13 @@ const eslintConfig = defineConfig([
     },
   },
 
+  {
+    files: ["lib/env.ts"],
+    rules: {
+      "no-restricted-properties": "off",
+    },
+  },
+
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);

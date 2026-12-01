@@ -31,5 +31,6 @@ export function toSessionUser(claims: SessionClaims): User {
     tenant_type: claims.tenant_type,
     tenant_id: claims.tenantId,
     planTier: claims.planTier,
+    readOnly: claims.readOnly === true,
   };
 }

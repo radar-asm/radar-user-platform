@@ -2,10 +2,9 @@ import { apiUrl } from "@/helpers/dictionary";
 import {
   AuthErrorResponseSchema,
   LoginRequestSchema,
-  LoginSessionResponseSchema,
   LoginUpstreamSuccessSchema,
 } from "@/lib/auth/contracts";
-import { verifySessionToken } from "@/lib/auth/session";
+import { createLoginSessionResponse } from "@/lib/auth/login-response";
 import { NextResponse } from "next/server";
 
 function parseUpstreamError(value: unknown): unknown {
@@ -58,36 +57,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const claims = await verifySessionToken(parsedResponse.data.token);
-    if (
-      !claims ||
-      claims.email !== parsedResponse.data.user.email ||
-      claims.role !== parsedResponse.data.user.role ||
-      claims.tenant_type !== parsedResponse.data.user.tenant_type
-    ) {
-      return NextResponse.json(
-        {
-          error: "INVALID_AUTH_TOKEN",
-          message: "The authentication service returned an invalid session token.",
-        },
-        { status: 502 },
-      );
-    }
-
-    const sessionResponse = LoginSessionResponseSchema.parse({
-      user: parsedResponse.data.user,
-    });
-    const response = NextResponse.json(sessionResponse);
-
-    response.cookies.set("auth_token", parsedResponse.data.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: parsedResponse.data.expiresIn ?? 60 * 60 * 2,
-    });
-
-    return response;
+    return await createLoginSessionResponse(parsedResponse.data);
   } catch (error) {
     console.error("Error proxying login request:", error);
     return NextResponse.json(

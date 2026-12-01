@@ -1,4 +1,6 @@
-export const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+import { env } from "@/lib/env";
+
+export const apiUrl = env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export const TENANT_TYPES = {
   COMPANY_INTERNAL: "company_internal",

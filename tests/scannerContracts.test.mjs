@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   CurrentActiveScanResponseSchema,
   InitialHostsSchema,
+  LatestScanResponseSchema,
   StartScanResponseSchema,
+  parseScanResponse,
   parseScannerHost,
   parseScannerSseMessage,
 } from "../components/(platform)/dashboard/scannerContracts";
@@ -56,7 +58,7 @@ const filters = {
 
 describe("scanner host parsing", () => {
   test("normalizes target identity and preserves valid scanner data", () => {
-    const parsed = parseScannerHost(host);
+    const parsed = parseScannerHost({ ...host, backendMetadata: "kept" });
 
     expect(parsed.host).toBe("api.example.com");
     expect(parsed.id).toBe(11);
@@ -68,6 +70,7 @@ describe("scanner host parsing", () => {
       security: { hsts: true, csp: false, xfo: true, nosniff: true },
       server: "nginx",
     });
+    expect(parsed.backendMetadata).toBe("kept");
   });
 
   test("applies documented defaults to optional host fields", () => {
@@ -130,6 +133,64 @@ describe("initial workspace contract", () => {
   });
 });
 
+describe("latest scan response contract", () => {
+  test("validates the report and retains additive backend fields", () => {
+    const parsed = LatestScanResponseSchema.parse({
+      scanId: 7,
+      createdAt: "2026-11-26T12:00:00.000Z",
+      totalHosts: 1,
+      previousAssetsCount: 0,
+      summary,
+      filters,
+      pagination,
+      hosts: [host],
+      reportVersion: "v2",
+    });
+
+    expect(parsed.reportVersion).toBe("v2");
+    expect(parsed.hosts[0].host).toBe("api.example.com");
+  });
+});
+
+describe("scan response parsing", () => {
+  test("normalizes the paginated scan response from either supported envelope", () => {
+    const scanResponse = {
+      scanId: 7,
+      createdAt: "2026-11-26T12:00:00.000Z",
+      totalHosts: 1,
+      summary,
+      filters,
+      pagination,
+      hosts: [host],
+    };
+
+    expect(
+      parseScanResponse({ success: true, data: scanResponse }),
+    ).toMatchObject({
+      scanId: 7,
+      hosts: [{ host: "api.example.com" }],
+      pagination,
+      filters,
+    });
+    expect(parseScanResponse(scanResponse)).toMatchObject({
+      scanId: 7,
+      hosts: [{ host: "api.example.com" }],
+      pagination,
+    });
+    expect(parseScanResponse([host])).toMatchObject({
+      previousAssetsCount: 0,
+      hosts: [{ host: "api.example.com" }],
+      summary: null,
+    });
+  });
+
+  test("rejects malformed scan response data", () => {
+    expect(() =>
+      parseScanResponse({ success: true, data: { hosts: [host] } }),
+    ).toThrow("The scan response does not match the expected contract.");
+  });
+});
+
 describe("current active scan response contract", () => {
   const response = {
     success: true,
@@ -159,7 +220,9 @@ describe("current active scan response contract", () => {
   });
 
   test("accepts an explicit no-active-scan response", () => {
-    expect(CurrentActiveScanResponseSchema.parse({ success: true, data: null })).toEqual({
+    expect(
+      CurrentActiveScanResponseSchema.parse({ success: true, data: null }),
+    ).toEqual({
       success: true,
       data: null,
     });
@@ -202,7 +265,11 @@ describe("SSE message parser", () => {
     expect(() => parseScannerSseMessage("{invalid")).toThrow();
     expect(() =>
       parseScannerSseMessage(
-        JSON.stringify({ event: "scan:finished", status: "unknown", payload: {} }),
+        JSON.stringify({
+          event: "scan:finished",
+          status: "unknown",
+          payload: {},
+        }),
       ),
     ).toThrow();
   });

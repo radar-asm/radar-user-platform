@@ -4,11 +4,13 @@ import { ScannerProvider } from '@/context/ScannerProvider';
 import { OrganizationProvider } from '@/context/organizationProvider';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { ReactNode, cache } from "react";
-import DashboardClientLayout from '../../components/(platform)/dashboard/DashboardLayout';
-import { MyOrganizationScan, User } from '../types';
+import { cache } from "react";
+import type { ReactNode } from "react";
+import DashboardClientLayout from "@/components/(platform)/dashboard/DashboardLayout";
+import type { MyOrganizationScan, User } from '../types';
+import { parseMyOrganizationScans } from "@/lib/organizations/contracts";
 
 
 const getSessionAndAuditorScans = cache(async (): Promise<{
@@ -43,9 +45,8 @@ const getSessionAndAuditorScans = cache(async (): Promise<{
             return { initialUser, auditorOrganizationScans: [] };
         }
 
-        const result = await response.json();
-        const auditorOrganizationScans =
-            result?.success && Array.isArray(result.data) ? result.data : [];
+        const rawScans: unknown = await response.json().catch(() => null);
+        const auditorOrganizationScans = parseMyOrganizationScans(rawScans);
 
         return { initialUser, auditorOrganizationScans };
     } catch (error) {

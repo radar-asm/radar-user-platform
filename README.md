@@ -54,6 +54,7 @@ bun install
 | Variable | Purpose | Source/default |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | Base URL used by server-side route handlers and server components to reach the RADAR API. | `helpers/dictionary.ts` falls back to `http://localhost:8080`. |
+| `NEXT_PUBLIC_CALENDLY_EMAIL` | Calendly account name used by the demo scheduling link. | `components/ui/action/calendly.tsx` falls back to `EMAIL`. |
 | `JWT_SECRET` | Secret used by middleware, server layouts/pages and selected route handlers to verify the `auth_token` JWT. | Read from the environment; no fallback secret is defined. |
 
 Do not commit real secrets. `JWT_SECRET` must match the secret used to sign tokens accepted by the API. The API URL must point to the backend environment you intend to use.

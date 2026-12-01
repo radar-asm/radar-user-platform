@@ -1,4 +1,4 @@
-import { NetworkPort } from '@/app/types';
+import type { NetworkPort } from '@/app/types';
 import { Badge } from "@/components/ui/badge";
 
 function CardDetail({ p }: { p: NetworkPort }) {

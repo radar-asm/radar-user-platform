@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const PositiveScanIdSchema = z.number().int().positive().safe();
+const PositiveScanIdSchema = z.number().int().positive();
 
 export const DeltaScanIdParamSchema = z
   .string()
@@ -41,24 +41,32 @@ export const DeltaDetailsResponseSchema = z.object({
   data: z.array(DeltaDetailItemSchema),
 });
 
-export const DeltaFiltersSchema = z.object({
-  ports: z.array(z.number().int()).optional(),
-  webservers: z.array(z.string().min(1)).optional(),
-  has_security_flaws: z.boolean().optional(),
-  missing_headers: z.array(z.enum(["hsts", "csp", "xfo", "nosniff"])).optional(),
-  infrastructure: z.object({
-    isCloud: z.boolean().optional(),
-    isProxy: z.boolean().optional(),
-    countries: z.array(z.string().min(1)).optional(),
-  }).optional(),
-  app_status: z.array(z.number().int()).optional(),
-}).strict();
+export const DeltaFiltersSchema = z
+  .object({
+    ports: z.array(z.number().int()).optional(),
+    webservers: z.array(z.string().min(1)).optional(),
+    has_security_flaws: z.boolean().optional(),
+    missing_headers: z
+      .array(z.enum(["hsts", "csp", "xfo", "nosniff"]))
+      .optional(),
+    infrastructure: z
+      .object({
+        isCloud: z.boolean().optional(),
+        isProxy: z.boolean().optional(),
+        countries: z.array(z.string().min(1)).optional(),
+      })
+      .optional(),
+    app_status: z.array(z.number().int()).optional(),
+  })
+  .strict();
 
-export const DeltaDetailsRequestSchema = z.object({
-  currentScanId: PositiveScanIdSchema,
-  previousScanId: PositiveScanIdSchema.optional(),
-  filters: DeltaFiltersSchema.optional(),
-}).strict();
+export const DeltaDetailsRequestSchema = z
+  .object({
+    currentScanId: PositiveScanIdSchema,
+    previousScanId: PositiveScanIdSchema.optional(),
+    filters: DeltaFiltersSchema.optional(),
+  })
+  .strict();
 
 export type DeltaHistoryItem = z.infer<typeof DeltaHistoryItemSchema>;
 export type DeltaDetailItem = z.infer<typeof DeltaDetailItemSchema>;

@@ -12,6 +12,21 @@ interface PlatformErrorProps {
   reset: () => void;
 }
 
+function ErrorDetails({ error }: Pick<PlatformErrorProps, "error">) {
+  return (
+    <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-[11px] text-slate-600 space-y-1">
+      <div className="font-mono text-slate-800 break-words">
+        {error.message}
+      </div>
+      {error.digest ? (
+        <div className="font-mono text-[10px] text-slate-400">
+          Digest: {error.digest}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function PlatformError({ error, reset }: PlatformErrorProps) {
   React.useEffect(() => {
     // Acá podés mandar el error a tu logger / observabilidad si querés
@@ -51,14 +66,7 @@ export default function PlatformError({ error, reset }: PlatformErrorProps) {
         </p>
 
         {/* Detalle técnico discreto (útil en dev o con digest en prod) */}
-        <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-[11px] text-slate-600 space-y-1">
-          <div className="font-mono text-slate-800 break-words">
-            {error?.message || "Unexpected rendering error"}
-          </div>
-          {error?.digest ? <div className="font-mono text-[10px] text-slate-400">
-              Digest: {error.digest}
-            </div> : null}
-        </div>
+        <ErrorDetails error={error} />
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button

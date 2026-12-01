@@ -1,12 +1,13 @@
-import { apiUrl } from "@/helpers/dictionary";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
-  OrganizationApiErrorResponseSchema,
   OrganizationDomainSchema,
   OrganizationTokenResponseSchema,
-  getOrganizationErrorMessage,
 } from "@/lib/organizations/contracts";
+import {
+  organizationApiUrl,
+  organizationProxyErrorResponse,
+} from "@/lib/organizations/proxy";
 
 export async function GET(request: Request) {
   try {
@@ -29,10 +30,9 @@ export async function GET(request: Request) {
       );
     }
 
-    const targetUrl = new URL("/api/org/token", apiUrl);
-    targetUrl.searchParams.set("domain", parsedDomain.data);
-
-    const backendResponse = await fetch(targetUrl, {
+    const backendResponse = await fetch(
+      organizationApiUrl("/api/org/token", "domain", parsedDomain.data),
+      {
       method: "GET",
       headers: {
         Accept: "application/json",
@@ -40,18 +40,16 @@ export async function GET(request: Request) {
         Cookie: `auth_token=${token}`,
       },
       cache: "no-store",
-    });
+      },
+    );
 
     const data: unknown = await backendResponse.json().catch(() => null);
     if (!backendResponse.ok) {
-      const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
-      const message = parsedError.success
-        ? getOrganizationErrorMessage(parsedError.data, "Unable to retrieve the organization validation token.")
-        : "Unable to retrieve the organization validation token.";
-
-      return NextResponse.json(
-        { error: "ORGANIZATION_TOKEN_REQUEST_FAILED", message },
-        { status: backendResponse.status },
+      return organizationProxyErrorResponse(
+        data,
+        backendResponse.status,
+        "ORGANIZATION_TOKEN_REQUEST_FAILED",
+        "Unable to retrieve the organization validation token.",
       );
     }
 

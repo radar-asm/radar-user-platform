@@ -22,12 +22,10 @@ export function OwnerShipWarn({ activeOrg, requestValidation }: { activeOrg: { r
                         size="sm"
                         className="w-full bg-amber-600 text-white hover:bg-amber-700 font-medium text-xs h-9 shadow-xs transition-all rounded-xl font-sans cursor-pointer"
                         onClick={() => {
-                            if (activeOrg) {
-                                requestValidation(
-                                    activeOrg.root_domain,
-                                    "Verify this organization's technical ownership to unlock its features."
-                                );
-                            }
+                            requestValidation(
+                                activeOrg.root_domain,
+                                "Verify this organization's technical ownership to unlock its features."
+                            );
                         }}
                     >
                         Reclaim Ownership

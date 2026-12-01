@@ -1,23 +1,17 @@
-
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifySessionToken } from "@/lib/auth/session";
-
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("auth_token")?.value;
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
-  const isProtectedPage = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
-const isGuestOnlyPage = pathname === "/login" || pathname === "/signup";
+  const isProtectedPage =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
   const isValidToken = token ? Boolean(await verifySessionToken(token)) : false;
 
-  
   if (isAuthPage && isValidToken) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-  if (isGuestOnlyPage && isValidToken) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -31,5 +25,5 @@ const isGuestOnlyPage = pathname === "/login" || pathname === "/signup";
 }
 
 export const config = {
-  matcher: ["/","/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/", "/dashboard/:path*", "/login", "/signup"],
 };

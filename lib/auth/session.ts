@@ -1,9 +1,10 @@
 import { jwtVerify } from "jose";
 import type { User } from "@/app/types";
 import { SessionClaimsSchema, type SessionClaims } from "@/lib/auth/contracts";
+import { env } from "@/lib/env";
 
 export async function verifySessionToken(token: string): Promise<SessionClaims | null> {
-  const configuredSecret = process.env.JWT_SECRET;
+  const configuredSecret = env.JWT_SECRET;
 
   if (!configuredSecret || configuredSecret.trim().length === 0) {
     return null;

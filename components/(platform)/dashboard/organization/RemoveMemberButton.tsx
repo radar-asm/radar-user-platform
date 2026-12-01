@@ -18,6 +18,33 @@ interface RemoveMemberButtonProps {
     token: string;
 }
 
+async function revokeMemberInvitation(
+    orgId: number,
+    targetUserId: number,
+    token: string,
+): Promise<string> {
+    const parsedRequest = RevokeInvitationRequestSchema.safeParse({ orgId, targetUserId, token });
+    if (!parsedRequest.success) {
+        throw new Error(parsedRequest.error.issues[0]?.message ?? "Invalid invitation details.");
+    }
+
+    const response = await fetch("/api/organization/invites/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsedRequest.data),
+    });
+    const data: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+        throw new Error(getOrganizationErrorMessage(data, "The invitation could not be revoked."));
+    }
+
+    const parsedResponse = RevokeInvitationResponseSchema.safeParse(data);
+    if (!parsedResponse.success) {
+        throw new Error("The organization service returned an invalid revocation response.");
+    }
+    return parsedResponse.data.message;
+}
+
 export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberButtonProps) {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
@@ -25,33 +52,10 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
     const handleRemove = async () => {
         if (!confirm("Are you sure you want to remove this user from the organization?")) return;
 
-        const parsedRequest = RevokeInvitationRequestSchema.safeParse({ orgId, targetUserId, token });
-        if (!parsedRequest.success) {
-            toast.error(parsedRequest.error.issues[0]?.message ?? "Invalid invitation details.");
-            return;
-        }
-
         setLoading(true);
         try {
-            const res = await fetch(`/api/organization/invites/revoke`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(parsedRequest.data),
-            });
-
-            const data: unknown = await res.json().catch(() => null);
-            if (!res.ok) {
-                toast.error(getOrganizationErrorMessage(data, "The invitation could not be revoked."));
-                return;
-            }
-
-            const parsedResponse = RevokeInvitationResponseSchema.safeParse(data);
-            if (!parsedResponse.success) {
-                toast.error("The organization service returned an invalid revocation response.");
-                return;
-            }
-
-            toast.success(parsedResponse.data.message);
+            const message = await revokeMemberInvitation(orgId, targetUserId, token);
+            toast.success(message);
             router.refresh();
         } catch (err: unknown) {
             const message =
@@ -68,7 +72,9 @@ export function RemoveMemberButton({ orgId, targetUserId, token }: RemoveMemberB
         <Button
             variant="outline"
             size="icon"
-            onClick={handleRemove}
+            onClick={() => {
+                void handleRemove();
+            }}
             disabled={loading}
             title="Remove member"
             className="h-8 w-8 rounded-xl border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-all shadow-xs cursor-pointer"

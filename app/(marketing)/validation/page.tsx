@@ -11,6 +11,22 @@ interface VerificationResponse {
     error?: string;
 }
 
+function isVerificationResponse(value: unknown): value is VerificationResponse {
+    return typeof value === "object"
+        && value !== null
+        && (!("message" in value) || typeof value.message === "string")
+        && (!("error" in value) || typeof value.error === "string");
+}
+
+function getVerificationMessage(data: VerificationResponse, responseOk: boolean): string {
+    if (data.message) return data.message;
+    if (data.error) return data.error;
+
+    return responseOk
+        ? "Your email has been verified successfully."
+        : "We could not verify your email.";
+}
+
 async function verifyUser(token: string): Promise<{ ok: boolean; message: string }> {
     try {
         const response = await fetch(
@@ -21,16 +37,12 @@ async function verifyUser(token: string): Promise<{ ok: boolean; message: string
                 cache: "no-store",
             },
         );
-        const data = (await response.json().catch(() => ({}))) as VerificationResponse;
+        const payload: unknown = await response.json().catch(() => ({}));
+        const data = isVerificationResponse(payload) ? payload : {};
 
         return {
             ok: response.ok,
-            message:
-                data.message ||
-                data.error ||
-                (response.ok
-                    ? "Your email has been verified successfully."
-                    : "We could not verify your email."),
+            message: getVerificationMessage(data, response.ok),
         };
     } catch {
         return {
@@ -87,4 +99,3 @@ export default async function ValidationPage({ searchParams }: ValidationPagePro
         </main>
     );
 }
-

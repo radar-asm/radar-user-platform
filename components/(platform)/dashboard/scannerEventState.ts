@@ -62,110 +62,20 @@ export function transitionScannerEvent(
   state: ScannerRuntimeState,
   parsed: ScannerEvent,
 ): ScannerEventTransition {
-  const eventType = parsed.event;
-  const payload = parsed.payload;
-
-  if (eventType === "scan:started") {
-    const startedPayload = ScanStartedPayloadSchema.parse(payload);
-    const nextScan = toActiveScanContext({
-      scanId: startedPayload.scanId,
-      organizationId: startedPayload.organizationId,
-      ...(parsed.tenantId !== undefined ? { tenantId: parsed.tenantId } : {}),
-      status: startedPayload.status,
-      targetRoot: startedPayload.targetRoot,
-      createdAt: startedPayload.createdAt,
-    });
-
-    const isNewScan = state.activeScan?.scanId !== nextScan.scanId;
-
-    return {
-      state: {
-        ...state,
-        ...(isNewScan
-          ? {
-              liveHosts: [],
-              liveSummary: null,
-              livePagination: undefined,
-              liveFilters: undefined,
-            }
-          : {}),
-        activeScan: nextScan,
-        loading: true,
-      },
-    };
+  if (parsed.event === "scan:started") {
+    return transitionStartedScan(state, parsed);
   }
 
-  const rawEventScanId = payload.scanId ?? parsed.scanId;
-  if (
-    typeof rawEventScanId !== "number" ||
-    !Number.isSafeInteger(rawEventScanId) ||
-    rawEventScanId <= 0
-  ) {
-    return { state };
+  const currentScan = getCurrentScanForEvent(state, parsed);
+  if (!currentScan) return { state };
+
+  if (parsed.event === "host:discovered" || parsed.event === "host:updated") {
+    return transitionHostEvent(state, currentScan, parsed);
   }
-
-  const currentScan = state.activeScan;
-  if (!currentScan || rawEventScanId !== currentScan.scanId) {
-    return { state };
+  if (isCompletionEvent(parsed)) {
+    return transitionCompletedScan(state, currentScan, parsed);
   }
-
-  if (eventType === "host:discovered" || eventType === "host:updated") {
-    if (currentScan.status !== "running") {
-      return { state };
-    }
-
-    const incomingHost = parseScannerHost(payload);
-    if (incomingHost.scanId !== currentScan.scanId) {
-      return { state };
-    }
-
-    const existingIndex = state.liveHosts.findIndex(
-      (host) => host.host === incomingHost.host,
-    );
-    const liveHosts =
-      existingIndex < 0
-        ? [incomingHost, ...state.liveHosts]
-        : state.liveHosts.map((host) =>
-            host.host === incomingHost.host ? { ...host, ...incomingHost } : host,
-          );
-
-    return {
-      state: {
-        ...state,
-        liveHosts,
-        loading: true,
-      },
-    };
-  }
-
-  if (
-    parsed.status === "completed" ||
-    eventType === "scan:finished" ||
-    eventType === "scan:completed"
-  ) {
-    const summaryResult = ScanSummarySchema.safeParse(parsed.summary ?? payload.summary);
-    const completedState: ScannerRuntimeState = {
-      ...state,
-      activeScan: { ...currentScan, status: "completed" },
-      loading: false,
-    };
-
-    if (!summaryResult.success) {
-      return {
-        state: completedState,
-        notification: "Scan completed, but its summary could not be loaded",
-      };
-    }
-
-    return {
-      state: {
-        ...completedState,
-        liveSummary: summaryResult.data,
-      },
-    };
-  }
-
-  if (eventType === "scan:failed" || parsed.status === "failed") {
+  if (parsed.event === "scan:failed" || parsed.status === "failed") {
     return {
       state: {
         ...state,
@@ -177,4 +87,119 @@ export function transitionScannerEvent(
   }
 
   return { state };
+}
+
+function transitionStartedScan(
+  state: ScannerRuntimeState,
+  parsed: ScannerEvent,
+): ScannerEventTransition {
+  const startedPayload = ScanStartedPayloadSchema.parse(parsed.payload);
+  const nextScan = toActiveScanContext({
+    scanId: startedPayload.scanId,
+    organizationId: startedPayload.organizationId,
+    ...(parsed.tenantId !== undefined ? { tenantId: parsed.tenantId } : {}),
+    status: startedPayload.status,
+    targetRoot: startedPayload.targetRoot,
+    createdAt: startedPayload.createdAt,
+  });
+  const isNewScan = state.activeScan?.scanId !== nextScan.scanId;
+
+  return {
+    state: {
+      ...state,
+      ...(isNewScan
+        ? {
+            liveHosts: [],
+            liveSummary: null,
+            livePagination: undefined,
+            liveFilters: undefined,
+          }
+        : {}),
+      activeScan: nextScan,
+      loading: true,
+    },
+  };
+}
+
+function getCurrentScanForEvent(
+  state: ScannerRuntimeState,
+  parsed: ScannerEvent,
+): ActiveScanContext | null {
+  const rawScanId = parsed.payload["scanId"] ?? parsed.scanId;
+  if (
+    typeof rawScanId !== "number" ||
+    !Number.isSafeInteger(rawScanId) ||
+    rawScanId <= 0 ||
+    rawScanId !== state.activeScan?.scanId
+  ) {
+    return null;
+  }
+
+  return state.activeScan;
+}
+
+function transitionHostEvent(
+  state: ScannerRuntimeState,
+  currentScan: ActiveScanContext,
+  parsed: ScannerEvent,
+): ScannerEventTransition {
+  if (currentScan.status !== "running") return { state };
+
+  const incomingHost = parseScannerHost(parsed.payload);
+  if (incomingHost["scanId"] !== currentScan.scanId) return { state };
+
+  const existingIndex = state.liveHosts.findIndex(
+    (host) => host["host"] === incomingHost["host"],
+  );
+  const liveHosts =
+    existingIndex < 0
+      ? [incomingHost, ...state.liveHosts]
+      : state.liveHosts.map((host) =>
+          host["host"] === incomingHost["host"] ? { ...host, ...incomingHost } : host,
+        );
+
+  return {
+    state: {
+      ...state,
+      liveHosts,
+      loading: true,
+    },
+  };
+}
+
+function isCompletionEvent(parsed: ScannerEvent): boolean {
+  return (
+    parsed.status === "completed" ||
+    parsed.event === "scan:finished" ||
+    parsed.event === "scan:completed"
+  );
+}
+
+function transitionCompletedScan(
+  state: ScannerRuntimeState,
+  currentScan: ActiveScanContext,
+  parsed: ScannerEvent,
+): ScannerEventTransition {
+  const summaryResult = ScanSummarySchema.safeParse(
+    parsed.summary ?? parsed.payload["summary"],
+  );
+  const completedState: ScannerRuntimeState = {
+    ...state,
+    activeScan: { ...currentScan, status: "completed" },
+    loading: false,
+  };
+
+  if (!summaryResult.success) {
+    return {
+      state: completedState,
+      notification: "Scan completed, but its summary could not be loaded",
+    };
+  }
+
+  return {
+    state: {
+      ...completedState,
+      liveSummary: summaryResult.data,
+    },
+  };
 }

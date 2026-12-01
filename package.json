@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
+    "test": "bun test ./tests",
     "test:integration:backend": "bun test integration/backend-contracts.integration.test.mjs",
     "test:integration:scanner-lifecycle": "bun test integration/scanner-lifecycle.integration.test.mjs"
   },

@@ -1,8 +1,9 @@
 "use client";
 
-import { AuthContextType, User } from '@/app/types';
+import type { AuthContextType, User } from "@/app/types";
 import { TENANT_TYPES } from '@/helpers/dictionary';
-import { ReactNode, createContext, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
 
 const auditor = TENANT_TYPES.MSSP_AUDITOR;
 const internal = TENANT_TYPES.COMPANY_INTERNAL;
@@ -26,9 +27,7 @@ export const AuthProvider = ({
     };
 
     const logout = () => {
-        console.log(user)
         setUser(null);
-
     };
 
     return (

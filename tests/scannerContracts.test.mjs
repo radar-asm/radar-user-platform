@@ -4,6 +4,7 @@ import {
   InitialHostsSchema,
   LatestScanResponseSchema,
   StartScanResponseSchema,
+  parseScanResponse,
   parseScannerHost,
   parseScannerSseMessage,
 } from "../components/(platform)/dashboard/scannerContracts";
@@ -151,6 +152,45 @@ describe("latest scan response contract", () => {
   });
 });
 
+describe("scan response parsing", () => {
+  test("normalizes the paginated scan response from either supported envelope", () => {
+    const scanResponse = {
+      scanId: 7,
+      createdAt: "2026-11-26T12:00:00.000Z",
+      totalHosts: 1,
+      summary,
+      filters,
+      pagination,
+      hosts: [host],
+    };
+
+    expect(
+      parseScanResponse({ success: true, data: scanResponse }),
+    ).toMatchObject({
+      scanId: 7,
+      hosts: [{ host: "api.example.com" }],
+      pagination,
+      filters,
+    });
+    expect(parseScanResponse(scanResponse)).toMatchObject({
+      scanId: 7,
+      hosts: [{ host: "api.example.com" }],
+      pagination,
+    });
+    expect(parseScanResponse([host])).toMatchObject({
+      previousAssetsCount: 0,
+      hosts: [{ host: "api.example.com" }],
+      summary: null,
+    });
+  });
+
+  test("rejects malformed scan response data", () => {
+    expect(() =>
+      parseScanResponse({ success: true, data: { hosts: [host] } }),
+    ).toThrow("The scan response does not match the expected contract.");
+  });
+});
+
 describe("current active scan response contract", () => {
   const response = {
     success: true,
@@ -180,7 +220,9 @@ describe("current active scan response contract", () => {
   });
 
   test("accepts an explicit no-active-scan response", () => {
-    expect(CurrentActiveScanResponseSchema.parse({ success: true, data: null })).toEqual({
+    expect(
+      CurrentActiveScanResponseSchema.parse({ success: true, data: null }),
+    ).toEqual({
       success: true,
       data: null,
     });
@@ -223,7 +265,11 @@ describe("SSE message parser", () => {
     expect(() => parseScannerSseMessage("{invalid")).toThrow();
     expect(() =>
       parseScannerSseMessage(
-        JSON.stringify({ event: "scan:finished", status: "unknown", payload: {} }),
+        JSON.stringify({
+          event: "scan:finished",
+          status: "unknown",
+          payload: {},
+        }),
       ),
     ).toThrow();
   });

@@ -1,7 +1,4 @@
-import type {
-  InitialHosts,
-  UseAsyncScannerLogicReturn,
-} from "@/app/types";
+import type { InitialHosts, UseAsyncScannerLogicReturn } from "@/app/types";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -14,14 +11,16 @@ import {
   commitScannerRuntimeState,
   useScannerEventConnection,
 } from "./scannerConnection";
-import {
-  createInitialScannerRuntimeState,
-} from "./scannerEventState";
+import { createInitialScannerRuntimeState } from "./scannerEventState";
 import type { ScannerRuntimeState } from "./scannerEventState";
 
-type StartScanResult = { success: false; requiresVerification?: boolean } | { success: true };
+type StartScanResult =
+  { success: false; requiresVerification?: boolean } | { success: true };
 
-function getErrorMessage(message: string | undefined, fallback: string): string {
+function getErrorMessage(
+  message: string | undefined,
+  fallback: string,
+): string {
   return message !== undefined && message.length > 0 ? message : fallback;
 }
 

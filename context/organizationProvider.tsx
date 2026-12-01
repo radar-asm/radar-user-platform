@@ -10,7 +10,14 @@ import {
   OrganizationListResponseSchema,
 } from "@/lib/organizations/contracts";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import React, { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useTransition,
+} from "react";
 import { useAuth } from "./AuthContext";
 
 async function fetchOrganizationList(): Promise<OrganizationDTO[]> {
@@ -53,15 +60,24 @@ function useActiveOrganization(organizations: OrganizationDTO[]) {
   const parsedActiveOrgId = currentOrgId
     ? OrganizationIdParamSchema.safeParse(currentOrgId)
     : null;
-  const activeOrgId = parsedActiveOrgId?.success ? parsedActiveOrgId.data : null;
-  const activeOrg = organizations.find((org) => org.organization_id === activeOrgId) ?? null;
+  const activeOrgId = parsedActiveOrgId?.success
+    ? parsedActiveOrgId.data
+    : null;
+  const activeOrg =
+    organizations.find((org) => org.organization_id === activeOrgId) ?? null;
 
-  const setActiveOrgId = useCallback((orgId: number | null) => {
-    if (orgId !== null && !OrganizationIdSchema.safeParse(orgId).success) return;
-    router.push(
-      orgId === null ? "/dashboard" : getOrganizationPath(pathname, currentOrgId, orgId),
-    );
-  }, [router, pathname, currentOrgId]);
+  const setActiveOrgId = useCallback(
+    (orgId: number | null) => {
+      if (orgId !== null && !OrganizationIdSchema.safeParse(orgId).success)
+        return;
+      router.push(
+        orgId === null
+          ? "/dashboard"
+          : getOrganizationPath(pathname, currentOrgId, orgId),
+      );
+    },
+    [router, pathname, currentOrgId],
+  );
 
   return { activeOrg, setActiveOrgId };
 }
@@ -83,7 +99,9 @@ interface OrganizationProviderProps {
   auditorOrganizationScans?: MyOrganizationScan[];
 }
 
-const OrganizationContext = createContext<OrganizationContextValue | undefined>(undefined);
+const OrganizationContext = createContext<OrganizationContextValue | undefined>(
+  undefined,
+);
 
 export function OrganizationProvider({
   children,
@@ -92,7 +110,8 @@ export function OrganizationProvider({
   const [organizations, setOrganizations] = useState<OrganizationDTO[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [validationRequest, setValidationRequest] = useState<OrganizationValidationRequest | null>(null);
+  const [validationRequest, setValidationRequest] =
+    useState<OrganizationValidationRequest | null>(null);
 
   const { user } = useAuth();
   const { activeOrg, setActiveOrgId } = useActiveOrganization(organizations);
@@ -145,7 +164,9 @@ export function OrganizationProvider({
 export function useOrganization() {
   const context = useContext(OrganizationContext);
   if (!context) {
-    throw new Error("useOrganization debe usarse dentro de un OrganizationProvider");
+    throw new Error(
+      "useOrganization debe usarse dentro de un OrganizationProvider",
+    );
   }
   return context;
 }

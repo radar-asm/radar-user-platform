@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { getCloudProvider, getHttpIntel, getStatusText, getWebTechBadges } from "../helpers/badgeInfo";
+import {
+  getCloudProvider,
+  getHttpIntel,
+  getStatusText,
+  getWebTechBadges,
+} from "../helpers/badgeInfo";
 import { AuthformSchema, formSchema } from "../lib/utils";
 
 const baseHost = {
@@ -31,7 +36,11 @@ describe("authentication business rules", () => {
   });
 
   test("rejects public email providers case-insensitively", () => {
-    for (const email of ["person@gmail.com", "PERSON@GMAIL.COM", "user@yahoo.com"]) {
+    for (const email of [
+      "person@gmail.com",
+      "PERSON@GMAIL.COM",
+      "user@yahoo.com",
+    ]) {
       expect(
         formSchema.safeParse({ email, password: "secure-pass-123" }).success,
       ).toBe(false);
@@ -48,9 +57,11 @@ describe("authentication business rules", () => {
 
     expect(internalWithoutName.success).toBe(false);
     if (!internalWithoutName.success) {
-      expect(internalWithoutName.error.issues.some(
-        (issue) => issue.path.includes("companyName"),
-      )).toBe(true);
+      expect(
+        internalWithoutName.error.issues.some((issue) =>
+          issue.path.includes("companyName"),
+        ),
+      ).toBe(true);
     }
 
     const auditorWithoutName = AuthformSchema.safeParse({
@@ -70,9 +81,16 @@ describe("authentication business rules", () => {
       companyName: "Example",
     };
 
-    expect(AuthformSchema.safeParse({ ...validBase, password: "1234567" }).success).toBe(false);
-    expect(AuthformSchema.safeParse({ ...validBase, password: "12345678" }).success).toBe(true);
-    expect(AuthformSchema.safeParse({ ...validBase, password: "x".repeat(33) }).success).toBe(false);
+    expect(
+      AuthformSchema.safeParse({ ...validBase, password: "1234567" }).success,
+    ).toBe(false);
+    expect(
+      AuthformSchema.safeParse({ ...validBase, password: "12345678" }).success,
+    ).toBe(true);
+    expect(
+      AuthformSchema.safeParse({ ...validBase, password: "x".repeat(33) })
+        .success,
+    ).toBe(false);
     expect(
       AuthformSchema.safeParse({
         ...validBase,
@@ -120,7 +138,9 @@ describe("host intelligence presentation rules", () => {
     };
 
     expect(getCloudProvider(host)).toBe("Cloudflare");
-    expect(getCloudProvider({ ...baseHost, webserver: null, http_intel: [] })).toBeNull();
+    expect(
+      getCloudProvider({ ...baseHost, webserver: null, http_intel: [] }),
+    ).toBeNull();
   });
 
   test("deduplicates web technology badges while preserving their source order", () => {

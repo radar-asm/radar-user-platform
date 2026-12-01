@@ -6,9 +6,7 @@ import {
   parseScannerSseMessage,
 } from "./scannerContracts";
 import type { ScannerEvent } from "./scannerContracts";
-import {
-  transitionScannerEvent,
-} from "./scannerEventState";
+import { transitionScannerEvent } from "./scannerEventState";
 import type { ScannerRuntimeState } from "./scannerEventState";
 
 interface RuntimeStateRef {
@@ -54,7 +52,10 @@ function handleScannerMessage(
     }
 
     if (!activeScanResolvedRef.current && !runtimeStateRef.current.activeScan) {
-      if (parsed.payload["scanId"] !== undefined || parsed.scanId !== undefined) {
+      if (
+        parsed.payload["scanId"] !== undefined ||
+        parsed.scanId !== undefined
+      ) {
         pendingEventsRef.current.push(parsed);
       }
       return;
@@ -63,7 +64,9 @@ function handleScannerMessage(
     applyScannerEvent(parsed, runtimeStateRef, setRuntimeState);
   } catch (error: unknown) {
     console.error("Invalid scanner SSE contract:", error);
-    toast.error("Received scanner data that does not match the backend contract");
+    toast.error(
+      "Received scanner data that does not match the backend contract",
+    );
   }
 }
 
@@ -126,7 +129,9 @@ export function useScannerEventConnection(
 
   useEffect(() => {
     let cancelled = false;
-    const eventSource = new EventSource("/api/events", { withCredentials: true });
+    const eventSource = new EventSource("/api/events", {
+      withCredentials: true,
+    });
     const handleMessage = (event: MessageEvent<string>) => {
       handleScannerMessage(
         event,
@@ -158,8 +163,13 @@ export function useScannerEventConnection(
       pendingEventsRef,
     ).catch((error: unknown) => {
       if (!cancelled) {
-        console.error("[Scanner] Invalid current-active response contract:", error);
-        toast.error("The active scan response does not match the backend contract");
+        console.error(
+          "[Scanner] Invalid current-active response contract:",
+          error,
+        );
+        toast.error(
+          "The active scan response does not match the backend contract",
+        );
       }
     });
 

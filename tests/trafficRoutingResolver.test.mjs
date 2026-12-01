@@ -35,7 +35,10 @@ describe("traffic routing analysis", () => {
   });
 
   test("recognizes a proxy flag as a cloud edge", () => {
-    const result = resolveTrafficRouting({ ...baseInfrastructure, isProxy: true });
+    const result = resolveTrafficRouting({
+      ...baseInfrastructure,
+      isProxy: true,
+    });
 
     expect(result.trafficProxy.isProxied).toBe(true);
     expect(result.infraType.isCloud).toBe(true);
@@ -52,10 +55,16 @@ describe("traffic routing analysis", () => {
   });
 
   test("classifies hosted infrastructure without a CDN as cloud", () => {
-    const result = resolveTrafficRouting({ ...baseInfrastructure, hosting: true });
+    const result = resolveTrafficRouting({
+      ...baseInfrastructure,
+      hosting: true,
+    });
 
     expect(result.trafficProxy.isProxied).toBe(false);
-    expect(result.infraType).toMatchObject({ label: "Example Corp", isCloud: true });
+    expect(result.infraType).toMatchObject({
+      label: "Example Corp",
+      isCloud: true,
+    });
   });
 
   test("classifies non-hosted infrastructure without a CDN as on-premise", () => {

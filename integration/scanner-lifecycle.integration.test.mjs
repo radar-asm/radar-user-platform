@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { LoginUpstreamSuccessSchema, SessionClaimsSchema } from "../lib/auth/contracts";
+import {
+  LoginUpstreamSuccessSchema,
+  SessionClaimsSchema,
+} from "../lib/auth/contracts";
 import { verifySessionToken } from "../lib/auth/session";
 import {
   CurrentActiveScanResponseSchema,
@@ -13,13 +16,17 @@ import {
   parseScannerSseMessage,
 } from "../components/(platform)/dashboard/scannerContracts";
 
-const apiBaseUrl = (process.env.RADAR_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+const apiBaseUrl = (
+  process.env.RADAR_API_URL ?? "http://localhost:8080"
+).replace(/\/$/, "");
 const ownerEmail = process.env.RADAR_TEST_OWNER_EMAIL;
 const ownerPassword = process.env.RADAR_TEST_OWNER_PASSWORD;
 const scanTarget = process.env.RADAR_TEST_SCAN_TARGET?.trim();
 const scanIsOsint = process.env.RADAR_TEST_SCAN_IS_OSINT === "true";
 const scanConfirmation = "I_AUTHORIZE_ONE_SCAN";
-const maxScanWaitMs = Number(process.env.RADAR_TEST_SCAN_TIMEOUT_MS ?? 1_200_000);
+const maxScanWaitMs = Number(
+  process.env.RADAR_TEST_SCAN_TIMEOUT_MS ?? 1_200_000,
+);
 
 let ownerToken;
 let scanStartAttempts = 0;
@@ -30,10 +37,14 @@ function requireScanAuthorization() {
     ["RADAR_TEST_OWNER_PASSWORD", ownerPassword],
     ["RADAR_TEST_SCAN_TARGET", scanTarget],
     ["JWT_SECRET", process.env.JWT_SECRET],
-  ].filter(([, value]) => !value).map(([key]) => key);
+  ]
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
 
   if (missing.length > 0) {
-    throw new Error(`Missing scanner integration environment variables: ${missing.join(", ")}`);
+    throw new Error(
+      `Missing scanner integration environment variables: ${missing.join(", ")}`,
+    );
   }
 
   if (process.env.RADAR_ALLOW_SCAN_MUTATION !== "true") {
@@ -48,8 +59,14 @@ function requireScanAuthorization() {
     );
   }
 
-  if (!Number.isSafeInteger(maxScanWaitMs) || maxScanWaitMs < 60_000 || maxScanWaitMs > 2_700_000) {
-    throw new Error("RADAR_TEST_SCAN_TIMEOUT_MS must be between 60000 and 2700000.");
+  if (
+    !Number.isSafeInteger(maxScanWaitMs) ||
+    maxScanWaitMs < 60_000 ||
+    maxScanWaitMs > 2_700_000
+  ) {
+    throw new Error(
+      "RADAR_TEST_SCAN_TIMEOUT_MS must be between 60000 and 2700000.",
+    );
   }
 }
 
@@ -57,13 +74,17 @@ async function requestJson(path, options = {}) {
   const method = options.method ?? "GET";
 
   if (method === "POST" && path !== "/api/user/login" && path !== "/api/scan") {
-    throw new Error(`POST is not allowed by the scanner integration harness: ${path}`);
+    throw new Error(
+      `POST is not allowed by the scanner integration harness: ${path}`,
+    );
   }
 
   if (method === "POST" && path === "/api/scan") {
     scanStartAttempts += 1;
     if (scanStartAttempts !== 1) {
-      throw new Error("The scanner integration suite may initiate exactly one scan.");
+      throw new Error(
+        "The scanner integration suite may initiate exactly one scan.",
+      );
     }
   }
 
@@ -71,9 +92,13 @@ async function requestJson(path, options = {}) {
     method,
     headers: {
       ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-      ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(options.body !== undefined
+        ? { "Content-Type": "application/json" }
+        : {}),
     },
-    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    ...(options.body !== undefined
+      ? { body: JSON.stringify(options.body) }
+      : {}),
     cache: "no-store",
   });
 
@@ -91,17 +116,29 @@ async function loginOwner() {
     body: { email: ownerEmail, password: ownerPassword },
   });
 
-  expect(response.status, "Owner login must succeed before scanner integration").toBe(200);
+  expect(
+    response.status,
+    "Owner login must succeed before scanner integration",
+  ).toBe(200);
   const parsedLogin = LoginUpstreamSuccessSchema.safeParse(body);
-  expect(parsedLogin.success, "Login response must satisfy LoginUpstreamSuccessSchema").toBe(true);
+  expect(
+    parsedLogin.success,
+    "Login response must satisfy LoginUpstreamSuccessSchema",
+  ).toBe(true);
   if (!parsedLogin.success) throw new Error(parsedLogin.error.message);
 
   const claims = await verifySessionToken(parsedLogin.data.token);
-  expect(claims, "Frontend session verifier must accept the owner JWT").not.toBeNull();
+  expect(
+    claims,
+    "Frontend session verifier must accept the owner JWT",
+  ).not.toBeNull();
   if (!claims) throw new Error("Owner JWT failed frontend verification.");
 
   const parsedClaims = SessionClaimsSchema.safeParse(claims);
-  expect(parsedClaims.success, "Owner JWT claims must satisfy SessionClaimsSchema").toBe(true);
+  expect(
+    parsedClaims.success,
+    "Owner JWT claims must satisfy SessionClaimsSchema",
+  ).toBe(true);
   if (!parsedClaims.success) throw new Error(parsedClaims.error.message);
 
   expect(parsedClaims.data.email).toBe(parsedLogin.data.user.email);
@@ -112,7 +149,9 @@ async function loginOwner() {
 }
 
 function getExpectedTargetRoot(target) {
-  const withProtocol = /^[a-z][a-z\d+.-]*:\/\//i.test(target) ? target : `https://${target}`;
+  const withProtocol = /^[a-z][a-z\d+.-]*:\/\//i.test(target)
+    ? target
+    : `https://${target}`;
   return new URL(withProtocol).hostname.toLowerCase().replace(/\.$/, "");
 }
 
@@ -129,7 +168,10 @@ async function openScannerEventStream(token) {
     signal: controller.signal,
   });
 
-  expect(response.status, "SSE endpoint must accept the authenticated owner").toBe(200);
+  expect(
+    response.status,
+    "SSE endpoint must accept the authenticated owner",
+  ).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/event-stream");
   if (!response.body) throw new Error("SSE response has no readable body.");
 
@@ -146,7 +188,8 @@ async function openScannerEventStream(token) {
       while (true) {
         const boundary = state.buffer.search(/\r?\n\r?\n/);
         if (boundary >= 0) {
-          const separator = state.buffer.slice(boundary).match(/^\r?\n\r?\n/)?.[0] ?? "\n\n";
+          const separator =
+            state.buffer.slice(boundary).match(/^\r?\n\r?\n/)?.[0] ?? "\n\n";
           const block = state.buffer.slice(0, boundary);
           state.buffer = state.buffer.slice(boundary + separator.length);
 
@@ -171,13 +214,17 @@ async function openScannerEventStream(token) {
             reader.read(),
             new Promise((_, reject) => {
               timer = setTimeout(
-                () => reject(new Error("Timed out waiting for scanner SSE data.")),
+                () =>
+                  reject(new Error("Timed out waiting for scanner SSE data.")),
                 remaining,
               );
             }),
           ]);
 
-          if (result.done) throw new Error("Scanner SSE stream closed before a terminal event.");
+          if (result.done)
+            throw new Error(
+              "Scanner SSE stream closed before a terminal event.",
+            );
           state.buffer += decoder.decode(result.value, { stream: true });
         } finally {
           if (timer) clearTimeout(timer);
@@ -212,7 +259,13 @@ function isTerminalEvent(event) {
   );
 }
 
-async function waitForScanLifecycle(stream, scanId, expectedTargetRoot, organizationId, createdAt) {
+async function waitForScanLifecycle(
+  stream,
+  scanId,
+  expectedTargetRoot,
+  organizationId,
+  createdAt,
+) {
   const deadline = Date.now() + maxScanWaitMs;
   let startedEvent = null;
   let terminalEvent = null;
@@ -260,16 +313,24 @@ async function waitForScanLifecycle(stream, scanId, expectedTargetRoot, organiza
     }
   }
 
-  expect(startedEvent, "SSE must emit scan:started for the POST scanId").not.toBeNull();
+  expect(
+    startedEvent,
+    "SSE must emit scan:started for the POST scanId",
+  ).not.toBeNull();
   expect(matchingEvents).toBeGreaterThan(1);
   expect(terminalEvent).not.toBeNull();
 
-  if (terminalEvent?.status === "failed" || terminalEvent?.event === "scan:failed") {
-    throw new Error(`Backend reported scan ${scanId} as failed: ${JSON.stringify({
-      event: terminalEvent.event,
-      status: terminalEvent.status,
-      payloadKeys: Object.keys(terminalEvent.payload),
-    })}`);
+  if (
+    terminalEvent?.status === "failed" ||
+    terminalEvent?.event === "scan:failed"
+  ) {
+    throw new Error(
+      `Backend reported scan ${scanId} as failed: ${JSON.stringify({
+        event: terminalEvent.event,
+        status: terminalEvent.status,
+        payloadKeys: Object.keys(terminalEvent.payload),
+      })}`,
+    );
   }
 
   expect(
@@ -292,9 +353,12 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
     "POST start, SSE lifecycle, active context and persisted results satisfy frontend contracts",
     async () => {
       const expectedTargetRoot = getExpectedTargetRoot(scanTarget);
-      const preflightActiveResponse = await requestJson("/api/scan/current-active", {
-        token: ownerToken,
-      });
+      const preflightActiveResponse = await requestJson(
+        "/api/scan/current-active",
+        {
+          token: ownerToken,
+        },
+      );
       expect(preflightActiveResponse.response.status).toBe(200);
       const parsedPreflightActive = CurrentActiveScanResponseSchema.safeParse(
         preflightActiveResponse.body,
@@ -327,10 +391,16 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
           body: scanRequest,
         });
 
-        expect(response.status, "POST /api/scan must accept the explicitly authorized target").toBe(200);
+        expect(
+          response.status,
+          "POST /api/scan must accept the explicitly authorized target",
+        ).toBe(200);
 
         const parsedStart = StartScanResponseSchema.safeParse(body);
-        expect(parsedStart.success, "POST /api/scan response must satisfy StartScanResponseSchema").toBe(true);
+        expect(
+          parsedStart.success,
+          "POST /api/scan response must satisfy StartScanResponseSchema",
+        ).toBe(true);
         if (!parsedStart.success) throw new Error(parsedStart.error.message);
 
         const started = parsedStart.data;
@@ -338,19 +408,28 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
         expect(started.scanStatus).toBe("running");
         expect(started.target).toBe(expectedTargetRoot);
 
-        const activeResponse = await requestJson("/api/scan/current-active", { token: ownerToken });
+        const activeResponse = await requestJson("/api/scan/current-active", {
+          token: ownerToken,
+        });
         expect(activeResponse.response.status).toBe(200);
-        const parsedActive = CurrentActiveScanResponseSchema.safeParse(activeResponse.body);
+        const parsedActive = CurrentActiveScanResponseSchema.safeParse(
+          activeResponse.body,
+        );
         expect(
           parsedActive.success,
           "GET /api/scan/current-active must satisfy CurrentActiveScanResponseSchema after start",
         ).toBe(true);
         if (!parsedActive.success) throw new Error(parsedActive.error.message);
 
-        expect(parsedActive.data.data, "The newly started scan must be visible through current-active").not.toBeNull();
+        expect(
+          parsedActive.data.data,
+          "The newly started scan must be visible through current-active",
+        ).not.toBeNull();
         if (parsedActive.data.data) {
           expect(parsedActive.data.data.scanId).toBe(started.scanId);
-          expect(parsedActive.data.data.organization_id).toBe(started.organizationId);
+          expect(parsedActive.data.data.organization_id).toBe(
+            started.organizationId,
+          );
           expect(parsedActive.data.data.target_root).toBe(expectedTargetRoot);
           expect(parsedActive.data.data.status).toBe("running");
         }
@@ -363,11 +442,16 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
           started.createdAt,
         );
 
-        const detailResponse = await requestJson(`/api/scan?scanId=${started.scanId}`, {
-          token: ownerToken,
-        });
+        const detailResponse = await requestJson(
+          `/api/scan?scanId=${started.scanId}`,
+          {
+            token: ownerToken,
+          },
+        );
         expect(detailResponse.response.status).toBe(200);
-        const parsedDetail = ScanByIdResponseSchema.safeParse(detailResponse.body);
+        const parsedDetail = ScanByIdResponseSchema.safeParse(
+          detailResponse.body,
+        );
         expect(
           parsedDetail.success,
           "GET /api/scan?scanId must satisfy ScanByIdResponseSchema after completion",
@@ -375,7 +459,9 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
         if (!parsedDetail.success) throw new Error(parsedDetail.error.message);
 
         expect(parsedDetail.data.data.scanId).toBe(started.scanId);
-        expect(parsedDetail.data.data.pagination.total).toBe(parsedDetail.data.data.totalHosts);
+        expect(parsedDetail.data.data.pagination.total).toBe(
+          parsedDetail.data.data.totalHosts,
+        );
         if (parsedDetail.data.data.hosts.length > 0) {
           expect(lifecycle.matchingHostEvents).toBeGreaterThan(0);
         }
@@ -388,7 +474,9 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
           { token: ownerToken },
         );
         expect(latestResponse.response.status).toBe(200);
-        const parsedLatest = LatestScanResponseSchema.safeParse(latestResponse.body);
+        const parsedLatest = LatestScanResponseSchema.safeParse(
+          latestResponse.body,
+        );
         expect(
           parsedLatest.success,
           "GET /api/scan/last must satisfy LatestScanResponseSchema after completion",
@@ -396,8 +484,12 @@ describe("Backend contract integration — scanner lifecycle (one authorized sca
         if (!parsedLatest.success) throw new Error(parsedLatest.error.message);
 
         expect(parsedLatest.data.scanId).toBe(started.scanId);
-        expect(parsedLatest.data.pagination.total).toBe(parsedLatest.data.totalHosts);
-        expect(parsedLatest.data.totalHosts).toBe(parsedDetail.data.data.totalHosts);
+        expect(parsedLatest.data.pagination.total).toBe(
+          parsedLatest.data.totalHosts,
+        );
+        expect(parsedLatest.data.totalHosts).toBe(
+          parsedDetail.data.data.totalHosts,
+        );
         expect(parsedLatest.data.hosts.map((host) => Number(host.id))).toEqual(
           parsedDetail.data.data.hosts.map((host) => Number(host.id)),
         );

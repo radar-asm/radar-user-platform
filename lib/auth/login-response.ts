@@ -18,13 +18,16 @@ export async function createLoginSessionResponse(
     return NextResponse.json(
       {
         error: "INVALID_AUTH_TOKEN",
-        message: "The authentication service returned an invalid session token.",
+        message:
+          "The authentication service returned an invalid session token.",
       },
       { status: 502 },
     );
   }
 
-  const sessionResponse = LoginSessionResponseSchema.parse({ user: upstream.user });
+  const sessionResponse = LoginSessionResponseSchema.parse({
+    user: upstream.user,
+  });
   const response = NextResponse.json(sessionResponse);
 
   response.cookies.set("auth_token", upstream.token, {

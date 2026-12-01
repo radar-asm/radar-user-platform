@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { LoginUpstreamSuccessSchema, SessionClaimsSchema } from "../lib/auth/contracts";
+import {
+  LoginUpstreamSuccessSchema,
+  SessionClaimsSchema,
+} from "../lib/auth/contracts";
 import { verifySessionToken } from "../lib/auth/session";
 import { decodeProtectedHeader, jwtVerify, SignJWT } from "jose";
 import {
@@ -7,13 +10,18 @@ import {
   InvitationsResponseSchema,
   OrganizationListResponseSchema,
 } from "../lib/organizations/contracts";
-import { DeltaHistoricResponseSchema, DeltaDetailsResponseSchema } from "../lib/delta/contracts";
+import {
+  DeltaHistoricResponseSchema,
+  DeltaDetailsResponseSchema,
+} from "../lib/delta/contracts";
 import {
   CurrentActiveScanResponseSchema,
   parseScannerHost,
 } from "../components/(platform)/dashboard/scannerContracts";
 
-const apiBaseUrl = (process.env.RADAR_API_URL ?? "https://radar-api-test.onrender.com").replace(/\/$/, "");
+const apiBaseUrl = (
+  process.env.RADAR_API_URL ?? "https://radar-api-test.onrender.com"
+).replace(/\/$/, "");
 const ownerEmail = process.env.RADAR_TEST_OWNER_EMAIL;
 const ownerPassword = process.env.RADAR_TEST_OWNER_PASSWORD;
 const auditorEmail = process.env.RADAR_TEST_AUDITOR_EMAIL;
@@ -33,10 +41,14 @@ function requireCredentials() {
     ["RADAR_TEST_AUDITOR_EMAIL", auditorEmail],
     ["RADAR_TEST_AUDITOR_PASSWORD", auditorPassword],
     ["JWT_SECRET", process.env.JWT_SECRET],
-  ].filter(([, value]) => !value).map(([key]) => key);
+  ]
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
 
   if (missing.length > 0) {
-    throw new Error(`Missing integration environment variables: ${missing.join(", ")}`);
+    throw new Error(
+      `Missing integration environment variables: ${missing.join(", ")}`,
+    );
   }
 }
 
@@ -44,20 +56,30 @@ async function requestJson(path, options = {}) {
   const method = options.method ?? "GET";
 
   // Only login and read-only Delta computation may use POST in this suite.
-  if (method === "POST" && path !== "/api/user/login" && path !== "/api/delta") {
+  if (
+    method === "POST" &&
+    path !== "/api/user/login" &&
+    path !== "/api/delta"
+  ) {
     throw new Error(`POST is not allowed by the integration harness: ${path}`);
   }
   if (path === "/api/scan" && method === "POST") {
-    throw new Error("Scanner execution is explicitly excluded from this suite.");
+    throw new Error(
+      "Scanner execution is explicitly excluded from this suite.",
+    );
   }
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method,
     headers: {
       ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-      ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(options.body !== undefined
+        ? { "Content-Type": "application/json" }
+        : {}),
     },
-    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    ...(options.body !== undefined
+      ? { body: JSON.stringify(options.body) }
+      : {}),
     cache: "no-store",
   });
 
@@ -77,7 +99,10 @@ async function login(email, password) {
 
   expect(response.status).toBe(200);
   const parsed = LoginUpstreamSuccessSchema.safeParse(body);
-  expect(parsed.success, "Backend login response must satisfy LoginUpstreamSuccessSchema").toBe(true);
+  expect(
+    parsed.success,
+    "Backend login response must satisfy LoginUpstreamSuccessSchema",
+  ).toBe(true);
   if (!parsed.success) throw new Error(parsed.error.message);
 
   // Diagnostics intentionally exclude the raw JWT, secret, and email value.
@@ -135,7 +160,10 @@ async function login(email, password) {
       iat: verifiedPayload.iat ?? null,
       exp: verifiedPayload.exp ?? null,
     };
-    console.info("[AUTH DEBUG] Verified JWT claims (sensitive values omitted):", safeClaimsSummary);
+    console.info(
+      "[AUTH DEBUG] Verified JWT claims (sensitive values omitted):",
+      safeClaimsSummary,
+    );
 
     const claimsValidation = SessionClaimsSchema.safeParse(verifiedPayload);
     console.info("[AUTH DEBUG] SessionClaimsSchema validation:", {
@@ -169,7 +197,10 @@ async function login(email, password) {
   ).toBe(true);
   if (!parsedClaims.success) throw new Error(parsedClaims.error.message);
 
-  expect(claims, "Frontend verifySessionToken must accept a valid JWT and claims").not.toBeNull();
+  expect(
+    claims,
+    "Frontend verifySessionToken must accept a valid JWT and claims",
+  ).not.toBeNull();
 
   expect(parsedClaims.data.email).toBe(parsed.data.user.email);
   expect(parsedClaims.data.role).toBe(parsed.data.user.role);
@@ -235,14 +266,21 @@ describe("Backend contract integration — authentication", () => {
 
 describe("Backend contract integration — organizations and roles", () => {
   test("owner organization list satisfies OrganizationListResponseSchema", async () => {
-    const { response, body } = await requestJson("/api/my-organizations", { token: owner.token });
+    const { response, body } = await requestJson("/api/my-organizations", {
+      token: owner.token,
+    });
     expect(response.status).toBe(200);
 
     ownerOrganizations =
-      body !== null && typeof body === "object" && Array.isArray(body.data) ? body.data : [];
+      body !== null && typeof body === "object" && Array.isArray(body.data)
+        ? body.data
+        : [];
 
     const parsed = OrganizationListResponseSchema.safeParse(body);
-    expect(parsed.success, "GET /api/my-organizations response must satisfy OrganizationListResponseSchema").toBe(true);
+    expect(
+      parsed.success,
+      "GET /api/my-organizations response must satisfy OrganizationListResponseSchema",
+    ).toBe(true);
     if (parsed.success) ownerOrganizations = parsed.data.data;
     expect(ownerOrganizations.length).toBeGreaterThan(0);
   });
@@ -256,7 +294,10 @@ describe("Backend contract integration — organizations and roles", () => {
       );
       expect(response.status).toBe(200);
       const parsed = MembersResponseSchema.safeParse(body);
-      expect(parsed.success, "GET /api/org/members must satisfy MembersResponseSchema").toBe(true);
+      expect(
+        parsed.success,
+        "GET /api/org/members must satisfy MembersResponseSchema",
+      ).toBe(true);
     }
   });
 
@@ -269,13 +310,17 @@ describe("Backend contract integration — organizations and roles", () => {
       );
       expect(response.status).toBe(200);
       const parsed = InvitationsResponseSchema.safeParse(body);
-      expect(parsed.success, "GET /api/org/invite/list must satisfy InvitationsResponseSchema").toBe(true);
+      expect(
+        parsed.success,
+        "GET /api/org/invite/list must satisfy InvitationsResponseSchema",
+      ).toBe(true);
     }
   });
 
   test("auditor cannot read the owner's internal organization members", async () => {
     const organization = ownerOrganizations[0];
-    if (!organization) throw new Error("Owner account must have at least one organization.");
+    if (!organization)
+      throw new Error("Owner account must have at least one organization.");
 
     const { response } = await requestJson(
       `/api/org/members?orgId=${organization.organization_id}`,
@@ -288,16 +333,23 @@ describe("Backend contract integration — organizations and roles", () => {
 
 describe("Backend contract integration — scanner read paths and assets", () => {
   test("current-active response satisfies CurrentActiveScanResponseSchema", async () => {
-    const { response, body } = await requestJson("/api/scan/current-active", { token: owner.token });
+    const { response, body } = await requestJson("/api/scan/current-active", {
+      token: owner.token,
+    });
     expect(response.status).toBe(200);
 
     const parsed = CurrentActiveScanResponseSchema.safeParse(body);
-    expect(parsed.success, "GET /api/scan/current-active must satisfy CurrentActiveScanResponseSchema").toBe(true);
+    expect(
+      parsed.success,
+      "GET /api/scan/current-active must satisfy CurrentActiveScanResponseSchema",
+    ).toBe(true);
     if (!parsed.success) throw new Error(parsed.error.message);
   });
 
   test("latest scan hosts satisfy the existing frontend host parser", async () => {
-    const { response, body } = await requestJson("/api/scan/last", { token: owner.token });
+    const { response, body } = await requestJson("/api/scan/last", {
+      token: owner.token,
+    });
     expect(response.status).toBe(200);
     expect(body !== null && typeof body === "object").toBe(true);
 
@@ -309,7 +361,9 @@ describe("Backend contract integration — scanner read paths and assets", () =>
       Number.isSafeInteger(latest.scanId) && latest.scanId > 0
         ? latest.scanId
         : null;
-    latestTargetRoot = ownerOrganizations.find((organization) => organization.root_domain)?.root_domain ?? null;
+    latestTargetRoot =
+      ownerOrganizations.find((organization) => organization.root_domain)
+        ?.root_domain ?? null;
     expect(latestScanId).not.toBeNull();
     expect(latest.hosts.length).toBeGreaterThan(0);
 
@@ -318,11 +372,16 @@ describe("Backend contract integration — scanner read paths and assets", () =>
       try {
         return [parseScannerHost(host)];
       } catch (error) {
-        hostParseFailures.push(error instanceof Error ? error.message : String(error));
+        hostParseFailures.push(
+          error instanceof Error ? error.message : String(error),
+        );
         return [];
       }
     });
-    expect(hostParseFailures, "Every latest-scan host must satisfy parseScannerHost").toEqual([]);
+    expect(
+      hostParseFailures,
+      "Every latest-scan host must satisfy parseScannerHost",
+    ).toEqual([]);
   });
 
   test("host parser validates CVE enrichment records when present", () => {
@@ -332,31 +391,57 @@ describe("Backend contract integration — scanner read paths and assets", () =>
       expect(Array.isArray(host.vulnerabilities)).toBe(true);
       for (const vulnerability of host.vulnerabilities) {
         expect(typeof vulnerability.cve_id).toBe("string");
-        expect(["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]).toContain(vulnerability.severity);
-        expect(vulnerability.score === null || typeof vulnerability.score === "number").toBe(true);
+        expect(["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]).toContain(
+          vulnerability.severity,
+        );
+        expect(
+          vulnerability.score === null ||
+            typeof vulnerability.score === "number",
+        ).toBe(true);
         expect(typeof vulnerability.description).toBe("string");
       }
     }
   });
 
   test("scan detail endpoint returns its success envelope", async () => {
-    if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
-    const { response, body } = await requestJson(`/api/scan?scanId=${latestScanId}`, { token: owner.token });
+    if (!latestScanId)
+      throw new Error(
+        "A completed scan is required for asset integration tests.",
+      );
+    const { response, body } = await requestJson(
+      `/api/scan?scanId=${latestScanId}`,
+      { token: owner.token },
+    );
     expect(response.status).toBe(200);
     expect(body).toMatchObject({ success: true });
   });
 
   test("IP groups endpoint returns its success envelope", async () => {
-    if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
-    const { response, body } = await requestJson(`/api/scan/ips?scanId=${latestScanId}`, { token: owner.token });
+    if (!latestScanId)
+      throw new Error(
+        "A completed scan is required for asset integration tests.",
+      );
+    const { response, body } = await requestJson(
+      `/api/scan/ips?scanId=${latestScanId}`,
+      { token: owner.token },
+    );
     expect(response.status).toBe(200);
     expect(body).toMatchObject({ success: true });
   });
 
   test("IP-hosts endpoint returns its success envelope for a discovered IP", async () => {
-    if (!latestScanId) throw new Error("A completed scan is required for asset integration tests.");
-    const hostWithIp = latestHosts.find((host) => typeof host.ip === "string" && host.ip.length > 0 && host.ip !== "—");
-    if (!hostWithIp) throw new Error("The latest scan must contain at least one host with a resolved IP.");
+    if (!latestScanId)
+      throw new Error(
+        "A completed scan is required for asset integration tests.",
+      );
+    const hostWithIp = latestHosts.find(
+      (host) =>
+        typeof host.ip === "string" && host.ip.length > 0 && host.ip !== "—",
+    );
+    if (!hostWithIp)
+      throw new Error(
+        "The latest scan must contain at least one host with a resolved IP.",
+      );
 
     const { response, body } = await requestJson(
       `/api/scan/ip/hosts?scanId=${latestScanId}&ip=${encodeURIComponent(hostWithIp.ip)}`,
@@ -368,7 +453,10 @@ describe("Backend contract integration — scanner read paths and assets", () =>
 
   test("host detail endpoint returns its success envelope for a discovered target", async () => {
     const host = latestHosts[0];
-    if (!host) throw new Error("A completed scan with hosts is required for host detail integration tests.");
+    if (!host)
+      throw new Error(
+        "A completed scan with hosts is required for host detail integration tests.",
+      );
 
     const { response, body } = await requestJson(
       "/api/scan/host?scanId=" + String(host.id),
@@ -379,12 +467,18 @@ describe("Backend contract integration — scanner read paths and assets", () =>
   });
 
   test("report endpoint returns a PDF for an accessible completed scan", async () => {
-    if (!latestScanId) throw new Error("A completed scan is required for report integration tests.");
+    if (!latestScanId)
+      throw new Error(
+        "A completed scan is required for report integration tests.",
+      );
 
-    const response = await fetch(`${apiBaseUrl}/api/scan/report?scanId=${latestScanId}`, {
-      headers: { Authorization: `Bearer ${owner.token}` },
-      cache: "no-store",
-    });
+    const response = await fetch(
+      `${apiBaseUrl}/api/scan/report?scanId=${latestScanId}`,
+      {
+        headers: { Authorization: `Bearer ${owner.token}` },
+        cache: "no-store",
+      },
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/pdf");
@@ -395,9 +489,13 @@ describe("Backend contract integration — scanner read paths and assets", () =>
 
 describe("Backend contract integration — Delta", () => {
   test("historic Delta response satisfies DeltaHistoricResponseSchema", async () => {
-    const domain = ownerOrganizations.find((organization) => organization.root_domain)?.root_domain
-      ?? latestTargetRoot;
-    if (!domain) throw new Error("A domain is required for historic Delta integration tests.");
+    const domain =
+      ownerOrganizations.find((organization) => organization.root_domain)
+        ?.root_domain ?? latestTargetRoot;
+    if (!domain)
+      throw new Error(
+        "A domain is required for historic Delta integration tests.",
+      );
 
     const { response, body } = await requestJson(
       `/api/delta/historic?domain=${encodeURIComponent(domain)}`,
@@ -406,12 +504,18 @@ describe("Backend contract integration — Delta", () => {
     expect(response.status).toBe(200);
 
     const parsed = DeltaHistoricResponseSchema.safeParse(body);
-    expect(parsed.success, "GET /api/delta/historic must satisfy DeltaHistoricResponseSchema").toBe(true);
+    expect(
+      parsed.success,
+      "GET /api/delta/historic must satisfy DeltaHistoricResponseSchema",
+    ).toBe(true);
     if (!parsed.success) throw new Error(parsed.error.message);
   });
 
   test("custom Delta response satisfies DeltaDetailsResponseSchema", async () => {
-    if (!latestScanId) throw new Error("A completed scan is required for Delta integration tests.");
+    if (!latestScanId)
+      throw new Error(
+        "A completed scan is required for Delta integration tests.",
+      );
 
     const { response, body } = await requestJson("/api/delta", {
       method: "POST",
@@ -421,7 +525,10 @@ describe("Backend contract integration — Delta", () => {
     expect(response.status).toBe(200);
 
     const parsed = DeltaDetailsResponseSchema.safeParse(body);
-    expect(parsed.success, "POST /api/delta response must satisfy DeltaDetailsResponseSchema").toBe(true);
+    expect(
+      parsed.success,
+      "POST /api/delta response must satisfy DeltaDetailsResponseSchema",
+    ).toBe(true);
     if (!parsed.success) throw new Error(parsed.error.message);
   });
 });
@@ -429,17 +536,29 @@ describe("Backend contract integration — Delta", () => {
 describe("Backend contract integration — authorization and tenant isolation", () => {
   test("protected scanner and organization reads reject missing and invalid bearer tokens", async () => {
     const missing = await requestJson("/api/scan/current-active");
-    const invalid = await requestJson("/api/scan/current-active", { token: "invalid.jwt.token" });
+    const invalid = await requestJson("/api/scan/current-active", {
+      token: "invalid.jwt.token",
+    });
     const missingOrg = await requestJson("/api/my-organizations");
-    const invalidOrg = await requestJson("/api/my-organizations", { token: "invalid.jwt.token" });
+    const invalidOrg = await requestJson("/api/my-organizations", {
+      token: "invalid.jwt.token",
+    });
 
-    for (const response of [missing.response, invalid.response, missingOrg.response, invalidOrg.response]) {
+    for (const response of [
+      missing.response,
+      invalid.response,
+      missingOrg.response,
+      invalidOrg.response,
+    ]) {
       expect(response.status).toBe(401);
     }
   });
 
   test("auditor cannot retrieve an owner tenant scan by identifier", async () => {
-    if (!latestScanId) throw new Error("A completed owner scan is required for isolation tests.");
+    if (!latestScanId)
+      throw new Error(
+        "A completed owner scan is required for isolation tests.",
+      );
 
     const { response } = await requestJson(`/api/scan?scanId=${latestScanId}`, {
       token: auditor.token,

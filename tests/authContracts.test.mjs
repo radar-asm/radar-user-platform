@@ -57,31 +57,39 @@ function jsonRequest(url, body) {
 
 describe("auth request and response contracts", () => {
   test("accepts valid login and signup request payloads", () => {
-    expect(LoginRequestSchema.safeParse({
-      email: "owner@example.com",
-      password: "secure-pass-123",
-    }).success).toBe(true);
+    expect(
+      LoginRequestSchema.safeParse({
+        email: "owner@example.com",
+        password: "secure-pass-123",
+      }).success,
+    ).toBe(true);
 
-    expect(SignupRequestSchema.safeParse({
-      email: "owner@example.com",
-      password: "secure-pass-123",
-      tenantType: "company_internal",
-      companyName: "Example Corp",
-    }).success).toBe(true);
+    expect(
+      SignupRequestSchema.safeParse({
+        email: "owner@example.com",
+        password: "secure-pass-123",
+        tenantType: "company_internal",
+        companyName: "Example Corp",
+      }).success,
+    ).toBe(true);
   });
 
   test("rejects malformed login and signup request payloads", () => {
-    expect(LoginRequestSchema.safeParse({
-      email: "not-an-email",
-      password: "short",
-    }).success).toBe(false);
+    expect(
+      LoginRequestSchema.safeParse({
+        email: "not-an-email",
+        password: "short",
+      }).success,
+    ).toBe(false);
 
-    expect(SignupRequestSchema.safeParse({
-      email: "owner@example.com",
-      password: "secure-pass-123",
-      tenantType: "unknown",
-      companyName: "",
-    }).success).toBe(false);
+    expect(
+      SignupRequestSchema.safeParse({
+        email: "owner@example.com",
+        password: "secure-pass-123",
+        tenantType: "unknown",
+        companyName: "",
+      }).success,
+    ).toBe(false);
   });
 
   test("validates the complete login response and user DTO", () => {
@@ -94,37 +102,47 @@ describe("auth request and response contracts", () => {
     };
 
     expect(LoginSessionResponseSchema.safeParse(response).success).toBe(true);
-    expect(LoginUpstreamSuccessSchema.safeParse({
-      status: "success",
-      message: "Login successful.",
-      token: "signed.jwt.token",
-      tokenType: "Bearer",
-      expiresIn: 7200,
-      user: response.user,
-    }).success).toBe(true);
-    expect(LoginSessionResponseSchema.safeParse({
-      ...response,
-      user: { ...response.user, role: "owner" },
-    }).success).toBe(false);
+    expect(
+      LoginUpstreamSuccessSchema.safeParse({
+        status: "success",
+        message: "Login successful.",
+        token: "signed.jwt.token",
+        tokenType: "Bearer",
+        expiresIn: 7200,
+        user: response.user,
+      }).success,
+    ).toBe(true);
+    expect(
+      LoginSessionResponseSchema.safeParse({
+        ...response,
+        user: { ...response.user, role: "owner" },
+      }).success,
+    ).toBe(false);
   });
 
   test("validates signup success and error response envelopes", () => {
-    expect(SignupSuccessResponseSchema.safeParse({
-      status: "success",
-      message: "User registered successfully.",
-      data: { tenantId: 9, orgId: null },
-    }).success).toBe(true);
+    expect(
+      SignupSuccessResponseSchema.safeParse({
+        status: "success",
+        message: "User registered successfully.",
+        data: { tenantId: 9, orgId: null },
+      }).success,
+    ).toBe(true);
 
-    expect(SignupSuccessResponseSchema.safeParse({
-      status: "success",
-      message: "created",
-      data: { tenantId: "9", orgId: -1 },
-    }).success).toBe(false);
+    expect(
+      SignupSuccessResponseSchema.safeParse({
+        status: "success",
+        message: "created",
+        data: { tenantId: "9", orgId: -1 },
+      }).success,
+    ).toBe(false);
 
-    expect(AuthErrorResponseSchema.safeParse({
-      error: "INVALID_CREDENTIALS",
-      message: "Invalid credentials.",
-    }).success).toBe(true);
+    expect(
+      AuthErrorResponseSchema.safeParse({
+        error: "INVALID_CREDENTIALS",
+        message: "Invalid credentials.",
+      }).success,
+    ).toBe(true);
   });
 });
 
@@ -150,10 +168,12 @@ describe("verified JWT session claims", () => {
     delete missingRole.role;
 
     expect(SessionClaimsSchema.safeParse(missingRole).success).toBe(false);
-    expect(SessionClaimsSchema.safeParse({
-      ...validClaims,
-      tenant_type: "unknown",
-    }).success).toBe(false);
+    expect(
+      SessionClaimsSchema.safeParse({
+        ...validClaims,
+        tenant_type: "unknown",
+      }).success,
+    ).toBe(false);
 
     const wrongPurpose = await signToken({
       ...validClaims,
@@ -186,10 +206,12 @@ describe("login route cookie boundary", () => {
       throw new Error("fetch should not be called");
     };
 
-    const response = await loginPost(jsonRequest("http://localhost/api/login", {
-      email: "invalid",
-      password: "short",
-    }));
+    const response = await loginPost(
+      jsonRequest("http://localhost/api/login", {
+        email: "invalid",
+        password: "short",
+      }),
+    );
 
     expect(response.status).toBe(400);
     expect(response.headers.get("set-cookie")).toBeNull();
@@ -199,23 +221,29 @@ describe("login route cookie boundary", () => {
     process.env.JWT_SECRET = secret;
     const token = await signToken();
 
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      status: "success",
-      message: "Login successful.",
-      token,
-      tokenType: "Bearer",
-      expiresIn: 3600,
-      user: {
-        email: "owner@example.com",
-        role: "user",
-        tenant_type: "company_internal",
-      },
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          status: "success",
+          message: "Login successful.",
+          token,
+          tokenType: "Bearer",
+          expiresIn: 3600,
+          user: {
+            email: "owner@example.com",
+            role: "user",
+            tenant_type: "company_internal",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
 
-    const response = await loginPost(jsonRequest("http://localhost/api/login", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-    }));
+    const response = await loginPost(
+      jsonRequest("http://localhost/api/login", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+      }),
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toContain("auth_token=");
@@ -230,16 +258,22 @@ describe("login route cookie boundary", () => {
   });
 
   test("rejects malformed upstream login responses without a cookie", async () => {
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      status: "success",
-      token: "token-without-user-contract",
-      user: { email: "owner@example.com" },
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          status: "success",
+          token: "token-without-user-contract",
+          user: { email: "owner@example.com" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
 
-    const response = await loginPost(jsonRequest("http://localhost/api/login", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-    }));
+    const response = await loginPost(
+      jsonRequest("http://localhost/api/login", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+      }),
+    );
 
     expect(response.status).toBe(502);
     expect(response.headers.get("set-cookie")).toBeNull();
@@ -252,20 +286,26 @@ describe("login route cookie boundary", () => {
       purpose: "email_verification",
     });
 
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      status: "success",
-      token: invalidClaimsToken,
-      user: {
-        email: "owner@example.com",
-        role: "user",
-        tenant_type: "company_internal",
-      },
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          status: "success",
+          token: invalidClaimsToken,
+          user: {
+            email: "owner@example.com",
+            role: "user",
+            tenant_type: "company_internal",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
 
-    const response = await loginPost(jsonRequest("http://localhost/api/login", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-    }));
+    const response = await loginPost(
+      jsonRequest("http://localhost/api/login", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+      }),
+    );
 
     expect(response.status).toBe(502);
     expect(response.headers.get("set-cookie")).toBeNull();
@@ -278,29 +318,37 @@ describe("signup route boundary", () => {
       throw new Error("fetch should not be called");
     };
 
-    const response = await signupPost(jsonRequest("http://localhost/api/signup", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-      tenantType: "invalid",
-      companyName: "",
-    }));
+    const response = await signupPost(
+      jsonRequest("http://localhost/api/signup", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+        tenantType: "invalid",
+        companyName: "",
+      }),
+    );
 
     expect(response.status).toBe(400);
   });
 
   test("returns only a validated upstream signup success response", async () => {
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      status: "success",
-      message: "User registered successfully.",
-      data: { tenantId: 9, orgId: 12 },
-    }), { status: 201, headers: { "Content-Type": "application/json" } });
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          status: "success",
+          message: "User registered successfully.",
+          data: { tenantId: 9, orgId: 12 },
+        }),
+        { status: 201, headers: { "Content-Type": "application/json" } },
+      );
 
-    const response = await signupPost(jsonRequest("http://localhost/api/signup", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-      tenantType: "company_internal",
-      companyName: "Example Corp",
-    }));
+    const response = await signupPost(
+      jsonRequest("http://localhost/api/signup", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+        tenantType: "company_internal",
+        companyName: "Example Corp",
+      }),
+    );
 
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({
@@ -310,18 +358,24 @@ describe("signup route boundary", () => {
   });
 
   test("rejects a malformed upstream signup success response", async () => {
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      status: "success",
-      message: "created",
-      data: { tenantId: "not-a-number", orgId: null },
-    }), { status: 201, headers: { "Content-Type": "application/json" } });
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          status: "success",
+          message: "created",
+          data: { tenantId: "not-a-number", orgId: null },
+        }),
+        { status: 201, headers: { "Content-Type": "application/json" } },
+      );
 
-    const response = await signupPost(jsonRequest("http://localhost/api/signup", {
-      email: "owner@example.com",
-      password: "secure-pass-123",
-      tenantType: "company_internal",
-      companyName: "Example Corp",
-    }));
+    const response = await signupPost(
+      jsonRequest("http://localhost/api/signup", {
+        email: "owner@example.com",
+        password: "secure-pass-123",
+        tenantType: "company_internal",
+        companyName: "Example Corp",
+      }),
+    );
 
     expect(response.status).toBe(502);
   });

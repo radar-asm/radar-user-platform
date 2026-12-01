@@ -18,18 +18,28 @@ interface UseOrganizationValidationOptions {
 }
 
 async function fetchValidationToken(domain: string): Promise<string> {
-  const response = await fetch(`/api/organization/token?org=${encodeURIComponent(domain)}`);
+  const response = await fetch(
+    `/api/organization/token?org=${encodeURIComponent(domain)}`,
+  );
   const rawData: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(
-      getOrganizationErrorMessage(rawData, "Unable to retrieve the validation token."),
+      getOrganizationErrorMessage(
+        rawData,
+        "Unable to retrieve the validation token.",
+      ),
     );
   }
 
   const parsedResponse = OrganizationTokenResponseSchema.safeParse(rawData);
   if (!parsedResponse.success) {
-    console.error("[ORGANIZATION TOKEN] Invalid response contract:", parsedResponse.error.issues);
-    throw new Error("The organization service returned an invalid token response.");
+    console.error(
+      "[ORGANIZATION TOKEN] Invalid response contract:",
+      parsedResponse.error.issues,
+    );
+    throw new Error(
+      "The organization service returned an invalid token response.",
+    );
   }
 
   const token = parsedResponse.data.data.verification_token;
@@ -51,17 +61,23 @@ async function sendValidationRequest(
   const rawData: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(
-      getOrganizationErrorMessage(rawData, "The organization could not be validated."),
+      getOrganizationErrorMessage(
+        rawData,
+        "The organization could not be validated.",
+      ),
     );
   }
 
-  const parsedResponse = OrganizationValidationResponseSchema.safeParse(rawData);
+  const parsedResponse =
+    OrganizationValidationResponseSchema.safeParse(rawData);
   if (!parsedResponse.success) {
     console.error(
       "[ORGANIZATION VALIDATION] Invalid response contract:",
       parsedResponse.error.issues,
     );
-    throw new Error("The organization service returned an invalid validation response.");
+    throw new Error(
+      "The organization service returned an invalid validation response.",
+    );
   }
 
   return parsedResponse.data.message;
@@ -74,7 +90,8 @@ export function useOrganizationValidation({
   onValidated,
 }: UseOrganizationValidationOptions) {
   const validationToken = useValidationToken(domain, open);
-  const [method, setMethod] = React.useState<OrganizationValidationMethod>("http");
+  const [method, setMethod] =
+    React.useState<OrganizationValidationMethod>("http");
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState("");
   const [success, setSuccess] = React.useState("");

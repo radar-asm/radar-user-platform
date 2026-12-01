@@ -15,7 +15,11 @@ export const InvitationRoleSchema = z.enum([
 
 export const InvitableRoleSchema = z.enum(["external_auditor", "viewer"]);
 
-export const OrganizationIdSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+export const OrganizationIdSchema = z
+  .number()
+  .int()
+  .positive()
+  .max(Number.MAX_SAFE_INTEGER);
 
 export const OrganizationIdParamSchema = z
   .string()
@@ -46,18 +50,23 @@ export const MyOrganizationScanSchema = z.object({
   createdAt: z.string().min(1),
 });
 
-export const MyOrganizationScansResponseSchema = z.union([
-  z.object({
-    success: z.literal(true),
-    data: z.array(MyOrganizationScanSchema),
-  }),
-  z.array(MyOrganizationScanSchema),
-]).transform((value) => Array.isArray(value) ? value : value.data);
+export const MyOrganizationScansResponseSchema = z
+  .union([
+    z.object({
+      success: z.literal(true),
+      data: z.array(MyOrganizationScanSchema),
+    }),
+    z.array(MyOrganizationScanSchema),
+  ])
+  .transform((value) => (Array.isArray(value) ? value : value.data));
 
 export function parseMyOrganizationScans(value: unknown) {
   const parsed = MyOrganizationScansResponseSchema.safeParse(value);
   if (!parsed.success) {
-    console.error("[ORGANIZATIONS] Invalid auditor scans response:", parsed.error.issues);
+    console.error(
+      "[ORGANIZATIONS] Invalid auditor scans response:",
+      parsed.error.issues,
+    );
     return [];
   }
 
@@ -95,11 +104,13 @@ export const InvitationsResponseSchema = z.object({
   invites: z.array(InvitationDTOSchema),
 });
 
-export const InviteMemberRequestSchema = z.object({
-  orgId: OrganizationIdSchema,
-  email: z.email().trim().max(254),
-  role: InvitableRoleSchema,
-}).strict();
+export const InviteMemberRequestSchema = z
+  .object({
+    orgId: OrganizationIdSchema,
+    email: z.email().trim().max(254),
+    role: InvitableRoleSchema,
+  })
+  .strict();
 
 export const InviteMemberResponseSchema = z.object({
   message: z.string().min(1),
@@ -109,39 +120,47 @@ export const InviteMemberResponseSchema = z.object({
   }),
 });
 
-export const MemberRoleUpdateRequestSchema = z.object({
-  orgId: OrganizationIdSchema,
-  targetUserId: OrganizationIdSchema,
-  newRole: GrantedRoleSchema,
-}).strict();
+export const MemberRoleUpdateRequestSchema = z
+  .object({
+    orgId: OrganizationIdSchema,
+    targetUserId: OrganizationIdSchema,
+    newRole: GrantedRoleSchema,
+  })
+  .strict();
 
 export const MemberRoleUpdateResponseSchema = z.object({
   body: z.literal(true),
 });
 
-export const RevokeInvitationRequestSchema = z.object({
-  orgId: OrganizationIdSchema,
-  targetUserId: OrganizationIdSchema,
-  token: InvitationTokenSchema,
-}).strict();
+export const RevokeInvitationRequestSchema = z
+  .object({
+    orgId: OrganizationIdSchema,
+    targetUserId: OrganizationIdSchema,
+    token: InvitationTokenSchema,
+  })
+  .strict();
 
 export const RevokeInvitationResponseSchema = z.object({
   message: z.string().min(1),
 });
 
-export const InvitationAcceptQuerySchema = z.object({
-  token: InvitationTokenSchema,
-}).strict();
+export const InvitationAcceptQuerySchema = z
+  .object({
+    token: InvitationTokenSchema,
+  })
+  .strict();
 
 export const InvitationAcceptResponseSchema = z.object({
   message: z.string().min(1),
   data: z.boolean(),
 });
 
-export const OrganizationValidationRequestSchema = z.object({
-  domain: z.string().trim().min(1).max(2048),
-  method: z.enum(["dns", "http"]).optional(),
-}).strict();
+export const OrganizationValidationRequestSchema = z
+  .object({
+    domain: z.string().trim().min(1).max(2048),
+    method: z.enum(["dns", "http"]).optional(),
+  })
+  .strict();
 
 export const OrganizationValidationResponseSchema = z.object({
   message: z.string().min(1),
@@ -153,10 +172,12 @@ const OrganizationErrorMessageSchema = z.union([
   z.record(z.string(), z.unknown()),
 ]);
 
-export const OrganizationApiErrorResponseSchema = z.object({
-  error: z.string().optional(),
-  message: OrganizationErrorMessageSchema.optional(),
-}).loose();
+export const OrganizationApiErrorResponseSchema = z
+  .object({
+    error: z.string().optional(),
+    message: OrganizationErrorMessageSchema.optional(),
+  })
+  .loose();
 
 export const OrganizationDomainSchema = z.string().trim().min(1).max(253);
 

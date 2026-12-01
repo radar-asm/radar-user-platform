@@ -68,7 +68,8 @@ function SheetContent({
         {...props}
       >
         {children}
-        {showCloseButton ? <SheetPrimitive.Close data-slot="sheet-close" asChild>
+        {showCloseButton ? (
+          <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
               className="absolute top-3 right-3"
@@ -77,7 +78,8 @@ function SheetContent({
               <XIcon />
               <span className="sr-only">Close</span>
             </Button>
-          </SheetPrimitive.Close> : null}
+          </SheetPrimitive.Close>
+        ) : null}
       </SheetPrimitive.Content>
     </SheetPortal>
   );

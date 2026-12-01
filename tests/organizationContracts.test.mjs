@@ -57,9 +57,20 @@ const invitation = {
 
 describe("organization DTO contracts", () => {
   test("accepts the backend organization list envelope", () => {
-    expect(OrganizationListResponseSchema.safeParse({ data: [organization] }).success).toBe(true);
-    expect(OrganizationListResponseSchema.safeParse({ data: [{ ...organization, granted_role: "owner" }] }).success).toBe(false);
-    expect(OrganizationListResponseSchema.safeParse({ data: [{ ...organization, verified: true }] }).success).toBe(false);
+    expect(
+      OrganizationListResponseSchema.safeParse({ data: [organization] })
+        .success,
+    ).toBe(true);
+    expect(
+      OrganizationListResponseSchema.safeParse({
+        data: [{ ...organization, granted_role: "owner" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      OrganizationListResponseSchema.safeParse({
+        data: [{ ...organization, verified: true }],
+      }).success,
+    ).toBe(false);
   });
 
   test("validates organization, member and invitation DTOs", () => {
@@ -67,12 +78,23 @@ describe("organization DTO contracts", () => {
     expect(MemberDTOSchema.safeParse(member).success).toBe(true);
     expect(InvitationDTOSchema.safeParse(invitation).success).toBe(true);
 
-    expect(MembersResponseSchema.safeParse({ members: [member] }).success).toBe(true);
-    expect(InvitationsResponseSchema.safeParse({ invites: [invitation] }).success).toBe(true);
+    expect(MembersResponseSchema.safeParse({ members: [member] }).success).toBe(
+      true,
+    );
+    expect(
+      InvitationsResponseSchema.safeParse({ invites: [invitation] }).success,
+    ).toBe(true);
 
-    expect(MemberDTOSchema.safeParse({ ...member, grantedRole: "owner" }).success).toBe(false);
-    expect(InvitationDTOSchema.safeParse({ ...invitation, status: "REVOKED" }).success).toBe(false);
-    expect(InvitationDTOSchema.safeParse({ ...invitation, accepted: 2 }).success).toBe(false);
+    expect(
+      MemberDTOSchema.safeParse({ ...member, grantedRole: "owner" }).success,
+    ).toBe(false);
+    expect(
+      InvitationDTOSchema.safeParse({ ...invitation, status: "REVOKED" })
+        .success,
+    ).toBe(false);
+    expect(
+      InvitationDTOSchema.safeParse({ ...invitation, accepted: 2 }).success,
+    ).toBe(false);
   });
 
   test("accepts only positive integer organization route identifiers", () => {
@@ -85,102 +107,183 @@ describe("organization DTO contracts", () => {
 
 describe("organization token response contract", () => {
   test("validates the backend organization token response envelope", () => {
-    expect(OrganizationDomainSchema.safeParse("example.com").success).toBe(true);
+    expect(OrganizationDomainSchema.safeParse("example.com").success).toBe(
+      true,
+    );
     expect(OrganizationDomainSchema.safeParse("").success).toBe(false);
 
-    expect(OrganizationTokenResponseSchema.safeParse({
-      success: true,
-      data: {
-        id: 12,
-        name: "Example Corp",
-        rootDomain: "example.com",
-        verification_token: "radar-challenge-123456",
-        verified: 0,
-      },
-    }).success).toBe(true);
+    expect(
+      OrganizationTokenResponseSchema.safeParse({
+        success: true,
+        data: {
+          id: 12,
+          name: "Example Corp",
+          rootDomain: "example.com",
+          verification_token: "radar-challenge-123456",
+          verified: 0,
+        },
+      }).success,
+    ).toBe(true);
 
-    expect(OrganizationTokenResponseSchema.safeParse({
-      success: true,
-      data: {
-        id: 12,
-        name: "Example Corp",
-        rootDomain: "example.com",
-        verification_token: null,
-        verified: 1,
-      },
-    }).success).toBe(true);
+    expect(
+      OrganizationTokenResponseSchema.safeParse({
+        success: true,
+        data: {
+          id: 12,
+          name: "Example Corp",
+          rootDomain: "example.com",
+          verification_token: null,
+          verified: 1,
+        },
+      }).success,
+    ).toBe(true);
 
-    expect(OrganizationTokenResponseSchema.safeParse({
-      success: true,
-      data: {
-        id: 12,
-        name: "Example Corp",
-        rootDomain: "example.com",
-        verification_token: 42,
-        verified: 0,
-      },
-    }).success).toBe(false);
+    expect(
+      OrganizationTokenResponseSchema.safeParse({
+        success: true,
+        data: {
+          id: 12,
+          name: "Example Corp",
+          rootDomain: "example.com",
+          verification_token: 42,
+          verified: 0,
+        },
+      }).success,
+    ).toBe(false);
   });
 });
 
 describe("organization and membership request contracts", () => {
   test("restricts invitations to the backend's allowed invitation roles", () => {
-    const valid = { orgId: 12, email: "auditor@example.com", role: "external_auditor" };
+    const valid = {
+      orgId: 12,
+      email: "auditor@example.com",
+      role: "external_auditor",
+    };
     expect(InviteMemberRequestSchema.safeParse(valid).success).toBe(true);
     expect(InvitableRoleSchema.safeParse("viewer").success).toBe(true);
-    expect(InviteMemberRequestSchema.safeParse({ ...valid, role: "internal_owner" }).success).toBe(false);
-    expect(InviteMemberRequestSchema.safeParse({ ...valid, orgId: 0 }).success).toBe(false);
-    expect(InviteMemberRequestSchema.safeParse({ ...valid, extra: true }).success).toBe(false);
+    expect(
+      InviteMemberRequestSchema.safeParse({ ...valid, role: "internal_owner" })
+        .success,
+    ).toBe(false);
+    expect(
+      InviteMemberRequestSchema.safeParse({ ...valid, orgId: 0 }).success,
+    ).toBe(false);
+    expect(
+      InviteMemberRequestSchema.safeParse({ ...valid, extra: true }).success,
+    ).toBe(false);
   });
 
   test("validates role update against the exact backend request shape", () => {
     const valid = { orgId: 12, targetUserId: 7, newRole: "viewer" };
     expect(MemberRoleUpdateRequestSchema.safeParse(valid).success).toBe(true);
     expect(GrantedRoleSchema.safeParse("banned").success).toBe(true);
-    expect(MemberRoleUpdateRequestSchema.safeParse({ ...valid, newRole: "owner" }).success).toBe(false);
-    expect(MemberRoleUpdateRequestSchema.safeParse({ orgId: 12, userId: 7, role: "viewer" }).success).toBe(false);
-    expect(MemberRoleUpdateRequestSchema.safeParse({ ...valid, memberId: 7 }).success).toBe(false);
+    expect(
+      MemberRoleUpdateRequestSchema.safeParse({ ...valid, newRole: "owner" })
+        .success,
+    ).toBe(false);
+    expect(
+      MemberRoleUpdateRequestSchema.safeParse({
+        orgId: 12,
+        userId: 7,
+        role: "viewer",
+      }).success,
+    ).toBe(false);
+    expect(
+      MemberRoleUpdateRequestSchema.safeParse({ ...valid, memberId: 7 })
+        .success,
+    ).toBe(false);
   });
 
   test("validates invitation revocation and acceptance inputs", () => {
     const revoke = { orgId: 12, targetUserId: 9, token: invitation.token };
     expect(RevokeInvitationRequestSchema.safeParse(revoke).success).toBe(true);
-    expect(RevokeInvitationRequestSchema.safeParse({ ...revoke, targetUserId: 0 }).success).toBe(false);
-    expect(InvitationAcceptQuerySchema.safeParse({ token: invitation.token }).success).toBe(true);
-    expect(InvitationAcceptQuerySchema.safeParse({ token: [invitation.token] }).success).toBe(false);
+    expect(
+      RevokeInvitationRequestSchema.safeParse({ ...revoke, targetUserId: 0 })
+        .success,
+    ).toBe(false);
+    expect(
+      InvitationAcceptQuerySchema.safeParse({ token: invitation.token })
+        .success,
+    ).toBe(true);
+    expect(
+      InvitationAcceptQuerySchema.safeParse({ token: [invitation.token] })
+        .success,
+    ).toBe(false);
   });
 
   test("validates ownership verification request fields", () => {
-    expect(OrganizationValidationRequestSchema.safeParse({ domain: "example.com", method: "dns" }).success).toBe(true);
-    expect(OrganizationValidationRequestSchema.safeParse({ domain: "example.com", method: "invalid" }).success).toBe(false);
-    expect(OrganizationValidationRequestSchema.safeParse({ domain: "example.com", demoBypass: true }).success).toBe(false);
-    expect(OrganizationValidationRequestSchema.safeParse({ domain: "" }).success).toBe(false);
+    expect(
+      OrganizationValidationRequestSchema.safeParse({
+        domain: "example.com",
+        method: "dns",
+      }).success,
+    ).toBe(true);
+    expect(
+      OrganizationValidationRequestSchema.safeParse({
+        domain: "example.com",
+        method: "invalid",
+      }).success,
+    ).toBe(false);
+    expect(
+      OrganizationValidationRequestSchema.safeParse({
+        domain: "example.com",
+        demoBypass: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      OrganizationValidationRequestSchema.safeParse({ domain: "" }).success,
+    ).toBe(false);
   });
 });
 
 describe("organization mutation response contracts", () => {
   test("validates invitation creation and member role update responses", () => {
-    expect(InviteMemberResponseSchema.safeParse({
-      message: "invitation sent",
-      data: { id: 31, token: invitation.token },
-    }).success).toBe(true);
+    expect(
+      InviteMemberResponseSchema.safeParse({
+        message: "invitation sent",
+        data: { id: 31, token: invitation.token },
+      }).success,
+    ).toBe(true);
 
-    expect(InviteMemberResponseSchema.safeParse({
-      message: "invitation sent",
-      data: { id: "31", token: invitation.token },
-    }).success).toBe(false);
+    expect(
+      InviteMemberResponseSchema.safeParse({
+        message: "invitation sent",
+        data: { id: "31", token: invitation.token },
+      }).success,
+    ).toBe(false);
 
-    expect(MemberRoleUpdateResponseSchema.safeParse({ body: true }).success).toBe(true);
-    expect(MemberRoleUpdateResponseSchema.safeParse({ body: false }).success).toBe(false);
+    expect(
+      MemberRoleUpdateResponseSchema.safeParse({ body: true }).success,
+    ).toBe(true);
+    expect(
+      MemberRoleUpdateResponseSchema.safeParse({ body: false }).success,
+    ).toBe(false);
   });
 
   test("validates invitation revocation, acceptance and organization validation responses", () => {
-    expect(RevokeInvitationResponseSchema.safeParse({ message: "invitation revoked" }).success).toBe(true);
-    expect(InvitationAcceptResponseSchema.safeParse({ message: "invitation accepted", data: true }).success).toBe(true);
-    expect(InvitationAcceptResponseSchema.safeParse({ message: "invitation accepted", data: "true" }).success).toBe(false);
-    expect(OrganizationValidationResponseSchema.safeParse({
-      message: "The organization was validated",
-      domain: "example.com",
-    }).success).toBe(true);
+    expect(
+      RevokeInvitationResponseSchema.safeParse({
+        message: "invitation revoked",
+      }).success,
+    ).toBe(true);
+    expect(
+      InvitationAcceptResponseSchema.safeParse({
+        message: "invitation accepted",
+        data: true,
+      }).success,
+    ).toBe(true);
+    expect(
+      InvitationAcceptResponseSchema.safeParse({
+        message: "invitation accepted",
+        data: "true",
+      }).success,
+    ).toBe(false);
+    expect(
+      OrganizationValidationResponseSchema.safeParse({
+        message: "The organization was validated",
+        domain: "example.com",
+      }).success,
+    ).toBe(true);
   });
 });

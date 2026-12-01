@@ -17,7 +17,6 @@ export const USER_ROLES = {
   SUPPORT: "support",
 } as const;
 
-
 export const USER_STATUS = {
   ACTIVE: "active",
   UNVERIFIED: "unverified",

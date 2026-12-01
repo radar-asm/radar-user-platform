@@ -18,7 +18,10 @@ interface ValidationMethodSelectorProps {
   setMethod: (method: OrganizationValidationMethod) => void;
 }
 
-function ValidationMethodSelector({ method, setMethod }: ValidationMethodSelectorProps) {
+function ValidationMethodSelector({
+  method,
+  setMethod,
+}: ValidationMethodSelectorProps) {
   return (
     <div className="space-y-2">
       <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -78,13 +81,17 @@ function ValidationInstructions({
           Validation Token
         </Label>
         <pre className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 select-all">
-          {tokenLoading ? "Loading token..." : tokenError || token || "No token available"}
+          {tokenLoading
+            ? "Loading token..."
+            : tokenError || token || "No token available"}
         </pre>
       </div>
       <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 text-xs text-slate-600 leading-relaxed space-y-1.5">
         {method === "http" ? (
           <>
-            <p className="font-semibold text-[#1a1f26]">HTTP Verification Instructions</p>
+            <p className="font-semibold text-[#1a1f26]">
+              HTTP Verification Instructions
+            </p>
             <p>
               Create a plain-text file at{" "}
               <code className="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-blue-700">
@@ -95,7 +102,9 @@ function ValidationInstructions({
           </>
         ) : (
           <>
-            <p className="font-semibold text-[#1a1f26]">DNS Verification Instructions</p>
+            <p className="font-semibold text-[#1a1f26]">
+              DNS Verification Instructions
+            </p>
             <p>
               Create a DNS{" "}
               <code className="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
@@ -105,7 +114,8 @@ function ValidationInstructions({
               <code className="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-blue-700">
                 {domain}
               </code>{" "}
-              and set its value to the exact validation token above without extra text.
+              and set its value to the exact validation token above without
+              extra text.
             </p>
           </>
         )}

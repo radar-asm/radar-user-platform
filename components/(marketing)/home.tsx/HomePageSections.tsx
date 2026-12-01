@@ -102,14 +102,33 @@ const ENGINEERING_DECISIONS = [
 
 const HERO_METRICS = [
   { label: "DISCOVERED ASSETS", value: "345", note: "Across scan history" },
-  { label: "DETECTED VULNERABILITIES", value: "97", note: "Correlated findings" },
+  {
+    label: "DETECTED VULNERABILITIES",
+    value: "97",
+    note: "Correlated findings",
+  },
   { label: "CONFIGURATION CHANGES", value: "12", note: "Historical deltas" },
 ];
 
 const INFRASTRUCTURE_CHANGES = [
-  { type: "ADDED", asset: "staging.example.org", detail: "Newly discovered hostname", badge: "bg-emerald-50 text-emerald-700" },
-  { type: "MUTATION", asset: "api.example.org", detail: "TLS configuration changed", badge: "bg-amber-50 text-amber-700" },
-  { type: "REMOVED", asset: "legacy.example.org", detail: "No longer present in latest scan", badge: "bg-slate-100 text-slate-600" },
+  {
+    type: "ADDED",
+    asset: "staging.example.org",
+    detail: "Newly discovered hostname",
+    badge: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    type: "MUTATION",
+    asset: "api.example.org",
+    detail: "TLS configuration changed",
+    badge: "bg-amber-50 text-amber-700",
+  },
+  {
+    type: "REMOVED",
+    asset: "legacy.example.org",
+    detail: "No longer present in latest scan",
+    badge: "bg-slate-100 text-slate-600",
+  },
 ];
 
 function SectionHeading({
@@ -158,9 +177,16 @@ function PreviewMetrics() {
   return (
     <div className="grid gap-3 p-3 sm:grid-cols-3 sm:p-4">
       {HERO_METRICS.map((metric) => (
-        <div key={metric.label} className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-[9px] font-semibold tracking-wider text-slate-400">{metric.label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{metric.value}</p>
+        <div
+          key={metric.label}
+          className="rounded-xl border border-slate-200 bg-white p-4"
+        >
+          <p className="text-[9px] font-semibold tracking-wider text-slate-400">
+            {metric.label}
+          </p>
+          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+            {metric.value}
+          </p>
           <p className="mt-1 text-[10px] text-slate-500">{metric.note}</p>
         </div>
       ))}
@@ -173,12 +199,16 @@ function PreviewInfrastructureChanges() {
     <div className="mx-3 mb-3 rounded-xl border border-slate-200 bg-white p-4 sm:mx-4 sm:mb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-slate-800">Infrastructure drift</p>
+          <p className="text-xs font-semibold text-slate-800">
+            Infrastructure drift
+          </p>
           <p className="mt-1 text-[10px] text-slate-500">
             Example of changes detected between consecutive scans
           </p>
         </div>
-        <span className="text-[10px] font-medium text-slate-400">SCAN #046 → #047</span>
+        <span className="text-[10px] font-medium text-slate-400">
+          SCAN #046 → #047
+        </span>
       </div>
       <div className="mt-4 space-y-2">
         {INFRASTRUCTURE_CHANGES.map((change) => (
@@ -186,11 +216,17 @@ function PreviewInfrastructureChanges() {
             key={change.type}
             className="flex flex-wrap items-center gap-2 border-t border-slate-100 py-2.5 first:border-0"
           >
-            <span className={`min-w-20 rounded-md px-2 py-1 text-center text-[9px] font-bold tracking-wide ${change.badge}`}>
+            <span
+              className={`min-w-20 rounded-md px-2 py-1 text-center text-[9px] font-bold tracking-wide ${change.badge}`}
+            >
               {change.type}
             </span>
-            <span className="font-mono text-[10px] text-slate-700">{change.asset}</span>
-            <span className="ml-auto text-[10px] text-slate-400">{change.detail}</span>
+            <span className="font-mono text-[10px] text-slate-700">
+              {change.asset}
+            </span>
+            <span className="ml-auto text-[10px] text-slate-400">
+              {change.detail}
+            </span>
           </div>
         ))}
       </div>
@@ -227,7 +263,10 @@ export function HomeHeroSection() {
             <span className="text-blue-600">&amp; Drift Detection</span>
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-            A full-stack security engineering project that maps exposed infrastructure, tracks historical configuration changes across scans, and correlates assets with known CVEs—built with TypeScript, Bun, Next.js, and containerized workers.
+            A full-stack security engineering project that maps exposed
+            infrastructure, tracks historical configuration changes across
+            scans, and correlates assets with known CVEs—built with TypeScript,
+            Bun, Next.js, and containerized workers.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ContinueAsGuestButtom />
@@ -248,18 +287,30 @@ export function HomeHeroSection() {
   );
 }
 
-function PipelineStepCard({ step, index }: { step: (typeof PIPELINE_STEPS)[number]; index: number }) {
+function PipelineStepCard({
+  step,
+  index,
+}: {
+  step: (typeof PIPELINE_STEPS)[number];
+  index: number;
+}) {
   const Icon = step.icon;
 
   return (
     <article className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-blue-200">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs font-semibold text-blue-600">STEP_{step.number}</span>
+        <span className="font-mono text-xs font-semibold text-blue-600">
+          STEP_{step.number}
+        </span>
         <Icon className="size-5 text-slate-400" />
       </div>
-      <p className="mt-5 text-[10px] font-semibold tracking-[0.14em] text-slate-400">{step.detail}</p>
+      <p className="mt-5 text-[10px] font-semibold tracking-[0.14em] text-slate-400">
+        {step.detail}
+      </p>
       <h3 className="mt-2 text-base font-bold text-slate-900">{step.title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        {step.description}
+      </p>
       {index < PIPELINE_STEPS.length - 1 ? (
         <div
           aria-hidden="true"
@@ -274,7 +325,10 @@ function PipelineStepCard({ step, index }: { step: (typeof PIPELINE_STEPS)[numbe
 
 export function PipelineSection() {
   return (
-    <section id="pipeline" className="scroll-mt-28 border-b border-slate-200 bg-white/80 py-20 sm:py-24">
+    <section
+      id="pipeline"
+      className="scroll-mt-28 border-b border-slate-200 bg-white/80 py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeading
           eyebrow="How it works"
@@ -300,7 +354,11 @@ export function PipelineSection() {
   );
 }
 
-function EngineeringDecisionCard({ decision }: { decision: (typeof ENGINEERING_DECISIONS)[number] }) {
+function EngineeringDecisionCard({
+  decision,
+}: {
+  decision: (typeof ENGINEERING_DECISIONS)[number];
+}) {
   const Icon = decision.icon;
 
   return (
@@ -311,8 +369,12 @@ function EngineeringDecisionCard({ decision }: { decision: (typeof ENGINEERING_D
         </span>
         <Icon className="size-5 text-slate-400" />
       </div>
-      <h3 className="mt-5 text-base font-bold text-slate-900">{decision.title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{decision.description}</p>
+      <h3 className="mt-5 text-base font-bold text-slate-900">
+        {decision.title}
+      </h3>
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        {decision.description}
+      </p>
       <div className="mt-5 flex flex-wrap gap-2">
         {decision.tags.map((tag) => (
           <span
@@ -329,7 +391,10 @@ function EngineeringDecisionCard({ decision }: { decision: (typeof ENGINEERING_D
 
 export function ArchitectureSection() {
   return (
-    <section id="architecture" className="scroll-mt-28 border-b border-slate-200 py-20 sm:py-24">
+    <section
+      id="architecture"
+      className="scroll-mt-28 border-b border-slate-200 py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeading
           eyebrow="Architecture & engineering decisions"
@@ -338,7 +403,10 @@ export function ArchitectureSection() {
         />
         <div className="grid gap-4 md:grid-cols-2">
           {ENGINEERING_DECISIONS.map((decision) => (
-            <EngineeringDecisionCard key={decision.number} decision={decision} />
+            <EngineeringDecisionCard
+              key={decision.number}
+              decision={decision}
+            />
           ))}
         </div>
       </div>

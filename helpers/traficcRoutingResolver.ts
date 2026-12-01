@@ -13,7 +13,8 @@ export interface TrafficRoutingAnalysis {
   };
 }
 
-type RoutingKind = "unknown" | "cloud-edge" | "on-premise-waf" | "cloud" | "on-premise";
+type RoutingKind =
+  "unknown" | "cloud-edge" | "on-premise-waf" | "cloud" | "on-premise";
 
 const cdnVendors = [
   "akamai",
@@ -27,7 +28,9 @@ const cdnVendors = [
   "limelight",
 ];
 
-function getProviderName(infra: NonNullable<HostDetailPayload["infra"]>): string {
+function getProviderName(
+  infra: NonNullable<HostDetailPayload["infra"]>,
+): string {
   return (
     [infra.org, infra.asnOwner, infra.asname].find(
       (value) => value !== null && value.trim() !== "",
@@ -35,8 +38,15 @@ function getProviderName(infra: NonNullable<HostDetailPayload["infra"]>): string
   );
 }
 
-function hasKnownCdnVendor(infra: NonNullable<HostDetailPayload["infra"]>): boolean {
-  const infrastructureValues = [infra.asnOwner, infra.asname, infra.org, infra.reverse]
+function hasKnownCdnVendor(
+  infra: NonNullable<HostDetailPayload["infra"]>,
+): boolean {
+  const infrastructureValues = [
+    infra.asnOwner,
+    infra.asname,
+    infra.org,
+    infra.reverse,
+  ]
     .filter((value): value is string => value !== null)
     .map((value) => value.toLowerCase());
 
@@ -58,7 +68,9 @@ function getRoutingKind(
   return "on-premise";
 }
 
-function getTrafficProxy(kind: RoutingKind): TrafficRoutingAnalysis["trafficProxy"] {
+function getTrafficProxy(
+  kind: RoutingKind,
+): TrafficRoutingAnalysis["trafficProxy"] {
   if (kind === "cloud-edge") {
     return {
       label: "🛡️ Cloud WAF / CDN Edge",

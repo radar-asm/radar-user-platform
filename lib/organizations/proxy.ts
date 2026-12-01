@@ -4,8 +4,7 @@ import { apiUrl } from "@/helpers/dictionary";
 import { getOrganizationErrorMessage } from "@/lib/organizations/contracts";
 
 type ValidatedRequestBody<T> =
-  | { success: true; data: T }
-  | { success: false; response: NextResponse };
+  { success: true; data: T } | { success: false; response: NextResponse };
 
 export async function readValidatedRequestBody<TSchema extends z.ZodType>(
   request: Request,

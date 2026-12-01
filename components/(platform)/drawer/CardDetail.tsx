@@ -1,4 +1,4 @@
-import type { NetworkPort } from '@/app/types';
+import type { NetworkPort } from "@/app/types";
 import { Badge } from "@/components/ui/badge";
 
 function CardDetail({ p }: { p: NetworkPort }) {
@@ -16,12 +16,20 @@ function CardDetail({ p }: { p: NetworkPort }) {
         </Badge>
       </div>
       <div className="flex flex-col gap-1 text-slate-500 md:flex-row md:justify-between md:items-center text-xs font-sans">
-        <span>Protocol: <strong className="text-slate-700 font-medium">{p.protocol}</strong></span>
-        <span>Transport: <strong className="text-slate-700 font-medium">{p.transport}</strong></span>
+        <span>
+          Protocol:{" "}
+          <strong className="text-slate-700 font-medium">{p.protocol}</strong>
+        </span>
+        <span>
+          Transport:{" "}
+          <strong className="text-slate-700 font-medium">{p.transport}</strong>
+        </span>
       </div>
-      {p.version ? <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 font-mono text-[11px] text-slate-700 text-left overflow-x-auto whitespace-pre-wrap shadow-2xs">
+      {p.version ? (
+        <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 font-mono text-[11px] text-slate-700 text-left overflow-x-auto whitespace-pre-wrap shadow-2xs">
           {p.version}
-        </div> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

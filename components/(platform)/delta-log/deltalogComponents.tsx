@@ -31,11 +31,9 @@ export default function TopDeltaDashboardComponent({ history, scanId }: DeltaPag
                         Select a scan from below to view its changed hosts.
                     </CardDescription>
                 </div>
-                {scanId && (
-                    <div className="shrink-0">
+                {scanId ? <div className="shrink-0">
                         <GenerateReportButton scanId={scanId} />
-                    </div>
-                )}
+                    </div> : null}
             </CardHeader>
             <CardContent className="space-y-5 px-6 pb-6 pt-4">
                 <div className="h-[280px] w-full" role="img" aria-label="Chart of discovered, modified, and removed hosts by scan">

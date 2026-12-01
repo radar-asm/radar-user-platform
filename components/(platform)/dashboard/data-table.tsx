@@ -82,7 +82,7 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       // SI ES UNA FILA HOJA O SUB-FILA
       const httpIntel = getHttpIntel(row.original);
       const statusCode = httpIntel?.status;
-      const asset = row.original as HostAsset;
+      const asset = row.original;
 
       return (
         <div className={`flex flex-col gap-1 ${row.depth > 0 ? "pl-6" : "pl-0"}`}>
@@ -110,7 +110,7 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
 
-      const asset = row.original as HostAsset;
+      const asset = row.original;
       const ip = typeof asset.ip === "string" ? asset.ip : "";
 
       if (loading && !ip.trim()) {
@@ -121,11 +121,9 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
       return (
         <div className="flex flex-col gap-1 text-xs">
           <span className="font-sans text-xs text-slate-700">{ip || "—"}</span>
-          {provider && (
-            <Badge className="text-[10px] uppercase px-1.5 py-0.5 border border-blue-200 bg-blue-50 text-blue-700 w-fit">
+          {provider ? <Badge className="text-[10px] uppercase px-1.5 py-0.5 border border-blue-200 bg-blue-50 text-blue-700 w-fit">
               {provider}
-            </Badge>
-          )}
+            </Badge> : null}
         </div>
       );
     },
@@ -153,7 +151,7 @@ const getColumns = (loading: boolean): ColumnDef<HostAsset>[] => [
     cell: ({ row }) => {
       if (row.getIsGrouped()) return null;
 
-      const asset = row.original as HostAsset;
+      const asset = row.original;
       const ports = Array.isArray(asset.open_ports) ? asset.open_ports : [];
 
       if (ports.length === 0) {
@@ -450,8 +448,8 @@ export function DataTable({ data, loading, scanId, pagination: initialPagination
   }, [data, excludeFilters, includeFilters, pageInfo, scanId]);
 
   React.useEffect(() => {
-    const timer = window.setTimeout(() => setSettledFilterKey(filterKey), 350);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => { setSettledFilterKey(filterKey); }, 350);
+    return () => { window.clearTimeout(timer); };
   }, [filterKey]);
 
   React.useEffect(() => {
@@ -631,7 +629,7 @@ function TopActionBar({
     <>
       <div className="flex flex-wrap items-center gap-2 py-2">
         <div className="flex flex-wrap items-center gap-2 flex-1">
-          {filterOptions && ([("include"), ("exclude")] as const).map((mode) => (
+          {filterOptions ? ([("include"), ("exclude")] as const).map((mode) => (
             <FilterDropdown
               key={mode}
               mode={mode}
@@ -639,9 +637,9 @@ function TopActionBar({
               selection={mode === "include" ? includeFilters : excludeFilters}
               otherSelection={mode === "include" ? excludeFilters : includeFilters}
               disabled={filtersDisabled}
-              onToggle={(name, value) => toggleFilterValue(mode, name, value)}
+              onToggle={(name, value) => { toggleFilterValue(mode, name, value); }}
             />
-          ))}
+          )) : null}
 
           <button
             onClick={toggleIpGrouping}
@@ -673,11 +671,9 @@ function TopActionBar({
         </div>
       </div>
 
-      {loading && table.getRowModel().rows.length === 0 && (
-        <div className="relative h-[2px] w-full bg-slate-200 overflow-hidden rounded">
+      {loading && table.getRowModel().rows.length === 0 ? <div className="relative h-[2px] w-full bg-slate-200 overflow-hidden rounded">
           <div className="h-full bg-blue-600 animate-[scan_1.5s_ease-in-out_infinite]" />
-        </div>
-      )}
+        </div> : null}
     </>
   );
 }
@@ -720,11 +716,11 @@ function FilterDropdown({ mode, options, selection, otherSelection, disabled, on
                     type="checkbox"
                     checked={checked}
                     disabled={disabled || selectedOpposite}
-                    onChange={() => onToggle(group.name, option.value)}
+                    onChange={() => { onToggle(group.name, option.value); }}
                     className="accent-blue-600 rounded"
                   />
                   <span className="truncate">{option.label}</span>
-                  {selectedOpposite && <span className="ml-auto text-[10px] text-slate-400">in {mode === "include" ? "exclude" : "include"}</span>}
+                  {selectedOpposite ? <span className="ml-auto text-[10px] text-slate-400">in {mode === "include" ? "exclude" : "include"}</span> : null}
                 </label>
               );
             }) : <p className="px-2 text-xs text-slate-400 py-1">No options available</p>}
@@ -772,7 +768,7 @@ function VirtualizedTables({
     overscan: 5,
   });
   const virtualRows: VirtualItem[] = virtualizer.getVirtualItems();
-  const topPadding = virtualRows.length ? virtualRows[0] && virtualRows[0].start : 0;
+  const topPadding = virtualRows.length ? virtualRows[0]?.start : 0;
   const lastRow = virtualRows[virtualRows.length - 1];
   const bottomPadding = lastRow ? virtualizer.getTotalSize() - lastRow.end : 0;
 
@@ -816,8 +812,7 @@ function VirtualizedTables({
             ))}
           </TableHeader>
           <TableBody className="divide-y divide-slate-100">
-            {loading && rows.length === 0 && (
-              <TableRow>
+            {loading && rows.length === 0 ? <TableRow>
                 <TableCell colSpan={columns.length} className="py-4 px-4">
                   <div className="flex gap-6 items-center">
                     <Skeleton className="h-4 w-40" />
@@ -826,8 +821,7 @@ function VirtualizedTables({
                     <Skeleton className="h-4 w-24" />
                   </div>
                 </TableCell>
-              </TableRow>
-            )}
+              </TableRow> : null}
             {rows.length > 0 ? (
               <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
                 <TableRow aria-hidden="true">
@@ -869,8 +863,8 @@ function VirtualizedTables({
           </TableBody>
         </table>
       </div>
-      {pageError && <p role="alert" className="mt-2 text-xs text-rose-600">{pageError}</p>}
-      {pageLoading && <p role="status" className="mt-2 text-center text-xs text-slate-400">Loading more targets...</p>}
+      {pageError ? <p role="alert" className="mt-2 text-xs text-rose-600">{pageError}</p> : null}
+      {pageLoading ? <p role="status" className="mt-2 text-center text-xs text-slate-400">Loading more targets...</p> : null}
     </div>
   );
 }

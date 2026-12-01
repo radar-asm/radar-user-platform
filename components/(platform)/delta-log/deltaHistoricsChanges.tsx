@@ -5,13 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import React from 'react';
 
-type HostChange = { oldValue: string | null; newValue: string | null };
-type GroupedHost = {
+interface HostChange { oldValue: string | null; newValue: string | null }
+interface GroupedHost {
     host: string;
     changeType: DeltaDetailItem['changeType'];
     createdAt: string;
     changes: Record<string, HostChange>;
-};
+}
 
 // el eliminado tambien deberia aparecer como el agregado
 export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {

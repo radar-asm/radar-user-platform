@@ -1,8 +1,9 @@
-import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  allowedDevOrigins:['192.168.100.135'],
-  // productionBrowserSourceMaps: false,
+const nextConfig = {
+  typedRoutes: true, // Valida en compile-time que todos los <Link href="..."> existan realmente
+  reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: false },
+  typescript: { ignoreBuildErrors: false },
 };
 
 export default nextConfig;

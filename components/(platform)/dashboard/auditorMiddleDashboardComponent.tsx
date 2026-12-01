@@ -60,7 +60,7 @@ export function AuditorMiddleDashboardPanelClientComponent({
       <CardContent className="pt-4 pb-4">
         <Tabs
           value={activeTab}
-          onValueChange={(val: string) => setActiveTab(val as "assigned" | "external")}
+          onValueChange={(val: string) => { setActiveTab(val as "assigned" | "external"); }}
           className="w-full"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
@@ -96,7 +96,7 @@ export function AuditorMiddleDashboardPanelClientComponent({
                 type="text"
                 placeholder="e.g. target-domain.com"
                 value={inputTarget}
-                onChange={(e) => setInputTarget(e.target.value)}
+                onChange={(e) => { setInputTarget(e.target.value); }}
                 disabled={loading}
                 className="flex-1 font-sans text-xs bg-white border-slate-200 text-slate-700 rounded-xl h-10 focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 shadow-xs"
               />
@@ -134,7 +134,7 @@ export function AuditorMiddleDashboardPanelClientComponent({
               ) : (
                 <Select
                   value={activeOrg?.organization_id ? String(activeOrg.organization_id) : ""}
-                  onValueChange={(val) => setActiveOrgId(Number(val))}
+                  onValueChange={(val) => { setActiveOrgId(Number(val)); }}
                 >
                   <SelectTrigger className="flex-1 bg-white border-slate-200 text-slate-700 font-sans text-xs rounded-xl h-10 focus:ring-blue-600 focus:border-blue-600 shadow-xs">
                     <SelectValue placeholder="Select assigned organization..." />

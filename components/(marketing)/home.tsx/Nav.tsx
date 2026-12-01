@@ -44,7 +44,7 @@ export default function HomeNav() {
           </a>
           <button
             type="button"
-            onClick={() => setMobileOpen(true)}
+            onClick={() => { setMobileOpen(true); }}
             aria-label="Open navigation menu"
             className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-900 transition-colors hover:bg-slate-100 md:hidden"
           >
@@ -62,13 +62,13 @@ export default function HomeNav() {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-1 text-sm font-medium">
-              <Link href="/#pipeline" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
+              <Link href="/#pipeline" onClick={() => { setMobileOpen(false); }} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 How It Works
               </Link>
-              <Link href="/#architecture" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
+              <Link href="/#architecture" onClick={() => { setMobileOpen(false); }} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 Architecture
               </Link>
-              <Link href="/login" onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
+              <Link href="/login" onClick={() => { setMobileOpen(false); }} className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white">
                 Sign In
               </Link>
             </div>

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const scanId = query.get("scanId");
     const endpoint = scanId ? "/api/scan" : "/api/scan/last";
     const upstreamUrl = new URL(endpoint, apiUrl);
-    query.forEach((value, key) => upstreamUrl.searchParams.append(key, value));
+    query.forEach((value, key) => { upstreamUrl.searchParams.append(key, value); });
 
     const response = await fetch(upstreamUrl, {
       headers: { Authorization: `Bearer ${token}` },

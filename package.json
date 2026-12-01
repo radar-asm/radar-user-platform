@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "bun run verify && next dev",
+    "build": "bun run verify && next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check .",
+    "verify": "bun run typecheck && bun run lint && bun run format:check && bun test",
     "test": "bun test",
     "test:integration:backend": "bun test integration/backend-contracts.integration.test.mjs",
     "test:integration:scanner-lifecycle": "bun test integration/scanner-lifecycle.integration.test.mjs"
@@ -50,9 +52,13 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "knip": "^6.49.0",
     "prettier": "^3.8.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "typescript-eslint": "8.74.0"
   },
   "ignoreScripts": [
     "sharp",

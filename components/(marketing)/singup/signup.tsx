@@ -58,8 +58,7 @@ function RoleScopeInfo({ title, badgeText, description, features, warningText }:
             </li>
           ))}
         </ul>
-        {warningText && (
-          <div className="bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-2xl flex items-start gap-3 mt-4">
+        {warningText ? <div className="bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-2xl flex items-start gap-3 mt-4">
             <div className="p-1.5 rounded-xl bg-amber-100 text-amber-700 shrink-0 mt-0.5">
               <ShieldAlert className="size-4" />
             </div>
@@ -67,8 +66,7 @@ function RoleScopeInfo({ title, badgeText, description, features, warningText }:
               <strong className="font-bold block text-amber-950 mb-0.5">Authorization Policy:</strong>
               <span>{warningText}</span>
             </div>
-          </div>
-        )}
+          </div> : null}
       </div>
     </div>
   );
@@ -121,7 +119,7 @@ function SignupFormContent() {
         body: JSON.stringify({
           email: values.email,
           password: values.password,
-          tenantType: values.tenantType as "company_internal" | "mssp_auditor", // <-- Casteo explícito aquí
+          tenantType: values.tenantType, // <-- Casteo explícito aquí
           companyName: values.companyName
         })
       });
@@ -200,7 +198,7 @@ function SignupFormContent() {
           <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/60 mb-6 gap-1">
             <button
               type="button"
-              onClick={() => handleTenantChange(TENANT_TYPES.COMPANY_INTERNAL)}
+              onClick={() => { handleTenantChange(TENANT_TYPES.COMPANY_INTERNAL); }}
               className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${!isAuditor
                 ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
                 : "text-slate-600 hover:text-[#1a1f26]"
@@ -211,7 +209,7 @@ function SignupFormContent() {
             </button>
             <button
               type="button"
-              onClick={() => handleTenantChange(TENANT_TYPES.MSSP_AUDITOR)}
+              onClick={() => { handleTenantChange(TENANT_TYPES.MSSP_AUDITOR); }}
               className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${isAuditor
                 ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
                 : "text-slate-600 hover:text-[#1a1f26]"
@@ -247,11 +245,9 @@ function SignupFormContent() {
                         />
                       </div>
                     </FormControl>
-                    {fieldState.error && (
-                      <p className="text-rose-600 text-[11px] font-medium pt-1">
+                    {fieldState.error ? <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
-                      </p>
-                    )}
+                      </p> : null}
                   </FormItem>
                 )}
               />
@@ -278,11 +274,9 @@ function SignupFormContent() {
                         />
                       </div>
                     </FormControl>
-                    {fieldState.error && (
-                      <p className="text-rose-600 text-[11px] font-medium pt-1">
+                    {fieldState.error ? <p className="text-rose-600 text-[11px] font-medium pt-1">
                         &gt; ERROR: {fieldState.error.message}
-                      </p>
-                    )}
+                      </p> : null}
                   </FormItem>
                 )}
               />
@@ -310,26 +304,22 @@ function SignupFormContent() {
                           />
                         </div>
                       </FormControl>
-                      {fieldState.error && (
-                        <p className="text-rose-600 text-[11px] font-medium pt-1">
+                      {fieldState.error ? <p className="text-rose-600 text-[11px] font-medium pt-1">
                           &gt; ERROR: {fieldState.error.message}
-                        </p>
-                      )}
+                        </p> : null}
                     </FormItem>
                   )}
                 />
               )}
 
               {/* API ERROR BOX */}
-              {error && (
-                <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 rounded-xl flex items-start gap-3">
+              {error ? <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 rounded-xl flex items-start gap-3">
                   <ShieldAlert className="size-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold uppercase block">Provisioning Failed</span>
                     <span>{error}</span>
                   </div>
-                </div>
-              )}
+                </div> : null}
 
               <Button
                 type="submit"

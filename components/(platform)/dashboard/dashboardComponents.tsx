@@ -168,12 +168,11 @@ export function DashboardClientComponentContainer({
           <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
-              onClick={() =>
-                setTableViewSelection({
+              onClick={() => { setTableViewSelection({
                   organizationId,
                   scanId: activeScanForWorkspace?.scanId ?? null,
                   view: "live",
-                })
+                }); }
               }
               disabled={!activeScanForWorkspace}
               aria-pressed={showingLiveScan}
@@ -186,12 +185,11 @@ export function DashboardClientComponentContainer({
             </button>
             <button
               type="button"
-              onClick={() =>
-                setTableViewSelection({
+              onClick={() => { setTableViewSelection({
                   organizationId,
                   scanId: activeScanForWorkspace?.scanId ?? null,
                   view: "history",
-                })
+                }); }
               }
               aria-pressed={!showingLiveScan}
               className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${!showingLiveScan ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}

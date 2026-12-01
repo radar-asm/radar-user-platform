@@ -4,7 +4,11 @@ import type {
   ScanPagination,
   ScanSummary,
 } from "@/app/types";
-import { ScanStartedPayloadSchema, type ScannerEvent, parseScannerHost } from "./scannerContracts";
+import {
+  ScanStartedPayloadSchema,
+  type ScannerEvent,
+  parseScannerHost,
+} from "./scannerContracts";
 import { ScanSummarySchema } from "./utils";
 import type { HostAsset } from "./utils";
 
@@ -33,16 +37,14 @@ export function createInitialScannerRuntimeState(): ScannerRuntimeState {
   };
 }
 
-function toActiveScanContext(
-  data: {
-    scanId: number;
-    organizationId: number;
-    tenantId?: number;
-    status: ActiveScanContext["status"];
-    targetRoot: string;
-    createdAt: string;
-  },
-): ActiveScanContext {
+function toActiveScanContext(data: {
+  scanId: number;
+  organizationId: number;
+  tenantId?: number;
+  status: ActiveScanContext["status"];
+  targetRoot: string;
+  createdAt: string;
+}): ActiveScanContext {
   return {
     scanId: data.scanId,
     organizationId: data.organizationId,
@@ -125,7 +127,8 @@ function getCurrentScanForEvent(
   state: ScannerRuntimeState,
   parsed: ScannerEvent,
 ): ActiveScanContext | null {
-  const rawScanId = parsed.payload["scanId"] ?? parsed.scanId;
+  const { scanId: payloadScanId } = parsed.payload;
+  const rawScanId = payloadScanId ?? parsed.scanId;
   if (
     typeof rawScanId !== "number" ||
     !Number.isSafeInteger(rawScanId) ||
@@ -146,16 +149,16 @@ function transitionHostEvent(
   if (currentScan.status !== "running") return { state };
 
   const incomingHost = parseScannerHost(parsed.payload);
-  if (incomingHost["scanId"] !== currentScan.scanId) return { state };
+  if (incomingHost.scanId !== currentScan.scanId) return { state };
 
   const existingIndex = state.liveHosts.findIndex(
-    (host) => host["host"] === incomingHost["host"],
+    (host) => host.host === incomingHost.host,
   );
   const liveHosts =
     existingIndex < 0
       ? [incomingHost, ...state.liveHosts]
       : state.liveHosts.map((host) =>
-          host["host"] === incomingHost["host"] ? { ...host, ...incomingHost } : host,
+          host.host === incomingHost.host ? { ...host, ...incomingHost } : host,
         );
 
   return {

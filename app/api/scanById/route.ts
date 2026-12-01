@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       },
     });
 
-    const data = await res.json();
+    const data: unknown = await res.json();
 
     if (!res.ok) {
       return NextResponse.json(data, { status: res.status });

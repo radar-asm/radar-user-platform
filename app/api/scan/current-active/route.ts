@@ -18,7 +18,7 @@ export async function GET() {
       cache: "no-store",
     });
 
-    const data = await response.json();
+    const data: unknown = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error("Error en proxy GET /api/scan/current-active:", error);

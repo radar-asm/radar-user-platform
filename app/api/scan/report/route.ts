@@ -3,38 +3,41 @@ import { cookies } from "next/headers";
 
 import { NextRequest, NextResponse } from "next/server";
 
+async function createReportHeaders(request: NextRequest): Promise<Headers> {
+  const token = (await cookies()).get("auth_token")?.value;
+  const headers = new Headers();
+  const authorizationHeader = token
+    ? `Bearer ${token}`
+    : request.headers.get("authorization");
+  if (authorizationHeader) headers.set("Authorization", authorizationHeader);
+
+  const cookieHeader = token ? `auth_token=${token}` : request.headers.get("cookie");
+  if (cookieHeader) headers.set("Cookie", cookieHeader);
+  return headers;
+}
+
+async function createReportErrorResponse(upstream: Response): Promise<NextResponse> {
+  const contentType = upstream.headers.get("content-type");
+  if (contentType?.includes("application/json")) {
+    const errorData: unknown = await upstream.json();
+    return NextResponse.json(errorData, { status: upstream.status });
+  }
+
+  return NextResponse.json(
+    { error: "La API no pudo generar el reporte." },
+    { status: upstream.status },
+  );
+}
+
 export async function GET(request: NextRequest) {
   const scanId = request.nextUrl.searchParams.get("scanId");
-  const cookieStore = await cookies();
-  const token = cookieStore.get("auth_token")?.value;
 
   if (!scanId) {
     return NextResponse.json({ error: "Falta scanId." }, { status: 400 });
   }
 
-
-
-  const headers = new Headers();
-
-  // Construcción de Authorization
-  const authorizationHeader = token
-    ? `Bearer ${token}`
-    : request.headers.get("authorization");
-
-  if (authorizationHeader) {
-    headers.set("Authorization", authorizationHeader);
-  }
-
-  // Construcción de Cookie
-  const cookieHeader = token
-    ? `auth_token=${token}`
-    : request.headers.get("cookie");
-
-  if (cookieHeader) {
-    headers.set("Cookie", cookieHeader);
-  }
-
   try {
+    const headers = await createReportHeaders(request);
     const targetUrl = `${apiUrl}/api/scan/report?scanId=${encodeURIComponent(scanId)}`;
 
     const upstream = await fetch(targetUrl, {
@@ -45,16 +48,7 @@ export async function GET(request: NextRequest) {
 
     if (!upstream.ok) {
       // Intentar extraer el mensaje de error si el backend responde con JSON
-      const contentType = upstream.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        const errorData = await upstream.json();
-        return NextResponse.json(errorData, { status: upstream.status });
-      }
-
-      return NextResponse.json(
-        { error: "La API no pudo generar el reporte." },
-        { status: upstream.status }
-      );
+      return await createReportErrorResponse(upstream);
     }
 
     const responseHeaders = new Headers({

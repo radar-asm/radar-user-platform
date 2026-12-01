@@ -12,7 +12,7 @@ export async function GET() {
       },
     });
 
-    const data = await backendRes.json();
+    const data: unknown = await backendRes.json();
 
     if (!backendRes.ok) {
      return NextResponse.json(data, { status: backendRes.status });

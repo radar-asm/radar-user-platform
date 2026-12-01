@@ -38,12 +38,38 @@ export const OrganizationListResponseSchema = z.object({
   data: z.array(OrganizationDTOSchema),
 });
 
+export const MyOrganizationScanSchema = z.object({
+  organizationId: OrganizationIdSchema,
+  organizationName: z.string().nullable(),
+  targetRoot: z.string().trim().min(1).max(253),
+  scanId: OrganizationIdSchema,
+  createdAt: z.string().min(1),
+});
+
+export const MyOrganizationScansResponseSchema = z.union([
+  z.object({
+    success: z.literal(true),
+    data: z.array(MyOrganizationScanSchema),
+  }),
+  z.array(MyOrganizationScanSchema),
+]).transform((value) => Array.isArray(value) ? value : value.data);
+
+export function parseMyOrganizationScans(value: unknown) {
+  const parsed = MyOrganizationScansResponseSchema.safeParse(value);
+  if (!parsed.success) {
+    console.error("[ORGANIZATIONS] Invalid auditor scans response:", parsed.error.issues);
+    return [];
+  }
+
+  return parsed.data;
+}
+
 export const MemberDTOSchema = z.object({
   userId: OrganizationIdSchema,
-  email: z.string().email(),
+  email: z.email(),
   grantedRole: GrantedRoleSchema,
   joinedAt: z.string().min(1),
-  invitedByEmail: z.string().email().nullable(),
+  invitedByEmail: z.email().nullable(),
 });
 
 export const MembersResponseSchema = z.object({
@@ -54,7 +80,7 @@ export const InvitationDTOSchema = z.object({
   id: OrganizationIdSchema,
   tenant_id: OrganizationIdSchema,
   organization_id: OrganizationIdSchema,
-  email: z.string().email(),
+  email: z.email(),
   role: InvitationRoleSchema,
   token: InvitationTokenSchema,
   status: z.enum(["PENDING", "ACCEPTED", "EXPIRED"]),
@@ -71,7 +97,7 @@ export const InvitationsResponseSchema = z.object({
 
 export const InviteMemberRequestSchema = z.object({
   orgId: OrganizationIdSchema,
-  email: z.string().trim().email().max(254),
+  email: z.email().trim().max(254),
   role: InvitableRoleSchema,
 }).strict();
 
@@ -130,7 +156,7 @@ const OrganizationErrorMessageSchema = z.union([
 export const OrganizationApiErrorResponseSchema = z.object({
   error: z.string().optional(),
   message: OrganizationErrorMessageSchema.optional(),
-}).passthrough();
+}).loose();
 
 export const OrganizationDomainSchema = z.string().trim().min(1).max(253);
 

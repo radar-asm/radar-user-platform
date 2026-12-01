@@ -1,12 +1,16 @@
-import { InitialHosts, MyOrganizationScan, OrganizationDTO, User } from '@/app/types';
+import type { InitialHosts, MyOrganizationScan, OrganizationDTO, User } from '@/app/types';
 import { DashboardClientComponent } from '@/components/(platform)/dashboard/container';
 import { DashboardClientComponentContainer } from '@/components/(platform)/dashboard/dashboardComponents';
 import { TENANT_TYPES, apiUrl } from '@/helpers/dictionary';
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
-import { OrganizationListResponseSchema } from "@/lib/organizations/contracts";
+import {
+  OrganizationListResponseSchema,
+  parseMyOrganizationScans,
+} from "@/lib/organizations/contracts";
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { ReactElement, cache } from 'react';
+import { cache } from 'react';
+import type { ReactElement } from 'react';
 export const dynamic = 'force-dynamic';
 
 const EMPTY_HOSTS: InitialHosts = {
@@ -87,9 +91,8 @@ const getSessionAndAuditorScans = cache(async (): Promise<{
       return { initialUser, auditorOrganizationScans: [] };
     }
 
-    const result = await response.json();
-    const auditorOrganizationScans =
-      result?.success && Array.isArray(result.data) ? result.data : [];
+    const rawScans: unknown = await response.json().catch(() => null);
+    const auditorOrganizationScans = parseMyOrganizationScans(rawScans);
 
     return { initialUser, auditorOrganizationScans };
   } catch (error) {
@@ -125,10 +128,10 @@ export default async function DashboardPage(): Promise<ReactElement> {
   // Redirección inmediata a la primera organización del usuario
   const firstOrgId = organizations[0]?.organization_id;
   const firstAuditorOrgId: number | undefined = auditorOrganizationScans[0]?.organizationId
-  const orgId = firstAuditorOrgId || firstOrgId
+  const orgId = firstAuditorOrgId ?? firstOrgId
 
   if (orgId) {
-    redirect(`/dashboard/${orgId}`);
+    redirect(`/dashboard/${String(orgId)}`);
   }
 
 

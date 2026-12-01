@@ -1,4 +1,4 @@
-import { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
+import type { GrantedRole, InvitationDTO, InvitationStatus, MemberDTO, OrganizationDTO } from '@/app/types';
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -67,7 +67,7 @@ async function getMembers(orgId: number): Promise<LoadResult<MemberDTO[]>> {
     if (!token) return { data: null, hasError: true };
 
     try {
-        const res = await fetch(`${apiUrl}/api/org/members?orgId=${orgId}`, {
+        const res = await fetch(`${apiUrl}/api/org/members?orgId=${String(orgId)}`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
@@ -100,7 +100,7 @@ async function getInvitations(orgId: number): Promise<LoadResult<InvitationDTO[]
     if (!token) return { data: null, hasError: true };
 
     try {
-        const res = await fetch(`${apiUrl}/api/org/invite/list?orgId=${orgId}`, {
+        const res = await fetch(`${apiUrl}/api/org/invite/list?orgId=${String(orgId)}`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
@@ -160,31 +160,7 @@ async function getUserOrganizations(): Promise<LoadResult<OrganizationDTO[]>> {
     }
 }
 
-async function OrganizationMembersTable({ selectedId }: { selectedId: number }) {
-    const result = await getMembers(selectedId);
-
-    if (result.hasError) {
-        return (
-            <Card className="border border-rose-200 bg-rose-50/50 shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
-                <CardContent role="alert" className="text-center py-8 text-rose-700 font-sans text-xs">
-                    Unable to load organization members. The service response could not be validated.
-                </CardContent>
-            </Card>
-        );
-    }
-
-    const members = result.data;
-
-    if (members.length === 0) {
-        return (
-            <Card className="border border-slate-200/80 bg-white shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
-                <CardContent className="text-center py-8 text-slate-400 font-sans text-xs">
-                    No members are registered in this organization.
-                </CardContent>
-            </Card>
-        );
-    }
-
+function MembersTable({ members, selectedId }: { members: MemberDTO[]; selectedId: number }) {
     return (
         <Card className="border border-slate-200/80 bg-white shadow-sm rounded-2xl text-slate-700 font-sans mb-6 overflow-hidden">
             <CardHeader className="pt-5 px-6 pb-3 border-b border-slate-100 bg-slate-50/50">
@@ -226,6 +202,32 @@ async function OrganizationMembersTable({ selectedId }: { selectedId: number }) 
             </CardContent>
         </Card>
     );
+}
+
+async function OrganizationMembersTable({ selectedId }: { selectedId: number }) {
+    const result = await getMembers(selectedId);
+
+    if (result.hasError) {
+        return (
+            <Card className="border border-rose-200 bg-rose-50/50 shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
+                <CardContent role="alert" className="text-center py-8 text-rose-700 font-sans text-xs">
+                    Unable to load organization members. The service response could not be validated.
+                </CardContent>
+            </Card>
+        );
+    }
+
+    if (result.data.length === 0) {
+        return (
+            <Card className="border border-slate-200/80 bg-white shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
+                <CardContent className="text-center py-8 text-slate-400 font-sans text-xs">
+                    No members are registered in this organization.
+                </CardContent>
+            </Card>
+        );
+    }
+
+    return <MembersTable members={result.data} selectedId={selectedId} />;
 }
 
 async function ListInvitations({ selectedId }: { selectedId: number }) {
@@ -314,7 +316,7 @@ export default async function OrganizationDetailsView({
 
     const activeOrg = organizationsResult.data.find((org) => org.organization_id === selectedId);
 
-    if (!activeOrg || activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER) {
+    if (activeOrg?.granted_role !== USER_ROLES.INTERNAL_OWNER) {
         redirect('/dashboard');
     }
 

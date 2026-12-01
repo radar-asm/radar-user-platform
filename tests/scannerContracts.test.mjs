@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   CurrentActiveScanResponseSchema,
   InitialHostsSchema,
+  LatestScanResponseSchema,
   StartScanResponseSchema,
   parseScannerHost,
   parseScannerSseMessage,
@@ -127,6 +128,25 @@ describe("initial workspace contract", () => {
         hosts: [{ id: 1, scanId: 7 }],
       }),
     ).toThrow();
+  });
+});
+
+describe("latest scan response contract", () => {
+  test("validates the report and retains additive backend fields", () => {
+    const parsed = LatestScanResponseSchema.parse({
+      scanId: 7,
+      createdAt: "2026-11-26T12:00:00.000Z",
+      totalHosts: 1,
+      previousAssetsCount: 0,
+      summary,
+      filters,
+      pagination,
+      hosts: [host],
+      reportVersion: "v2",
+    });
+
+    expect(parsed.reportVersion).toBe("v2");
+    expect(parsed.hosts[0].host).toBe("api.example.com");
   });
 });
 

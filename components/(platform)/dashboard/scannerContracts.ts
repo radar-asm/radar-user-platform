@@ -8,8 +8,9 @@ import { ScanSummarySchema, parseStreamHost } from "./utils";
 import type { HostAsset } from "./utils";
 
 const PositiveIdSchema = z.number().int().positive();
-const IsoDateSchema = z.string().datetime({ offset: true });
+const IsoDateSchema = z.iso.datetime({ offset: true });
 
+// Backend scanner payloads may add fields; known fields stay validated and additive metadata is retained.
 const HostIdentitySchema = z
   .object({
     id: PositiveIdSchema,
@@ -17,9 +18,9 @@ const HostIdentitySchema = z
     host: z.string().min(1).optional(),
     target: z.string().min(1).optional(),
   })
-  .passthrough()
+  .loose()
   .refine((host) => Boolean(host.host ?? host.target), {
-    message: "A scanner host must include host or target",
+    error: "A scanner host must include host or target",
   });
 
 export function parseScannerHost(value: unknown): HostAsset {
@@ -51,7 +52,7 @@ export const InitialHostsSchema = z.object({
   summary: ScanSummarySchema.nullable().optional(),
   pagination: ScanPaginationSchema.optional(),
   filters: ScanFilterOptionsSchema.optional(),
-}).passthrough();
+}).loose();
 
 export const ScanResultsDataSchema = z.object({
   scanId: PositiveIdSchema,
@@ -61,16 +62,16 @@ export const ScanResultsDataSchema = z.object({
   filters: ScanFilterOptionsSchema,
   pagination: ScanPaginationSchema,
   hosts: z.array(z.unknown()).transform((hosts) => hosts.map(parseScannerHost)),
-}).passthrough();
+}).loose();
 
 export const LatestScanResponseSchema = ScanResultsDataSchema.extend({
   previousAssetsCount: z.number().int().nonnegative(),
-}).passthrough();
+}).loose();
 
 export const ScanByIdResponseSchema = z.object({
   success: z.literal(true),
   data: ScanResultsDataSchema,
-}).passthrough();
+}).loose();
 
 export const CurrentActiveScanResponseSchema = z.object({
   success: z.literal(true),
@@ -88,7 +89,7 @@ export const CurrentActiveScanResponseSchema = z.object({
     filters: ScanFilterOptionsSchema,
     pagination: ScanPaginationSchema,
     hosts: z.array(z.unknown()).transform((hosts) => hosts.map(parseScannerHost)),
-  }).passthrough().nullable(),
+  }).loose().nullable(),
 }) satisfies z.ZodType<CurrentActiveScanResponseDTO>;
 
 export const ScannerEventSchema = z.object({
@@ -99,7 +100,7 @@ export const ScannerEventSchema = z.object({
   scanId: PositiveIdSchema.optional(),
   summary: ScanSummarySchema.optional(),
   payload: z.record(z.string(), z.unknown()),
-}).passthrough();
+}).loose();
 
 export const ScanStartedPayloadSchema = z.object({
   scanId: PositiveIdSchema,
@@ -107,7 +108,7 @@ export const ScanStartedPayloadSchema = z.object({
   targetRoot: z.string().min(1),
   status: z.literal("running"),
   createdAt: IsoDateSchema,
-}).passthrough();
+}).loose();
 
 export const StartScanRequestSchema = z.object({
   target: z.string().trim().min(1),
@@ -121,13 +122,13 @@ export const StartScanResponseSchema = z.object({
   organizationId: PositiveIdSchema,
   scanStatus: z.literal("running"),
   createdAt: IsoDateSchema,
-}).passthrough();
+}).loose();
 
 export const StartScanErrorSchema = z.object({
   requiresVerification: z.boolean().optional(),
   error: z.string().optional(),
   message: z.string().optional(),
-}).passthrough();
+}).loose();
 
 export type ScannerEvent = z.infer<typeof ScannerEventSchema>;
 

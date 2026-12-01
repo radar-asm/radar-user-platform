@@ -57,7 +57,7 @@ const filters = {
 
 describe("scanner host parsing", () => {
   test("normalizes target identity and preserves valid scanner data", () => {
-    const parsed = parseScannerHost(host);
+    const parsed = parseScannerHost({ ...host, backendMetadata: "kept" });
 
     expect(parsed.host).toBe("api.example.com");
     expect(parsed.id).toBe(11);
@@ -69,6 +69,7 @@ describe("scanner host parsing", () => {
       security: { hsts: true, csp: false, xfo: true, nosniff: true },
       server: "nginx",
     });
+    expect(parsed.backendMetadata).toBe("kept");
   });
 
   test("applies documented defaults to optional host fields", () => {

@@ -1,5 +1,5 @@
 
-import { HostAsset } from '@/components/(platform)/dashboard/utils';
+import type { HostAsset } from '@/components/(platform)/dashboard/utils';
 import { HTTP_STATUS_DICTIONARY } from '@/lib/utils';
 
 const cloudProviders = [
@@ -20,17 +20,20 @@ const cloudProviders = [
 
 export const getHttpIntel = (item: HostAsset) => {
   const intel = Array.isArray(item.http_intel) ? item.http_intel[0] : item.http_intel;
-  return intel || null;
+  return intel ?? null;
 };
 
 export const getStatusText = (status?: number | null) => {
   if (!status) return { label: "No Response", info: "No HTTP response detected." };
-  return HTTP_STATUS_DICTIONARY[status] || { label: "Unknown", info: `Status code ${status}` };
+  return HTTP_STATUS_DICTIONARY[status] ?? {
+    label: "Unknown",
+    info: `Status code ${String(status)}`,
+  };
 };
 
 export const getCloudProvider = (item: HostAsset) => {
   const intel = getHttpIntel(item);
-  const haystack = [item.webserver, intel?.server, intel?.poweredBy]
+  const haystack = [item["webserver"], intel?.server, intel?.poweredBy]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -48,9 +51,10 @@ export const getWebTechBadges = (item: HostAsset) => {
   const intel = getHttpIntel(item);
   const items = new Set<string>();
 
- if (typeof item.webserver === "string" && item.webserver.trim()) {
-  items.add(item.webserver);
-}
+  const webserver = item["webserver"];
+  if (typeof webserver === "string" && webserver.trim()) {
+    items.add(webserver);
+  }
   if (intel?.server) items.add(intel.server);
   if (intel?.poweredBy) items.add(intel.poweredBy);
 

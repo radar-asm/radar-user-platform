@@ -1,9 +1,12 @@
 import { jwtVerify } from "jose";
 import type { User } from "@/app/types";
 import { SessionClaimsSchema, type SessionClaims } from "@/lib/auth/contracts";
+import { env } from "@/lib/env";
 
-export async function verifySessionToken(token: string): Promise<SessionClaims | null> {
-  const configuredSecret = process.env.JWT_SECRET;
+export async function verifySessionToken(
+  token: string,
+): Promise<SessionClaims | null> {
+  const configuredSecret = env.JWT_SECRET;
 
   if (!configuredSecret || configuredSecret.trim().length === 0) {
     return null;
@@ -31,6 +34,5 @@ export function toSessionUser(claims: SessionClaims): User {
     tenant_type: claims.tenant_type,
     tenant_id: claims.tenantId,
     planTier: claims.planTier,
-    readOnly: claims.readOnly === true,
   };
 }

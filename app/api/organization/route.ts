@@ -33,7 +33,10 @@ export async function GET() {
     if (!backendRes.ok) {
       const parsedError = OrganizationApiErrorResponseSchema.safeParse(data);
       const message = parsedError.success
-        ? getOrganizationErrorMessage(parsedError.data, "Unable to load organizations.")
+        ? getOrganizationErrorMessage(
+            parsedError.data,
+            "Unable to load organizations.",
+          )
         : "Unable to load organizations.";
 
       return NextResponse.json(
@@ -44,9 +47,15 @@ export async function GET() {
 
     const parsed = OrganizationListResponseSchema.safeParse(data);
     if (!parsed.success) {
-      console.error("[ORGANIZATION API] Invalid organization list response:", parsed.error.issues);
+      console.error(
+        "[ORGANIZATION API] Invalid organization list response:",
+        parsed.error.issues,
+      );
       return NextResponse.json(
-        { error: "INVALID_UPSTREAM_RESPONSE", message: "The organization service returned an invalid response." },
+        {
+          error: "INVALID_UPSTREAM_RESPONSE",
+          message: "The organization service returned an invalid response.",
+        },
         { status: 502 },
       );
     }
@@ -55,7 +64,10 @@ export async function GET() {
   } catch (error) {
     console.error("Error in organization proxy GET:", error);
     return NextResponse.json(
-      { error: "ORGANIZATION_PROXY_ERROR", message: "Unable to connect to the organization service." },
+      {
+        error: "ORGANIZATION_PROXY_ERROR",
+        message: "Unable to connect to the organization service.",
+      },
       { status: 500 },
     );
   }

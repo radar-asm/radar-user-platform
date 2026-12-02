@@ -1,5 +1,4 @@
-import AuthForm from '@/components/(marketing)/auth/AuthForm';
-
+import AuthForm from "@/components/(marketing)/auth/AuthForm";
 
 export default function Login() {
   return (

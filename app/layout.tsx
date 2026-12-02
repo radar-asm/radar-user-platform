@@ -1,4 +1,4 @@
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -32,13 +32,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-[#f2f4f7] text-[#1a1f26] font-sans selection:bg-blue-600 selection:text-white">
-        <ThemeProvider attribute="class"
+        <ThemeProvider
+          attribute="class"
           defaultTheme="light"
           forcedTheme="light"
-          enableSystem={false}>
-          <main className="flex-1">
-            {children}
-          </main>
+          enableSystem={false}
+        >
+          <main className="flex-1">{children}</main>
           <Toaster />
         </ThemeProvider>
       </body>

@@ -1,0 +1,289 @@
+import ContinueAsGuestButtom from "@/components/(marketing)/home.tsx/GuestButtom";
+import { HomeHeroPreview } from "@/components/(marketing)/home.tsx/HomeHeroPreview";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Boxes,
+  Code2,
+  Fingerprint,
+  GitBranch,
+  Radar,
+  ScanSearch,
+  ShieldCheck,
+  ShieldHalf,
+  Workflow,
+} from "lucide-react";
+
+const PIPELINE_STEPS = [
+  {
+    number: "01",
+    title: "Asset Discovery (OSINT)",
+    description:
+      "Passive enumeration of subdomains and DNS records builds an initial external asset inventory before active probing.",
+    detail: "DISCOVERY",
+    icon: ScanSearch,
+  },
+  {
+    number: "02",
+    title: "Active Fingerprinting",
+    description:
+      "Isolated containerized workers use Nmap and HTTP/TLS probes to identify exposed ports, services, banners, and web technologies.",
+    detail: "FINGERPRINTING",
+    icon: Fingerprint,
+  },
+  {
+    number: "03",
+    title: "Deterministic Delta Engine",
+    description:
+      "Consecutive scans are compared to identify meaningful infrastructure changes: ADDED, REMOVED, and MUTATION.",
+    detail: "CHANGE ANALYSIS",
+    icon: GitBranch,
+  },
+  {
+    number: "04",
+    title: "CVE & Header Correlation",
+    description:
+      "Detected technologies and versions are correlated with known CVEs; HTTP response headers are inspected for security gaps.",
+    detail: "CORRELATION",
+    icon: ShieldHalf,
+  },
+  {
+    number: "05",
+    title: "Contextual Risk Scoring",
+    description:
+      "A deterministic 0–100 model evaluates network exposure and TLS/HTTP posture, keeping confirmed exposure distinct from potential CVEs.",
+    detail: "RISK CONTEXT",
+    icon: Radar,
+  },
+  {
+    number: "06",
+    title: "Multi-Tenant Audit Views",
+    description:
+      "Organization-scoped dashboards expose scan history and findings through role-based access: Tenant → Organization → Role.",
+    detail: "ACCESS CONTROL",
+    icon: Boxes,
+  },
+] as const;
+
+const ENGINEERING_DECISIONS = [
+  {
+    number: "01",
+    title: "Decoupled Worker Architecture",
+    description:
+      "A Bun/TypeScript API coordinates isolated reconnaissance workers. Asynchronous webhooks handle dispatch and completion; SSE streams scan progress to the dashboard.",
+    tags: ["Bun", "TypeScript", "SSE", "Containers"],
+    icon: Workflow,
+  },
+  {
+    number: "02",
+    title: "Authenticated Worker Dispatch",
+    description:
+      "Worker requests are authenticated with HMAC-SHA256 signatures and timestamp windows to reject tampered requests and reduce replay risk.",
+    tags: ["HMAC-SHA256", "Signed requests"],
+    icon: Fingerprint,
+  },
+  {
+    number: "03",
+    title: "Domain Contracts & Separation",
+    description:
+      "The scanner collects technical observations; the API interprets and persists them; the Next.js frontend validates and presents typed contracts at its boundaries.",
+    tags: ["Next.js", "Zod", "PostgreSQL"],
+    icon: Code2,
+  },
+  {
+    number: "04",
+    title: "Read-Only Demonstration",
+    description:
+      "The public demo is designed around seeded historical data and server-enforced read-only permissions, so visitors can inspect scan history without triggering scans or changing records.",
+    tags: ["Demo environment", "Read-only access"],
+    icon: ShieldCheck,
+  },
+] as const;
+
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="mb-12 max-w-2xl">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
+        {eyebrow}
+      </p>
+      <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        {title}
+      </h2>
+      <p className="mt-3 text-sm leading-7 text-slate-600">{description}</p>
+    </div>
+  );
+}
+
+export function HomeHeroSection() {
+  return (
+    <header className="border-b border-slate-200/80 pb-16 pt-14 sm:pb-24 sm:pt-20">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-2 text-[10px] font-semibold tracking-[0.14em] text-blue-700 sm:text-xs">
+            <span className="size-1.5 rounded-full bg-blue-600" />
+            OPEN-SOURCE ASM &amp; RECONNAISSANCE PLATFORM
+          </div>
+          <h1 className="mx-auto mt-7 max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-6xl">
+            External Attack Surface Monitoring{" "}
+            <span className="text-blue-600">&amp; Drift Detection</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+            A full-stack security engineering project that maps exposed
+            infrastructure, tracks historical configuration changes across
+            scans, and correlates assets with known CVEs—built with TypeScript,
+            Bun, Next.js, and containerized workers.
+          </p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ContinueAsGuestButtom />
+            <a
+              href="https://github.com/radar-asm/radar-worker"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:w-auto"
+            >
+              View Source on GitHub
+              <ArrowUpRight className="size-4" />
+            </a>
+          </div>
+          <HomeHeroPreview />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function PipelineStepCard({
+  step,
+  index,
+}: {
+  step: (typeof PIPELINE_STEPS)[number];
+  index: number;
+}) {
+  const Icon = step.icon;
+
+  return (
+    <article className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-blue-200">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-xs font-semibold text-blue-600">
+          STEP_{step.number}
+        </span>
+        <Icon className="size-5 text-slate-400" />
+      </div>
+      <p className="mt-5 text-[10px] font-semibold tracking-[0.14em] text-slate-400">
+        {step.detail}
+      </p>
+      <h3 className="mt-2 text-base font-bold text-slate-900">{step.title}</h3>
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        {step.description}
+      </p>
+      {index < PIPELINE_STEPS.length - 1 ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-4 left-1/2 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-blue-600 md:hidden lg:flex"
+        >
+          <ArrowDown className="size-4 motion-safe:animate-pulse" />
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+export function PipelineSection() {
+  return (
+    <section
+      id="pipeline"
+      className="scroll-mt-28 border-b border-slate-200 bg-white/80 py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4">
+        <SectionHeading
+          eyebrow="How it works"
+          title="A six-stage reconnaissance and analysis pipeline"
+          description="From passive discovery to organization-scoped audit views, each stage produces structured observations consumed by the next part of the system."
+        />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {PIPELINE_STEPS.map((step, index) => (
+            <PipelineStepCard key={step.number} step={step} index={index} />
+          ))}
+        </div>
+        <div className="mt-7 hidden items-center justify-center gap-3 text-[10px] font-semibold tracking-[0.16em] text-slate-400 lg:flex">
+          <span>DISCOVERY</span>
+          <ArrowRight className="size-3 text-blue-500 motion-safe:animate-pulse" />
+          <span>FINGERPRINTING</span>
+          <ArrowRight className="size-3 text-blue-500 motion-safe:animate-pulse" />
+          <span>DELTA &amp; CORRELATION</span>
+          <ArrowRight className="size-3 text-blue-500 motion-safe:animate-pulse" />
+          <span>AUDIT VIEWS</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EngineeringDecisionCard({
+  decision,
+}: {
+  decision: (typeof ENGINEERING_DECISIONS)[number];
+}) {
+  const Icon = decision.icon;
+
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-xs font-semibold text-blue-600">
+          ENGINEERING_{decision.number}
+        </span>
+        <Icon className="size-5 text-slate-400" />
+      </div>
+      <h3 className="mt-5 text-base font-bold text-slate-900">
+        {decision.title}
+      </h3>
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        {decision.description}
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {decision.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-600"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+export function ArchitectureSection() {
+  return (
+    <section
+      id="architecture"
+      className="scroll-mt-28 border-b border-slate-200 py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4">
+        <SectionHeading
+          eyebrow="Architecture & engineering decisions"
+          title="Built around separation of responsibilities"
+          description="The project focuses on explicit boundaries between reconnaissance, orchestration, data interpretation, and presentation."
+        />
+        <div className="grid gap-4 md:grid-cols-2">
+          {ENGINEERING_DECISIONS.map((decision) => (
+            <EngineeringDecisionCard
+              key={decision.number}
+              decision={decision}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,4 +1,4 @@
-import { TENANT_TYPES } from '@/helpers/dictionary';
+import { TENANT_TYPES } from "@/helpers/dictionary";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import * as z from "zod";
@@ -7,20 +7,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-
 const PUBLIC_PROVIDERS = [
   "gmail.com",
   "protonmail.com",
   "hotmail.com",
   "mozmail.com",
   "yahoo.com",
-
 ];
 
 export const formSchema = z.object({
   email: z
-    .string()
-    .email("Enter a valid email address")
+    .email({ error: "Enter a valid email address" })
     .min(5, "Email is too short")
     .max(90, "Email cannot exceed 90 characters")
     .refine(
@@ -30,7 +27,7 @@ export const formSchema = z.object({
         return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
       },
       {
-        message:
+        error:
           "A corporate email address is required. Free email providers are not allowed.",
       },
     ),
@@ -40,38 +37,45 @@ export const formSchema = z.object({
     .max(32, "Password cannot exceed 32 characters"),
 });
 
-export const AuthformSchema = z.object({
-  email: z
-    .string()
-    .email("Enter a valid email address")
-    .min(5, "Email is too short")
-    .max(90, "Email cannot exceed 90 characters")
-    .refine(
-      (val) => {
-        const domain = val.split("@")[1];
-        if (!domain) return false;
-        return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
-      },
-      {
-        message:
-          "A corporate email address is required. Free email providers are not allowed.",
-      },
-    ),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(32, "Password cannot exceed 32 characters"),
-  tenantType: z.enum([TENANT_TYPES.COMPANY_INTERNAL, TENANT_TYPES.MSSP_AUDITOR]),
-  companyName: z.string().max(32, "Name cannot exceed 32 characters"),
-}).superRefine((data, ctx) => {
-  if (data.tenantType === TENANT_TYPES.COMPANY_INTERNAL && !data.companyName?.trim()) {
-    ctx.addIssue({
-      path: ["companyName"],
-      code: z.ZodIssueCode.custom,
-      message: "Company name is required for internal customers",
-    });
-  }
-});
+export const AuthformSchema = z
+  .object({
+    email: z
+      .email({ error: "Enter a valid email address" })
+      .min(5, "Email is too short")
+      .max(90, "Email cannot exceed 90 characters")
+      .refine(
+        (val) => {
+          const domain = val.split("@")[1];
+          if (!domain) return false;
+          return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
+        },
+        {
+          error:
+            "A corporate email address is required. Free email providers are not allowed.",
+        },
+      ),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(32, "Password cannot exceed 32 characters"),
+    tenantType: z.enum([
+      TENANT_TYPES.COMPANY_INTERNAL,
+      TENANT_TYPES.MSSP_AUDITOR,
+    ]),
+    companyName: z.string().max(32, "Name cannot exceed 32 characters"),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.tenantType === TENANT_TYPES.COMPANY_INTERNAL &&
+      !data.companyName.trim()
+    ) {
+      ctx.addIssue({
+        path: ["companyName"],
+        code: "custom",
+        message: "Company name is required for internal customers",
+      });
+    }
+  });
 
 export interface HttpStatusInfo {
   label: string;
@@ -79,31 +83,97 @@ export interface HttpStatusInfo {
 }
 
 export const HTTP_STATUS_DICTIONARY: Record<number, HttpStatusInfo> = {
-  100: { label: "Continue", info: "Server received initial request headers; client should proceed to send the body." },
-  101: { label: "Switching Protocols", info: "Target is upgrading connection protocol (e.g., HTTP to WebSocket)." },
-  102: { label: "Processing", info: "Server is processing request but no response is available yet." },
+  100: {
+    label: "Continue",
+    info: "Server received initial request headers; client should proceed to send the body.",
+  },
+  101: {
+    label: "Switching Protocols",
+    info: "Target is upgrading connection protocol (e.g., HTTP to WebSocket).",
+  },
+  102: {
+    label: "Processing",
+    info: "Server is processing request but no response is available yet.",
+  },
 
   200: { label: "OK", info: "Target is live and publicly accessible." },
-  201: { label: "Created", info: "Request succeeded and a new resource was created on the server." },
-  202: { label: "Accepted", info: "Request accepted for processing, but execution is incomplete." },
-  204: { label: "No Content", info: "Server processed request successfully but returned no body content." },
+  201: {
+    label: "Created",
+    info: "Request succeeded and a new resource was created on the server.",
+  },
+  202: {
+    label: "Accepted",
+    info: "Request accepted for processing, but execution is incomplete.",
+  },
+  204: {
+    label: "No Content",
+    info: "Server processed request successfully but returned no body content.",
+  },
 
-  301: { label: "Moved Permanently", info: "Resource permanently redirected (e.g., HTTP to HTTPS enforcement)." },
-  302: { label: "Found", info: "Temporary redirect active; target forwards traffic to another URL." },
-  303: { label: "See Other", info: "Redirects client to retrieve resource from a different URI using GET." },
-  304: { label: "Not Modified", info: "Resource unchanged since last request; cached version used." },
-  307: { label: "Temporary Redirect", info: "Temporary redirect preserving original HTTP method and body." },
-  308: { label: "Permanent Redirect", info: "Permanent redirect preserving original HTTP method and body." },
+  301: {
+    label: "Moved Permanently",
+    info: "Resource permanently redirected (e.g., HTTP to HTTPS enforcement).",
+  },
+  302: {
+    label: "Found",
+    info: "Temporary redirect active; target forwards traffic to another URL.",
+  },
+  303: {
+    label: "See Other",
+    info: "Redirects client to retrieve resource from a different URI using GET.",
+  },
+  304: {
+    label: "Not Modified",
+    info: "Resource unchanged since last request; cached version used.",
+  },
+  307: {
+    label: "Temporary Redirect",
+    info: "Temporary redirect preserving original HTTP method and body.",
+  },
+  308: {
+    label: "Permanent Redirect",
+    info: "Permanent redirect preserving original HTTP method and body.",
+  },
 
-  400: { label: "Bad Request", info: "Server cannot process request due to malformed syntax or client error." },
-  401: { label: "Unauthorized", info: "Authentication required to access endpoint exposure." },
-  403: { label: "Forbidden", info: "Access restricted by server policy, WAF, or IP access rules." },
-  404: { label: "Not Found", info: "Endpoint inactive or missing. Check for potential Subdomain Takeover." },
-  408: { label: "Request Timeout", info: "Server timed out waiting for the client HTTP request." },
-  429: { label: "Too Many Requests", info: "Rate limiting active; server is throttling incoming traffic." },
+  400: {
+    label: "Bad Request",
+    info: "Server cannot process request due to malformed syntax or client error.",
+  },
+  401: {
+    label: "Unauthorized",
+    info: "Authentication required to access endpoint exposure.",
+  },
+  403: {
+    label: "Forbidden",
+    info: "Access restricted by server policy, WAF, or IP access rules.",
+  },
+  404: {
+    label: "Not Found",
+    info: "Endpoint inactive or missing. Check for potential Subdomain Takeover.",
+  },
+  408: {
+    label: "Request Timeout",
+    info: "Server timed out waiting for the client HTTP request.",
+  },
+  429: {
+    label: "Too Many Requests",
+    info: "Rate limiting active; server is throttling incoming traffic.",
+  },
 
-  500: { label: "Internal Server Error", info: "Application error on target; may leak unhandled stack traces." },
-  502: { label: "Bad Gateway", info: "Upstream proxy or server returned an invalid response." },
-  503: { label: "Service Unavailable", info: "Target overloaded or down for maintenance." },
-  504: { label: "Gateway Timeout", info: "Upstream server failed to respond within expected timeframe." },
+  500: {
+    label: "Internal Server Error",
+    info: "Application error on target; may leak unhandled stack traces.",
+  },
+  502: {
+    label: "Bad Gateway",
+    info: "Upstream proxy or server returned an invalid response.",
+  },
+  503: {
+    label: "Service Unavailable",
+    info: "Target overloaded or down for maintenance.",
+  },
+  504: {
+    label: "Gateway Timeout",
+    info: "Upstream server failed to respond within expected timeframe.",
+  },
 };

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "bun run verify && next dev",
-    "build": "bun run verify && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",

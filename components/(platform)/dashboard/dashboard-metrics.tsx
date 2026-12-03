@@ -8,7 +8,10 @@ function getRiskCard(summary: ScanSummary | null): MetricCard {
   return {
     id: 1,
     title: "global risk score",
-    bigNumber: summary?.globalRiskScore ?? "—",
+    bigNumber:
+      summary?.globalRiskScore === "HIGH"
+        ? "Action Required"
+        : (summary?.globalRiskScore ?? "—"),
     greyText: "Perimetral exposure rating",
     icon: <ShieldCheck />,
     color:

@@ -11,13 +11,19 @@ import {
   DashboardTableSection,
   useDashboardScanView,
 } from "./dashboard-table-section";
+import {
+  MiddleDashboardPanel,
+  type AttentionCve,
+} from "./middleDashboardPanel";
 
 export function DashboardClientComponentContainer({
   initialHosts,
   organizationId,
+  attentionCves,
 }: {
   initialHosts: InitialHosts;
   organizationId?: number | undefined;
+  attentionCves?: AttentionCve[] | null;
 }) {
   const {
     hosts,
@@ -57,7 +63,12 @@ export function DashboardClientComponentContainer({
       />
       {user?.tenant_type !== TENANT_TYPES.COMPANY_INTERNAL ? (
         <AuditorMiddleDashboardPanelClientComponent loading={loading} />
-      ) : null}
+      ) : (
+        <MiddleDashboardPanel
+          cves={attentionCves ?? []}
+          organizationId={String(organizationId)}
+        />
+      )}
       <DashboardTableSection
         organizationId={organizationId}
         view={view}

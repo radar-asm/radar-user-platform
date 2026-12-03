@@ -1,5 +1,6 @@
 import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
 import { DashboardClientComponentContainer } from "@/components/(platform)/dashboard/dashboardComponents";
+import { loadAttentionRequiredCves } from "./attention-required-data";
 import { resolveDashboardPageData } from "./dashboard-data";
 
 export const dynamic = "force-dynamic";
@@ -44,12 +45,17 @@ export default async function DashboardPage({
   const result = await resolveDashboardPageData(params);
   if (result.kind === "empty") return <EmptyDashboard />;
   if (result.kind === "error") return <DashboardLoadError />;
+  const attentionCves = await loadAttentionRequiredCves(result.organizationId);
 
   return (
     <DashboardClientComponent>
       <DashboardClientComponentContainer
         initialHosts={result.initialHosts}
         organizationId={result.organizationId}
+        attentionCves={attentionCves}
+        
+
+
       />
     </DashboardClientComponent>
   );

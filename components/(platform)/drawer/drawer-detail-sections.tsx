@@ -182,8 +182,6 @@ function RecentChanges({ changes }: { changes: RecentChange[] }) {
       <div className="border border-slate-200/80 bg-slate-50/70 rounded-2xl p-3 max-h-[140px] overflow-y-auto font-sans text-xs space-y-2 shadow-2xs">
         {changes.length > 0 ? (
           changes.map((change, index) => (
-
-
             <div
               key={`${change.createdAt}:${change.fieldChanged ?? "unknown"}:${String(index)}`}
               className="text-slate-600 "

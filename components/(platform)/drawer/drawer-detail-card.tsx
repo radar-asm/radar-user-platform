@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DrawerClose, DrawerFooter } from "@/components/ui/drawer";
 import resolveTrafficRouting from "@/helpers/traficcRoutingResolver";
-import { CriticalVulnerabilityCards } from '../dashboard/CriticalVulnerabilityCards';
+import { CriticalVulnerabilityCards } from "../dashboard/CriticalVulnerabilityCards";
 import {
   FingerprintingEvidence,
   HistoryAndCohabitation,
@@ -48,7 +48,6 @@ export function DrawerDetailCard({
     <>
       <DrawerDetailHeader target={target} missingHeaders={missingHeaders} />
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
-
         <MutationNotice change={activeMutation} />
         <NetworkServices ports={payload.ports} />
         <TargetMetadata target={target} />

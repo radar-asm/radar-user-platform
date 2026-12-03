@@ -28,16 +28,12 @@ function DrawerContentBody({
   loading,
   error,
   payload,
-  item,
   missingHeaders,
-  affectedLabel,
 }: {
   loading: boolean;
   error: string;
   payload: HostDetailPayload | null;
-  item: HostAsset;
   missingHeaders: string[];
-  affectedLabel: string;
 }) {
   if (loading) return <LoadingSpinner />;
   if (error) {
@@ -49,14 +45,7 @@ function DrawerContentBody({
   }
   if (!payload) return null;
 
-  return (
-    <DrawerDetailCard
-      payload={payload}
-      missingHeaders={missingHeaders}
-      vulnerabilities={item.vulnerabilities}
-      affectedLabel={affectedLabel}
-    />
-  );
+  return <DrawerDetailCard payload={payload} missingHeaders={missingHeaders} />;
 }
 
 export default function TableCellViewer({ item }: { item: HostAsset }) {
@@ -65,9 +54,6 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
     useHostDetail(item.id);
   const target = payload?.target;
   const missingHeaders = getMissingSecurityHeaders(target);
-  const assetWebserver = item.webserver ?? "";
-  const serviceLabel =
-    assetWebserver.length > 0 ? assetWebserver : "detected service";
 
   return (
     <Drawer direction={isMobile ? "bottom" : "right"}>
@@ -90,9 +76,7 @@ export default function TableCellViewer({ item }: { item: HostAsset }) {
           loading={loading}
           error={error}
           payload={payload}
-          item={item}
           missingHeaders={missingHeaders}
-          affectedLabel={`${item.host} · ${serviceLabel}`}
         />
       </DrawerContent>
     </Drawer>

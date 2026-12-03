@@ -8,8 +8,56 @@ export interface AttentionCve {
 }
 
 interface MiddleDashboardPanelProps {
-  cves: AttentionCve[];
+  cves: AttentionCve[] | null;
   organizationId: string;
+}
+
+function PanelMessage({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center">
+      <p className="text-sm font-semibold text-slate-900">{title}</p>
+      <p className="mt-1 text-xs text-slate-500">{description}</p>
+    </div>
+  );
+}
+
+function PanelBody({ cves, organizationId }: MiddleDashboardPanelProps) {
+  if (cves === null) {
+    return (
+      <PanelMessage
+        title="Unable to load CVEs"
+        description="The vulnerability data could not be loaded. Refresh the page to try again."
+      />
+    );
+  }
+
+  if (cves.length === 0) {
+    return (
+      <PanelMessage
+        title="No CVEs to review"
+        description="No known CVEs were found for the software detected in this organization."
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {cves.map((cve) => (
+        <CveAttentionCard
+          key={cve.vulnerability.cve_id}
+          vulnerability={cve.vulnerability}
+          affectedLabel={cve.affectedLabel}
+          organizationId={organizationId}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function MiddleDashboardPanel({
@@ -30,16 +78,7 @@ export function MiddleDashboardPanel({
         </div>
       </div>
 
-      <div className="space-y-3">
-        {cves.map((cve) => (
-          <CveAttentionCard
-            key={cve.vulnerability.cve_id}
-            vulnerability={cve.vulnerability}
-            affectedLabel={cve.affectedLabel}
-            organizationId={organizationId}
-          />
-        ))}
-      </div>
+      <PanelBody cves={cves} organizationId={organizationId} />
     </Card>
   );
 }

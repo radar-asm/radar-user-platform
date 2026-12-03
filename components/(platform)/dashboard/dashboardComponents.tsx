@@ -65,7 +65,7 @@ export function DashboardClientComponentContainer({
         <AuditorMiddleDashboardPanelClientComponent loading={loading} />
       ) : (
         <MiddleDashboardPanel
-          cves={attentionCves ?? []}
+          cves={attentionCves ?? null}
           organizationId={String(organizationId)}
         />
       )}

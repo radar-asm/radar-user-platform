@@ -53,9 +53,6 @@ export default async function DashboardPage({
         initialHosts={result.initialHosts}
         organizationId={result.organizationId}
         attentionCves={attentionCves}
-        
-
-
       />
     </DashboardClientComponent>
   );

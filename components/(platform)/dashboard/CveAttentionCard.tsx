@@ -21,8 +21,10 @@ const severityStyles: Record<VulnerabilityRecord["severity"], string> = {
 };
 
 function getTitle(description: string, cveId: string): string {
-  const firstSentence = description.split(/(?<=[.!?])\s+/u)[0]?.trim();
-  return firstSentence || `Reported vulnerability: ${cveId}`;
+  const firstSentence = description.split(/(?<=[.!?])\s+/u)[0]?.trim() ?? "";
+  return firstSentence.length > 0
+    ? firstSentence
+    : `Reported vulnerability: ${cveId}`;
 }
 
 export function CveAttentionCard({

@@ -188,16 +188,14 @@ function RecentChanges({ changes }: { changes: RecentChange[] }) {
               key={`${change.createdAt}:${change.fieldChanged ?? "unknown"}:${String(index)}`}
               className="text-slate-600 "
             >
-              {change.fieldChanged &&
-                <div className="border-b border-slate-200/60  pb-2 space-y-0.5 last:border-0">
-                  <div className="flex justify-between text-[10px] font-semibold text-slate-400 ">
-                    <span>
-                      FIELD: {change.fieldChanged?.toUpperCase() ?? "Unknown"}
-                    </span>
+              {change.fieldChanged ? (
+                <div className="border-b border-slate-200/60 pb-2 space-y-0.5 last:border-0">
+                  <div className="flex justify-between text-[10px] font-semibold text-slate-400">
+                    <span>FIELD: {change.fieldChanged.toUpperCase()}</span>
                     <span>{change.createdAt.split(" ")[0]}</span>
                   </div>
                   <div className="truncate font-mono text-[11px]">
-                    {change.newValue && (
+                    {change.newValue ? (
                       <>
                         <span className="text-rose-600 line-through">
                           {change.oldValue && change.oldValue.length > 0
@@ -209,10 +207,10 @@ function RecentChanges({ changes }: { changes: RecentChange[] }) {
                           {change.newValue}
                         </span>
                       </>
-                    )}
+                    ) : null}
                   </div>
                 </div>
-              }
+              ) : null}
             </div>
           ))
         ) : (

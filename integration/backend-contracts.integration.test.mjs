@@ -20,7 +20,7 @@ import {
 } from "../components/(platform)/dashboard/scannerContracts";
 
 const apiBaseUrl = (
-  process.env.RADAR_API_URL ?? "https://radar-api-test.onrender.com"
+  process.env.RADAR_API_URL
 ).replace(/\/$/, "");
 const ownerEmail = process.env.RADAR_TEST_OWNER_EMAIL;
 const ownerPassword = process.env.RADAR_TEST_OWNER_PASSWORD;

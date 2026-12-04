@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 
-export const apiUrl = env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+export const apiUrl = env.RADAR_API_URL ??  "http://api:8080";
 
 export const TENANT_TYPES = {
   COMPANY_INTERNAL: "company_internal",

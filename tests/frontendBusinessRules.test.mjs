@@ -47,7 +47,7 @@ describe("authentication business rules", () => {
     }
   });
 
-  test("accepts an empty company name and rejects names over the limit", () => {
+  test("requires a company name for internal organizations and enforces its limit", () => {
     const internalWithoutName = AuthformSchema.safeParse({
       email: "owner@example.com",
       password: "secure-pass-123",
@@ -55,7 +55,14 @@ describe("authentication business rules", () => {
       companyName: "",
     });
 
-    expect(internalWithoutName.success).toBe(true);
+    expect(internalWithoutName.success).toBe(false);
+    if (!internalWithoutName.success) {
+      expect(
+        internalWithoutName.error.issues.some((issue) =>
+          issue.path.includes("companyName"),
+        ),
+      ).toBe(true);
+    }
 
     const companyNameTooLong = AuthformSchema.safeParse({
       email: "owner@example.com",

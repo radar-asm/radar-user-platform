@@ -118,7 +118,6 @@ export function SignupFormView({
   loading: boolean;
   error: string;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-
 }) {
   const roleScope = enterpriseScope;
 

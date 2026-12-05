@@ -1,7 +1,4 @@
-import type {
-  InitialHosts,
-  OrganizationDTO
-} from "@/app/types";
+import type { InitialHosts, OrganizationDTO } from "@/app/types";
 import { apiUrl } from "@/helpers/dictionary";
 import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
 import {
@@ -232,8 +229,6 @@ async function getDeltaDashboardData(
   }
 }
 
-
-
 async function getMyOrganizations(token?: string): Promise<OrganizationDTO[]> {
   if (!token) throw new Error("Missing auth_token cookie");
 
@@ -271,8 +266,6 @@ async function getMyOrganizations(token?: string): Promise<OrganizationDTO[]> {
   return parsed.data.data;
 }
 
-
-
 export async function resolveDashboardPageData(
   params: Promise<{ orgId?: string }>,
 ): Promise<DashboardPageData> {
@@ -281,17 +274,12 @@ export async function resolveDashboardPageData(
 
   const organizations = await getMyOrganizations(token);
 
-
   if (!orgId) {
     redirectToDefaultDashboard(organizations);
     return { kind: "empty" };
   }
 
-  return getOrganizationDashboardData(
-    orgId,
-    token,
-    organizations,
-  );
+  return getOrganizationDashboardData(orgId, token, organizations);
 }
 
 async function getOrganizationDashboardData(
@@ -299,8 +287,10 @@ async function getOrganizationDashboardData(
   token: string | undefined,
   organizations: OrganizationDTO[],
 ): Promise<DashboardPageData> {
-  const { organizationId, currentOrganization } =
-    getDashboardOrganization(orgId, organizations);
+  const { organizationId, currentOrganization } = getDashboardOrganization(
+    orgId,
+    organizations,
+  );
   const scanId = currentOrganization.last_scan_id ?? 0;
   const rootDomain = currentOrganization.root_domain;
   const initialHosts = await getDeltaDashboardData(

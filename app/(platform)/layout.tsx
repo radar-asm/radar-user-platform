@@ -28,11 +28,7 @@ const getSessionAndAuditorScans = cache(
 
       const initialUser: User = toSessionUser(claims);
 
-
       return { initialUser, auditorOrganizationScans: [] };
-
-
-
     } catch (error) {
       console.error("Error verifying session in PlatformLayout:", error);
       return { initialUser: null, auditorOrganizationScans: [] };
@@ -41,7 +37,6 @@ const getSessionAndAuditorScans = cache(
 );
 
 export function generateMetadata(): Metadata {
-
   const defaultTitle = "Attack Surface Platform";
 
   return {
@@ -69,8 +64,7 @@ export default async function PlatformLayout({
     <AuthProvider initialUser={initialUser}>
       <OrganizationProvider auditorOrganizationScans={auditorOrganizationScans}>
         <ScannerProvider>
-          <DashboardClientLayout
-          >
+          <DashboardClientLayout>
             <DashboardHeader />
             <section className="w-full flex-1 p-4 sm:p-6">{children}</section>
           </DashboardClientLayout>

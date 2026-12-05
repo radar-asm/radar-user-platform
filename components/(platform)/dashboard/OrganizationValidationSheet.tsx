@@ -13,7 +13,6 @@ import {
 import { ShieldCheck } from "lucide-react";
 import type { OrganizationValidationMethod } from "./useOrganizationValidation";
 
-
 interface ValidationInstructionsProps {
   domain: string;
   method: OrganizationValidationMethod;
@@ -22,7 +21,6 @@ interface ValidationInstructionsProps {
   tokenError: string;
 }
 
-
 interface ValidationContentProps extends ValidationInstructionsProps {
   method: OrganizationValidationMethod;
   setMethod: (method: OrganizationValidationMethod) => void;
@@ -30,11 +28,7 @@ interface ValidationContentProps extends ValidationInstructionsProps {
   success: string;
 }
 
-function ValidationContent({
-  domain,
-  error,
-  success,
-}: ValidationContentProps) {
+function ValidationContent({ domain, error, success }: ValidationContentProps) {
   return (
     <div className="flex-1 overflow-y-auto space-y-5 p-6">
       <div className="space-y-1.5">
@@ -45,7 +39,11 @@ function ValidationContent({
           {domain || "N/A"}
         </div>
       </div>
-      <div className='bg-red-800 p-4 font-bold border rounded-2xl text-white'>By validating this organization, you confirm you are authorized to scan it. Radar is an auditing tool—its developers assume no legal liability for your actions.</div>
+      <div className="bg-red-800 p-4 font-bold border rounded-2xl text-white">
+        By validating this organization, you confirm you are authorized to scan
+        it. Radar is an auditing tool—its developers assume no legal liability
+        for your actions.
+      </div>
 
       {error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">

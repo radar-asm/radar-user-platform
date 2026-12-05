@@ -3,9 +3,7 @@ import DashboardClientLayout from "@/components/(platform)/dashboard/DashboardLa
 import { AuthProvider } from "@/context/AuthContext";
 import { ScannerProvider } from "@/context/ScannerProvider";
 import { OrganizationProvider } from "@/context/organizationProvider";
-import { TENANT_TYPES, apiUrl } from "@/helpers/dictionary";
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
-import { parseMyOrganizationScans } from "@/lib/organizations/contracts";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
@@ -30,25 +28,11 @@ const getSessionAndAuditorScans = cache(
 
       const initialUser: User = toSessionUser(claims);
 
-      // Si NO es auditor MSSP, no buscamos scans de auditores, pero SÍ devolvemos el initialUser
-      if (initialUser.tenant_type !== TENANT_TYPES.MSSP_AUDITOR) {
-        return { initialUser, auditorOrganizationScans: [] };
-      }
 
-      // Si es auditor, traemos sus targets/scans asignados
-      const response = await fetch(`${apiUrl}/api/scans/my-organizations`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
+      return { initialUser, auditorOrganizationScans: [] };
 
-      if (!response.ok) {
-        return { initialUser, auditorOrganizationScans: [] };
-      }
 
-      const rawScans: unknown = await response.json().catch(() => null);
-      const auditorOrganizationScans = parseMyOrganizationScans(rawScans);
 
-      return { initialUser, auditorOrganizationScans };
     } catch (error) {
       console.error("Error verifying session in PlatformLayout:", error);
       return { initialUser: null, auditorOrganizationScans: [] };
@@ -57,12 +41,8 @@ const getSessionAndAuditorScans = cache(
 );
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { initialUser } = await getSessionAndAuditorScans();
 
-  const isAuditor = initialUser?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
-  const defaultTitle = isAuditor
-    ? "MSSP Auditor Workspace"
-    : "Attack Surface Platform";
+  const defaultTitle = "Attack Surface Platform";
 
   return {
     title: {

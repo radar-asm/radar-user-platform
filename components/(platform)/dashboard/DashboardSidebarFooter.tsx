@@ -23,7 +23,6 @@ export function DashboardSidebarFooter({
 }: DashboardSidebarFooterProps) {
   return (
     <SidebarFooter className="border-t border-slate-100 text-slate-500 bg-white p-3 space-y-2">
-
       <div className="space-y-1.5 group-data-[collapsible=icon]:hidden">
         <input
           type="text"
@@ -52,7 +51,6 @@ export function DashboardSidebarFooter({
         onClick={onLogout}
         className="rounded-xl hover:bg-slate-100 hover:text-rose-600 text-slate-600 font-sans text-xs transition-colors h-9 px-2 cursor-pointer"
       >
-
         <LogOut className="size-3.5 shrink-0 ml-1 text-slate-400 group-data-[collapsible=icon]:hidden" />
         <span className="truncate group-data-[collapsible=icon]:hidden font-medium">
           {user.email}

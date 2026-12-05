@@ -30,7 +30,6 @@ interface OrganizationSelectorProps {
   setActiveOrgId: (organizationId: number) => void;
 }
 
-
 function InternalWorkspaceSelector({
   currentOrgId,
   organizations,
@@ -46,7 +45,7 @@ function InternalWorkspaceSelector({
         </SidebarGroupLabel>
         <Skeleton className="h-9 w-full rounded-xl bg-slate-100 animate-pulse" />
       </SidebarGroup>
-    )
+    );
   }
 
   return (
@@ -127,7 +126,6 @@ function DashboardSidebarContent({
 }: DashboardSidebarContentProps) {
   return (
     <SidebarContent className="bg-white text-slate-600 pt-3">
-
       <InternalWorkspaceSelector
         currentOrgId={currentOrgId}
         organizations={organizations}

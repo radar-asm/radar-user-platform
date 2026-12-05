@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type TenantType = "company_internal" ;
+export type TenantType = "company_internal";
 export type GrantedRole =
   "internal_owner" | "external_auditor" | "viewer" | "banned";
 export type PlanTier = "free" | "premium";

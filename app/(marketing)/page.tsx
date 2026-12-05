@@ -1,10 +1,6 @@
-import {
-  ArchitectureSection,
-  HomeHeroSection,
-  PipelineSection,
-} from "@/components/(marketing)/home.tsx/HomePageSections";
 import { Radar } from "lucide-react";
 import Link from "next/link";
+import Login from "./login/page";
 
 const REPOSITORIES = [
   { label: "API", href: "https://github.com/radar-asm/radar-api" },
@@ -19,10 +15,8 @@ export default function Home() {
   return (
     <div className="relative isolate overflow-hidden bg-[#f5f7fb] text-slate-900">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-50" />
-      <HomeHeroSection />
       <main>
-        <PipelineSection />
-        <ArchitectureSection />
+        <Login />
       </main>
     </div>
   );

@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
 
 import type { PageProps } from "@/app/types";
 import { DeltaScanIdParamSchema } from "@/lib/delta/contracts";
@@ -52,12 +51,6 @@ function PremiumUpgradeNotice() {
         <p className="mt-2 text-sm text-zinc-400">
           Please upgrade your plan to access this feature.
         </p>
-        <Link
-          href="/pricing"
-          className="mt-6 inline-flex items-center justify-center rounded bg-yellow-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-yellow-600"
-        >
-          Upgrade Now
-        </Link>
       </div>
     </div>
   );

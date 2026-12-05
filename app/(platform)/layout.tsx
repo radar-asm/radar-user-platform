@@ -1,16 +1,16 @@
 import DashboardHeader from "@/components/(platform)/dashboard/DashboardHeader";
+import DashboardClientLayout from "@/components/(platform)/dashboard/DashboardLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { ScannerProvider } from "@/context/ScannerProvider";
 import { OrganizationProvider } from "@/context/organizationProvider";
 import { TENANT_TYPES, apiUrl } from "@/helpers/dictionary";
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
+import { parseMyOrganizationScans } from "@/lib/organizations/contracts";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { cache } from "react";
 import type { ReactNode } from "react";
-import DashboardClientLayout from "@/components/(platform)/dashboard/DashboardLayout";
+import { cache } from "react";
 import type { MyOrganizationScan, User } from "../types";
-import { parseMyOrganizationScans } from "@/lib/organizations/contracts";
 
 const getSessionAndAuditorScans = cache(
   async (): Promise<{

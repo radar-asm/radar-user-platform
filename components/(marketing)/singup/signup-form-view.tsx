@@ -1,8 +1,5 @@
 "use client";
 
-import type { SubmitEventHandler } from "react";
-import type { UseFormReturn } from "react-hook-form";
-import { Check, ShieldAlert, UserCheck } from "lucide-react";
 import {
   Card,
   CardDescription,
@@ -11,6 +8,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import PrefetchLink from "@/components/ui/link/prefetchLink";
+import { Check, ShieldAlert, UserCheck } from "lucide-react";
+import type { SubmitEventHandler } from "react";
+import type { UseFormReturn } from "react-hook-form";
 import type { SignupFormValues } from "./signup-actions";
 import { SignupFormFields } from "./signup-form-fields";
 
@@ -127,7 +127,6 @@ export function SignupFormView({
   loading,
   error,
   onSubmit,
-  onTenantChange,
 }: {
   form: UseFormReturn<SignupFormValues>;
   isAuditor: boolean;
@@ -153,11 +152,9 @@ export function SignupFormView({
           </CardHeader>
           <SignupFormFields
             form={form}
-            isAuditor={isAuditor}
             loading={loading}
             error={error}
             onSubmit={onSubmit}
-            onTenantChange={onTenantChange}
           />
         </div>
         <SignupTermsFooter />

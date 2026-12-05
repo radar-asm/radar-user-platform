@@ -37,13 +37,21 @@ jobs:
       - name: Run TypeScript
         run: bun run typecheck
 
-      - name: Run integration and unit tests
+      - name: Run unit and contract tests
         run: bun run test
+
+      - name: Run backend integration tests when configured
         env:
-          RADAR_TEST_OWNER_EMAIL: ${{ secrets.RADAR_TEST_OWNER_EMAIL }}
           RADAR_API_URL: ${{ secrets.RADAR_API_URL }}
+          RADAR_TEST_OWNER_EMAIL: ${{ secrets.RADAR_TEST_OWNER_EMAIL }}
           RADAR_TEST_OWNER_PASSWORD: ${{ secrets.RADAR_TEST_OWNER_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          if [ -z "$RADAR_API_URL" ]; then
+            echo "Backend integration tests skipped: RADAR_API_URL secret is not configured."
+            exit 0
+          fi
+          bun run test:integration:backend
 
       - name: Build Next.js application
         run: bun run build

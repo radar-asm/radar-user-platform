@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import { DrawerClose, DrawerFooter } from "@/components/ui/drawer";
 import resolveTrafficRouting from "@/helpers/traficcRoutingResolver";
 import { CriticalVulnerabilityCards } from "../dashboard/CriticalVulnerabilityCards";
-import { DrawerDetailHeader } from "./drawer-detail-ui";
-import { NetworkIntelligence } from "./drawer-network-sections";
 import {
   FingerprintingEvidence,
   HistoryAndCohabitation,
@@ -21,6 +19,8 @@ import {
   TargetMetadata,
   WhoisRecord,
 } from "./drawer-detail-sections";
+import { DrawerDetailHeader } from "./drawer-detail-ui";
+import { NetworkIntelligence } from "./drawer-network-sections";
 
 interface DrawerDetailCardProps {
   payload: HostDetailPayload;
@@ -48,14 +48,6 @@ export function DrawerDetailCard({
     <>
       <DrawerDetailHeader target={target} missingHeaders={missingHeaders} />
       <div className="flex flex-col gap-6 overflow-y-auto p-6 flex-1 custom-scrollbar">
-        <CriticalVulnerabilityCards
-          vulnerabilities={criticalVulnerabilities}
-          affectedLabel={affectedLabel}
-          onInspect={(vulnerability) => {
-            const cveUrl = `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(vulnerability.cve_id)}`;
-            window.open(cveUrl, "_blank", "noopener,noreferrer");
-          }}
-        />
         <MutationNotice change={activeMutation} />
         <NetworkServices ports={payload.ports} />
         <TargetMetadata target={target} />
@@ -71,6 +63,14 @@ export function DrawerDetailCard({
         <WhoisRecord whois={payload.whois} />
         <ProximityNotice message={payload.proximityNotice} />
         <FingerprintingEvidence evidence={target.evidence} />
+        <CriticalVulnerabilityCards
+          vulnerabilities={criticalVulnerabilities}
+          affectedLabel={affectedLabel}
+          onInspect={(vulnerability) => {
+            const cveUrl = `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(vulnerability.cve_id)}`;
+            window.open(cveUrl, "_blank", "noopener,noreferrer");
+          }}
+        />
       </div>
       <DrawerFooter className="border-t border-slate-100 gap-2.5 p-6 mt-auto bg-slate-50/50">
         <DrawerClose asChild>

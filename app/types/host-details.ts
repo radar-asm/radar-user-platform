@@ -1,3 +1,4 @@
+import type { NetworkPort, WhoisIntel } from "./scanner";
 import type {
   AnalysisConfidence,
   AnalysisEvidence,
@@ -7,7 +8,6 @@ import type {
   ISODateString,
   VulnerabilityRecord,
 } from "./shared";
-import type { NetworkPort, WhoisIntel } from "./scanner";
 
 export interface TargetEvidence {
   dns: boolean;
@@ -69,9 +69,9 @@ export interface TechStackItem {
 
 export interface RecentChange {
   changeType: ChangeType;
-  fieldChanged: string;
-  oldValue: string;
-  newValue: string;
+  fieldChanged: string | null;
+  oldValue: string | null;
+  newValue: string | null;
   createdAt: ISODateString;
 }
 

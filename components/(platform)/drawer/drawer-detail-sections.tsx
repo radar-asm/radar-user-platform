@@ -13,8 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Activity, Globe, Server, ShieldAlert, Users } from "lucide-react";
-import { DataValue, Field, formatDate, handleCopy } from "./drawer-detail-ui";
 import CardDetail from "./CardDetail";
+import { DataValue, Field, formatDate, handleCopy } from "./drawer-detail-ui";
 
 export function MutationNotice({
   change,
@@ -23,7 +23,8 @@ export function MutationNotice({
 }) {
   if (change?.changeType !== ChangeType.MUTATION) return null;
 
-  const oldValue = change.oldValue.length > 0 ? change.oldValue : "N/A";
+  const oldValue =
+    change.oldValue && change.oldValue.length > 0 ? change.oldValue : "N/A";
 
   return (
     <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl font-sans text-xs text-amber-800 shadow-2xs">
@@ -180,32 +181,34 @@ function RecentChanges({ changes }: { changes: RecentChange[] }) {
       </Label>
       <div className="border border-slate-200/80 bg-slate-50/70 rounded-2xl p-3 max-h-[140px] overflow-y-auto font-sans text-xs space-y-2 shadow-2xs">
         {changes.length > 0 ? (
-          changes.map((change) => (
+          changes.map((change, index) => (
             <div
-              key={`${change.createdAt}:${change.fieldChanged}`}
-              className="text-slate-600 border-b border-slate-200/60 pb-2 last:border-0 space-y-0.5"
+              key={`${change.createdAt}:${change.fieldChanged ?? "unknown"}:${String(index)}`}
+              className="text-slate-600 "
             >
-              <div className="flex justify-between text-[10px] font-semibold text-slate-400">
-                <span>FIELD: {change.fieldChanged.toUpperCase()}</span>
-                <span>{change.createdAt.split(" ")[0]}</span>
-              </div>
-              <div className="truncate font-mono text-[11px]">
-                {change.newValue ? (
-                  <>
-                    <span className="text-rose-600 line-through">
-                      {change.oldValue.length > 0 ? change.oldValue : "N/A"}
-                    </span>{" "}
-                    &rarr;{" "}
-                    <span className="text-emerald-700 font-medium">
-                      {change.newValue}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-emerald-700">
-                    No Mutations Available
-                  </span>
-                )}
-              </div>
+              {change.fieldChanged ? (
+                <div className="border-b border-slate-200/60 pb-2 space-y-0.5 last:border-0">
+                  <div className="flex justify-between text-[10px] font-semibold text-slate-400">
+                    <span>FIELD: {change.fieldChanged.toUpperCase()}</span>
+                    <span>{change.createdAt.split(" ")[0]}</span>
+                  </div>
+                  <div className="truncate font-mono text-[11px]">
+                    {change.newValue ? (
+                      <>
+                        <span className="text-rose-600 line-through">
+                          {change.oldValue && change.oldValue.length > 0
+                            ? change.oldValue
+                            : "N/A"}
+                        </span>{" "}
+                        &rarr;{" "}
+                        <span className="text-emerald-700 font-medium">
+                          {change.newValue}
+                        </span>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ))
         ) : (

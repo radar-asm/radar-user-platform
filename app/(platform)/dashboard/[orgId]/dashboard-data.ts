@@ -1,10 +1,8 @@
 import type {
   InitialHosts,
-  MyOrganizationScan,
-  OrganizationDTO,
+  OrganizationDTO
 } from "@/app/types";
-import { apiUrl, TENANT_TYPES } from "@/helpers/dictionary";
-import { verifySessionToken } from "@/lib/auth/session";
+import { apiUrl } from "@/helpers/dictionary";
 import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
 import {
   DeltaDetailsRequestSchema,
@@ -14,15 +12,14 @@ import {
 import {
   OrganizationDomainSchema,
   OrganizationListResponseSchema,
-  parseMyOrganizationScans,
 } from "@/lib/organizations/contracts";
 import { cookies } from "next/headers";
+import type { ScanDetails } from "./dashboard-data-contracts";
+import { parseScanDetails } from "./dashboard-data-contracts";
 import {
   getDashboardOrganization,
   redirectToDefaultDashboard,
 } from "./dashboard-organization";
-import type { ScanDetails } from "./dashboard-data-contracts";
-import { parseScanDetails } from "./dashboard-data-contracts";
 
 type DashboardDeltaData = InitialHosts & {
   history: DeltaHistoryItem[];
@@ -235,24 +232,7 @@ async function getDeltaDashboardData(
   }
 }
 
-async function getAuditorScans(token?: string): Promise<MyOrganizationScan[]> {
-  if (!token) return [];
 
-  try {
-    const response = await fetch(`${apiUrl}/api/scans/my-organizations`, {
-      method: "GET",
-      cache: "no-store",
-      headers: createAuthorizationHeaders(token),
-    });
-    if (!response.ok) return [];
-
-    const scans: unknown = await response.json();
-    return parseMyOrganizationScans(scans);
-  } catch (error) {
-    console.error("[DASHBOARD] Error fetching auditor scans:", error);
-    return [];
-  }
-}
 
 async function getMyOrganizations(token?: string): Promise<OrganizationDTO[]> {
   if (!token) throw new Error("Missing auth_token cookie");
@@ -291,23 +271,19 @@ async function getMyOrganizations(token?: string): Promise<OrganizationDTO[]> {
   return parsed.data.data;
 }
 
-async function getTenantType(token?: string): Promise<string | undefined> {
-  if (!token) return undefined;
-  const claims = await verifySessionToken(token);
-  return claims?.tenant_type;
-}
+
 
 export async function resolveDashboardPageData(
   params: Promise<{ orgId?: string }>,
 ): Promise<DashboardPageData> {
   const { orgId } = await params;
   const token = (await cookies()).get("auth_token")?.value;
-  const isAuditor = (await getTenantType(token)) === TENANT_TYPES.MSSP_AUDITOR;
+
   const organizations = await getMyOrganizations(token);
-  const auditorScans = await loadAuditorScans(isAuditor, token);
+
 
   if (!orgId) {
-    redirectToDefaultDashboard(organizations, auditorScans);
+    redirectToDefaultDashboard(organizations);
     return { kind: "empty" };
   }
 
@@ -315,31 +291,18 @@ export async function resolveDashboardPageData(
     orgId,
     token,
     organizations,
-    auditorScans,
-    isAuditor,
   );
-}
-
-async function loadAuditorScans(
-  isAuditor: boolean,
-  token?: string,
-): Promise<MyOrganizationScan[]> {
-  if (!isAuditor) return [];
-  return getAuditorScans(token);
 }
 
 async function getOrganizationDashboardData(
   orgId: string,
   token: string | undefined,
   organizations: OrganizationDTO[],
-  auditorScans: MyOrganizationScan[],
-  isAuditor: boolean,
 ): Promise<DashboardPageData> {
-  const { organizationId, currentOrganization, auditorMatch } =
-    getDashboardOrganization(orgId, organizations, auditorScans, isAuditor);
-  const scanId = currentOrganization?.last_scan_id ?? auditorMatch?.scanId ?? 0;
-  const rootDomain =
-    currentOrganization?.root_domain ?? auditorMatch?.targetRoot ?? "";
+  const { organizationId, currentOrganization } =
+    getDashboardOrganization(orgId, organizations);
+  const scanId = currentOrganization.last_scan_id ?? 0;
+  const rootDomain = currentOrganization.root_domain;
   const initialHosts = await getDeltaDashboardData(
     scanId,
     rootDomain,

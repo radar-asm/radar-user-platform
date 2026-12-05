@@ -4,7 +4,6 @@
 
 This suite runs from the **frontend repository** and checks the frontend's existing Zod contracts against live JSON returned by the Render backend:
 
-- API: `https://radar-api-test.onrender.com`
 - Base branch: `feat/auth-zod-boundaries` (the current Zod work from PRs #57, #58 and #59)
 - Command: `bun run test:integration:backend`
 

@@ -47,12 +47,12 @@ describe("authentication business rules", () => {
     }
   });
 
-  test("enforces company name only for internal organizations", () => {
+  test("requires a company name for internal organizations and enforces its limit", () => {
     const internalWithoutName = AuthformSchema.safeParse({
       email: "owner@example.com",
       password: "secure-pass-123",
       tenantType: "company_internal",
-      companyName: "   ",
+      companyName: "",
     });
 
     expect(internalWithoutName.success).toBe(false);
@@ -64,14 +64,14 @@ describe("authentication business rules", () => {
       ).toBe(true);
     }
 
-    const auditorWithoutName = AuthformSchema.safeParse({
-      email: "auditor@example.com",
+    const companyNameTooLong = AuthformSchema.safeParse({
+      email: "owner@example.com",
       password: "secure-pass-123",
-      tenantType: "mssp_auditor",
-      companyName: "",
+      tenantType: "company_internal",
+      companyName: "x".repeat(33),
     });
 
-    expect(auditorWithoutName.success).toBe(true);
+    expect(companyNameTooLong.success).toBe(false);
   });
 
   test("enforces the password length boundaries and tenant type", () => {

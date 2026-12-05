@@ -64,6 +64,7 @@ jobs:
   publish:
     name: Build and publish Docker image
     runs-on: ubuntu-latest
+    environment: production-radar-dashboard
     needs: validate
     if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     timeout-minutes: 30

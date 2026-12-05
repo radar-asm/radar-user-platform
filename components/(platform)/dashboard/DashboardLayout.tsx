@@ -87,10 +87,7 @@ function useDashboardLayoutData(
         ? String(activeOrg.organization_id)
         : "";
 
-  const deltaUrl = getDeltaLogUrl(
-    currentOrgId,
-    activeOrg?.last_scan_id,
-  );
+  const deltaUrl = getDeltaLogUrl(currentOrgId, activeOrg?.last_scan_id);
   const canReadCveInventory =
     activeOrg !== null &&
     ["viewer", "internal_owner", "external_auditor"].includes(
@@ -214,10 +211,7 @@ export default function DashboardClientLayout({
     organizations,
     hasLoadError: organizationLoadError,
   } = useOrganization();
-  const layoutData = useDashboardLayoutData(
-    user,
-    activeOrg,
-  );
+  const layoutData = useDashboardLayoutData(user, activeOrg);
   const onLogout = useDashboardLogout(logout);
   const onOpenAddOrgValidation = React.useCallback(
     (domain: string) => {

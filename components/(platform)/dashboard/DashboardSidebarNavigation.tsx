@@ -49,14 +49,13 @@ export function DashboardSidebarNavigation({
           checkIsActive={(itemUrl) => pathname === itemUrl}
         />
       ) : null}
-      {
-        activeOrg?.verified === 0 &&
-          activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER ? (
-          <OwnerShipWarn
-            activeOrg={activeOrg}
-            requestValidation={requestValidation}
-          />
-        ) : null}
+      {activeOrg?.verified === 0 &&
+      activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER ? (
+        <OwnerShipWarn
+          activeOrg={activeOrg}
+          requestValidation={requestValidation}
+        />
+      ) : null}
     </>
   );
 }

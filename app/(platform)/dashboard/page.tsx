@@ -8,9 +8,7 @@ import { DashboardClientComponent } from "@/components/(platform)/dashboard/cont
 import { DashboardClientComponentContainer } from "@/components/(platform)/dashboard/dashboardComponents";
 import { apiUrl } from "@/helpers/dictionary";
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
-import {
-  OrganizationListResponseSchema,
-} from "@/lib/organizations/contracts";
+import { OrganizationListResponseSchema } from "@/lib/organizations/contracts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
@@ -89,7 +87,6 @@ const getSessionAndAuditorScans = cache(
 
       // Si NO es auditor MSSP, no buscamos scans de auditores, pero SÍ devolvemos el initialUser
       return { initialUser, auditorOrganizationScans: [] };
-
     } catch (error) {
       console.error("Error verifying session in PlatformLayout:", error);
       return { initialUser: null, auditorOrganizationScans: [] };

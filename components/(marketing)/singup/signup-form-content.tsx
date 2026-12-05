@@ -9,7 +9,6 @@ import { useForm } from "react-hook-form";
 import { provisionSignup, type SignupFormValues } from "./signup-actions";
 import { SignupFormView } from "./signup-form-view";
 
-
 export function SignupFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();

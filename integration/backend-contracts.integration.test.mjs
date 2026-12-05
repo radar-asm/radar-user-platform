@@ -19,9 +19,7 @@ import {
   parseScannerHost,
 } from "../components/(platform)/dashboard/scannerContracts";
 
-const apiBaseUrl = (
-  process.env.RADAR_API_URL
-).replace(/\/$/, "");
+const apiBaseUrl = process.env.RADAR_API_URL.replace(/\/$/, "");
 const ownerEmail = process.env.RADAR_TEST_OWNER_EMAIL;
 const ownerPassword = process.env.RADAR_TEST_OWNER_PASSWORD;
 
@@ -309,7 +307,6 @@ describe("Backend contract integration — organizations and roles", () => {
       ).toBe(true);
     }
   });
-
 });
 
 describe("Backend contract integration — scanner read paths and assets", () => {
@@ -534,5 +531,4 @@ describe("Backend contract integration — authorization and tenant isolation", 
       expect(response.status).toBe(401);
     }
   });
-
 });

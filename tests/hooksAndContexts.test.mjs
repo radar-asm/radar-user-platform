@@ -48,7 +48,6 @@ describe("authentication context", () => {
         JSON.stringify({
           email: auth.user?.email,
           isCompanyInternal: auth.isCompanyInternal,
-          isMssp: auth.isMssp,
           isLoading: auth.isLoading,
         }),
       );
@@ -64,35 +63,26 @@ describe("authentication context", () => {
 
     expect(html).toContain("&quot;email&quot;:&quot;owner@example.com&quot;");
     expect(html).toContain("&quot;isCompanyInternal&quot;:true");
-    expect(html).toContain("&quot;isMssp&quot;:false");
     expect(html).toContain("&quot;isLoading&quot;:false");
   });
 
-  test("derives auditor flags without treating the user as internal", () => {
-    const auditor = { ...corporateUser, tenant_type: "mssp_auditor" };
+  test("does not classify users without an internal tenant as internal", () => {
+    const nonInternalUser = { ...corporateUser, tenant_type: undefined };
 
     function Probe() {
       const auth = useAuth();
-      return createElement(
-        "output",
-        null,
-        JSON.stringify({
-          internal: auth.isCompanyInternal,
-          auditor: auth.isMssp,
-        }),
-      );
+      return createElement("output", null, String(auth.isCompanyInternal));
     }
 
     const html = renderToStaticMarkup(
       createElement(
         AuthProvider,
-        { initialUser: auditor },
+        { initialUser: nonInternalUser },
         createElement(Probe),
       ),
     );
 
-    expect(html).toContain("&quot;internal&quot;:false");
-    expect(html).toContain("&quot;auditor&quot;:true");
+    expect(html).toContain(">false</output>");
   });
 
   test("throws when the auth hook is used outside its provider", () => {

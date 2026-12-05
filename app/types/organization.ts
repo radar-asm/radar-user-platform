@@ -112,7 +112,6 @@ export interface AuthContextType {
   logout: () => void;
   isLoading: boolean;
   isCompanyInternal: boolean;
-  isMssp: boolean;
 }
 
 export interface OrganizationDTO {

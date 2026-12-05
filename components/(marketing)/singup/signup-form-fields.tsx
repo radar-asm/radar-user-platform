@@ -1,14 +1,5 @@
 "use client";
 
-import type { SubmitEventHandler } from "react";
-import type { UseFormReturn } from "react-hook-form";
-import {
-  Building2,
-  KeyRound,
-  Mail,
-  ShieldAlert,
-  UserCheck,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -18,16 +9,16 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { TENANT_TYPES } from "@/helpers/dictionary";
+import { Building2, KeyRound, Mail, ShieldAlert } from "lucide-react";
+import type { SubmitEventHandler } from "react";
+import type { UseFormReturn } from "react-hook-form";
 import type { SignupFormValues } from "./signup-actions";
 
 interface SignupFormFieldsProps {
   form: UseFormReturn<SignupFormValues>;
-  isAuditor: boolean;
   loading: boolean;
   error: string;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-  onTenantChange: (tenantType: SignupFormValues["tenantType"]) => void;
 }
 
 function FieldErrorMessage({ message }: { message: string | undefined }) {
@@ -40,51 +31,7 @@ function FieldErrorMessage({ message }: { message: string | undefined }) {
   );
 }
 
-function TenantTypeSelector({
-  isAuditor,
-  onChange,
-}: {
-  isAuditor: boolean;
-  onChange: SignupFormFieldsProps["onTenantChange"];
-}) {
-  return (
-    <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200/60 mb-6 gap-1">
-      <button
-        type="button"
-        onClick={() => {
-          onChange(TENANT_TYPES.COMPANY_INTERNAL);
-        }}
-        className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
-          !isAuditor
-            ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
-            : "text-slate-600 hover:text-[#1a1f26]"
-        }`}
-      >
-        <Building2 className="size-4 text-blue-600" />
-        <span>Enterprise Organization</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onChange(TENANT_TYPES.MSSP_AUDITOR);
-        }}
-        className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
-          isAuditor
-            ? "bg-white text-[#1a1f26] shadow-sm border border-slate-200/60"
-            : "text-slate-600 hover:text-[#1a1f26]"
-        }`}
-      >
-        <UserCheck className="size-4 text-blue-600" />
-        <span>MSSP / External Auditor</span>
-      </button>
-    </div>
-  );
-}
-
-function EmailField({
-  form,
-  isAuditor,
-}: Pick<SignupFormFieldsProps, "form" | "isAuditor">) {
+function EmailField({ form }: Pick<SignupFormFieldsProps, "form">) {
   return (
     <FormField
       control={form.control}
@@ -92,9 +39,7 @@ function EmailField({
       render={({ field, fieldState }) => (
         <FormItem className="space-y-1.5">
           <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-            {isAuditor
-              ? "Work or Practice Email"
-              : "Corporate Email (@company.com)"}
+            &quot;Corporate Email (@company.com)&quot;
           </FormLabel>
           <FormControl>
             <div className="relative">
@@ -102,11 +47,7 @@ function EmailField({
                 <Mail className="size-4" />
               </span>
               <Input
-                placeholder={
-                  isAuditor
-                    ? "analyst@securityfirm.com"
-                    : "security@company.com"
-                }
+                placeholder={"security@company.com"}
                 type="email"
                 className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
                 {...field}
@@ -196,19 +137,16 @@ function ApiErrorMessage({ message }: { message: string }) {
 
 export function SignupFormFields({
   form,
-  isAuditor,
   loading,
   error,
   onSubmit,
-  onTenantChange,
 }: SignupFormFieldsProps) {
   return (
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <TenantTypeSelector isAuditor={isAuditor} onChange={onTenantChange} />
-        <EmailField form={form} isAuditor={isAuditor} />
+        <EmailField form={form} />
         <PasswordField form={form} />
-        {!isAuditor ? <CompanyNameField form={form} /> : null}
+        <CompanyNameField form={form} />
         <ApiErrorMessage message={error} />
         <Button
           type="submit"
@@ -217,9 +155,7 @@ export function SignupFormFields({
         >
           {loading
             ? "Provisioning Workspace..."
-            : isAuditor
-              ? "Create Auditor Workspace"
-              : "Create Enterprise Workspace"}
+            : "Create Enterprise Workspace"}
         </Button>
       </form>
     </Form>

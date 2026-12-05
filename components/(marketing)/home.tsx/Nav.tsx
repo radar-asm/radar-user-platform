@@ -16,20 +16,6 @@ function MobileNavigationLinks({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="flex flex-col gap-1 text-sm font-medium">
       <Link
-        href="/#pipeline"
-        onClick={onNavigate}
-        className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white"
-      >
-        How It Works
-      </Link>
-      <Link
-        href="/#architecture"
-        onClick={onNavigate}
-        className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white"
-      >
-        Architecture
-      </Link>
-      <Link
         href="/login"
         onClick={onNavigate}
         className="rounded-xl px-3 py-3 text-slate-700 hover:bg-white"
@@ -103,18 +89,6 @@ export default function HomeNav() {
         </Link>
 
         <div className="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
-          <Link
-            href="/#pipeline"
-            className="transition-colors hover:text-blue-600"
-          >
-            How It Works
-          </Link>
-          <Link
-            href="/#architecture"
-            className="transition-colors hover:text-blue-600"
-          >
-            Architecture
-          </Link>
           <a
             href={SOURCE_URL}
             target="_blank"

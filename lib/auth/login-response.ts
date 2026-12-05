@@ -12,8 +12,7 @@ export async function createLoginSessionResponse(
   const claims = await verifySessionToken(upstream.token);
   if (
     claims?.email !== upstream.user.email ||
-    claims.role !== upstream.user.role ||
-    claims.tenant_type !== upstream.user.tenant_type
+    claims.role !== upstream.user.role
   ) {
     return NextResponse.json(
       {

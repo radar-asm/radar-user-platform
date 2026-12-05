@@ -6,16 +6,15 @@ import type {
 } from "@/app/types";
 import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
 import { DashboardClientComponentContainer } from "@/components/(platform)/dashboard/dashboardComponents";
-import { TENANT_TYPES, apiUrl } from "@/helpers/dictionary";
+import { apiUrl } from "@/helpers/dictionary";
 import { toSessionUser, verifySessionToken } from "@/lib/auth/session";
 import {
   OrganizationListResponseSchema,
-  parseMyOrganizationScans,
 } from "@/lib/organizations/contracts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { cache } from "react";
 import type { ReactElement } from "react";
+import { cache } from "react";
 export const dynamic = "force-dynamic";
 
 const EMPTY_HOSTS: InitialHosts = {
@@ -89,24 +88,8 @@ const getSessionAndAuditorScans = cache(
       const initialUser: User = toSessionUser(claims);
 
       // Si NO es auditor MSSP, no buscamos scans de auditores, pero SÍ devolvemos el initialUser
-      if (initialUser.tenant_type !== TENANT_TYPES.MSSP_AUDITOR) {
-        return { initialUser, auditorOrganizationScans: [] };
-      }
+      return { initialUser, auditorOrganizationScans: [] };
 
-      // Si es auditor, traemos sus targets/scans asignados
-      const response = await fetch(`${apiUrl}/api/scans/my-organizations`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        return { initialUser, auditorOrganizationScans: [] };
-      }
-
-      const rawScans: unknown = await response.json().catch(() => null);
-      const auditorOrganizationScans = parseMyOrganizationScans(rawScans);
-
-      return { initialUser, auditorOrganizationScans };
     } catch (error) {
       console.error("Error verifying session in PlatformLayout:", error);
       return { initialUser: null, auditorOrganizationScans: [] };
@@ -142,9 +125,8 @@ export default async function DashboardPage(): Promise<ReactElement> {
   const organizations = organizationLoad.organizations;
   // Redirección inmediata a la primera organización del usuario
   const firstOrgId = organizations[0]?.organization_id;
-  const firstAuditorOrgId: number | undefined =
-    auditorOrganizationScans[0]?.organizationId;
-  const orgId = firstAuditorOrgId ?? firstOrgId;
+
+  const orgId = firstOrgId;
 
   if (orgId) {
     redirect(`/dashboard/${String(orgId)}`);

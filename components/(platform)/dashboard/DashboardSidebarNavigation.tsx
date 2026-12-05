@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import type { OrganizationDTO, User } from "@/app/types";
 import { SidebarGroup } from "@/components/ui/sidebar";
-import { TENANT_TYPES, USER_ROLES } from "@/helpers/dictionary";
+import { USER_ROLES } from "@/helpers/dictionary";
+import type { ReactNode } from "react";
 import { NavLinksItems, OwnerShipWarn } from "./SidebarClientComponents";
 
 export interface PlatformNavItem {
@@ -27,7 +27,6 @@ export function DashboardSidebarNavigation({
   platformNavItems,
   pathname,
   requestValidation,
-  tenantType,
 }: DashboardSidebarNavigationProps) {
   return (
     <>
@@ -50,14 +49,14 @@ export function DashboardSidebarNavigation({
           checkIsActive={(itemUrl) => pathname === itemUrl}
         />
       ) : null}
-      {tenantType === TENANT_TYPES.COMPANY_INTERNAL &&
-      activeOrg?.verified === 0 &&
-      activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER ? (
-        <OwnerShipWarn
-          activeOrg={activeOrg}
-          requestValidation={requestValidation}
-        />
-      ) : null}
+      {
+        activeOrg?.verified === 0 &&
+          activeOrg.granted_role !== USER_ROLES.INTERNAL_OWNER ? (
+          <OwnerShipWarn
+            activeOrg={activeOrg}
+            requestValidation={requestValidation}
+          />
+        ) : null}
     </>
   );
 }

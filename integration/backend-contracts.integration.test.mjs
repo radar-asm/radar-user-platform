@@ -24,11 +24,8 @@ const apiBaseUrl = (
 ).replace(/\/$/, "");
 const ownerEmail = process.env.RADAR_TEST_OWNER_EMAIL;
 const ownerPassword = process.env.RADAR_TEST_OWNER_PASSWORD;
-const auditorEmail = process.env.RADAR_TEST_AUDITOR_EMAIL;
-const auditorPassword = process.env.RADAR_TEST_AUDITOR_PASSWORD;
 
 let owner;
-let auditor;
 let ownerOrganizations = [];
 let latestScanId = null;
 let latestTargetRoot = null;
@@ -38,8 +35,6 @@ function requireCredentials() {
   const missing = [
     ["RADAR_TEST_OWNER_EMAIL", ownerEmail],
     ["RADAR_TEST_OWNER_PASSWORD", ownerPassword],
-    ["RADAR_TEST_AUDITOR_EMAIL", auditorEmail],
-    ["RADAR_TEST_AUDITOR_PASSWORD", auditorPassword],
     ["JWT_SECRET", process.env.JWT_SECRET],
   ]
     .filter(([, value]) => !value)
@@ -220,15 +215,13 @@ function expectHttpStatus(response, allowed) {
 
 beforeAll(async () => {
   requireCredentials();
-  if (!ownerEmail || !ownerPassword || !auditorEmail || !auditorPassword) {
-    throw new Error("Integration credentials are incomplete.");
+  if (!ownerEmail || !ownerPassword) {
+    throw new Error("Self-hosted integration credentials are incomplete.");
   }
 
   owner = await login(ownerEmail, ownerPassword);
-  auditor = await login(auditorEmail, auditorPassword);
 
   expect(owner.tenantType).toBe("company_internal");
-  expect(auditor.tenantType).toBe("mssp_auditor");
 }, 30_000);
 
 afterAll(() => {
@@ -236,9 +229,9 @@ afterAll(() => {
 });
 
 describe("Backend contract integration — authentication", () => {
-  test("owner and auditor login responses and JWT claims satisfy frontend contracts", () => {
+  test("self-hosted user login response and JWT claims satisfy frontend contracts", () => {
     expect(owner.email).toBe(ownerEmail);
-    expect(auditor.email).toBe(auditorEmail);
+    expect(owner.tenantType).toBe("company_internal");
   });
 
   test("frontend session verifier rejects a correctly signed but expired JWT", async () => {
@@ -317,18 +310,6 @@ describe("Backend contract integration — organizations and roles", () => {
     }
   });
 
-  test("auditor cannot read the owner's internal organization members", async () => {
-    const organization = ownerOrganizations[0];
-    if (!organization)
-      throw new Error("Owner account must have at least one organization.");
-
-    const { response } = await requestJson(
-      `/api/org/members?orgId=${organization.organization_id}`,
-      { token: auditor.token },
-    );
-
-    expectHttpStatus(response, [401, 403, 404]);
-  });
 });
 
 describe("Backend contract integration — scanner read paths and assets", () => {
@@ -554,16 +535,4 @@ describe("Backend contract integration — authorization and tenant isolation", 
     }
   });
 
-  test.skip("auditor cannot retrieve an owner tenant scan by identifier (backend tenant-isolation bug)", async () => {
-    if (!latestScanId)
-      throw new Error(
-        "A completed owner scan is required for isolation tests.",
-      );
-
-    const { response } = await requestJson(`/api/scan?scanId=${latestScanId}`, {
-      token: auditor.token,
-    });
-
-    expectHttpStatus(response, [403, 404]);
-  });
 });

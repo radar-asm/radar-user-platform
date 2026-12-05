@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
     "verify": "bun run typecheck && bun run lint && bun run format:check && bun test",
-    "test": "bun test",
+    "test": "bun test tests",
     "test:integration:backend": "bun test integration/backend-contracts.integration.test.mjs"
   },
   "dependencies": {

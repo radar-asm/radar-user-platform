@@ -22,20 +22,6 @@ interface RoleScopeInfoProps {
   warningText?: string;
 }
 
-const auditorScope: RoleScopeInfoProps = {
-  title: "Multi-Workspace Advisory Suite",
-  badgeText: "Analyst & MSSP Auditor",
-  description:
-    "Optimized for security consultants, managed security providers, and external auditors evaluating authorized client perimeters.",
-  features: [
-    "Register with your consultancy or independent practice email.",
-    "Non-intrusive passive subdomain, DNS, and TLS metadata enumeration.",
-    "Multi-target workspace switcher for separated client engagements.",
-  ],
-  warningText:
-    "Active port and service probing is strictly restricted to scopes where explicit client authorization is verified.",
-};
-
 const enterpriseScope: RoleScopeInfoProps = {
   title: "Continuous Perimeter Governance",
   badgeText: "Enterprise Organization",
@@ -123,19 +109,18 @@ function SignupTermsFooter() {
 
 export function SignupFormView({
   form,
-  isAuditor,
   loading,
   error,
   onSubmit,
 }: {
   form: UseFormReturn<SignupFormValues>;
-  isAuditor: boolean;
+
   loading: boolean;
   error: string;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-  onTenantChange: (tenantType: SignupFormValues["tenantType"]) => void;
+
 }) {
-  const roleScope = isAuditor ? auditorScope : enterpriseScope;
+  const roleScope = enterpriseScope;
 
   return (
     <Card className="relative z-10 w-full max-w-5xl border-slate-200/80 bg-white text-[#1a1f26] rounded-2xl shadow-xl shadow-slate-200/50 grid grid-cols-1 lg:grid-cols-2 overflow-hidden p-0 gap-0 border">

@@ -41,9 +41,8 @@ jobs:
         run: bun run test
         env:
           RADAR_TEST_OWNER_EMAIL: ${{ secrets.RADAR_TEST_OWNER_EMAIL }}
+          RADAR_API_URL: ${{ secrets.RADAR_API_URL }}
           RADAR_TEST_OWNER_PASSWORD: ${{ secrets.RADAR_TEST_OWNER_PASSWORD }}
-          RADAR_TEST_AUDITOR_EMAIL: ${{ secrets.RADAR_TEST_AUDITOR_EMAIL }}
-          RADAR_TEST_AUDITOR_PASSWORD: ${{ secrets.RADAR_TEST_AUDITOR_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
       - name: Build Next.js application

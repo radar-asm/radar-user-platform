@@ -1,12 +1,12 @@
 "use client";
 
 import { logoutAction } from "@/app/actions";
-import type { MyOrganizationScan, OrganizationDTO, User } from "@/app/types";
+import type { OrganizationDTO, User } from "@/app/types";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { useOrganization } from "@/context/organizationProvider";
 import { TENANT_TYPES } from "@/helpers/dictionary";
-import { LayoutGrid, History, ListChecks, Users } from "lucide-react";
+import { History, LayoutGrid, ListChecks, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
 import * as React from "react";
@@ -25,45 +25,6 @@ const OrgValidationModal = dynamic(
     ),
   },
 );
-
-function getMockInvitedOrganizations(
-  auditorOrganizationScans: MyOrganizationScan[],
-): OrganizationDTO[] {
-  const firstScan = auditorOrganizationScans[0];
-  if (!firstScan) return [];
-
-  return [
-    {
-      organization_id: firstScan.organizationId,
-      organization_name: firstScan.organizationName ?? firstScan.targetRoot,
-      root_domain: firstScan.targetRoot,
-      granted_role: "external_auditor",
-      verified: 1,
-    },
-  ];
-}
-
-function getAuditorWorkspaceOptions(
-  isAuditor: boolean,
-  organizations: OrganizationDTO[],
-  auditorOrganizationScans: MyOrganizationScan[],
-) {
-  const invitedOrganizations = isAuditor
-    ? organizations.length > 0
-      ? organizations
-      : getMockInvitedOrganizations(auditorOrganizationScans)
-    : [];
-  const invitedOrganizationIds = new Set(
-    invitedOrganizations.map((organization) => organization.organization_id),
-  );
-  const historicalOrganizations = isAuditor
-    ? auditorOrganizationScans.filter(
-        (scan) => !invitedOrganizationIds.has(scan.organizationId),
-      )
-    : [];
-
-  return { invitedOrganizations, historicalOrganizations };
-}
 
 function getDeltaLogUrl(
   organizationId: string,
@@ -115,8 +76,6 @@ function createPlatformNavItems(
 function useDashboardLayoutData(
   user: User | null,
   activeOrg: OrganizationDTO | null,
-  organizations: OrganizationDTO[],
-  auditorOrganizationScans: MyOrganizationScan[],
 ) {
   const pathname = usePathname();
   const params = useParams();
@@ -127,13 +86,10 @@ function useDashboardLayoutData(
       : activeOrg
         ? String(activeOrg.organization_id)
         : "";
-  const isAuditor = user?.tenant_type === TENANT_TYPES.MSSP_AUDITOR;
-  const auditorOrgScanId = auditorOrganizationScans.find(
-    (organization) => String(organization.organizationId) === currentOrgId,
-  )?.scanId;
+
   const deltaUrl = getDeltaLogUrl(
     currentOrgId,
-    isAuditor ? auditorOrgScanId : activeOrg?.last_scan_id,
+    activeOrg?.last_scan_id,
   );
   const canReadCveInventory =
     activeOrg !== null &&
@@ -150,17 +106,11 @@ function useDashboardLayoutData(
       ),
     [currentOrgId, deltaUrl, canReadCveInventory, user?.tenant_type],
   );
-  const workspaces = getAuditorWorkspaceOptions(
-    isAuditor,
-    organizations,
-    auditorOrganizationScans,
-  );
 
   return {
     pathname,
     currentOrgId,
     platformNavItems,
-    ...workspaces,
   };
 }
 
@@ -203,8 +153,6 @@ function DashboardAuthenticatedLayout({
   closeValidation,
   currentOrgId,
   domainInput,
-  historicalOrganizations,
-  invitedOrganizations,
   onDomainInputChange,
   onLogout,
   onOpenAddOrgValidation,
@@ -223,8 +171,6 @@ function DashboardAuthenticatedLayout({
         activeOrg={activeOrg}
         currentOrgId={currentOrgId}
         domainInput={domainInput}
-        historicalOrganizations={historicalOrganizations}
-        invitedOrganizations={invitedOrganizations}
         onDomainInputChange={onDomainInputChange}
         onLogout={onLogout}
         onRequestValidation={onOpenAddOrgValidation}
@@ -239,27 +185,23 @@ function DashboardAuthenticatedLayout({
       <div className="flex-1 w-full m-auto overflow-x-hidden bg-[#f2f4f7] text-[#1a1f26] font-sans min-h-screen flex flex-col">
         {children}
       </div>
-      {user.tenant_type !== TENANT_TYPES.MSSP_AUDITOR ? (
-        <OrgValidationModal
-          open={Boolean(validationRequest)}
-          onOpenChange={(open) => {
-            if (!open) closeValidation();
-          }}
-          domain={validationRequest?.domain ?? ""}
-          message={validationRequest?.message ?? ""}
-          onValidated={closeValidation}
-        />
-      ) : null}
+      <OrgValidationModal
+        open={Boolean(validationRequest)}
+        onOpenChange={(open) => {
+          if (!open) closeValidation();
+        }}
+        domain={validationRequest?.domain ?? ""}
+        message={validationRequest?.message ?? ""}
+        onValidated={closeValidation}
+      />
     </SidebarProvider>
   );
 }
 
 export default function DashboardClientLayout({
   children,
-  auditorOrganizationScans,
 }: {
   children: React.ReactNode;
-  auditorOrganizationScans: MyOrganizationScan[];
 }) {
   const { user, logout } = useAuth();
   const [domainInput, setDomainInput] = React.useState("");
@@ -275,8 +217,6 @@ export default function DashboardClientLayout({
   const layoutData = useDashboardLayoutData(
     user,
     activeOrg,
-    organizations,
-    auditorOrganizationScans,
   );
   const onLogout = useDashboardLogout(logout);
   const onOpenAddOrgValidation = React.useCallback(

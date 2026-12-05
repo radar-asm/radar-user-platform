@@ -1,6 +1,5 @@
 "use client";
 
-import type { Dispatch, MouseEventHandler, SetStateAction } from "react";
 import type { MyOrganizationScan, OrganizationDTO, User } from "@/app/types";
 import {
   Select,
@@ -22,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { TENANT_TYPES } from "@/helpers/dictionary";
 import { Building2 } from "lucide-react";
+import type { Dispatch, MouseEventHandler, SetStateAction } from "react";
 import { DashboardSidebarFooter } from "./DashboardSidebarFooter";
 import {
   DashboardSidebarNavigation,
@@ -203,8 +203,6 @@ interface DashboardSidebarProps {
   activeOrg: OrganizationDTO | null;
   currentOrgId: string;
   domainInput: string;
-  historicalOrganizations: MyOrganizationScan[];
-  invitedOrganizations: OrganizationDTO[];
   onDomainInputChange: Dispatch<SetStateAction<string>>;
   onLogout: MouseEventHandler<HTMLButtonElement>;
   onRequestValidation: (domain: string) => void;
@@ -278,8 +276,6 @@ export function DashboardSidebar({
   activeOrg,
   currentOrgId,
   domainInput,
-  historicalOrganizations,
-  invitedOrganizations,
   onDomainInputChange,
   onLogout,
   onRequestValidation,
@@ -309,8 +305,6 @@ export function DashboardSidebar({
       <DashboardSidebarContent
         activeOrg={activeOrg}
         currentOrgId={currentOrgId}
-        historicalOrganizations={historicalOrganizations}
-        invitedOrganizations={invitedOrganizations}
         organizations={organizations}
         organizationLoadError={organizationLoadError}
         pathname={pathname}

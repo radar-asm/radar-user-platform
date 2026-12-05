@@ -1,11 +1,8 @@
 "use client";
 
 import type { InitialHosts } from "@/app/types";
-import { useAuth } from "@/context/AuthContext";
 import { useScanner } from "@/context/ScannerProvider";
-import { TENANT_TYPES } from "@/helpers/dictionary";
 import { useEffect } from "react";
-import { AuditorMiddleDashboardPanelClientComponent } from "./auditorMiddleDashboardComponent";
 import { DashboardMetricCards } from "./dashboard-metrics";
 import {
   DashboardTableSection,
@@ -30,7 +27,6 @@ export function DashboardClientComponentContainer({
     liveFilters,
     hydrateInitialHosts,
   } = useScanner();
-  const { user } = useAuth();
   const { view, selectTableView } = useDashboardScanView({
     initialHosts,
     organizationId,
@@ -55,9 +51,6 @@ export function DashboardClientComponentContainer({
         loading={view.cardsLoading}
         faded={view.tableLoading}
       />
-      {user?.tenant_type !== TENANT_TYPES.COMPANY_INTERNAL ? (
-        <AuditorMiddleDashboardPanelClientComponent loading={loading} />
-      ) : null}
       <DashboardTableSection
         organizationId={organizationId}
         view={view}

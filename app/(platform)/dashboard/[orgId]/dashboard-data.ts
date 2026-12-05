@@ -301,9 +301,8 @@ async function getOrganizationDashboardData(
 ): Promise<DashboardPageData> {
   const { organizationId, currentOrganization } =
     getDashboardOrganization(orgId, organizations);
-  const scanId = currentOrganization?.last_scan_id ??  0;
-  const rootDomain =
-    currentOrganization?.root_domain ??  "";
+  const scanId = currentOrganization.last_scan_id ?? 0;
+  const rootDomain = currentOrganization.root_domain;
   const initialHosts = await getDeltaDashboardData(
     scanId,
     rootDomain,

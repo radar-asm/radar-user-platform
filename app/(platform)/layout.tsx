@@ -40,7 +40,7 @@ const getSessionAndAuditorScans = cache(
   },
 );
 
-export async function generateMetadata(): Promise<Metadata> {
+export function generateMetadata(): Metadata {
 
   const defaultTitle = "Attack Surface Platform";
 

@@ -16,7 +16,6 @@ import {
   SidebarHeader,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { TENANT_TYPES } from "@/helpers/dictionary";
 import { Building2 } from "lucide-react";
 import type { Dispatch, MouseEventHandler, SetStateAction } from "react";
 import { DashboardSidebarFooter } from "./DashboardSidebarFooter";
@@ -35,21 +34,19 @@ interface OrganizationSelectorProps {
 function InternalWorkspaceSelector({
   currentOrgId,
   organizations,
-  tenantType,
   setActiveOrgId,
 }: OrganizationSelectorProps & {
   organizations: OrganizationDTO[];
-  tenantType: User["tenant_type"];
 }) {
   if (organizations.length === 0) {
-    return tenantType === TENANT_TYPES.COMPANY_INTERNAL ? (
+    return (
       <SidebarGroup className="px-3 pb-2 group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-1">
           Active Workspace
         </SidebarGroupLabel>
         <Skeleton className="h-9 w-full rounded-xl bg-slate-100 animate-pulse" />
       </SidebarGroup>
-    ) : null;
+    )
   }
 
   return (
@@ -134,7 +131,6 @@ function DashboardSidebarContent({
       <InternalWorkspaceSelector
         currentOrgId={currentOrgId}
         organizations={organizations}
-        tenantType={user.tenant_type}
         setActiveOrgId={setActiveOrgId}
       />
 

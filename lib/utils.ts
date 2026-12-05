@@ -58,14 +58,11 @@ export const AuthformSchema = z
       .string()
       .min(8, "Password must be at least 8 characters")
       .max(32, "Password cannot exceed 32 characters"),
-    tenantType: z.enum([
-      TENANT_TYPES.COMPANY_INTERNAL,
-    ]),
+tenantType: z.literal(TENANT_TYPES.COMPANY_INTERNAL),
     companyName: z.string().max(32, "Name cannot exceed 32 characters"),
   })
   .superRefine((data, ctx) => {
     if (
-      data.tenantType === TENANT_TYPES.COMPANY_INTERNAL &&
       !data.companyName.trim()
     ) {
       ctx.addIssue({

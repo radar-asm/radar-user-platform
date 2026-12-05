@@ -1,8 +1,8 @@
-import { z } from "zod";
 import { AuthformSchema, formSchema } from "@/lib/utils";
+import { z } from "zod";
 
 const UserRoleSchema = z.enum(["user", "platform_admin", "support"]);
-const TenantTypeSchema = z.enum(["company_internal", "mssp_auditor"]);
+const TenantTypeSchema = z.enum(["company_internal"]);
 const UserStatusSchema = z.enum(["active", "unverified", "suspended"]);
 const PlanTierSchema = z.enum(["free", "premium"]);
 

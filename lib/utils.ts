@@ -60,7 +60,6 @@ export const AuthformSchema = z
       .max(32, "Password cannot exceed 32 characters"),
     tenantType: z.enum([
       TENANT_TYPES.COMPANY_INTERNAL,
-      TENANT_TYPES.MSSP_AUDITOR,
     ]),
     companyName: z.string().max(32, "Name cannot exceed 32 characters"),
   })

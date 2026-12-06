@@ -1,0 +1,9 @@
+# Radar Frontend
+
+This is the official frontend repository for **Radar**.
+
+To run Radar, including the scanner and its services, use the [Docker orchestrator](https://github.com/radar-asm/radar), which launches the full stack with Docker Compose.
+
+![Docker Pulls](https://img.shields.io/docker/pulls/chmod351/radar-frontend)
+![Docker Image Version](https://img.shields.io/docker/v/chmod351/radar-frontend?sort=semver)
+<img src="https://img.shields.io/github/license/Chmod351/radar-service" alt="License">

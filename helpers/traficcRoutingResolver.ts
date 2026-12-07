@@ -62,7 +62,7 @@ function getRoutingKind(
   if (!infra) return "unknown";
   if (infra.isProxy || hasKnownCdnVendor(infra)) return "cloud-edge";
 
-  const isHostingOrCloud = infra.hosting || infra.isCloud;
+  const isHostingOrCloud = infra.hosting ?? infra.isCloud;
   if (cdnFlag === 1 && !isHostingOrCloud) return "on-premise-waf";
   if (isHostingOrCloud) return "cloud";
   return "on-premise";

@@ -54,9 +54,9 @@ export interface InfraData {
   country: string | null;
   asname: string | null;
   region: string | null;
-  hosting: boolean;
-  isCloud: boolean;
-  isProxy: boolean;
+  hosting: boolean | null;
+  isCloud: boolean | null;
+  isProxy: boolean | null;
   reverse: string | null;
   lastUpdated: ISODateString | null;
   scope: string | null;

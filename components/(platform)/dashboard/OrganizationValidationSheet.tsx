@@ -16,9 +16,6 @@ import type { OrganizationValidationMethod } from "./useOrganizationValidation";
 interface ValidationInstructionsProps {
   domain: string;
   method: OrganizationValidationMethod;
-  token: string;
-  tokenLoading: boolean;
-  tokenError: string;
 }
 
 interface ValidationContentProps extends ValidationInstructionsProps {

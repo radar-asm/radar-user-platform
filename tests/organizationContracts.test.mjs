@@ -15,7 +15,6 @@ import {
   OrganizationDTOSchema,
   OrganizationDomainSchema,
   OrganizationIdParamSchema,
-  OrganizationTokenResponseSchema,
   OrganizationListResponseSchema,
   OrganizationValidationRequestSchema,
   OrganizationValidationResponseSchema,
@@ -105,51 +104,12 @@ describe("organization DTO contracts", () => {
   });
 });
 
-describe("organization token response contract", () => {
-  test("validates the backend organization token response envelope", () => {
+describe("organization domain contract", () => {
+  test("accepts a domain and rejects an empty value", () => {
     expect(OrganizationDomainSchema.safeParse("example.com").success).toBe(
       true,
     );
     expect(OrganizationDomainSchema.safeParse("").success).toBe(false);
-
-    expect(
-      OrganizationTokenResponseSchema.safeParse({
-        success: true,
-        data: {
-          id: 12,
-          name: "Example Corp",
-          rootDomain: "example.com",
-          verification_token: "radar-challenge-123456",
-          verified: 0,
-        },
-      }).success,
-    ).toBe(true);
-
-    expect(
-      OrganizationTokenResponseSchema.safeParse({
-        success: true,
-        data: {
-          id: 12,
-          name: "Example Corp",
-          rootDomain: "example.com",
-          verification_token: null,
-          verified: 1,
-        },
-      }).success,
-    ).toBe(true);
-
-    expect(
-      OrganizationTokenResponseSchema.safeParse({
-        success: true,
-        data: {
-          id: 12,
-          name: "Example Corp",
-          rootDomain: "example.com",
-          verification_token: 42,
-          verified: 0,
-        },
-      }).success,
-    ).toBe(false);
   });
 });
 

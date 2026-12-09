@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -39,7 +40,7 @@ function EmailField({ form }: Pick<SignupFormFieldsProps, "form">) {
       render={({ field, fieldState }) => (
         <FormItem className="space-y-1.5">
           <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-            &quot;Corporate Email (@company.com)&quot;
+            Email
           </FormLabel>
           <FormControl>
             <div className="relative">
@@ -77,7 +78,7 @@ function PasswordField({ form }: Pick<SignupFormFieldsProps, "form">) {
                 <KeyRound className="size-4" />
               </span>
               <Input
-                placeholder="Minimum 12 characters"
+                placeholder="Minimum 8 characters"
                 type="password"
                 className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
                 {...field}
@@ -99,15 +100,19 @@ function CompanyNameField({ form }: Pick<SignupFormFieldsProps, "form">) {
       render={({ field, fieldState }) => (
         <FormItem className="space-y-1.5">
           <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-            Organization / Company Name
+            Company Name
           </FormLabel>
+          <FormDescription className="text-[11px] text-slate-500">
+            Names the workspace on the first sign-up. Later accounts join the
+            existing workspace.
+          </FormDescription>
           <FormControl>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                 <Building2 className="size-4" />
               </span>
               <Input
-                placeholder="Acme Financial Corp."
+                placeholder="Acme Inc."
                 type="text"
                 className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
                 {...field}
@@ -153,9 +158,7 @@ export function SignupFormFields({
           disabled={loading}
           className="w-full bg-[#2563eb] hover:bg-blue-700 text-white font-medium h-11 rounded-xl text-xs transition-all shadow-sm disabled:bg-slate-200 disabled:text-slate-400 mt-2"
         >
-          {loading
-            ? "Provisioning Workspace..."
-            : "Create Enterprise Workspace"}
+          {loading ? "Creating Account..." : "Create Account"}
         </Button>
       </form>
     </Form>

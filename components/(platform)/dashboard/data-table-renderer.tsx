@@ -64,7 +64,7 @@ function EmptyTableRow({ columnCount }: { columnCount: number }) {
         colSpan={columnCount}
         className="h-24 text-center text-slate-400 text-xs"
       >
-        No active targets match the applied criteria.
+        No targets to show yet. Run a scan or adjust the filters.
       </TableCell>
     </TableRow>
   );

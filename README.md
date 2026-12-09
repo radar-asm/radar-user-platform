@@ -7,3 +7,9 @@ To run Radar, including the scanner and its services, use the [Docker orchestrat
 ![Docker Pulls](https://img.shields.io/docker/pulls/chmod351/radar-frontend)
 ![Docker Image Version](https://img.shields.io/docker/v/chmod351/radar-frontend?sort=semver)
 <img src="https://img.shields.io/github/license/Chmod351/radar-service" alt="License">
+
+## TEST
+bunx playwright install chromium
+E2E_OWNER_EMAIL=... E2E_OWNER_PASSWORD=... \
+E2E_VIEWER_EMAIL=... E2E_VIEWER_PASSWORD=... \
+bun run test:e2e

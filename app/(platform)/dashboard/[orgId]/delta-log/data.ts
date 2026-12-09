@@ -20,6 +20,7 @@ export interface DeltaPageData {
   deltaDetails: DeltaDetailItem[];
   isPremiumLocked: boolean;
   isError: boolean;
+  isEmpty: boolean;
 }
 
 interface ScanDetails {
@@ -35,6 +36,7 @@ const emptyData: DeltaPageData = {
   deltaDetails: [],
   isPremiumLocked: false,
   isError: false,
+  isEmpty: false,
 };
 
 function parseScanDetails(value: unknown): ScanDetails {
@@ -55,12 +57,13 @@ function authorizationHeaders(token: string): Headers {
 }
 
 async function fetchScanDetails(
+  organizationId: number,
   scanId: number | undefined,
   token: string,
-): Promise<ScanDetails> {
+): Promise<ScanDetails | null> {
   const scanUrl = scanId
     ? `${apiUrl}/api/scan?scanId=${String(scanId)}`
-    : `${apiUrl}/api/scan/last`;
+    : `${apiUrl}/api/scan/last?organizationId=${String(organizationId)}`;
   const response = await fetch(scanUrl, {
     cache: scanId !== undefined ? "force-cache" : "no-store",
     ...(scanId !== undefined ? { next: { revalidate: 60 } } : {}),
@@ -76,7 +79,11 @@ async function fetchScanDetails(
     );
   }
 
-  return parseScanDetails(await response.json());
+  const payload: unknown = await response.json();
+  // The API answers `null` when the organization has no completed scan yet.
+  if (payload === null) return null;
+
+  return parseScanDetails(payload);
 }
 
 async function fetchDeltaHistory(
@@ -185,37 +192,49 @@ function createLockedData(
   };
 }
 
+async function loadDeltaData(
+  scan: ScanDetails,
+  scanId: number | undefined,
+  token: string,
+): Promise<DeltaPageData> {
+  const firstHost = scan.hosts[0]?.host;
+  const parsedDomain = OrganizationDomainSchema.safeParse(firstHost);
+  if (!parsedDomain.success) {
+    throw new Error(
+      "The scan response did not contain a valid domain for delta history.",
+    );
+  }
+
+  const history = await fetchDeltaHistory(parsedDomain.data, token);
+  const activeScanId = scanId ?? scan.scanId;
+  if (activeScanId === undefined) {
+    throw new Error("The scan response did not contain a valid scan ID.");
+  }
+
+  const deltaDetails = await fetchDeltaDetails(activeScanId, token, history);
+  return {
+    ...emptyData,
+    ...scan,
+    scanId: activeScanId,
+    history,
+    deltaDetails,
+  };
+}
+
 export async function getDeltaDashboardData(
+  organizationId: number,
   scanId?: number,
 ): Promise<DeltaPageData> {
   const token = (await cookies()).get("auth_token")?.value;
   if (!token) return { ...emptyData, isError: true };
 
-  let scan: ScanDetails | undefined;
+  let scan: ScanDetails | null = null;
   try {
-    scan = await fetchScanDetails(scanId, token);
-    const firstHost = scan.hosts[0]?.host;
-    const parsedDomain = OrganizationDomainSchema.safeParse(firstHost);
-    if (!parsedDomain.success) {
-      throw new Error(
-        "The scan response did not contain a valid domain for delta history.",
-      );
+    scan = await fetchScanDetails(organizationId, scanId, token);
+    if (!scan || scan.hosts.length === 0) {
+      return { ...emptyData, isEmpty: true };
     }
-
-    const history = await fetchDeltaHistory(parsedDomain.data, token);
-    const activeScanId = scanId ?? scan.scanId;
-    if (activeScanId === undefined) {
-      throw new Error("The scan response did not contain a valid scan ID.");
-    }
-
-    const deltaDetails = await fetchDeltaDetails(activeScanId, token, history);
-    return {
-      ...emptyData,
-      ...scan,
-      scanId: activeScanId,
-      history,
-      deltaDetails,
-    };
+    return await loadDeltaData(scan, scanId, token);
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan

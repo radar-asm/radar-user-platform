@@ -5,7 +5,7 @@ import type { OrganizationDTO, User } from "@/app/types";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { useOrganization } from "@/context/organizationProvider";
-import { TENANT_TYPES } from "@/helpers/dictionary";
+import { USER_ROLES } from "@/helpers/dictionary";
 import { History, LayoutGrid, ListChecks, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
@@ -38,7 +38,7 @@ function createPlatformNavItems(
   organizationId: string,
   deltaUrl: string,
   canReadCveInventory: boolean,
-  isCompanyInternal: boolean,
+  isInternalOwner: boolean,
 ): PlatformNavItem[] {
   if (!organizationId) return [];
 
@@ -62,7 +62,7 @@ function createPlatformNavItems(
       icon: <ListChecks className="size-4" />,
     });
   }
-  if (isCompanyInternal) {
+  if (isInternalOwner) {
     items.push({
       title: "Team & Access",
       url: `/dashboard/${organizationId}/organization`,
@@ -73,10 +73,7 @@ function createPlatformNavItems(
   return items;
 }
 
-function useDashboardLayoutData(
-  user: User | null,
-  activeOrg: OrganizationDTO | null,
-) {
+function useDashboardLayoutData(activeOrg: OrganizationDTO | null) {
   const pathname = usePathname();
   const params = useParams();
   const routeOrgId = params["orgId"];
@@ -99,9 +96,9 @@ function useDashboardLayoutData(
         currentOrgId,
         deltaUrl,
         canReadCveInventory,
-        user?.tenant_type === TENANT_TYPES.COMPANY_INTERNAL,
+        activeOrg?.granted_role === USER_ROLES.INTERNAL_OWNER,
       ),
-    [currentOrgId, deltaUrl, canReadCveInventory, user?.tenant_type],
+    [currentOrgId, deltaUrl, canReadCveInventory, activeOrg?.granted_role],
   );
 
   return {
@@ -211,7 +208,7 @@ export default function DashboardClientLayout({
     organizations,
     hasLoadError: organizationLoadError,
   } = useOrganization();
-  const layoutData = useDashboardLayoutData(user, activeOrg);
+  const layoutData = useDashboardLayoutData(activeOrg);
   const onLogout = useDashboardLogout(logout);
   const onOpenAddOrgValidation = React.useCallback(
     (domain: string) => {

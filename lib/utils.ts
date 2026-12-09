@@ -37,39 +37,28 @@ export const formSchema = z.object({
     .max(32, "Password cannot exceed 32 characters"),
 });
 
-export const AuthformSchema = z
-  .object({
-    email: z
-      .email({ error: "Enter a valid email address" })
-      .min(5, "Email is too short")
-      .max(90, "Email cannot exceed 90 characters")
-      .refine(
-        (val) => {
-          const domain = val.split("@")[1];
-          if (!domain) return false;
-          return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
-        },
-        {
-          error:
-            "A corporate email address is required. Free email providers are not allowed.",
-        },
-      ),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(32, "Password cannot exceed 32 characters"),
-    tenantType: z.literal(TENANT_TYPES.COMPANY_INTERNAL),
-    companyName: z.string().max(32, "Name cannot exceed 32 characters"),
-  })
-  .superRefine((data, ctx) => {
-    if (!data.companyName.trim()) {
-      ctx.addIssue({
-        path: ["companyName"],
-        code: "custom",
-        message: "Company name is required for internal customers",
-      });
-    }
-  });
+export const AuthformSchema = z.object({
+  email: z
+    .email({ error: "Enter a valid email address" })
+    .min(5, "Email is too short")
+    .max(90, "Email cannot exceed 90 characters")
+    .refine(
+      (val) => {
+        const domain = val.split("@")[1];
+        if (!domain) return false;
+        return !PUBLIC_PROVIDERS.includes(domain.toLowerCase());
+      },
+      {
+        error:
+          "A corporate email address is required. Free email providers are not allowed.",
+      },
+    ),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(32, "Password cannot exceed 32 characters"),
+  tenantType: z.literal(TENANT_TYPES.COMPANY_INTERNAL),
+});
 
 export interface HttpStatusInfo {
   label: string;

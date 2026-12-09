@@ -24,7 +24,6 @@ export function SignupFormContent() {
       email: "",
       password: "",
       tenantType: initialTenantType,
-      companyName: "",
     },
   });
 

@@ -32,7 +32,6 @@ async function registerWorkspace(
       email: values.email,
       password: values.password,
       tenantType: values.tenantType,
-      companyName: values.companyName,
     }),
   });
   const body: unknown = await response.json().catch(() => null);

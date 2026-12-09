@@ -37,7 +37,8 @@ export function DashboardSidebarFooter({
         <Button
           variant="outline"
           size="sm"
-          className="w-full justify-center gap-1.5 rounded-xl border-slate-200 bg-white hover:bg-blue-200 text-slate-700 font-medium text-xs h-9 shadow-2xs cursor-pointer"
+          className="w-full justify-center gap-1.5 rounded-xl border-slate-200 bg-white hover:bg-blue-200 text-slate-700 font-medium text-xs h-9 shadow-2xs cursor-pointer disabled:cursor-not-allowed"
+          disabled={domainInput.trim() === ""}
           onClick={() => {
             onRequestValidation(domainInput);
           }}

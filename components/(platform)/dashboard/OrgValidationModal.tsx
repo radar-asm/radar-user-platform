@@ -44,7 +44,7 @@ export default function OrgValidationModal({
       message={message}
       onOpenChange={handleOpenChange}
       onSubmit={validation.submit}
-      submitDisabled={validation.submitting}
+      submitDisabled={validation.submitting || !domain}
       method={validation.method}
       setMethod={validation.setMethod}
       submitting={validation.submitting}

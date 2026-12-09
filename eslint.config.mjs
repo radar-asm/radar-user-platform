@@ -158,8 +158,24 @@ const eslintConfig = defineConfig([
     },
   },
 
+  {
+    // Playwright tests run in Node, outside the Next.js app, and read their
+    // base URL and test credentials from the shell environment.
+    files: ["e2e/**/*.ts", "playwright.config.ts"],
+    rules: {
+      "no-restricted-properties": "off",
+    },
+  },
+
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
+  ]),
 ]);
 
 export default eslintConfig;

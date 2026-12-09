@@ -7,7 +7,6 @@ const signupValues = {
   email: "owner@example.com",
   password: "secure-pass-123",
   tenantType: "company_internal",
-  companyName: "Example Corp",
 };
 
 function jsonResponse(body, status = 200) {

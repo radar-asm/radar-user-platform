@@ -4,13 +4,12 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Building2, KeyRound, Mail, ShieldAlert } from "lucide-react";
+import { KeyRound, Mail, ShieldAlert } from "lucide-react";
 import type { SubmitEventHandler } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { SignupFormValues } from "./signup-actions";
@@ -92,40 +91,6 @@ function PasswordField({ form }: Pick<SignupFormFieldsProps, "form">) {
   );
 }
 
-function CompanyNameField({ form }: Pick<SignupFormFieldsProps, "form">) {
-  return (
-    <FormField
-      control={form.control}
-      name="companyName"
-      render={({ field, fieldState }) => (
-        <FormItem className="space-y-1.5">
-          <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-            Company Name
-          </FormLabel>
-          <FormDescription className="text-[11px] text-slate-500">
-            Names the workspace on the first sign-up. Later accounts join the
-            existing workspace.
-          </FormDescription>
-          <FormControl>
-            <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                <Building2 className="size-4" />
-              </span>
-              <Input
-                placeholder="Acme Inc."
-                type="text"
-                className="pl-9 border-slate-300 bg-white text-[#1a1f26] rounded-xl text-xs focus-visible:ring-blue-600 focus-visible:border-blue-600 placeholder:text-slate-400 h-11"
-                {...field}
-              />
-            </div>
-          </FormControl>
-          <FieldErrorMessage message={fieldState.error?.message} />
-        </FormItem>
-      )}
-    />
-  );
-}
-
 function ApiErrorMessage({ message }: { message: string }) {
   if (!message) return null;
 
@@ -151,7 +116,6 @@ export function SignupFormFields({
       <form onSubmit={onSubmit} className="space-y-4">
         <EmailField form={form} />
         <PasswordField form={form} />
-        <CompanyNameField form={form} />
         <ApiErrorMessage message={error} />
         <Button
           type="submit"

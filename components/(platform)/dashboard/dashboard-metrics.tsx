@@ -12,7 +12,7 @@ function getRiskCard(summary: ScanSummary | null): MetricCard {
       summary?.globalRiskScore === "HIGH"
         ? "Action Required"
         : (summary?.globalRiskScore ?? "—"),
-    greyText: "Perimetral exposure rating",
+    greyText: "Perimeter exposure rating",
     icon: <ShieldCheck />,
     color:
       summary?.globalRiskScore === "HIGH"
@@ -42,7 +42,7 @@ function getAlertsCard(summary: ScanSummary | null): MetricCard {
     bigNumber: summary?.totalVulnerabilities ?? "—",
     greyText: summary
       ? `${String(summary.criticalHosts)} hosts require urgent isolation`
-      : "Awaiting scan finalization",
+      : "No completed scan yet",
     icon: <AlertTriangle />,
     color:
       summary && summary.totalVulnerabilities > 0

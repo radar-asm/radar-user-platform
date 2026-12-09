@@ -31,7 +31,7 @@ function EmailField({ form }: LoginFieldsProps) {
       render={({ field, fieldState }) => (
         <FormItem className="space-y-1.5">
           <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-            Corporate Email
+            Email
           </FormLabel>
           <FormControl>
             <div className="relative">
@@ -64,16 +64,9 @@ function PasswordField({ form }: LoginFieldsProps) {
       name="password"
       render={({ field, fieldState }) => (
         <FormItem className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <FormLabel className="text-xs font-semibold text-[#1a1f26]">
-              Password
-            </FormLabel>
-            <PrefetchLink
-              url="/login"
-              name="Forgot password?"
-              className="text-xs text-[#2563eb] hover:underline font-medium"
-            />
-          </div>
+          <FormLabel className="text-xs font-semibold text-[#1a1f26]">
+            Password
+          </FormLabel>
           <FormControl>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -142,11 +135,11 @@ export function AuthFormView({
             {isPending ? "Authenticating..." : "Sign In"}
           </Button>
           <div className="text-center text-xs text-[#73808c] font-sans w-full">
-            Don&apos;t have an organization workspace yet?{" "}
+            Don&apos;t have an account?{" "}
             <PrefetchLink
               className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
               url="/signup"
-              name="Request Workspace Access"
+              name="Create Account"
             />
           </div>
         </CardFooter>

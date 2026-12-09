@@ -99,7 +99,7 @@ export default function AuthForm() {
 
   return (
     <div className="relative min-h-[calc(100vh-8rem)] w-full flex items-center justify-center p-4 bg-[#f2f4f7] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px]">
-      <Card className="relative z-10 w-full max-w-md border-slate-200/80 bg-white text-[#1a1f26] rounded-2xl shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+      <Card className="relative z-10 w-full max-w-md border-slate-200/80 bg-white text-[#1a1f26] rounded-2xl shadow-xl shadow-slate-200/50 p-6 sm:p-8 has-data-[slot=card-footer]:pb-6 sm:has-data-[slot=card-footer]:pb-8">
         <CardHeader className="space-y-3 pb-6 text-center">
           <div className="mx-auto size-12 rounded-2xl bg-blue-50 border border-blue-200/80 flex items-center justify-center text-[#2563eb] shadow-sm">
             <Lock className="size-5" />
@@ -109,7 +109,7 @@ export default function AuthForm() {
               Sign in to RADAR
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm text-[#475569] mt-1.5 leading-relaxed">
-              Enter your corporate credentials to access your workspace.
+              Enter your credentials to access your workspace.
             </CardDescription>
           </div>
         </CardHeader>

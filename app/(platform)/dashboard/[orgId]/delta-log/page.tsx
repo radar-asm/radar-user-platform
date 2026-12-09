@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 
 import type { PageProps } from "@/app/types";
 import { DeltaScanIdParamSchema } from "@/lib/delta/contracts";
+import { OrganizationIdParamSchema } from "@/lib/organizations/contracts";
 import type { DeltaPageData } from "./data";
 import { getDeltaDashboardData } from "./data";
 
@@ -56,31 +57,44 @@ function PremiumUpgradeNotice() {
   );
 }
 
+interface DeltaPageProps extends PageProps {
+  params: Promise<{ orgId: string }>;
+}
+
+const invalidPageData: DeltaPageData = {
+  hosts: [],
+  history: [],
+  deltaDetails: [],
+  isPremiumLocked: false,
+  isError: true,
+  isEmpty: false,
+};
+
 async function getDeltaPageData(
-  searchParams: PageProps["searchParams"],
+  params: DeltaPageProps["params"],
+  searchParams: DeltaPageProps["searchParams"],
 ): Promise<DeltaPageData> {
-  const resolvedParams = await searchParams;
-  const rawScanId = resolvedParams["targetId"];
+  const parsedOrgId = OrganizationIdParamSchema.safeParse((await params).orgId);
+  if (!parsedOrgId.success) return invalidPageData;
+
+  const rawScanId = (await searchParams)["targetId"];
   if (rawScanId === undefined) {
-    return getDeltaDashboardData();
+    return getDeltaDashboardData(parsedOrgId.data);
   }
 
   const parsedScanId = DeltaScanIdParamSchema.safeParse(rawScanId);
   if (parsedScanId.success) {
-    return getDeltaDashboardData(parsedScanId.data);
+    return getDeltaDashboardData(parsedOrgId.data, parsedScanId.data);
   }
 
-  return {
-    hosts: [],
-    history: [],
-    deltaDetails: [],
-    isPremiumLocked: false,
-    isError: true,
-  };
+  return invalidPageData;
 }
 
-export default async function DeltaPage({ searchParams }: PageProps) {
-  const data = await getDeltaPageData(searchParams);
+export default async function DeltaPage({
+  params,
+  searchParams,
+}: DeltaPageProps) {
+  const data = await getDeltaPageData(params, searchParams);
 
   const {
     hosts,
@@ -91,6 +105,7 @@ export default async function DeltaPage({ searchParams }: PageProps) {
     deltaDetails,
     isPremiumLocked,
     isError,
+    isEmpty,
   } = data;
 
   if (isError) {
@@ -99,6 +114,17 @@ export default async function DeltaPage({ searchParams }: PageProps) {
         <h2 className="text-xl font-bold text-red-400">Connection Error</h2>
         <p className="text-zinc-400 text-sm mt-1">
           Unable to fetch latest security infrastructure intelligence.
+        </p>
+      </div>
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center p-8 text-center">
+        <h2 className="text-xl font-bold">No scan data yet</h2>
+        <p className="mt-1 max-w-md text-sm text-zinc-400">
+          Run your first scan to see the changes between scans here.
         </p>
       </div>
     );

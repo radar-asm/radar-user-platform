@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "verify": "bun run typecheck && bun run lint && bun run format:check && bun test",
     "test": "bun test tests",
+    "test:e2e": "playwright test",
     "test:integration:backend": "bun test integration/backend-contracts.integration.test.mjs"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

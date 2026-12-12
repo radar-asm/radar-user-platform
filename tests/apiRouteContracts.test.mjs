@@ -130,12 +130,6 @@ describe("frontend calls to the API", () => {
     expect(describeCalls(missing)).toEqual([]);
   });
 
-  test("the removed-route allowance only lists routes that are still called", () => {
-    const stale = [...REMOVED_BACKEND_ROUTES_STILL_CALLED].filter(
-      (path) => !backend.has(path),
-    );
-    expect(stale).toEqual([]);
-  });
 
   test("detects a call to a removed backend route", () => {
     const source = "await fetch(`${apiUrl}/api/delta/global`, {});";

@@ -1,4 +1,4 @@
-import { env } from './lib/env';
+import { env } from "./lib/env";
 
 const isVercel: boolean = env.VERCEL === "1";
 

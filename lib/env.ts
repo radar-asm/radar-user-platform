@@ -8,11 +8,11 @@ const EnvironmentSchema = z.object({
   RADAR_DEMO_USER_PASSWORD: z.string().optional(),
   JWT_SECRET: z.string().optional(),
   NODE_ENV: z.enum(["development", "production", "test"]).optional(),
-  VERCEL:z.string()
+  VERCEL: z.string(),
 });
 
 const runtimeEnv = {
-  VERCEL:process.env["VERCEL"],
+  VERCEL: process.env["VERCEL"],
   NEXT_PUBLIC_API_URL: process.env["NEXT_PUBLIC_API_URL"],
   NEXT_PUBLIC_CALENDLY_EMAIL: process.env["NEXT_PUBLIC_CALENDLY_EMAIL"],
   RADAR_API_URL: process.env["RADAR_API_URL"],

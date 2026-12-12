@@ -1,4 +1,6 @@
-const isVercel: boolean = process.env["VERCEL"] === "1";
+import { env } from './lib/env';
+
+const isVercel: boolean = env.VERCEL === "1";
 
 const nextConfig = {
   ...(isVercel ? {} : { output: "standalone" }),

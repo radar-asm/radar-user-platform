@@ -66,7 +66,6 @@ describe("auth request and response contracts", () => {
         email: "owner@example.com",
         password: "secure-pass-123",
         tenantType: "company_internal",
-        companyName: "Example Corp",
       }).success,
     ).toBe(true);
   });
@@ -84,7 +83,6 @@ describe("auth request and response contracts", () => {
         email: "owner@example.com",
         password: "secure-pass-123",
         tenantType: "unknown",
-        companyName: "",
       }).success,
     ).toBe(false);
   });
@@ -320,7 +318,6 @@ describe("signup route boundary", () => {
         email: "owner@example.com",
         password: "secure-pass-123",
         tenantType: "invalid",
-        companyName: "",
       }),
     );
 
@@ -343,7 +340,6 @@ describe("signup route boundary", () => {
         email: "owner@example.com",
         password: "secure-pass-123",
         tenantType: "company_internal",
-        companyName: "Example Corp",
       }),
     );
 
@@ -370,7 +366,6 @@ describe("signup route boundary", () => {
         email: "owner@example.com",
         password: "secure-pass-123",
         tenantType: "company_internal",
-        companyName: "Example Corp",
       }),
     );
 

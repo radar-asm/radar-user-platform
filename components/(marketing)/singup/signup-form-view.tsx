@@ -23,17 +23,17 @@ interface RoleScopeInfoProps {
 }
 
 const enterpriseScope: RoleScopeInfoProps = {
-  title: "Continuous Perimeter Governance",
-  badgeText: "Enterprise Organization",
+  title: "Self-hosted attack surface monitoring",
+  badgeText: "Self-hosted",
   description:
-    "Designed for internal SecOps and engineering leadership maintaining continuous visibility over corporate digital assets.",
+    "Radar runs on your own infrastructure. Every account on this installation shares the same workspace.",
   features: [
-    "Requires official corporate email address to establish organizational ownership.",
-    "Automatic baseline asset scope derived from your root corporate domain.",
-    "Scheduled exposure monitoring and executive drift reports.",
+    "New accounts join as viewers and can read the scan results of their organizations.",
+    "Add an organization by its root domain to become its owner.",
+    "Compare scans over time with delta reports.",
   ],
   warningText:
-    "Active infrastructure probing is unlocked following DNS/HTTP domain ownership verification.",
+    "Only scan domains you own or are explicitly authorized to test.",
 };
 
 function RoleScopeInfo({
@@ -88,14 +88,6 @@ function SignupTermsFooter() {
   return (
     <CardFooter className="p-0 pt-6 flex flex-col space-y-2 text-center bg-transparent">
       <p className="text-xs text-[#73808c]">
-        By creating an account, you agree to our{" "}
-        <PrefetchLink
-          className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
-          url="/terms"
-          name="Terms of Service & Authorization Policy."
-        />
-      </p>
-      <p className="text-xs text-[#73808c]">
         Already have an account?{" "}
         <PrefetchLink
           className="text-[#2563eb] hover:text-blue-700 font-medium underline underline-offset-4 inline-block"
@@ -127,11 +119,11 @@ export function SignupFormView({
         <div>
           <CardHeader className="space-y-2 p-0 pb-6">
             <CardTitle className="text-2xl font-extrabold tracking-tight text-[#1a1f26]">
-              Create your RADAR workspace
+              Create your RADAR account
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              Provision an attack surface monitoring environment tailored to
-              your role.
+              Sign up to access the attack surface monitoring of this Radar
+              installation.
             </CardDescription>
           </CardHeader>
           <SignupFormFields

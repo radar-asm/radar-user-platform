@@ -1,5 +1,7 @@
+const isVercel:boolean = process.env["VERCEL"] === "1";
+
 const nextConfig = {
-  output: "standalone",
+  ...(isVercel ? {} : { output: "standalone" }),
   typedRoutes: true,
   reactStrictMode: true,
   eslint: { ignoreDuringBuilds: false },

@@ -10,6 +10,15 @@ To run Radar, including the scanner and its services, use the [Docker orchestrat
 ![Docker Image Version](https://img.shields.io/docker/v/chmod351/radar-frontend?sort=semver)
 <img src="https://img.shields.io/github/license/Chmod351/radar-service" alt="License">
 
+## env
+``
+NEXT_PUBLIC_API_URL=
+RADAR_API_URL=
+JWT_SECRET=
+NODE_ENV=production
+VERCEL=1
+``
+
 ## TEST
 
 ```bash

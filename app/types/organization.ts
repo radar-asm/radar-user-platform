@@ -142,24 +142,24 @@ export interface MemberDTO {
   invitedByEmail: string | null;
 }
 
-export interface InvitationDTO {
-  id: number;
-  tenant_id: number;
-  organization_id: number;
-  email: string;
-  role: Exclude<GrantedRole, "banned">;
-  token: string;
-  status: InvitationStatus;
-  accepted: BinaryFlag;
-  accepted_by: number | null;
-  invited_by: number | null;
-  created_at: string;
-  expires_at: string | null;
-}
+/* export interface InvitationDTO { */
+  /* id: number; */
+  /* tenant_id: number; */
+  /* organization_id: number; */
+  /* email: string; */
+  /* role: Exclude<GrantedRole, "banned">; */
+  /* token: string; */
+  /* status: InvitationStatus; */
+  /* accepted: BinaryFlag; */
+  /* accepted_by: number | null; */
+  /* invited_by: number | null; */
+  /* created_at: string; */
+  /* expires_at: string | null; */
+/* } */
 
-export interface GetInvitationsResponse {
-  invites: InvitationDTO[];
-}
+/* export interface GetInvitationsResponse { */
+  /* invites: InvitationDTO[]; */
+/* } */
 
 export interface OrganizationMembersTableProps {
   members: MemberDTO[];

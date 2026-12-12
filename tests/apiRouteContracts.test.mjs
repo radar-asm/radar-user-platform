@@ -130,7 +130,6 @@ describe("frontend calls to the API", () => {
     expect(describeCalls(missing)).toEqual([]);
   });
 
-
   test("detects a call to a removed backend route", () => {
     const source = "await fetch(`${apiUrl}/api/delta/global`, {});";
     const found = matches(source, String.raw`\$\{[^}]+\}` + PATH);

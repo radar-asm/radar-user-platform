@@ -1,6 +1,4 @@
-import type {
-  MemberDTO
-} from "@/app/types";
+import type { MemberDTO } from "@/app/types";
 import { UpdateMemberRoleSelect } from "@/components/(platform)/dashboard/organization/UpdateMemberRoleSelect";
 import {
   Card,
@@ -32,7 +30,6 @@ function formatDate(isoString: string | null): string {
     return isoString;
   }
 }
-
 
 export function MembersTable({
   members,
@@ -101,4 +98,3 @@ export function MembersTable({
     </Card>
   );
 }
-

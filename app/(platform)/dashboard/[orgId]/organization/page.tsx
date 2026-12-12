@@ -1,6 +1,6 @@
 import type { MemberDTO, OrganizationDTO } from "@/app/types";
 import { InviteMemberForm } from "@/components/(platform)/dashboard/organization/InvitationFormComponent";
-import { MembersTable } from '@/components/(platform)/dashboard/organization/OrganizationAccessTables';
+import { MembersTable } from "@/components/(platform)/dashboard/organization/OrganizationAccessTables";
 import { Card, CardContent } from "@/components/ui/card";
 import { USER_ROLES, apiUrl } from "@/helpers/dictionary";
 import {
@@ -52,7 +52,6 @@ async function getMembers(orgId: number): Promise<LoadResult<MemberDTO[]>> {
     return { data: null, hasError: true };
   }
 }
-
 
 async function getUserOrganizations(): Promise<LoadResult<OrganizationDTO[]>> {
   const cookieStore = await cookies();

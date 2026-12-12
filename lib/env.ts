@@ -8,7 +8,7 @@ const EnvironmentSchema = z.object({
   RADAR_DEMO_USER_PASSWORD: z.string().optional(),
   JWT_SECRET: z.string().optional(),
   NODE_ENV: z.enum(["development", "production", "test"]).optional(),
-  VERCEL: z.string(),
+  VERCEL: z.string().optional(),
 });
 
 const runtimeEnv = {

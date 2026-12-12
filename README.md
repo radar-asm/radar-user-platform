@@ -11,13 +11,12 @@ To run Radar, including the scanner and its services, use the [Docker orchestrat
 <img src="https://img.shields.io/github/license/Chmod351/radar-service" alt="License">
 
 ## env
-``
-NEXT_PUBLIC_API_URL=
+
+`NEXT_PUBLIC_API_URL=
 RADAR_API_URL=
 JWT_SECRET=
 NODE_ENV=production
-VERCEL=1
-``
+VERCEL=1`
 
 ## TEST
 

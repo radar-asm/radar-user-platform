@@ -1,13 +1,9 @@
-import type { InvitationDTO, MemberDTO, OrganizationDTO } from "@/app/types";
+import type { MemberDTO, OrganizationDTO } from "@/app/types";
 import { InviteMemberForm } from "@/components/(platform)/dashboard/organization/InvitationFormComponent";
-import {
-  InvitationsTable,
-  MembersTable,
-} from "@/components/(platform)/dashboard/organization/OrganizationAccessTables";
+import { MembersTable } from "@/components/(platform)/dashboard/organization/OrganizationAccessTables";
 import { Card, CardContent } from "@/components/ui/card";
 import { USER_ROLES, apiUrl } from "@/helpers/dictionary";
 import {
-  InvitationsResponseSchema,
   MembersResponseSchema,
   OrganizationIdParamSchema,
   OrganizationListResponseSchema,
@@ -53,50 +49,6 @@ async function getMembers(orgId: number): Promise<LoadResult<MemberDTO[]>> {
     return { data: parsed.data.members, hasError: false };
   } catch (error) {
     console.error("[ORGANIZATION PAGE] Failed to load members:", error);
-    return { data: null, hasError: true };
-  }
-}
-
-async function getInvitations(
-  orgId: number,
-): Promise<LoadResult<InvitationDTO[]>> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("auth_token")?.value;
-  if (!token) return { data: null, hasError: true };
-
-  try {
-    const res = await fetch(
-      `${apiUrl}/api/org/invite/list?orgId=${String(orgId)}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          Cookie: `auth_token=${token}`,
-        },
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) {
-      console.error(
-        "[ORGANIZATION PAGE] Invitations request failed:",
-        res.status,
-      );
-      return { data: null, hasError: true };
-    }
-
-    const rawData: unknown = await res.json().catch(() => null);
-    const parsed = InvitationsResponseSchema.safeParse(rawData);
-    if (!parsed.success) {
-      console.error(
-        "[ORGANIZATION PAGE] Invalid invitations response DTO:",
-        parsed.error.issues,
-      );
-      return { data: null, hasError: true };
-    }
-
-    return { data: parsed.data.invites, hasError: false };
-  } catch (error) {
-    console.error("[ORGANIZATION PAGE] Failed to load invitations:", error);
     return { data: null, hasError: true };
   }
 }
@@ -174,32 +126,6 @@ async function OrganizationMembersTable({
   return <MembersTable members={result.data} selectedId={selectedId} />;
 }
 
-async function ListInvitations({ selectedId }: { selectedId: number }) {
-  const result = await getInvitations(selectedId);
-
-  if (result.hasError) {
-    return (
-      <Card className="border border-rose-200 bg-rose-50/50 shadow-sm rounded-2xl text-slate-700 font-sans mb-6">
-        <CardContent
-          role="alert"
-          className="text-center py-8 text-rose-700 font-sans text-xs"
-        >
-          Unable to load pending invitations. The service response could not be
-          validated.
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const invitations = result.data;
-
-  if (invitations.length === 0) {
-    return null;
-  }
-
-  return <InvitationsTable invitations={invitations} selectedId={selectedId} />;
-}
-
 export default async function OrganizationDetailsView({
   params,
 }: {
@@ -238,7 +164,6 @@ export default async function OrganizationDetailsView({
     <div className="flex flex-col gap-6 p-6 font-sans">
       <OrganizationMembersTable selectedId={selectedId} />
       <InviteMemberForm orgId={selectedId} />
-      <ListInvitations selectedId={selectedId} />
     </div>
   );
 }

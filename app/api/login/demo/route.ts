@@ -24,7 +24,6 @@ export async function POST() {
     email: "owner@radar-demo.test",
     password: "Password123!",
   });
-  console.log(parsedBody);
   try {
     const upstreamResponse = await fetch(`${apiUrl}/api/user/login`, {
       method: "POST",

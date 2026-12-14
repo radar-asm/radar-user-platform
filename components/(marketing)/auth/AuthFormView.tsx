@@ -1,9 +1,5 @@
 "use client";
 
-import type { SubmitEventHandler } from "react";
-import type { UseFormReturn } from "react-hook-form";
-import { z } from "zod";
-import { formSchema } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import {
@@ -15,7 +11,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import PrefetchLink from "@/components/ui/link/prefetchLink";
+import { formSchema } from "@/lib/utils";
 import { KeyRound, Mail, ShieldAlert } from "lucide-react";
+import type { SubmitEventHandler } from "react";
+import type { UseFormReturn } from "react-hook-form";
+import { z } from "zod";
 
 export type LoginFormValues = z.infer<typeof formSchema>;
 
@@ -69,8 +69,8 @@ function PasswordField({ form }: LoginFieldsProps) {
               Password
             </FormLabel>
             <PrefetchLink
-              url="/login"
-              name="Forgot password?"
+              url="/demo"
+              name="login as guest"
               className="text-xs text-[#2563eb] hover:underline font-medium"
             />
           </div>

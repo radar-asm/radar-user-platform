@@ -93,3 +93,46 @@ Revisit the report as a complete user-facing deliverable:
 - Make findings, severity, evidence, and recommendations easier to scan.
 - Present limitations and out-of-scope checks explicitly.
 - Make the report more visually polished without sacrificing technical detail.
+
+### 5. Server-side scan filters
+
+Move scan filtering to the server as the source of truth.
+
+Current frontend behavior is hybrid: include/exclude selections are held in client state; paginated requests append them to the `/api/scan` query; the frontend also filters loaded records locally, and the non-paginated path filters entirely in the client.
+
+Follow-ups:
+
+- Trace the full request path through the frontend route/proxy and API endpoint to establish which filters are actually applied server-side today.
+- Make include/exclude filters part of the server query contract and apply them before pagination, counts, and result aggregation.
+- Keep the client responsible for filter selection and URL/query serialization, not for deciding which records belong in the result set.
+- Remove duplicate client-side filtering once server behavior is equivalent and verified.
+- Ensure pagination totals, page boundaries, empty states, and displayed result counts reflect the filtered server-side dataset.
+- Preserve consistent include/exclude semantics across ASN, HTTP status, ports, and web technologies.
+- Add tests for combined filters, include/exclude conflicts, pagination, and empty results.
+
+### 6. Rework Flat View and IP-centric asset exploration
+
+Flat View is useful because it lets operators inspect hosts grouped by IP and spot outliers—for example, one domain returning an unusual HTTP status while the other domains on the same IP behave consistently. Preserve that analytical use case, but reduce the amount of interaction needed to inspect the domains behind an IP.
+
+The current grouped-by-IP interaction requires selecting an IP to inspect its associated domains. This becomes cumbersome when an IP hosts many subdomains or services.
+
+Desired direction: an **IP-centric topology explorer**, using the “solar system” mental model:
+
+- Each IP address is a primary node (the “sun”).
+- Domains, subdomains, and observed services associated with that IP are child nodes (the “planets”).
+- An IP may have one child or many; the visualization must handle both without giving every single-child IP the same visual weight as a high-cardinality IP.
+- Show useful information and counts at the IP level so users can compare IPs without opening each one.
+- Make associated domains/services discoverable inline or through progressive expansion, rather than hiding the entire relationship behind repeated clicks.
+- Highlight outliers and differences within an IP group, such as unusual HTTP status codes, ports, or server observations.
+- Preserve a compact table/list representation for scanning and filtering; use a graph/radial view to inspect a selected IP or a manageable subset, not necessarily every IP in the entire scan at once.
+- Support search, include/exclude filters, sorting, and navigation from an IP or child node to the corresponding asset details.
+
+Possible information architecture to explore:
+
+1. **Overview:** a compact inventory of IP groups, with domain/service counts and indicators for notable differences.
+2. **Expanded IP group:** show its domains, subdomains, and services inline, with anomalous observations visually marked.
+3. **Topology detail:** an optional radial or graph visualization for one selected IP/group, with progressive expansion for large groups.
+
+The graph must remain useful when most IPs have a single associated domain and a small number of IPs have many. Avoid a global force-directed graph that turns hundreds of mostly isolated IP groups into a large, low-information “solar system” field.
+
+The orchestrator roadmap already calls out high-cardinality graph relationships and recommends grouping, clustering, filtering, progressive expansion, and detail-on-demand. The frontend implementation should follow that direction and define its own interaction and visual hierarchy.

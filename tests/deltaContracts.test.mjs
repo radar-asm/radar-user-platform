@@ -4,8 +4,8 @@ import {
   DeltaDetailsResponseSchema,
   DeltaHistoricResponseSchema,
   DeltaHistoryQuerySchema,
-  DeltaSummaryResponseSchema,
   DeltaScanIdParamSchema,
+  DeltaSummaryResponseSchema,
 } from "../lib/delta/contracts";
 
 describe("delta request contracts", () => {
@@ -156,23 +156,39 @@ describe("delta response contracts", () => {
 
 describe("delta history query contract", () => {
   test("accepts week, calendar month, and calendar year selections", () => {
-    expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(true);
     expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "month", month: "2026-12" }).success,
+      DeltaHistoryQuerySchema.safeParse({ period: "week" }).success,
     ).toBe(true);
     expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "year", year: "2026" }).success,
+      DeltaHistoryQuerySchema.safeParse({
+        period: "month",
+        month: "2026-12",
+      }).success,
+    ).toBe(true);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({
+        period: "year",
+        year: "2026",
+      }).success,
     ).toBe(true);
   });
 
   test("rejects ambiguous or incomplete period selections", () => {
-    expect(DeltaHistoryQuerySchema.safeParse({ period: "month" }).success).toBe(false);
     expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "month", month: "December" }).success,
+      DeltaHistoryQuerySchema.safeParse({ period: "month" }).success,
     ).toBe(false);
-    expect(DeltaHistoryQuerySchema.safeParse({ period: "year", year: "26" }).success).toBe(
-      false,
-    );
+    expect(
+      DeltaHistoryQuerySchema.safeParse({
+        period: "month",
+        month: "December",
+      }).success,
+    ).toBe(false);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({
+        period: "year",
+        year: "26",
+      }).success,
+    ).toBe(false);
   });
 });
 

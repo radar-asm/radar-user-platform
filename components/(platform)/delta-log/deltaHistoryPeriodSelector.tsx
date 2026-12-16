@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
@@ -44,11 +45,11 @@ export function DeltaHistoryPeriodSelector() {
       year: null,
     };
 
-    if (nextPeriod === "month") updates.month = selectedMonth;
-    if (nextPeriod === "year") updates.year = selectedYear;
+    if (nextPeriod === "month") updates["month"] = selectedMonth;
+    if (nextPeriod === "year") updates["year"] = selectedYear;
 
     startTransition(() => {
-      router.push(updateSearchParams(searchParams, updates), { scroll: false });
+      router.push(updateSearchParams(searchParams, updates) as Route, { scroll: false });
     });
   }
 
@@ -60,7 +61,7 @@ export function DeltaHistoryPeriodSelector() {
           period: "month",
           month: value,
           year: null,
-        }),
+        }) as Route,
         { scroll: false },
       );
     });
@@ -74,7 +75,7 @@ export function DeltaHistoryPeriodSelector() {
           period: "year",
           year: value,
           month: null,
-        }),
+        }) as Route,
         { scroll: false },
       );
     });

@@ -83,7 +83,9 @@ function MonthField({
         type="month"
         value={value}
         max={max}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        onChange={(event) => {
+          onChange(event.currentTarget.value);
+        }}
         className="w-40 bg-white"
       />
     </div>

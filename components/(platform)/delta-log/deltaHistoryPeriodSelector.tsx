@@ -17,7 +17,7 @@ import {
   buildDeltaHistoryHref,
   type DeltaHistorySelection,
 } from "@/lib/delta/historyQuery";
-import type { Route } from "next";
+import type { Route } from 'next';
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 
@@ -67,7 +67,7 @@ function buildCurrentYearMonths(): string[] {
   const year = new Date().getUTCFullYear();
   return Array.from({ length: 12 }, (_, index) => {
     const monthNumber = String(index + 1).padStart(2, "0");
-    return `${year}-${monthNumber}`;
+    return `${String(year)}-${monthNumber}`;
   });
 }
 
@@ -120,7 +120,7 @@ function YearField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="space-y-1 my-1">
+    <div className="my-1 space-y-1">
       <label
         htmlFor="delta-history-year"
         className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase"
@@ -162,6 +162,7 @@ export function DeltaHistoryPeriodSelector({
     const selection = buildSelection(period, month, year);
     const search = searchParams.toString();
     const href = buildDeltaHistoryHref(search ? `?${search}` : "", selection);
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     router.push(href as Route);
   }
 
@@ -189,11 +190,10 @@ export function DeltaHistoryPeriodSelector({
         type="submit"
         size="sm"
         variant="outline"
-        className="h-8 px-3 text-xs my-1"
+        className="my-1 h-8 px-3 text-xs"
       >
         Apply
       </Button>
-      {/* <span className="pb-2 text-[10px] text-slate-400">All dates use UTC</span> */}
     </form>
   );
 }

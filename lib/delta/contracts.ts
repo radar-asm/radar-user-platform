@@ -10,18 +10,28 @@ export const DeltaScanIdParamSchema = z
 
 export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
 
+const CalendarYearSchema = z
+  .string()
+  .regex(/^\\d{4}$/)
+  .refine((value) => Number(value) >= 1900 && Number(value) <= 9998);
+
+const CalendarMonthSchema = z
+  .string()
+  .regex(/^\\d{4}-(0[1-9]|1[0-2])$/)
+  .refine((value) => Number(value.slice(0, 4)) >= 1900 && Number(value.slice(0, 4)) <= 9998);
+
 export const DeltaHistoryQuerySchema = z.discriminatedUnion("period", [
   z.object({ period: z.literal("week") }).strict(),
   z
     .object({
       period: z.literal("month"),
-      month: z.string().regex(/^\\d{4}-(0[1-9]|1[0-2])$/),
+      month: CalendarMonthSchema,
     })
     .strict(),
   z
     .object({
       period: z.literal("year"),
-      year: z.string().regex(/^\\d{4}$/),
+      year: CalendarYearSchema,
     })
     .strict(),
 ]);

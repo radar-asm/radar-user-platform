@@ -60,19 +60,19 @@ export function DeltaInfrastructureSummaryCard({
         <div className="grid grid-cols-3 gap-3">
           <div className="min-w-0">
             <p className="text-2xl font-semibold tabular-nums text-slate-900">
-              {summary.totalScans.toLocaleString()}
+              {summary.totalScans.toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-slate-500">Completed scans</p>
           </div>
           <div className="min-w-0">
             <p className="text-2xl font-semibold tabular-nums text-slate-900">
-              {summary.phase3Scans.toLocaleString()}
+              {summary.phase3Scans.toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-slate-500">Phase 3 scans</p>
           </div>
           <div className="min-w-0">
             <p className="text-2xl font-semibold tabular-nums text-slate-900">
-              {summary.totalChanges.toLocaleString()}
+              {summary.totalChanges.toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-slate-500">Detected changes</p>
           </div>
@@ -108,7 +108,7 @@ export function DeltaInfrastructureSummaryCard({
                   {chartData.map((entry, index) => (
                     <Cell
                       key={entry.name}
-                      fill={CHART_COLORS[index % CHART_COLORS.length]}
+                      fill={CHART_COLORS[index % CHART_COLORS.length] ?? "#64748b"}
                     />
                   ))}
                 </Pie>

@@ -4,7 +4,7 @@ const PositiveScanIdSchema = z.number().int().positive();
 
 export const DeltaScanIdParamSchema = z
   .string()
-  .regex(/^[1-9]\d*$/, "Scan ID must be a positive integer")
+  .regex(/^[1-9]\\d*$/, "Scan ID must be a positive integer")
   .transform(Number)
   .pipe(PositiveScanIdSchema);
 
@@ -12,13 +12,17 @@ export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
 
 const CalendarYearSchema = z
   .string()
-  .regex(/^\d{4}$/)
+  .regex(/^\\d{4}$/)
   .refine((value) => Number(value) >= 1900 && Number(value) <= 9998);
 
 const CalendarMonthSchema = z
   .string()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
-  .refine((value) => Number(value.slice(0, 4)) >= 1900 && Number(value.slice(0, 4)) <= 9998);
+  .regex(/^\\d{4}-(0[1-9]|1[0-2])$/)
+  .refine(
+    (value) =>
+      Number(value.slice(0, 4)) >= 1900 &&
+      Number(value.slice(0, 4)) <= 9998,
+  );
 
 export const DeltaHistoryQuerySchema = z.discriminatedUnion("period", [
   z.object({ period: z.literal("week") }).strict(),
@@ -127,6 +131,8 @@ export const DeltaDetailsRequestSchema = z
 export type DeltaHistoryItem = z.infer<typeof DeltaHistoryItemSchema>;
 export type DeltaHistoryMeta = z.infer<typeof DeltaHistoryMetaSchema>;
 export type DeltaHistoryQuery = z.infer<typeof DeltaHistoryQuerySchema>;
-export type DeltaInfrastructureSummary = z.infer<typeof DeltaInfrastructureSummarySchema>;
+export type DeltaInfrastructureSummary = z.infer<
+  typeof DeltaInfrastructureSummarySchema
+>;
 export type DeltaDetailItem = z.infer<typeof DeltaDetailItemSchema>;
 export type DeltaDetailsRequest = z.infer<typeof DeltaDetailsRequestSchema>;

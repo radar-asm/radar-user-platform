@@ -185,7 +185,15 @@ export default function TopDeltaDashboardComponent({
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <DeltaHistoryPeriodSelector />
+            <DeltaHistoryPeriodSelector
+              initialPeriod={historyMeta?.period ?? "week"}
+              {...(historyMeta?.period === "month"
+                ? { initialMonth: historyMeta.from.slice(0, 7) }
+                : {})}
+              {...(historyMeta?.period === "year"
+                ? { initialYear: historyMeta.from.slice(0, 4) }
+                : {})}
+            />
             {scanId ? (
               <div className="shrink-0">
                 <GenerateReportButton scanId={scanId} />

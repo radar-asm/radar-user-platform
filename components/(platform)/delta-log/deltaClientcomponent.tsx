@@ -1,4 +1,4 @@
-import type { DeltaPageProps, History } from "@/app/types";
+import type { History } from "@/app/types";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -15,10 +15,10 @@ function formatScanDate(createdAt: string) {
     : dateFormatter.format(date);
 }
 
-export function ClientDeltaComponent({ history }: DeltaPageProps) {
+export function ClientDeltaComponent({ history }: { history: History[] }) {
   const searchParams = useSearchParams();
   const targetId = searchParams.get("targetId");
-  const selectedId = targetId ? Number(targetId) : null;
+  const selectedId = targetId ? Number(targetId) : (history[0]?.id ?? null);
 
   return (
     <div

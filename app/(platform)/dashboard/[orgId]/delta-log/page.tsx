@@ -1,20 +1,17 @@
-import { Badge } from "@/components/ui/badge";
-
 import type { PageProps } from "@/app/types";
+import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
+import { DeltaDetails } from "@/components/(platform)/delta-log/deltaHistoricsChanges";
+import { DeltaLogSkeleton } from "@/components/ui/DeltaLogSkeleton";
+import { Badge } from "@/components/ui/badge";
 import {
   DeltaHistoryQuerySchema,
   DeltaScanIdParamSchema,
 } from "@/lib/delta/contracts";
 import { OrganizationIdParamSchema } from "@/lib/organizations/contracts";
+import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import type { DeltaPageData } from "./data";
 import { getDeltaDashboardData } from "./data";
-
-import { Suspense } from "react";
-
-import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
-import { DeltaDetails } from "@/components/(platform)/delta-log/deltaHistoricsChanges";
-import { DeltaLogSkeleton } from "@/components/ui/DeltaLogSkeleton";
-import dynamic from "next/dynamic";
 
 const TopDeltaDashboardComponent = dynamic(
   () => import("@/components/(platform)/delta-log/deltalogComponents"),
@@ -40,8 +37,13 @@ const DataTable = dynamic(
 
 function PremiumUpgradeNotice() {
   return (
-    <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
-      <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
+    <div
+      className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white"
+    >
+      <div
+        className="absolute inset-0 bg-zinc-950/75"
+        aria-hidden="true"
+      />
       <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
         <Badge
           variant="outline"
@@ -101,13 +103,21 @@ async function getDeltaPageData(
 
   const rawScanId = firstSearchParam(queryParams["targetId"]);
   if (rawScanId === undefined) {
-    return getDeltaDashboardData(parsedOrgId.data, undefined, historyQuery.data);
+    return getDeltaDashboardData(
+      parsedOrgId.data,
+      undefined,
+      historyQuery.data,
+    );
   }
 
   const parsedScanId = DeltaScanIdParamSchema.safeParse(rawScanId);
   if (!parsedScanId.success) return invalidPageData;
 
-  return getDeltaDashboardData(parsedOrgId.data, parsedScanId.data, historyQuery.data);
+  return getDeltaDashboardData(
+    parsedOrgId.data,
+    parsedScanId.data,
+    historyQuery.data,
+  );
 }
 
 export default async function DeltaPage({
@@ -155,7 +165,9 @@ export default async function DeltaPage({
               {...(activeScanId ? { scanId: String(activeScanId) } : {})}
             />
             {isEmpty ? (
-              <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
+              <div
+                className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center"
+              >
                 <h2 className="text-sm font-semibold text-slate-800">
                   No scan data yet
                 </h2>

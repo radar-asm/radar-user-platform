@@ -49,10 +49,9 @@ export function DeltaHistoryPeriodSelector() {
     if (nextPeriod === "year") updates["year"] = selectedYear;
 
     startTransition(() => {
-      router.push(
-        updateSearchParams(searchParams, updates) as Route,
-        { scroll: false },
-      );
+      router.push(updateSearchParams(searchParams, updates) as Route, {
+        scroll: false,
+      });
     });
   }
 
@@ -101,10 +100,7 @@ export function DeltaHistoryPeriodSelector() {
           onValueChange={selectPeriod}
           disabled={isPending}
         >
-          <SelectTrigger
-            className="w-32 bg-white"
-            aria-label="History period"
-          >
+          <SelectTrigger className="w-32 bg-white" aria-label="History period">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

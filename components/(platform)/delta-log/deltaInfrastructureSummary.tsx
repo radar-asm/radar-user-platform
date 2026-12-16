@@ -108,7 +108,9 @@ export function DeltaInfrastructureSummaryCard({
                   {chartData.map((entry, index) => (
                     <Cell
                       key={entry.name}
-                      fill={CHART_COLORS[index % CHART_COLORS.length] ?? "#64748b"}
+                      fill={
+                        CHART_COLORS[index % CHART_COLORS.length] ?? "#64748b"
+                      }
                     />
                   ))}
                 </Pie>

@@ -310,13 +310,7 @@ export async function getDeltaDashboardData(
       return { ...emptyData, summary, isEmpty: true };
     }
 
-    return await loadDeltaData(
-      scan,
-      scanId,
-      token,
-      historyQuery,
-      summary,
-    );
+    return await loadDeltaData(scan, scanId, token, historyQuery, summary);
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan

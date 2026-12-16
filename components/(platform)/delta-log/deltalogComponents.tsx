@@ -119,9 +119,7 @@ function DeltaTimelineChart({ history }: { history: History[] }) {
 
 function DeltaTimelineLegend() {
   return (
-    <div
-      className="flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-600"
-    >
+    <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-600">
       <span className="inline-flex items-center gap-2">
         <span className="size-2 rounded-full bg-emerald-500" />
         Discovered
@@ -175,22 +173,15 @@ export default function TopDeltaDashboardComponent({
     <div className="space-y-6">
       <DeltaInfrastructureSummaryCard summary={summary ?? EMPTY_SUMMARY} />
 
-      <Card
-        className="w-full rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm"
-      >
-        <CardHeader
-          className="flex flex-col justify-between gap-4 border-b border-slate-100 px-6 pt-5 pb-4 lg:flex-row lg:items-center"
-        >
+      <Card className="w-full rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
+        <CardHeader className="flex flex-col justify-between gap-4 border-b border-slate-100 px-6 pt-5 pb-4 lg:flex-row lg:items-center">
           <div className="space-y-1">
-            <CardTitle
-              className="font-sans text-xs font-semibold tracking-wider text-slate-700 uppercase"
-            >
+            <CardTitle className="font-sans text-xs font-semibold tracking-wider text-slate-700 uppercase">
               Changes by Scan &bull; Metrics Timeline
             </CardTitle>
-            <CardDescription
-              className="font-sans text-xs text-slate-500"
-            >
-              {formatHistoryRange(historyMeta)} · Select a scan to inspect its changes.
+            <CardDescription className="font-sans text-xs text-slate-500">
+              {formatHistoryRange(historyMeta)} · Select a scan to inspect its
+              changes.
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-end gap-3">

@@ -156,9 +156,9 @@ describe("delta response contracts", () => {
 
 describe("delta history query contract", () => {
   test("accepts week, calendar month, and calendar year selections", () => {
-    expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "week" }).success,
-    ).toBe(true);
+    expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
+      true,
+    );
     expect(
       DeltaHistoryQuerySchema.safeParse({
         period: "month",
@@ -174,9 +174,9 @@ describe("delta history query contract", () => {
   });
 
   test("rejects ambiguous or incomplete period selections", () => {
-    expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "month" }).success,
-    ).toBe(false);
+    expect(DeltaHistoryQuerySchema.safeParse({ period: "month" }).success).toBe(
+      false,
+    );
     expect(
       DeltaHistoryQuerySchema.safeParse({
         period: "month",

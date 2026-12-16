@@ -37,13 +37,8 @@ const DataTable = dynamic(
 
 function PremiumUpgradeNotice() {
   return (
-    <div
-      className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white"
-    >
-      <div
-        className="absolute inset-0 bg-zinc-950/75"
-        aria-hidden="true"
-      />
+    <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
+      <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
       <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
         <Badge
           variant="outline"
@@ -165,9 +160,7 @@ export default async function DeltaPage({
               {...(activeScanId ? { scanId: String(activeScanId) } : {})}
             />
             {isEmpty ? (
-              <div
-                className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center"
-              >
+              <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
                 <h2 className="text-sm font-semibold text-slate-800">
                   No scan data yet
                 </h2>

@@ -20,8 +20,7 @@ const CalendarMonthSchema = z
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
   .refine(
     (value) =>
-      Number(value.slice(0, 4)) >= 1900 &&
-      Number(value.slice(0, 4)) <= 9998,
+      Number(value.slice(0, 4)) >= 1900 && Number(value.slice(0, 4)) <= 9998,
   );
 
 export const DeltaHistoryQuerySchema = z.discriminatedUnion("period", [

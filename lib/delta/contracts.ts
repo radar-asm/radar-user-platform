@@ -8,6 +8,38 @@ export const DeltaScanIdParamSchema = z
   .transform(Number)
   .pipe(PositiveScanIdSchema);
 
+export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
+export type DeltaHistoryPeriod = z.infer<typeof DeltaHistoryPeriodSchema>;
+
+const CalendarYearSchema = z
+  .string()
+  .regex(/^\d{4}$/)
+  .refine((value) => Number(value) >= 1900 && Number(value) <= 9998);
+
+const CalendarMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+  .refine(
+    (value) =>
+      Number(value.slice(0, 4)) >= 1900 && Number(value.slice(0, 4)) <= 9998,
+  );
+
+export const DeltaHistoryQuerySchema = z.discriminatedUnion("period", [
+  z.object({ period: z.literal("week") }).strict(),
+  z
+    .object({
+      period: z.literal("month"),
+      month: CalendarMonthSchema,
+    })
+    .strict(),
+  z
+    .object({
+      period: z.literal("year"),
+      year: CalendarYearSchema,
+    })
+    .strict(),
+]);
+
 export const DeltaHistoryItemSchema = z.object({
   id: PositiveScanIdSchema,
   createdAt: z.string().min(1),
@@ -16,9 +48,37 @@ export const DeltaHistoryItemSchema = z.object({
   mutated: z.number().int().nonnegative(),
 });
 
+export const DeltaHistoryMetaSchema = z.object({
+  period: DeltaHistoryPeriodSchema,
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
+});
+
 export const DeltaHistoricResponseSchema = z.object({
   success: z.literal(true),
   data: z.array(DeltaHistoryItemSchema),
+  meta: DeltaHistoryMetaSchema,
+});
+
+export const DeltaSummaryChangeSchema = z.object({
+  category: z.string().min(1),
+  label: z.string().min(1),
+  count: z.number().int().nonnegative(),
+  percentage: z.number().min(0).max(100),
+});
+
+export const DeltaInfrastructureSummarySchema = z.object({
+  totalScans: z.number().int().nonnegative(),
+  phase3Scans: z.number().int().nonnegative(),
+  totalChanges: z.number().int().nonnegative(),
+  topChanges: z.array(DeltaSummaryChangeSchema).max(10),
+  otherChanges: z.number().int().nonnegative(),
+  otherPercentage: z.number().min(0).max(100),
+});
+
+export const DeltaSummaryResponseSchema = z.object({
+  success: z.literal(true),
+  data: DeltaInfrastructureSummarySchema,
 });
 
 export const DeltaChangeTypeSchema = z.union([
@@ -69,5 +129,10 @@ export const DeltaDetailsRequestSchema = z
   .strict();
 
 export type DeltaHistoryItem = z.infer<typeof DeltaHistoryItemSchema>;
+export type DeltaHistoryMeta = z.infer<typeof DeltaHistoryMetaSchema>;
+export type DeltaHistoryQuery = z.infer<typeof DeltaHistoryQuerySchema>;
+export type DeltaInfrastructureSummary = z.infer<
+  typeof DeltaInfrastructureSummarySchema
+>;
 export type DeltaDetailItem = z.infer<typeof DeltaDetailItemSchema>;
 export type DeltaDetailsRequest = z.infer<typeof DeltaDetailsRequestSchema>;

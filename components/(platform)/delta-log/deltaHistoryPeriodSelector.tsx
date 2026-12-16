@@ -164,9 +164,7 @@ export function DeltaHistoryPeriodSelector({
       <Button type="submit" size="sm" variant="outline">
         Apply
       </Button>
-      <span className="pb-2 text-[10px] text-slate-400">
-        All dates use UTC
-      </span>
+      <span className="pb-2 text-[10px] text-slate-400">All dates use UTC</span>
     </form>
   );
 }

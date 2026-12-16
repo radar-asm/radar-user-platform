@@ -8,13 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
+import { Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 const CHART_COLORS = [
   "#0f766e",
@@ -51,13 +45,7 @@ function buildPieData(summary: DeltaInfrastructureSummary): PieEntry[] {
   }));
 }
 
-function SummaryMetric({
-  value,
-  label,
-}: {
-  value: number;
-  label: string;
-}) {
+function SummaryMetric({ value, label }: { value: number; label: string }) {
   return (
     <div className="min-w-0">
       <p className="text-2xl font-semibold tabular-nums text-slate-900">
@@ -68,11 +56,7 @@ function SummaryMetric({
   );
 }
 
-function SummaryMetrics({
-  summary,
-}: {
-  summary: DeltaInfrastructureSummary;
-}) {
+function SummaryMetrics({ summary }: { summary: DeltaInfrastructureSummary }) {
   return (
     <div className="grid grid-cols-3 gap-3">
       <SummaryMetric value={summary.totalScans} label="Completed scans" />

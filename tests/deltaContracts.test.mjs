@@ -3,6 +3,8 @@ import {
   DeltaDetailsRequestSchema,
   DeltaDetailsResponseSchema,
   DeltaHistoricResponseSchema,
+  DeltaHistoryQuerySchema,
+  DeltaSummaryResponseSchema,
   DeltaScanIdParamSchema,
 } from "../lib/delta/contracts";
 
@@ -73,6 +75,11 @@ describe("delta response contracts", () => {
             mutated: 2,
           },
         ],
+        meta: {
+          period: "week",
+          from: "2026-11-19T10:00:00.000Z",
+          to: "2026-11-26T10:00:00.000Z",
+        },
       }).success,
     ).toBe(true);
   });
@@ -142,6 +149,75 @@ describe("delta response contracts", () => {
             createdAt: "2026-11-26T10:00:00.000Z",
           },
         ],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("delta history query contract", () => {
+  test("accepts week, calendar month, and calendar year selections", () => {
+    expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(true);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({ period: "month", month: "2026-12" }).success,
+    ).toBe(true);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({ period: "year", year: "2026" }).success,
+    ).toBe(true);
+  });
+
+  test("rejects ambiguous or incomplete period selections", () => {
+    expect(DeltaHistoryQuerySchema.safeParse({ period: "month" }).success).toBe(false);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({ period: "month", month: "December" }).success,
+    ).toBe(false);
+    expect(DeltaHistoryQuerySchema.safeParse({ period: "year", year: "26" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("delta infrastructure summary contract", () => {
+  test("accepts the lifetime summary response", () => {
+    expect(
+      DeltaSummaryResponseSchema.safeParse({
+        success: true,
+        data: {
+          totalScans: 12,
+          phase3Scans: 8,
+          totalChanges: 45,
+          topChanges: [
+            {
+              category: "ports.changed",
+              label: "Port changes",
+              count: 12,
+              percentage: 26.7,
+            },
+          ],
+          otherChanges: 5,
+          otherPercentage: 11.1,
+        },
+      }).success,
+    ).toBe(true);
+  });
+
+  test("rejects more than ten categories and negative counts", () => {
+    const categories = Array.from({ length: 11 }, (_, index) => ({
+      category: `category.${index}`,
+      label: `Category ${index}`,
+      count: 1,
+      percentage: 1,
+    }));
+    expect(
+      DeltaSummaryResponseSchema.safeParse({
+        success: true,
+        data: {
+          totalScans: 1,
+          phase3Scans: 1,
+          totalChanges: 11,
+          topChanges: categories,
+          otherChanges: 0,
+          otherPercentage: 0,
+        },
       }).success,
     ).toBe(false);
   });

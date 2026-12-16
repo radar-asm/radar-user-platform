@@ -8,23 +8,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  buildDeltaHistoryHref,
+  type DeltaHistorySelection,
+} from "@/lib/delta/historyQuery";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
 type DeltaHistoryPeriod = "week" | "month" | "year";
-
-function updateSearchParams(
-  current: { toString(): string },
-  updates: Record<string, string | null>,
-): string {
-  const next = new URLSearchParams(current.toString());
-  for (const [key, value] of Object.entries(updates)) {
-    if (value === null) next.delete(key);
-    else next.set(key, value);
-  }
-  return `?${next.toString()}`;
-}
 
 export function DeltaHistoryPeriodSelector() {
   const router = useRouter();
@@ -39,33 +31,29 @@ export function DeltaHistoryPeriodSelector() {
 
   function selectPeriod(value: string) {
     const nextPeriod = value as DeltaHistoryPeriod;
-    const updates: Record<string, string | null> = {
-      period: nextPeriod,
-      month: null,
-      year: null,
-      targetId: null,
-    };
-
-    if (nextPeriod === "month") updates["month"] = selectedMonth;
-    if (nextPeriod === "year") updates["year"] = selectedYear;
+    const selection: DeltaHistorySelection =
+      nextPeriod === "month"
+        ? { period: "month", month: selectedMonth }
+        : nextPeriod === "year"
+          ? { period: "year", year: selectedYear }
+          : { period: "week" };
 
     startTransition(() => {
-      router.push(updateSearchParams(searchParams, updates) as Route, {
-        scroll: false,
-      });
+      router.push(
+        buildDeltaHistoryHref(searchParams.toString(), selection) as Route,
+        { scroll: false },
+      );
     });
   }
 
   function selectMonth(value: string) {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
+    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
 
     startTransition(() => {
       router.push(
-        updateSearchParams(searchParams, {
+        buildDeltaHistoryHref(searchParams.toString(), {
           period: "month",
           month: value,
-          year: null,
-          targetId: null,
         }) as Route,
         { scroll: false },
       );
@@ -73,15 +61,13 @@ export function DeltaHistoryPeriodSelector() {
   }
 
   function selectYear(value: string) {
-    if (!/^\d{4}$/.test(value)) return;
+    if (!/^\\d{4}$/.test(value)) return;
 
     startTransition(() => {
       router.push(
-        updateSearchParams(searchParams, {
+        buildDeltaHistoryHref(searchParams.toString(), {
           period: "year",
           year: value,
-          month: null,
-          targetId: null,
         }) as Route,
         { scroll: false },
       );
@@ -103,7 +89,10 @@ export function DeltaHistoryPeriodSelector() {
           onValueChange={selectPeriod}
           disabled={isPending}
         >
-          <SelectTrigger className="w-32 bg-white" aria-label="History period">
+          <SelectTrigger
+            className="w-32 bg-white"
+            aria-label="History period"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

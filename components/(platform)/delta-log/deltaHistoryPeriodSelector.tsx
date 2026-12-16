@@ -43,6 +43,7 @@ export function DeltaHistoryPeriodSelector() {
       period: nextPeriod,
       month: null,
       year: null,
+      targetId: null,
     };
 
     if (nextPeriod === "month") updates["month"] = selectedMonth;
@@ -64,6 +65,7 @@ export function DeltaHistoryPeriodSelector() {
           period: "month",
           month: value,
           year: null,
+          targetId: null,
         }) as Route,
         { scroll: false },
       );
@@ -79,6 +81,7 @@ export function DeltaHistoryPeriodSelector() {
           period: "year",
           year: value,
           month: null,
+          targetId: null,
         }) as Route,
         { scroll: false },
       );

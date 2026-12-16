@@ -31,7 +31,9 @@ function getDeltaLogUrl(
   scanId?: number | null,
 ): string {
   const baseUrl = `/dashboard/${organizationId}/delta-log`;
-  return scanId ? `${baseUrl}?targetId=${String(scanId)}` : baseUrl;
+  return scanId
+    ? `${baseUrl + "?period=week&"}targetId=${String(scanId)}`
+    : baseUrl;
 }
 
 function createPlatformNavItems(

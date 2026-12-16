@@ -1,4 +1,3 @@
-import type { DeltaDetailItem } from "@/lib/delta/contracts";
 import {
   Accordion,
   AccordionContent,
@@ -21,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { DeltaDetailItem } from "@/lib/delta/contracts";
 
 interface HostChange {
   oldValue: string | null;
@@ -143,21 +143,21 @@ export function DeltaDetails({ data }: { data: DeltaDetailItem[] }) {
   const groupedHosts = groupHostChanges(data);
 
   return (
-    <Card className="mb-6 border border-slate-200/80 bg-white text-slate-700 rounded-2xl shadow-sm font-sans">
-      <CardHeader className="flex flex-row items-center justify-between gap-4 pt-5 px-6">
-        <div>
-          <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-700 font-sans">
+    <Card className="flex h-[41rem] min-w-0 md:w-100 flex-col rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 px-6 pt-5 pb-2">
+        <div className="min-w-0">
+          <CardTitle className="font-sans text-xs font-semibold tracking-wider text-slate-700 uppercase">
             Hosts Detected Changes ({groupedHosts.length})
           </CardTitle>
-          <CardDescription className="mt-1 text-xs text-slate-500 font-sans">
+          <CardDescription className="mt-1 font-sans text-xs text-slate-500">
             Expand a host to inspect the previous and current values.
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="px-6 pb-6 pt-2">
+      <CardContent className="flex min-h-0 flex-1 px-6 pt-2 pb-6">
         <Accordion
           type="multiple"
-          className="max-h-[400px] overflow-y-auto pr-2 space-y-2"
+          className="max-h-auto w-full space-y-2 overflow-y-auto pr-2"
         >
           {groupedHosts.map((item) => (
             <GroupedHostEntry key={item.host} item={item} />

@@ -1,11 +1,12 @@
 import type { PageProps } from "@/app/types";
 import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
 import { DeltaDetails } from "@/components/(platform)/delta-log/deltaHistoricsChanges";
+import { DeltaInfrastructureSummaryCard } from "@/components/(platform)/delta-log/deltaInfrastructureSummary";
 import { DeltaLogSkeleton } from "@/components/ui/DeltaLogSkeleton";
-import { Badge } from "@/components/ui/badge";
 import {
   DeltaHistoryQuerySchema,
   DeltaScanIdParamSchema,
+  type DeltaInfrastructureSummary,
 } from "@/lib/delta/contracts";
 import { OrganizationIdParamSchema } from "@/lib/organizations/contracts";
 import dynamic from "next/dynamic";
@@ -34,28 +35,6 @@ const DataTable = dynamic(
     ),
   },
 );
-
-function PremiumUpgradeNotice() {
-  return (
-    <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
-      <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
-        <Badge
-          variant="outline"
-          className="border-amber-500/20 bg-amber-500/10 font-mono text-[10px] tracking-wider text-amber-400 hover:bg-amber-500/10"
-        >
-          ENTERPRISE FEATURE
-        </Badge>
-        <h2 className="mt-3 text-2xl font-bold text-yellow-400">
-          Historics Delta requires a premium subscription
-        </h2>
-        <p className="mt-2 text-sm text-zinc-400">
-          Please upgrade your plan to access this feature.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 interface DeltaPageProps extends PageProps {
   params: Promise<{ orgId: string }>;
@@ -115,6 +94,15 @@ async function getDeltaPageData(
   );
 }
 
+const EMPTY_SUMMARY: DeltaInfrastructureSummary = {
+  totalScans: 0,
+  phase3Scans: 0,
+  totalChanges: 0,
+  topChanges: [],
+  otherChanges: 0,
+  otherPercentage: 0,
+};
+
 export default async function DeltaPage({
   params,
   searchParams,
@@ -130,7 +118,6 @@ export default async function DeltaPage({
     historyMeta,
     summary,
     deltaDetails,
-    isPremiumLocked,
     isError,
     isEmpty,
   } = data;
@@ -149,37 +136,34 @@ export default async function DeltaPage({
   return (
     <Suspense fallback={<DeltaLogSkeleton />}>
       <DashboardClientComponent key={activeScanId ?? "latest"}>
-        {isPremiumLocked ? (
-          <PremiumUpgradeNotice />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1.35fr)_26rem]">
+          <TopDeltaDashboardComponent
+            history={history}
+            historyMeta={historyMeta}
+            {...(activeScanId ? { scanId: String(activeScanId) } : {})}
+          />
+
+          <DeltaDetails data={deltaDetails} />
+        </div>
+        <DeltaInfrastructureSummaryCard summary={summary ?? EMPTY_SUMMARY} />
+        {isEmpty ? (
+          <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
+            <h2 className="text-sm font-semibold text-slate-800">
+              No scan data yet
+            </h2>
+            <p className="mt-1 max-w-md text-xs text-slate-500">
+              Run your first scan to populate the historical changes.
+            </p>
+          </div>
         ) : (
           <>
-            <TopDeltaDashboardComponent
-              history={history}
-              historyMeta={historyMeta}
-              summary={summary}
-              {...(activeScanId ? { scanId: String(activeScanId) } : {})}
+            <DataTable
+              data={hosts}
+              loading={false}
+              scanId={activeScanId}
+              pagination={pagination}
+              filterOptions={filters}
             />
-            {isEmpty ? (
-              <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
-                <h2 className="text-sm font-semibold text-slate-800">
-                  No scan data yet
-                </h2>
-                <p className="mt-1 max-w-md text-xs text-slate-500">
-                  Run your first scan to populate the historical changes.
-                </p>
-              </div>
-            ) : (
-              <>
-                <DeltaDetails data={deltaDetails} />
-                <DataTable
-                  data={hosts}
-                  loading={false}
-                  scanId={activeScanId}
-                  pagination={pagination}
-                  filterOptions={filters}
-                />
-              </>
-            )}
           </>
         )}
       </DashboardClientComponent>

@@ -17,6 +17,8 @@ import {
   buildDeltaHistoryHref,
   type DeltaHistorySelection,
 } from "@/lib/delta/historyQuery";
+import type { Route } from "next";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 
 interface DeltaHistoryPeriodSelectorProps {
@@ -61,6 +63,14 @@ function PeriodField({
   );
 }
 
+function buildCurrentYearMonths(): string[] {
+  const year = new Date().getUTCFullYear();
+  return Array.from({ length: 12 }, (_, index) => {
+    const monthNumber = String(index + 1).padStart(2, "0");
+    return `${year}-${monthNumber}`;
+  });
+}
+
 function MonthField({
   value,
   max,
@@ -70,6 +80,8 @@ function MonthField({
   max: string;
   onChange: (value: string) => void;
 }) {
+  const months = buildCurrentYearMonths();
+
   return (
     <div className="space-y-1">
       <label
@@ -78,16 +90,22 @@ function MonthField({
       >
         Month
       </label>
-      <Input
-        id="delta-history-month"
-        type="month"
-        value={value}
-        max={max}
-        onChange={(event) => {
-          onChange(event.currentTarget.value);
-        }}
-        className="w-40 bg-white"
-      />
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger
+          id="delta-history-month"
+          className="w-40 bg-white"
+          aria-label="History month"
+        >
+          <SelectValue placeholder="Select month" />
+        </SelectTrigger>
+        <SelectContent>
+          {months.map((month) => (
+            <SelectItem key={month} value={month} disabled={month > max}>
+              {month}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
@@ -102,7 +120,7 @@ function YearField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 my-1">
       <label
         htmlFor="delta-history-year"
         className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase"
@@ -114,7 +132,7 @@ function YearField({
         type="number"
         inputMode="numeric"
         min={1900}
-        max={max}
+        max={Number(max)}
         step={1}
         value={value}
         onChange={(event) => {
@@ -136,13 +154,15 @@ export function DeltaHistoryPeriodSelector({
   const [period, setPeriod] = useState(initialPeriod);
   const [month, setMonth] = useState(initialMonth ?? currentMonth);
   const [year, setYear] = useState(initialYear ?? currentYear);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const selection = buildSelection(period, month, year);
-    window.location.assign(
-      buildDeltaHistoryHref(window.location.search, selection),
-    );
+    const search = searchParams.toString();
+    const href = buildDeltaHistoryHref(search ? `?${search}` : "", selection);
+    router.push(href as Route);
   }
 
   function handlePeriodChange(value: string) {
@@ -156,17 +176,24 @@ export function DeltaHistoryPeriodSelector({
       className="flex flex-wrap items-end gap-3"
       aria-label="Filter Delta history by time period"
     >
-      <PeriodField value={period} onChange={handlePeriodChange} />
-      {period === "month" ? (
-        <MonthField value={month} max={currentMonth} onChange={setMonth} />
-      ) : null}
-      {period === "year" ? (
-        <YearField value={year} max={currentYear} onChange={setYear} />
-      ) : null}
-      <Button type="submit" size="sm" variant="outline">
+      <div className="flex flex-wrap items-end gap-3">
+        <PeriodField value={period} onChange={handlePeriodChange} />
+        {period === "month" ? (
+          <MonthField value={month} max={currentMonth} onChange={setMonth} />
+        ) : null}
+        {period === "year" ? (
+          <YearField value={year} max={currentYear} onChange={setYear} />
+        ) : null}
+      </div>
+      <Button
+        type="submit"
+        size="sm"
+        variant="outline"
+        className="h-8 px-3 text-xs my-1"
+      >
         Apply
       </Button>
-      <span className="pb-2 text-[10px] text-slate-400">All dates use UTC</span>
+      {/* <span className="pb-2 text-[10px] text-slate-400">All dates use UTC</span> */}
     </form>
   );
 }

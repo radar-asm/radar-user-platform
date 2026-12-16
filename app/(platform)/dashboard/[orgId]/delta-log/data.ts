@@ -6,8 +6,15 @@ import {
   DeltaDetailsRequestSchema,
   DeltaDetailsResponseSchema,
   DeltaHistoricResponseSchema,
+  DeltaSummaryResponseSchema,
 } from "@/lib/delta/contracts";
-import type { DeltaDetailItem, DeltaHistoryItem } from "@/lib/delta/contracts";
+import type {
+  DeltaDetailItem,
+  DeltaHistoryItem,
+  DeltaHistoryMeta,
+  DeltaHistoryQuery,
+  DeltaInfrastructureSummary,
+} from "@/lib/delta/contracts";
 import { OrganizationDomainSchema } from "@/lib/organizations/contracts";
 import { cookies } from "next/headers";
 
@@ -17,6 +24,8 @@ export interface DeltaPageData {
   pagination?: ScanPagination | undefined;
   filters?: ScanFilterOptions | undefined;
   history: DeltaHistoryItem[];
+  historyMeta: DeltaHistoryMeta | null;
+  summary: DeltaInfrastructureSummary | null;
   deltaDetails: DeltaDetailItem[];
   isPremiumLocked: boolean;
   isError: boolean;
@@ -30,9 +39,16 @@ interface ScanDetails {
   filters?: ScanFilterOptions | undefined;
 }
 
+interface DeltaHistoryResponse {
+  data: DeltaHistoryItem[];
+  meta: DeltaHistoryMeta;
+}
+
 const emptyData: DeltaPageData = {
   hosts: [],
   history: [],
+  historyMeta: null,
+  summary: null,
   deltaDetails: [],
   isPremiumLocked: false,
   isError: false,
@@ -74,24 +90,57 @@ async function fetchScanDetails(
     throw new PremiumAccessError();
   }
   if (!response.ok) {
-    throw new Error(
-      `Scan data request failed with status ${String(response.status)}`,
-    );
+    throw new Error(`Scan data request failed with status ${String(response.status)}`);
   }
 
   const payload: unknown = await response.json();
-  // The API answers `null` when the organization has no completed scan yet.
   if (payload === null) return null;
-
   return parseScanDetails(payload);
 }
 
 async function fetchDeltaHistory(
   domain: string,
   token: string,
-): Promise<DeltaHistoryItem[]> {
+  query: DeltaHistoryQuery,
+): Promise<DeltaHistoryResponse> {
+  const params = new URLSearchParams({
+    domain,
+    period: query.period,
+  });
+  if (query.period === "month") params.set("month", query.month);
+  if (query.period === "year") params.set("year", query.year);
+
+  const response = await fetch(`${apiUrl}/api/delta/historic?${params.toString()}`, {
+    method: "GET",
+    headers: authorizationHeaders(token),
+    cache: "force-cache",
+    next: { revalidate: 60 },
+  });
+
+  if (response.status === 403) throw new PremiumAccessError();
+  if (!response.ok) {
+    throw new Error(`Historic delta request failed with status ${String(response.status)}`);
+  }
+
+  const payload: unknown = await response.json().catch(() => null);
+  const parsed = DeltaHistoricResponseSchema.safeParse(payload);
+  if (!parsed.success) {
+    console.error("[DELTA] Invalid historic response contract:", parsed.error.issues);
+    throw new Error("The historic delta response does not match the expected contract.");
+  }
+
+  return {
+    data: parsed.data.data,
+    meta: parsed.data.meta,
+  };
+}
+
+async function fetchDeltaSummary(
+  organizationId: number,
+  token: string,
+): Promise<DeltaInfrastructureSummary> {
   const response = await fetch(
-    `${apiUrl}/api/delta/historic?domain=${encodeURIComponent(domain)}`,
+    `${apiUrl}/api/delta/summary?organizationId=${String(organizationId)}`,
     {
       method: "GET",
       headers: authorizationHeaders(token),
@@ -100,25 +149,16 @@ async function fetchDeltaHistory(
     },
   );
 
-  if (response.status === 403) {
-    throw new PremiumAccessError();
-  }
+  if (response.status === 403) throw new PremiumAccessError();
   if (!response.ok) {
-    throw new Error(
-      `Historic delta request failed with status ${String(response.status)}`,
-    );
+    throw new Error(`Delta summary request failed with status ${String(response.status)}`);
   }
 
   const payload: unknown = await response.json().catch(() => null);
-  const parsed = DeltaHistoricResponseSchema.safeParse(payload);
+  const parsed = DeltaSummaryResponseSchema.safeParse(payload);
   if (!parsed.success) {
-    console.error(
-      "[DELTA] Invalid historic response contract:",
-      parsed.error.issues,
-    );
-    throw new Error(
-      "The historic delta response does not match the expected contract.",
-    );
+    console.error("[DELTA] Invalid summary response contract:", parsed.error.issues);
+    throw new Error("The delta summary response does not match the expected contract.");
   }
 
   return parsed.data.data;
@@ -133,10 +173,7 @@ async function fetchDeltaDetails(
     currentScanId: scanId,
   });
   if (!parsedRequest.success) {
-    console.error(
-      "[DELTA] Invalid details request contract:",
-      parsedRequest.error.issues,
-    );
+    console.error("[DELTA] Invalid details request contract:", parsedRequest.error.issues);
     throw new Error("The scan ID does not match the delta request contract.");
   }
 
@@ -147,25 +184,16 @@ async function fetchDeltaDetails(
     cache: "no-store",
   });
 
-  if (response.status === 403) {
-    throw new PremiumAccessError(history);
-  }
+  if (response.status === 403) throw new PremiumAccessError(history);
   if (!response.ok) {
-    throw new Error(
-      `Delta details request failed with status ${String(response.status)}`,
-    );
+    throw new Error(`Delta details request failed with status ${String(response.status)}`);
   }
 
   const payload: unknown = await response.json().catch(() => null);
   const parsed = DeltaDetailsResponseSchema.safeParse(payload);
   if (!parsed.success) {
-    console.error(
-      "[DELTA] Invalid details response contract:",
-      parsed.error.issues,
-    );
-    throw new Error(
-      "The delta details response does not match the expected contract.",
-    );
+    console.error("[DELTA] Invalid details response contract:", parsed.error.issues);
+    throw new Error("The delta details response does not match the expected contract.");
   }
 
   return parsed.data.data;
@@ -193,30 +221,33 @@ function createLockedData(
 }
 
 async function loadDeltaData(
+  organizationId: number,
   scan: ScanDetails,
   scanId: number | undefined,
   token: string,
+  historyQuery: DeltaHistoryQuery,
+  summary: DeltaInfrastructureSummary,
 ): Promise<DeltaPageData> {
   const firstHost = scan.hosts[0]?.host;
   const parsedDomain = OrganizationDomainSchema.safeParse(firstHost);
   if (!parsedDomain.success) {
-    throw new Error(
-      "The scan response did not contain a valid domain for delta history.",
-    );
+    throw new Error("The scan response did not contain a valid domain for delta history.");
   }
 
-  const history = await fetchDeltaHistory(parsedDomain.data, token);
+  const historyResponse = await fetchDeltaHistory(parsedDomain.data, token, historyQuery);
   const activeScanId = scanId ?? scan.scanId;
   if (activeScanId === undefined) {
     throw new Error("The scan response did not contain a valid scan ID.");
   }
 
-  const deltaDetails = await fetchDeltaDetails(activeScanId, token, history);
+  const deltaDetails = await fetchDeltaDetails(activeScanId, token, historyResponse.data);
   return {
     ...emptyData,
     ...scan,
     scanId: activeScanId,
-    history,
+    history: historyResponse.data,
+    historyMeta: historyResponse.meta,
+    summary,
     deltaDetails,
   };
 }
@@ -224,17 +255,31 @@ async function loadDeltaData(
 export async function getDeltaDashboardData(
   organizationId: number,
   scanId?: number,
+  historyQuery: DeltaHistoryQuery = { period: "week" },
 ): Promise<DeltaPageData> {
   const token = (await cookies()).get("auth_token")?.value;
   if (!token) return { ...emptyData, isError: true };
 
   let scan: ScanDetails | null = null;
   try {
-    scan = await fetchScanDetails(organizationId, scanId, token);
+    const [scanResult, summary] = await Promise.all([
+      fetchScanDetails(organizationId, scanId, token),
+      fetchDeltaSummary(organizationId, token),
+    ]);
+    scan = scanResult;
+
     if (!scan || scan.hosts.length === 0) {
-      return { ...emptyData, isEmpty: true };
+      return { ...emptyData, summary, isEmpty: true };
     }
-    return await loadDeltaData(scan, scanId, token);
+
+    return await loadDeltaData(
+      organizationId,
+      scan,
+      scanId,
+      token,
+      historyQuery,
+      summary,
+    );
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan

@@ -47,7 +47,7 @@ export function DeltaHistoryPeriodSelector() {
   }
 
   function selectMonth(value: string) {
-    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
 
     startTransition(() => {
       router.push(
@@ -61,7 +61,7 @@ export function DeltaHistoryPeriodSelector() {
   }
 
   function selectYear(value: string) {
-    if (!/^\\d{4}$/.test(value)) return;
+    if (!/^\d{4}$/.test(value)) return;
 
     startTransition(() => {
       router.push(

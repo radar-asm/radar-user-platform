@@ -221,7 +221,6 @@ function createLockedData(
 }
 
 async function loadDeltaData(
-  organizationId: number,
   scan: ScanDetails,
   scanId: number | undefined,
   token: string,
@@ -273,7 +272,6 @@ export async function getDeltaDashboardData(
     }
 
     return await loadDeltaData(
-      organizationId,
       scan,
       scanId,
       token,

@@ -17,7 +17,7 @@ import {
   buildDeltaHistoryHref,
   type DeltaHistorySelection,
 } from "@/lib/delta/historyQuery";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 
 interface DeltaHistoryPeriodSelectorProps {
   initialPeriod: DeltaHistoryPeriod;
@@ -117,7 +117,9 @@ function YearField({
         max={max}
         step={1}
         value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        onChange={(event) => {
+          onChange(event.currentTarget.value);
+        }}
         className="w-28 bg-white"
       />
     </div>
@@ -135,7 +137,7 @@ export function DeltaHistoryPeriodSelector({
   const [month, setMonth] = useState(initialMonth ?? currentMonth);
   const [year, setYear] = useState(initialYear ?? currentYear);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const selection = buildSelection(period, month, year);
     window.location.assign(

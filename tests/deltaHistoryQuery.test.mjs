@@ -17,10 +17,10 @@ describe("buildDeltaHistoryHref", () => {
   });
 
   test("selects an explicit calendar month", () => {
-    const href = buildDeltaHistoryHref(
-      "targetId=42&period=year&year=2025",
-      { period: "month", month: "2026-12" },
-    );
+    const href = buildDeltaHistoryHref("targetId=42&period=year&year=2025", {
+      period: "month",
+      month: "2026-12",
+    });
     const params = new URLSearchParams(href.slice(1));
 
     expect(params.get("period")).toBe("month");

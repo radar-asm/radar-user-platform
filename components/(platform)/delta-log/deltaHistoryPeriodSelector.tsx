@@ -89,10 +89,7 @@ export function DeltaHistoryPeriodSelector() {
           onValueChange={selectPeriod}
           disabled={isPending}
         >
-          <SelectTrigger
-            className="w-32 bg-white"
-            aria-label="History period"
-          >
+          <SelectTrigger className="w-32 bg-white" aria-label="History period">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

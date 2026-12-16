@@ -249,14 +249,23 @@ function createLockedData(
   };
 }
 
-async function loadDeltaData(
-  organizationId: number,
-  scan: ScanDetails,
-  scanId: number | undefined,
-  token: string,
-  historyQuery: DeltaHistoryQuery,
-  summary: DeltaInfrastructureSummary,
-): Promise<DeltaPageData> {
+interface LoadDeltaDataInput {
+  organizationId: number;
+  scan: ScanDetails;
+  scanId: number | undefined;
+  token: string;
+  historyQuery: DeltaHistoryQuery;
+  summary: DeltaInfrastructureSummary;
+}
+
+async function loadDeltaData({
+  organizationId,
+  scan,
+  scanId,
+  token,
+  historyQuery,
+  summary,
+}: LoadDeltaDataInput): Promise<DeltaPageData> {
   const firstHost = scan.hosts[0]?.host;
   const parsedDomain = OrganizationDomainSchema.safeParse(firstHost);
   if (!parsedDomain.success) {
@@ -336,14 +345,14 @@ export async function getDeltaDashboardData(
       return { ...emptyData, summary, isEmpty: true };
     }
 
-    return await loadDeltaData(
+    return await loadDeltaData({
       organizationId,
       scan,
       scanId,
       token,
       historyQuery,
       summary,
-    );
+    });
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan

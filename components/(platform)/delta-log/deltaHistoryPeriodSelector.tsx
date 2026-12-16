@@ -14,7 +14,7 @@ import { useTransition } from "react";
 type DeltaHistoryPeriod = "week" | "month" | "year";
 
 function updateSearchParams(
-  current: URLSearchParams,
+  current: { toString(): string },
   updates: Record<string, string | null>,
 ): string {
   const next = new URLSearchParams(current.toString());

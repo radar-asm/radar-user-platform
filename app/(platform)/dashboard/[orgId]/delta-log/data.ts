@@ -250,6 +250,7 @@ function createLockedData(
 }
 
 async function loadDeltaData(
+  organizationId: number,
   scan: ScanDetails,
   scanId: number | undefined,
   token: string,
@@ -269,9 +270,34 @@ async function loadDeltaData(
     token,
     historyQuery,
   );
-  const activeScanId = scanId ?? scan.scanId;
+  const activeScanId = scanId ?? historyResponse.data[0]?.id;
   if (activeScanId === undefined) {
-    throw new Error("The scan response did not contain a valid scan ID.");
+    return {
+      ...emptyData,
+      history: historyResponse.data,
+      historyMeta: historyResponse.meta,
+      summary,
+      isEmpty: true,
+    };
+  }
+
+  let activeScan = scan;
+  if (scanId === undefined && scan.scanId !== activeScanId) {
+    const selectedScan = await fetchScanDetails(
+      organizationId,
+      activeScanId,
+      token,
+    );
+    if (!selectedScan) {
+      return {
+        ...emptyData,
+        history: historyResponse.data,
+        historyMeta: historyResponse.meta,
+        summary,
+        isEmpty: true,
+      };
+    }
+    activeScan = selectedScan;
   }
 
   const deltaDetails = await fetchDeltaDetails(
@@ -281,7 +307,7 @@ async function loadDeltaData(
   );
   return {
     ...emptyData,
-    ...scan,
+    ...activeScan,
     scanId: activeScanId,
     history: historyResponse.data,
     historyMeta: historyResponse.meta,

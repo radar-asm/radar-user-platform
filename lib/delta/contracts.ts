@@ -4,7 +4,7 @@ const PositiveScanIdSchema = z.number().int().positive();
 
 export const DeltaScanIdParamSchema = z
   .string()
-  .regex(/^[1-9]\\d*$/, "Scan ID must be a positive integer")
+  .regex(/^[1-9]\d*$/, "Scan ID must be a positive integer")
   .transform(Number)
   .pipe(PositiveScanIdSchema);
 
@@ -12,12 +12,12 @@ export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
 
 const CalendarYearSchema = z
   .string()
-  .regex(/^\\d{4}$/)
+  .regex(/^\d{4}$/)
   .refine((value) => Number(value) >= 1900 && Number(value) <= 9998);
 
 const CalendarMonthSchema = z
   .string()
-  .regex(/^\\d{4}-(0[1-9]|1[0-2])$/)
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
   .refine(
     (value) =>
       Number(value.slice(0, 4)) >= 1900 &&

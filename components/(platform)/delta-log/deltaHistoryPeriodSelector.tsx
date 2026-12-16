@@ -17,7 +17,7 @@ import {
   buildDeltaHistoryHref,
   type DeltaHistorySelection,
 } from "@/lib/delta/historyQuery";
-import type { Route } from 'next';
+import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 

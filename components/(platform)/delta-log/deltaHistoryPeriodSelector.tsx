@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -9,86 +10,64 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  DeltaHistoryPeriodSchema,
+  type DeltaHistoryPeriod,
+} from "@/lib/delta/contracts";
+import {
   buildDeltaHistoryHref,
   type DeltaHistorySelection,
 } from "@/lib/delta/historyQuery";
-import type { Route } from "next";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useState, type FormEvent } from "react";
 
-type DeltaHistoryPeriod = "week" | "month" | "year";
+interface DeltaHistoryPeriodSelectorProps {
+  initialPeriod: DeltaHistoryPeriod;
+  initialMonth?: string;
+  initialYear?: string;
+}
 
-export function DeltaHistoryPeriodSelector() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
+function buildSelection(
+  period: DeltaHistoryPeriod,
+  month: string,
+  year: string,
+): DeltaHistorySelection {
+  if (period === "month") return { period, month };
+  if (period === "year") return { period, year };
+  return { period: "week" };
+}
 
-  const period = (searchParams.get("period") ?? "week") as DeltaHistoryPeriod;
+export function DeltaHistoryPeriodSelector({
+  initialPeriod,
+  initialMonth,
+  initialYear,
+}: DeltaHistoryPeriodSelectorProps) {
   const currentMonth = new Date().toISOString().slice(0, 7);
   const currentYear = new Date().getUTCFullYear().toString();
-  const selectedMonth = searchParams.get("month") ?? currentMonth;
-  const selectedYear = searchParams.get("year") ?? currentYear;
+  const [period, setPeriod] = useState(initialPeriod);
+  const [month, setMonth] = useState(initialMonth ?? currentMonth);
+  const [year, setYear] = useState(initialYear ?? currentYear);
 
-  function selectPeriod(value: string) {
-    const nextPeriod = value as DeltaHistoryPeriod;
-    const selection: DeltaHistorySelection =
-      nextPeriod === "month"
-        ? { period: "month", month: selectedMonth }
-        : nextPeriod === "year"
-          ? { period: "year", year: selectedYear }
-          : { period: "week" };
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsedPeriod = DeltaHistoryPeriodSchema.safeParse(period);
+    if (!parsedPeriod.success) return;
 
-    startTransition(() => {
-      router.push(
-        buildDeltaHistoryHref(searchParams.toString(), selection) as Route,
-        { scroll: false },
-      );
-    });
-  }
-
-  function selectMonth(value: string) {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
-
-    startTransition(() => {
-      router.push(
-        buildDeltaHistoryHref(searchParams.toString(), {
-          period: "month",
-          month: value,
-        }) as Route,
-        { scroll: false },
-      );
-    });
-  }
-
-  function selectYear(value: string) {
-    if (!/^\d{4}$/.test(value)) return;
-
-    startTransition(() => {
-      router.push(
-        buildDeltaHistoryHref(searchParams.toString(), {
-          period: "year",
-          year: value,
-        }) as Route,
-        { scroll: false },
-      );
-    });
+    const selection = buildSelection(parsedPeriod.data, month, year);
+    window.location.assign(
+      buildDeltaHistoryHref(window.location.search, selection),
+    );
   }
 
   return (
-    <div
+    <form
+      onSubmit={handleSubmit}
       className="flex flex-wrap items-end gap-3"
-      aria-busy={isPending}
       aria-label="Filter Delta history by time period"
     >
       <div className="space-y-1">
         <label className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
           Period
         </label>
-        <Select
-          value={period}
-          onValueChange={selectPeriod}
-          disabled={isPending}
-        >
+        <Select value={period} onValueChange={setPeriod}>
           <SelectTrigger className="w-32 bg-white" aria-label="History period">
             <SelectValue />
           </SelectTrigger>
@@ -111,10 +90,11 @@ export function DeltaHistoryPeriodSelector() {
           <Input
             id="delta-history-month"
             type="month"
-            value={selectedMonth}
+            value={month}
             max={currentMonth}
-            disabled={isPending}
-            onChange={(event) => selectMonth(event.currentTarget.value)}
+            onChange={(event) => {
+              setMonth(event.currentTarget.value);
+            }}
             className="w-40 bg-white"
           />
         </div>
@@ -135,17 +115,21 @@ export function DeltaHistoryPeriodSelector() {
             min={1900}
             max={currentYear}
             step={1}
-            value={selectedYear}
-            disabled={isPending}
-            onChange={(event) => selectYear(event.currentTarget.value)}
+            value={year}
+            onChange={(event) => {
+              setYear(event.currentTarget.value);
+            }}
             className="w-28 bg-white"
           />
         </div>
       ) : null}
 
-      <span className="pb-2 text-[10px] text-slate-400" role="status">
-        {isPending ? "Updating history…" : "All dates use UTC"}
+      <Button type="submit" size="sm" variant="outline">
+        Apply
+      </Button>
+      <span className="pb-2 text-[10px] text-slate-400">
+        All dates use UTC
       </span>
-    </div>
+    </form>
   );
 }

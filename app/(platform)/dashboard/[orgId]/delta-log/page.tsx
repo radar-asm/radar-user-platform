@@ -152,7 +152,7 @@ export default async function DeltaPage({
               history={history}
               historyMeta={historyMeta}
               summary={summary}
-              scanId={activeScanId ? String(activeScanId) : undefined}
+              {...(activeScanId ? { scanId: String(activeScanId) } : {})}
             />
             {isEmpty ? (
               <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">

@@ -1,23 +1,24 @@
-import { Badge } from "@/components/ui/badge";
-
 import type { PageProps } from "@/app/types";
-import { DeltaScanIdParamSchema } from "@/lib/delta/contracts";
-import { OrganizationIdParamSchema } from "@/lib/organizations/contracts";
-import type { DeltaPageData } from "./data";
-import { getDeltaDashboardData } from "./data";
-
-import { Suspense } from "react";
-
 import { DashboardClientComponent } from "@/components/(platform)/dashboard/container";
 import { DeltaDetails } from "@/components/(platform)/delta-log/deltaHistoricsChanges";
+import { DeltaInfrastructureSummaryCard } from "@/components/(platform)/delta-log/deltaInfrastructureSummary";
 import { DeltaLogSkeleton } from "@/components/ui/DeltaLogSkeleton";
+import {
+  DeltaHistoryQuerySchema,
+  DeltaScanIdParamSchema,
+  type DeltaInfrastructureSummary,
+} from "@/lib/delta/contracts";
+import { OrganizationIdParamSchema } from "@/lib/organizations/contracts";
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
+import type { DeltaPageData } from "./data";
+import { getDeltaDashboardData } from "./data";
 
 const TopDeltaDashboardComponent = dynamic(
   () => import("@/components/(platform)/delta-log/deltalogComponents"),
   {
     loading: () => (
-      <div className="h-64 w-full animate-pulse bg-zinc-900/50 rounded-none" />
+      <div className="h-64 w-full animate-pulse rounded-none bg-zinc-900/50" />
     ),
     ssr: true,
   },
@@ -30,32 +31,10 @@ const DataTable = dynamic(
     ),
   {
     loading: () => (
-      <div className="h-96 w-full animate-pulse bg-zinc-900/50 rounded-none" />
+      <div className="h-96 w-full animate-pulse rounded-none bg-zinc-900/50" />
     ),
   },
 );
-
-function PremiumUpgradeNotice() {
-  return (
-    <div className="relative flex min-h-[400px] w-full flex-col items-center justify-center overflow-hidden rounded-none border border-zinc-800 bg-zinc-950 p-8 text-white">
-      <div className="absolute inset-0 bg-zinc-950/75" aria-hidden="true" />
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
-        <Badge
-          variant="outline"
-          className="text-[10px] font-mono tracking-wider text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/10"
-        >
-          ENTERPRISE FEATURE
-        </Badge>
-        <h2 className="mt-3 text-2xl font-bold text-yellow-400">
-          Historics Delta requires a premium subscription
-        </h2>
-        <p className="mt-2 text-sm text-zinc-400">
-          Please upgrade your plan to access this feature.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 interface DeltaPageProps extends PageProps {
   params: Promise<{ orgId: string }>;
@@ -64,11 +43,19 @@ interface DeltaPageProps extends PageProps {
 const invalidPageData: DeltaPageData = {
   hosts: [],
   history: [],
+  historyMeta: null,
+  summary: null,
   deltaDetails: [],
   isPremiumLocked: false,
   isError: true,
   isEmpty: false,
 };
+
+function firstSearchParam(
+  value: string | string[] | undefined,
+): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 async function getDeltaPageData(
   params: DeltaPageProps["params"],
@@ -77,18 +64,44 @@ async function getDeltaPageData(
   const parsedOrgId = OrganizationIdParamSchema.safeParse((await params).orgId);
   if (!parsedOrgId.success) return invalidPageData;
 
-  const rawScanId = (await searchParams)["targetId"];
+  const queryParams = await searchParams;
+  const rawPeriod = firstSearchParam(queryParams["period"]) ?? "week";
+  const rawMonth = firstSearchParam(queryParams["month"]);
+  const rawYear = firstSearchParam(queryParams["year"]);
+  const historyQuery = DeltaHistoryQuerySchema.safeParse({
+    period: rawPeriod,
+    ...(rawMonth !== undefined ? { month: rawMonth } : {}),
+    ...(rawYear !== undefined ? { year: rawYear } : {}),
+  });
+  if (!historyQuery.success) return invalidPageData;
+
+  const rawScanId = firstSearchParam(queryParams["targetId"]);
   if (rawScanId === undefined) {
-    return getDeltaDashboardData(parsedOrgId.data);
+    return getDeltaDashboardData(
+      parsedOrgId.data,
+      undefined,
+      historyQuery.data,
+    );
   }
 
   const parsedScanId = DeltaScanIdParamSchema.safeParse(rawScanId);
-  if (parsedScanId.success) {
-    return getDeltaDashboardData(parsedOrgId.data, parsedScanId.data);
-  }
+  if (!parsedScanId.success) return invalidPageData;
 
-  return invalidPageData;
+  return getDeltaDashboardData(
+    parsedOrgId.data,
+    parsedScanId.data,
+    historyQuery.data,
+  );
 }
+
+const EMPTY_SUMMARY: DeltaInfrastructureSummary = {
+  totalScans: 0,
+  phase3Scans: 0,
+  totalChanges: 0,
+  topChanges: [],
+  otherChanges: 0,
+  otherPercentage: 0,
+};
 
 export default async function DeltaPage({
   params,
@@ -102,29 +115,19 @@ export default async function DeltaPage({
     pagination,
     filters,
     history,
+    historyMeta,
+    summary,
     deltaDetails,
-    isPremiumLocked,
     isError,
     isEmpty,
   } = data;
 
   if (isError) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center text-white p-4">
+      <div className="flex h-screen w-full flex-col items-center justify-center p-4 text-white">
         <h2 className="text-xl font-bold text-red-400">Connection Error</h2>
-        <p className="text-zinc-400 text-sm mt-1">
+        <p className="mt-1 text-sm text-zinc-400">
           Unable to fetch latest security infrastructure intelligence.
-        </p>
-      </div>
-    );
-  }
-
-  if (isEmpty) {
-    return (
-      <div className="flex min-h-[400px] w-full flex-col items-center justify-center p-8 text-center">
-        <h2 className="text-xl font-bold">No scan data yet</h2>
-        <p className="mt-1 max-w-md text-sm text-zinc-400">
-          Run your first scan to see the changes between scans here.
         </p>
       </div>
     );
@@ -133,25 +136,36 @@ export default async function DeltaPage({
   return (
     <Suspense fallback={<DeltaLogSkeleton />}>
       <DashboardClientComponent key={activeScanId ?? "latest"}>
-        {isPremiumLocked ? (
-          <PremiumUpgradeNotice />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1.35fr)_26rem]">
+          <TopDeltaDashboardComponent
+            history={history}
+            historyMeta={historyMeta}
+            {...(activeScanId ? { scanId: String(activeScanId) } : {})}
+          />
+
+          <DeltaDetails data={deltaDetails} />
+        </div>
+        <DeltaInfrastructureSummaryCard summary={summary ?? EMPTY_SUMMARY} />
+        {isEmpty ? (
+          <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
+            <h2 className="text-sm font-semibold text-slate-800">
+              No scan data yet
+            </h2>
+            <p className="mt-1 max-w-md text-xs text-slate-500">
+              Run your first scan to populate the historical changes.
+            </p>
+          </div>
         ) : (
           <>
-            <TopDeltaDashboardComponent
-              history={history}
-              scanId={activeScanId ? String(activeScanId) : undefined}
+            <DataTable
+              data={hosts}
+              loading={false}
+              scanId={activeScanId}
+              pagination={pagination}
+              filterOptions={filters}
             />
-            <DeltaDetails data={deltaDetails} />
           </>
         )}
-
-        <DataTable
-          data={hosts}
-          loading={false}
-          scanId={activeScanId}
-          pagination={pagination}
-          filterOptions={filters}
-        />
       </DashboardClientComponent>
     </Suspense>
   );

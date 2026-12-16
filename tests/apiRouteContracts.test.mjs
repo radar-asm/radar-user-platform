@@ -7,6 +7,7 @@ import { join } from "node:path";
 const BACKEND_ROUTES = new Set([
   "/api/delta",
   "/api/delta/historic",
+  "/api/delta/summary",
   "/api/events",
   "/api/my-organizations",
   "/api/org",

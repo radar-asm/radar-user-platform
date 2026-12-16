@@ -1,6 +1,6 @@
 "use client";
 
-import type { DeltaPageProps, History } from "@/app/types";
+import type { History } from "@/app/types";
 import { GenerateReportButton } from "@/components/(platform)/PdfButton/PdfButton";
 import {
   Card,
@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { DeltaHistoryMeta } from "@/lib/delta/contracts";
 import {
   Bar,
   BarChart,
@@ -18,8 +19,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
 import { ClientDeltaComponent } from "./deltaClientcomponent";
+import { DeltaHistoryPeriodSelector } from "./deltaHistoryPeriodSelector";
 
 function DeltaTimelineTooltip() {
   return (
@@ -131,32 +132,75 @@ function DeltaTimelineLegend() {
   );
 }
 
+function formatHistoryRange(meta: DeltaHistoryMeta | null): string {
+  if (!meta) return "Last 7 days";
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const from = formatter.format(new Date(meta.from));
+  const to = formatter.format(new Date(new Date(meta.to).getTime() - 1));
+  return `${from} – ${to}`;
+}
+
 export default function TopDeltaDashboardComponent({
   history,
+  historyMeta,
   scanId,
-}: DeltaPageProps) {
+}: {
+  history: History[];
+  historyMeta: DeltaHistoryMeta | null;
+  scanId?: string;
+}) {
   return (
-    <Card className="w-full rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-slate-100 px-6 pt-5 pb-4">
-        <div className="space-y-1">
+    <div className="space-y-6">
+      <Card className="w-full  rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
+        <div className="space-y-1 pt-6  px-6">
           <CardTitle className="font-sans text-xs font-semibold tracking-wider text-slate-700 uppercase">
             Changes by Scan &bull; Metrics Timeline
           </CardTitle>
           <CardDescription className="font-sans text-xs text-slate-500">
-            Select a scan from below to view its changed hosts.
+            {formatHistoryRange(historyMeta)} · Select a scan to inspect its
+            changes.
           </CardDescription>
         </div>
-        {scanId ? (
-          <div className="shrink-0">
-            <GenerateReportButton scanId={scanId} />
+        <CardHeader className="flex flex-col gap-4 border-b border-slate-100 px-6 pt-5 pb-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-wrap items-end gap-3">
+            <DeltaHistoryPeriodSelector
+              initialPeriod={historyMeta?.period ?? "week"}
+              {...(historyMeta?.period === "month"
+                ? { initialMonth: historyMeta.from.slice(0, 7) }
+                : {})}
+              {...(historyMeta?.period === "year"
+                ? { initialYear: historyMeta.from.slice(0, 4) }
+                : {})}
+            />
           </div>
-        ) : null}
-      </CardHeader>
-      <CardContent className="space-y-5 px-6 pt-4 pb-6">
-        <DeltaTimelineChart history={history} />
-        <ClientDeltaComponent history={history} />
-        <DeltaTimelineLegend />
-      </CardContent>
-    </Card>
+          {scanId ? (
+            <div className="shrink-0 self-start lg:self-end mb-1">
+              <GenerateReportButton scanId={scanId} />
+            </div>
+          ) : null}
+        </CardHeader>
+        <CardContent className="space-y-5 px-6 pt-4 pb-6">
+          {history.length > 0 ? (
+            <>
+              <DeltaTimelineChart history={history} />
+              <ClientDeltaComponent history={history} />
+              <DeltaTimelineLegend />
+            </>
+          ) : (
+            <div
+              className="flex min-h-100 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 text-center text-xs text-slate-500"
+              role="status"
+            >
+              No completed scans were found in this time period.
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

@@ -1,0 +1,44 @@
+import { describe, expect, test } from "bun:test";
+import { buildDeltaHistoryHref } from "../lib/delta/historyQuery";
+
+describe("buildDeltaHistoryHref", () => {
+  test("selects the rolling week and clears the previous scan selection", () => {
+    const href = buildDeltaHistoryHref(
+      "targetId=42&period=year&year=2025&tab=history",
+      { period: "week" },
+    );
+    const params = new URLSearchParams(href.slice(1));
+
+    expect(params.get("period")).toBe("week");
+    expect(params.get("year")).toBeNull();
+    expect(params.get("month")).toBeNull();
+    expect(params.get("targetId")).toBeNull();
+    expect(params.get("tab")).toBe("history");
+  });
+
+  test("selects an explicit calendar month", () => {
+    const href = buildDeltaHistoryHref("targetId=42&period=year&year=2025", {
+      period: "month",
+      month: "2026-12",
+    });
+    const params = new URLSearchParams(href.slice(1));
+
+    expect(params.get("period")).toBe("month");
+    expect(params.get("month")).toBe("2026-12");
+    expect(params.get("year")).toBeNull();
+    expect(params.get("targetId")).toBeNull();
+  });
+
+  test("selects an explicit calendar year", () => {
+    const href = buildDeltaHistoryHref(
+      "targetId=42&period=month&month=2026-12",
+      { period: "year", year: "2026" },
+    );
+    const params = new URLSearchParams(href.slice(1));
+
+    expect(params.get("period")).toBe("year");
+    expect(params.get("year")).toBe("2026");
+    expect(params.get("month")).toBeNull();
+    expect(params.get("targetId")).toBeNull();
+  });
+});

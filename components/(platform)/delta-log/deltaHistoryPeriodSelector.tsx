@@ -49,12 +49,16 @@ export function DeltaHistoryPeriodSelector() {
     if (nextPeriod === "year") updates["year"] = selectedYear;
 
     startTransition(() => {
-      router.push(updateSearchParams(searchParams, updates) as Route, { scroll: false });
+      router.push(
+        updateSearchParams(searchParams, updates) as Route,
+        { scroll: false },
+      );
     });
   }
 
   function selectMonth(value: string) {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
+    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
+
     startTransition(() => {
       router.push(
         updateSearchParams(searchParams, {
@@ -68,7 +72,8 @@ export function DeltaHistoryPeriodSelector() {
   }
 
   function selectYear(value: string) {
-    if (!/^\d{4}$/.test(value)) return;
+    if (!/^\\d{4}$/.test(value)) return;
+
     startTransition(() => {
       router.push(
         updateSearchParams(searchParams, {
@@ -91,8 +96,15 @@ export function DeltaHistoryPeriodSelector() {
         <label className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
           Period
         </label>
-        <Select value={period} onValueChange={selectPeriod} disabled={isPending}>
-          <SelectTrigger className="w-32 bg-white" aria-label="History period">
+        <Select
+          value={period}
+          onValueChange={selectPeriod}
+          disabled={isPending}
+        >
+          <SelectTrigger
+            className="w-32 bg-white"
+            aria-label="History period"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

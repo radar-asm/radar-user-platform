@@ -9,6 +9,7 @@ export const DeltaScanIdParamSchema = z
   .pipe(PositiveScanIdSchema);
 
 export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
+export type DeltaHistoryPeriod = z.infer<typeof DeltaHistoryPeriodSchema>;
 
 const CalendarYearSchema = z
   .string()
@@ -49,8 +50,8 @@ export const DeltaHistoryItemSchema = z.object({
 
 export const DeltaHistoryMetaSchema = z.object({
   period: DeltaHistoryPeriodSchema,
-  from: z.string().datetime(),
-  to: z.string().datetime(),
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
 });
 
 export const DeltaHistoricResponseSchema = z.object({

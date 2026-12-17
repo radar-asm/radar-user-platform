@@ -1,6 +1,6 @@
 "use client";
 
-import type { DeltaInfrastructureSummary } from "@/lib/delta/contracts";
+import type { DeltaHistoryPeriod, DeltaInfrastructureSummary } from "@/lib/delta/contracts";
 import {
   Card,
   CardContent,
@@ -120,8 +120,10 @@ function SummaryPieChart({ data }: { data: PieEntry[] }) {
 
 export function DeltaInfrastructureSummaryCard({
   summary,
+  period,
 }: {
   summary: DeltaInfrastructureSummary;
+  period: DeltaHistoryPeriod;
 }) {
   const chartData = buildPieData(summary);
 
@@ -132,7 +134,13 @@ export function DeltaInfrastructureSummaryCard({
           Most Changes Across Your Infrastructure
         </CardTitle>
         <CardDescription className="text-xs text-slate-500">
-          Lifetime summary across completed scans in this organization.
+          {period === "last_scan"
+            ? "Summary for the latest completed scan."
+            : period === "week"
+              ? "Summary across completed scans in the last 7 days."
+              : period === "month"
+                ? "Summary across completed scans in the selected month."
+                : "Summary across completed scans in the selected year."}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5 px-6 pt-5 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,1.1fr)] lg:items-center">

@@ -5,16 +5,16 @@ describe("buildDeltaHistoryHref", () => {
   test(
     "selects last_scan and clears previous scan and calendar selectors",
     () => {
-    const href = buildDeltaHistoryHref(
-      "targetId=42&period=year&year=2025&month=2025-12",
-      { period: "last_scan" },
-    );
-    const params = new URLSearchParams(href.slice(1));
+      const href = buildDeltaHistoryHref(
+        "targetId=42&period=year&year=2025&month=2025-12",
+        { period: "last_scan" },
+      );
+      const params = new URLSearchParams(href.slice(1));
 
-    expect(params.get("period")).toBe("last_scan");
-    expect(params.get("year")).toBeNull();
-    expect(params.get("month")).toBeNull();
-    expect(params.get("targetId")).toBeNull();
+      expect(params.get("period")).toBe("last_scan");
+      expect(params.get("year")).toBeNull();
+      expect(params.get("month")).toBeNull();
+      expect(params.get("targetId")).toBeNull();
     },
   );
 

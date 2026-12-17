@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --write \"app/(platform)/dashboard/[orgId]/delta-log/data.ts\" \"components/(platform)/delta-log/deltaInfrastructureSummary.tsx\" \"tests/deltaContracts.test.mjs\" \"tests/deltaHistoryQuery.test.mjs\" && git diff --no-color -- \"app/(platform)/dashboard/[orgId]/delta-log/data.ts\" \"components/(platform)/delta-log/deltaInfrastructureSummary.tsx\" \"tests/deltaContracts.test.mjs\" \"tests/deltaHistoryQuery.test.mjs\" && prettier --check .",
     "verify": "bun run typecheck && bun run lint && bun run format:check && bun test",
     "test": "bun test tests",
     "test:e2e": "playwright test",

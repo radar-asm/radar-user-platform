@@ -44,6 +44,7 @@ const invalidPageData: DeltaPageData = {
   hosts: [],
   history: [],
   historyMeta: null,
+  summaryPeriod: "last_scan",
   summary: null,
   deltaDetails: [],
   isPremiumLocked: false,
@@ -116,6 +117,7 @@ export default async function DeltaPage({
     filters,
     history,
     historyMeta,
+    summaryPeriod,
     summary,
     deltaDetails,
     isError,
@@ -147,7 +149,7 @@ export default async function DeltaPage({
         </div>
         <DeltaInfrastructureSummaryCard
           summary={summary ?? EMPTY_SUMMARY}
-          period={historyMeta?.period ?? "last_scan"}
+          period={summaryPeriod}
         />
         {isEmpty ? (
           <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">

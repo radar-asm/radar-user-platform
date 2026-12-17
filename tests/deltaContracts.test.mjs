@@ -159,21 +159,21 @@ describe("delta history query contract", () => {
     expect(
       DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success,
     ).toBe(true);
-    expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
-      true,
-    );
+      expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
+        true,
+      );
     expect(
-      DeltaHistoryQuerySchema.safeParse({
-        period: "month",
-        month: "2026-12",
-      }).success,
-    ).toBe(true);
-    expect(
-      DeltaHistoryQuerySchema.safeParse({
-        period: "year",
-        year: "2026",
-      }).success,
-    ).toBe(true);
+        DeltaHistoryQuerySchema.safeParse({
+          period: "month",
+          month: "2026-12",
+        }).success,
+      ).toBe(true);
+      expect(
+        DeltaHistoryQuerySchema.safeParse({
+          period: "year",
+          year: "2026",
+        }).success,
+      ).toBe(true);
   });
 
   test("rejects ambiguous or incomplete period selections", () => {

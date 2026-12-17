@@ -9,8 +9,8 @@ import {
 } from "@/helpers/badgeInfo";
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import dynamic from "next/dynamic";
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import type { HostAsset } from "./utils";
 
 interface TableCellViewerProps {
@@ -59,12 +59,13 @@ function AssetTargetCell({ row }: { row: Row<HostAsset> }) {
         <TableCellViewer item={row.original} />
         {httpStatus !== undefined ? (
           <span
-            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${httpStatus === 200
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : httpStatus === 429 || httpStatus >= 400
-                ? "border-amber-200 bg-amber-50 text-amber-700"
-                : "border-slate-200 bg-slate-100 text-slate-700"
-              }`}
+            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+              httpStatus === 200
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : httpStatus === 429 || httpStatus >= 400
+                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                  : "border-slate-200 bg-slate-100 text-slate-700"
+            }`}
           >
             {httpStatus}
           </span>
@@ -162,7 +163,7 @@ function OpenPortsCell({
 }
 
 function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
-  const { orgId } = useParams()
+  const { orgId } = useParams();
   if (row.getIsGrouped()) return null;
 
   const vulnerabilities = row.original.vulnerabilities;
@@ -183,8 +184,13 @@ function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
             : "border-slate-200 bg-slate-50 text-slate-600"
         }
       >
-        <Link prefetch href={`/dashboard/${orgId}/cve-inventory`} className="text-[10px] font-semibold">
-          {vulnerabilities.length} {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+        <Link
+          prefetch
+          href={`/dashboard/${orgId}/cve-inventory`}
+          className="text-[10px] font-semibold"
+        >
+          {vulnerabilities.length}{" "}
+          {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
         </Link>
       </Badge>
       {criticalCount > 0 ? (

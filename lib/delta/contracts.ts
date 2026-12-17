@@ -53,6 +53,7 @@ export const DeltaHistoryMetaSchema = z.object({
   period: DeltaHistoryPeriodSchema,
   from: z.iso.datetime().optional(),
   to: z.iso.datetime().optional(),
+  scanId: PositiveScanIdSchema.nullable().optional(),
 });
 
 export const DeltaHistoricResponseSchema = z.object({

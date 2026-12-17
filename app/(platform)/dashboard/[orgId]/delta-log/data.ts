@@ -12,6 +12,7 @@ import type {
   DeltaDetailItem,
   DeltaHistoryItem,
   DeltaHistoryMeta,
+  DeltaHistoryPeriod,
   DeltaHistoryQuery,
   DeltaInfrastructureSummary,
 } from "@/lib/delta/contracts";
@@ -25,6 +26,7 @@ export interface DeltaPageData {
   filters?: ScanFilterOptions | undefined;
   history: DeltaHistoryItem[];
   historyMeta: DeltaHistoryMeta | null;
+  summaryPeriod: DeltaHistoryPeriod;
   summary: DeltaInfrastructureSummary | null;
   deltaDetails: DeltaDetailItem[];
   isPremiumLocked: boolean;
@@ -48,6 +50,7 @@ const emptyData: DeltaPageData = {
   hosts: [],
   history: [],
   historyMeta: null,
+  summaryPeriod: "last_scan",
   summary: null,
   deltaDetails: [],
   isPremiumLocked: false,
@@ -245,6 +248,7 @@ class PremiumAccessError extends Error {
 function createLockedData(
   scan: ScanDetails,
   history: DeltaHistoryItem[] = [],
+  summaryPeriod: DeltaHistoryPeriod = "last_scan",
 ): DeltaPageData {
   return {
     ...emptyData,
@@ -253,6 +257,7 @@ function createLockedData(
     pagination: scan.pagination,
     filters: scan.filters,
     history,
+    summaryPeriod,
     isPremiumLocked: true,
   };
 }
@@ -293,6 +298,7 @@ async function loadDeltaData({
       ...emptyData,
       history: historyResponse.data,
       historyMeta: historyResponse.meta,
+      summaryPeriod: historyQuery.period,
       summary,
       isEmpty: true,
     };
@@ -310,6 +316,7 @@ async function loadDeltaData({
         ...emptyData,
         history: historyResponse.data,
         historyMeta: historyResponse.meta,
+        summaryPeriod: historyQuery.period,
         summary,
         isEmpty: true,
       };
@@ -328,6 +335,7 @@ async function loadDeltaData({
     scanId: activeScanId,
     history: historyResponse.data,
     historyMeta: historyResponse.meta,
+    summaryPeriod: historyQuery.period,
     summary,
     deltaDetails,
   };
@@ -339,7 +347,7 @@ export async function getDeltaDashboardData(
   historyQuery: DeltaHistoryQuery = { period: "last_scan" },
 ): Promise<DeltaPageData> {
   const token = (await cookies()).get("auth_token")?.value;
-  if (!token) return { ...emptyData, isError: true };
+  if (!token) return { ...emptyData, summaryPeriod: historyQuery.period, isError: true };
 
   let scan: ScanDetails | null = null;
   try {
@@ -350,7 +358,7 @@ export async function getDeltaDashboardData(
     scan = scanResult;
 
     if (!scan || scan.hosts.length === 0) {
-      return { ...emptyData, summary, isEmpty: true };
+      return { ...emptyData, summaryPeriod: historyQuery.period, summary, isEmpty: true };
     }
 
     return await loadDeltaData({
@@ -364,10 +372,10 @@ export async function getDeltaDashboardData(
   } catch (error) {
     if (error instanceof PremiumAccessError) {
       return scan
-        ? createLockedData(scan, error.history)
-        : { ...emptyData, isPremiumLocked: true };
+        ? createLockedData(scan, error.history, historyQuery.period)
+        : { ...emptyData, summaryPeriod: historyQuery.period, isPremiumLocked: true };
     }
     console.error("[DELTA PAGE] Failed to load delta data:", error);
-    return { ...emptyData, isError: true };
+    return { ...emptyData, summaryPeriod: historyQuery.period, isError: true };
   }
 }

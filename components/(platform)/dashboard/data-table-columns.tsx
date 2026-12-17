@@ -59,12 +59,13 @@ function AssetTargetCell({ row }: { row: Row<HostAsset> }) {
         <TableCellViewer item={row.original} />
         {httpStatus !== undefined ? (
           <span
-            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${httpStatus === 200
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : httpStatus === 429 || httpStatus >= 400
-                ? "border-amber-200 bg-amber-50 text-amber-700"
-                : "border-slate-200 bg-slate-100 text-slate-700"
-              }`}
+            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+              httpStatus === 200
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : httpStatus === 429 || httpStatus >= 400
+                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                  : "border-slate-200 bg-slate-100 text-slate-700"
+            }`}
           >
             {httpStatus}
           </span>
@@ -163,7 +164,8 @@ function OpenPortsCell({
 
 function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
   const params = useParams();
-  const orgId = typeof params["orgId"] === "string" ? params['orgId'] : undefined;
+  const orgId =
+    typeof params["orgId"] === "string" ? params["orgId"] : undefined;
 
   if (row.getIsGrouped()) return null;
 
@@ -175,7 +177,6 @@ function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
   if (vulnerabilities.length === 0) {
     return <span className="text-slate-400 text-xs">—</span>;
   }
-
 
   return (
     <div className="flex flex-col items-start gap-1">

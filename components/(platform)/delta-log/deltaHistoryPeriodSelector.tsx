@@ -34,6 +34,7 @@ function buildSelection(
 ): DeltaHistorySelection {
   if (period === "month") return { period, month };
   if (period === "year") return { period, year };
+  if (period === "last_scan") return { period: "last_scan" };
   return { period: "week" };
 }
 
@@ -54,6 +55,7 @@ function PeriodField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value="last_scan">Last scan</SelectItem>
           <SelectItem value="week">Last 7 days</SelectItem>
           <SelectItem value="month">Month</SelectItem>
           <SelectItem value="year">Year</SelectItem>

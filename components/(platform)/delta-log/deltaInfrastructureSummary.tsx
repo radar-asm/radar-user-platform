@@ -131,13 +131,9 @@ export function DeltaInfrastructureSummaryCard({
   const chartData = buildPieData(summary);
 
   return (
-    <Card
-      className="w-full rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm"
-    >
+    <Card className="w-full rounded-2xl border border-slate-200/80 bg-white font-sans text-slate-700 shadow-sm">
       <CardHeader className="border-b border-slate-100 px-6 pt-5 pb-4">
-        <CardTitle
-          className="text-xs font-semibold tracking-wider text-slate-700 uppercase"
-        >
+        <CardTitle className="text-xs font-semibold tracking-wider text-slate-700 uppercase">
           Most Changes Across Your Infrastructure
         </CardTitle>
         <CardDescription className="text-xs text-slate-500">
@@ -150,9 +146,7 @@ export function DeltaInfrastructureSummaryCard({
                 : "Summary across completed scans in the selected year."}
         </CardDescription>
       </CardHeader>
-      <CardContent
-        className="grid gap-5 px-6 pt-5 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,1.1fr)] lg:items-center"
-      >
+      <CardContent className="grid gap-5 px-6 pt-5 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,1.1fr)] lg:items-center">
         <SummaryMetrics summary={summary} />
         <SummaryPieChart data={chartData} />
       </CardContent>

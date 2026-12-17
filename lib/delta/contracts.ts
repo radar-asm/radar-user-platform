@@ -8,7 +8,7 @@ export const DeltaScanIdParamSchema = z
   .transform(Number)
   .pipe(PositiveScanIdSchema);
 
-export const DeltaHistoryPeriodSchema = z.enum(["week", "month", "year"]);
+export const DeltaHistoryPeriodSchema = z.enum(["week", "last_scan", "month", "year"]);
 export type DeltaHistoryPeriod = z.infer<typeof DeltaHistoryPeriodSchema>;
 
 const CalendarYearSchema = z
@@ -26,6 +26,7 @@ const CalendarMonthSchema = z
 
 export const DeltaHistoryQuerySchema = z.discriminatedUnion("period", [
   z.object({ period: z.literal("week") }).strict(),
+  z.object({ period: z.literal("last_scan") }).strict(),
   z
     .object({
       period: z.literal("month"),
@@ -50,8 +51,8 @@ export const DeltaHistoryItemSchema = z.object({
 
 export const DeltaHistoryMetaSchema = z.object({
   period: DeltaHistoryPeriodSchema,
-  from: z.iso.datetime(),
-  to: z.iso.datetime(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
 });
 
 export const DeltaHistoricResponseSchema = z.object({
@@ -79,6 +80,7 @@ export const DeltaInfrastructureSummarySchema = z.object({
 export const DeltaSummaryResponseSchema = z.object({
   success: z.literal(true),
   data: DeltaInfrastructureSummarySchema,
+  meta: DeltaHistoryMetaSchema,
 });
 
 export const DeltaChangeTypeSchema = z.union([

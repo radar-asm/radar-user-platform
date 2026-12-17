@@ -150,9 +150,17 @@ async function fetchDeltaHistory(
 async function fetchDeltaSummary(
   organizationId: number,
   token: string,
+  query: DeltaHistoryQuery,
 ): Promise<DeltaInfrastructureSummary> {
+  const params = new URLSearchParams({
+    organizationId: String(organizationId),
+    period: query.period,
+  });
+  if (query.period === "month") params.set("month", query.month);
+  if (query.period === "year") params.set("year", query.year);
+
   const response = await fetch(
-    `${apiUrl}/api/delta/summary?organizationId=${String(organizationId)}`,
+    `${apiUrl}/api/delta/summary?${params.toString()}`,
     {
       method: "GET",
       headers: authorizationHeaders(token),
@@ -328,7 +336,7 @@ async function loadDeltaData({
 export async function getDeltaDashboardData(
   organizationId: number,
   scanId?: number,
-  historyQuery: DeltaHistoryQuery = { period: "week" },
+  historyQuery: DeltaHistoryQuery = { period: "last_scan" },
 ): Promise<DeltaPageData> {
   const token = (await cookies()).get("auth_token")?.value;
   if (!token) return { ...emptyData, isError: true };
@@ -337,7 +345,7 @@ export async function getDeltaDashboardData(
   try {
     const [scanResult, summary] = await Promise.all([
       fetchScanDetails(organizationId, scanId, token),
-      fetchDeltaSummary(organizationId, token),
+      fetchDeltaSummary(organizationId, token, historyQuery),
     ]);
     scan = scanResult;
 

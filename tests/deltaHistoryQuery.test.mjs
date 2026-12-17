@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { buildDeltaHistoryHref } from "../lib/delta/historyQuery";
 
 describe("buildDeltaHistoryHref", () => {
-  test("selects last_scan and clears previous scan and calendar selectors", () => {
+  test(
+    "selects last_scan and clears previous scan and calendar selectors",
+    () => {
     const href = buildDeltaHistoryHref(
       "targetId=42&period=year&year=2025&month=2025-12",
       { period: "last_scan" },
@@ -13,7 +15,8 @@ describe("buildDeltaHistoryHref", () => {
     expect(params.get("year")).toBeNull();
     expect(params.get("month")).toBeNull();
     expect(params.get("targetId")).toBeNull();
-  });
+    },
+  );
 
   test("selects the rolling week and clears the previous scan selection", () => {
     const href = buildDeltaHistoryHref(

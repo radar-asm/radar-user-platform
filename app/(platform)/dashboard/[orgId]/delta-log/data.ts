@@ -1,6 +1,8 @@
 import type { ScanFilterOptions, ScanPagination } from "@/app/types";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
-import { parseScanResponse } from "@/components/(platform)/dashboard/scannerContracts";
+import {
+  parseScanResponse,
+} from "@/components/(platform)/dashboard/scannerContracts";
 import { apiUrl } from "@/helpers/dictionary";
 import {
   DeltaDetailsRequestSchema,

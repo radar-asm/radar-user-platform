@@ -1,5 +1,6 @@
 export type DeltaHistorySelection =
   | { period: "week" }
+  | { period: "last_scan" }
   | { period: "month"; month: string }
   | { period: "year"; year: string };
 

@@ -156,7 +156,9 @@ describe("delta response contracts", () => {
 
 describe("delta history query contract", () => {
   test("accepts last_scan, week, calendar month, and calendar year selections", () => {
-    expect(DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success).toBe(true);
+    expect(
+      DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success,
+    ).toBe(true);
     expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
       true,
     );

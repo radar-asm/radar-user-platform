@@ -8,7 +8,12 @@ export const DeltaScanIdParamSchema = z
   .transform(Number)
   .pipe(PositiveScanIdSchema);
 
-export const DeltaHistoryPeriodSchema = z.enum(["week", "last_scan", "month", "year"]);
+export const DeltaHistoryPeriodSchema = z.enum([
+  "week",
+  "last_scan",
+  "month",
+  "year",
+]);
 export type DeltaHistoryPeriod = z.infer<typeof DeltaHistoryPeriodSchema>;
 
 const CalendarYearSchema = z

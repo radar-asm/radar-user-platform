@@ -1,6 +1,9 @@
 "use client";
 
-import type { DeltaHistoryPeriod, DeltaInfrastructureSummary } from "@/lib/delta/contracts";
+import type {
+  DeltaHistoryPeriod,
+  DeltaInfrastructureSummary,
+} from "@/lib/delta/contracts";
 import {
   Card,
   CardContent,

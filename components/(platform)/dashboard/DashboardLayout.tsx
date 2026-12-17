@@ -26,14 +26,8 @@ const OrgValidationModal = dynamic(
   },
 );
 
-function getDeltaLogUrl(
-  organizationId: string,
-  scanId?: number | null,
-): string {
-  const baseUrl = `/dashboard/${organizationId}/delta-log`;
-  return scanId
-    ? `${baseUrl + "?period=week&"}targetId=${String(scanId)}`
-    : baseUrl;
+function getDeltaLogUrl(organizationId: string): string {
+  return `/dashboard/${organizationId}/delta-log?period=last_scan`;
 }
 
 function createPlatformNavItems(
@@ -86,7 +80,7 @@ function useDashboardLayoutData(activeOrg: OrganizationDTO | null) {
         ? String(activeOrg.organization_id)
         : "";
 
-  const deltaUrl = getDeltaLogUrl(currentOrgId, activeOrg?.last_scan_id);
+  const deltaUrl = getDeltaLogUrl(currentOrgId);
   const canReadCveInventory =
     activeOrg !== null &&
     ["viewer", "internal_owner", "external_auditor"].includes(

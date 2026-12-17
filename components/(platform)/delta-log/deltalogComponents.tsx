@@ -132,8 +132,24 @@ function DeltaTimelineLegend() {
   );
 }
 
+function getHistoryPeriodInitialValues(meta: DeltaHistoryMeta | null): {
+  initialMonth?: string;
+  initialYear?: string;
+} {
+  const initialMonth =
+    meta?.period === "month" ? meta.from?.slice(0, 7) : undefined;
+  const initialYear =
+    meta?.period === "year" ? meta.from?.slice(0, 4) : undefined;
+
+  return {
+    ...(initialMonth ? { initialMonth } : {}),
+    ...(initialYear ? { initialYear } : {}),
+  };
+}
+
 function formatHistoryRange(meta: DeltaHistoryMeta | null): string {
-  if (!meta) return "Last 7 days";
+  if (!meta || meta.period === "last_scan") return "Latest completed scan";
+  if (!meta.from || !meta.to) return "Selected period";
   const formatter = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -169,13 +185,8 @@ export default function TopDeltaDashboardComponent({
         <CardHeader className="flex flex-col gap-4 border-b border-slate-100 px-6 pt-5 pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-wrap items-end gap-3">
             <DeltaHistoryPeriodSelector
-              initialPeriod={historyMeta?.period ?? "week"}
-              {...(historyMeta?.period === "month"
-                ? { initialMonth: historyMeta.from.slice(0, 7) }
-                : {})}
-              {...(historyMeta?.period === "year"
-                ? { initialYear: historyMeta.from.slice(0, 4) }
-                : {})}
+              initialPeriod={historyMeta?.period ?? "last_scan"}
+              {...getHistoryPeriodInitialValues(historyMeta)}
             />
           </div>
           {scanId ? (

@@ -155,7 +155,10 @@ describe("delta response contracts", () => {
 });
 
 describe("delta history query contract", () => {
-  test("accepts week, calendar month, and calendar year selections", () => {
+  test("accepts last_scan, week, calendar month, and calendar year selections", () => {
+    expect(
+      DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success,
+    ).toBe(true);
     expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
       true,
     );
@@ -191,7 +194,6 @@ describe("delta history query contract", () => {
     ).toBe(false);
   });
 });
-
 describe("delta infrastructure summary contract", () => {
   test("accepts the lifetime summary response", () => {
     expect(
@@ -211,6 +213,9 @@ describe("delta infrastructure summary contract", () => {
           ],
           otherChanges: 5,
           otherPercentage: 11.1,
+        },
+        meta: {
+          period: "last_scan",
         },
       }).success,
     ).toBe(true);

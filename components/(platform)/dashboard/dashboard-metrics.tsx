@@ -12,7 +12,10 @@ function getRiskCard(summary: ScanSummary | null): MetricCard {
       summary?.globalRiskScore === "HIGH"
         ? "Action Required"
         : (summary?.globalRiskScore ?? "—"),
-    greyText: "Perimeter exposure rating",
+    greyText:
+      summary?.globalRiskScore === "HIGH"
+        ? "Perimeter exposure rating"
+        : "No critical findings",
     icon: <ShieldCheck />,
     color:
       summary?.globalRiskScore === "HIGH"
@@ -35,33 +38,42 @@ function getAssetsCard(summary: ScanSummary | null): MetricCard {
   };
 }
 
+function getSeverityCardColor(isHighRisk: boolean, hasValue: boolean): string {
+  if (!hasValue) return "text-zinc-500";
+  return isHighRisk ? "text-red-500" : "text-amber-500";
+}
+
 function getAlertsCard(summary: ScanSummary | null): MetricCard {
+  const isHighRisk = summary?.globalRiskScore === "HIGH";
+  const hasValue = Boolean(summary && summary.totalVulnerabilities > 0);
+
   return {
     id: 3,
     title: "attack surface alerts",
-    bigNumber: summary?.totalVulnerabilities ?? "—",
+    bigNumber: summary?.totalVulnerabilities
+      ? `${String(summary.totalVulnerabilities)} findings`
+      : "—",
     greyText: summary
-      ? `${String(summary.criticalHosts)} hosts require urgent isolation`
+      ? `${String(summary.criticalHosts)} critical hosts`
       : "No completed scan yet",
     icon: <AlertTriangle />,
-    color:
-      summary && summary.totalVulnerabilities > 0
-        ? "text-red-500"
-        : "text-zinc-500",
+    color: getSeverityCardColor(isHighRisk, hasValue),
   };
 }
 
 function getVerifiedServersCard(summary: ScanSummary | null): MetricCard {
+  const isHighRisk = summary?.globalRiskScore === "HIGH";
+  const hasValue = Boolean(summary && summary.verifiedServers > 0);
+
   return {
     id: 4,
     title: "server identity verification",
-    bigNumber: summary?.verifiedServers ?? "—",
+    bigNumber: summary?.verifiedServers
+      ? `${String(summary.verifiedServers)} / ${String(summary.totalAssets)}`
+      : "—",
     greyText: "Hosts with active fingerprints",
     icon: <ShieldCheck />,
-    color:
-      summary && summary.verifiedServers > 0
-        ? "text-amber-400"
-        : "text-zinc-500",
+    color: getSeverityCardColor(isHighRisk, hasValue),
   };
 }
 

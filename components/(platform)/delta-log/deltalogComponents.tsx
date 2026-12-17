@@ -132,6 +132,21 @@ function DeltaTimelineLegend() {
   );
 }
 
+function getHistoryPeriodInitialValues(meta: DeltaHistoryMeta | null): {
+  initialMonth?: string;
+  initialYear?: string;
+} {
+  const initialMonth =
+    meta?.period === "month" ? meta.from?.slice(0, 7) : undefined;
+  const initialYear =
+    meta?.period === "year" ? meta.from?.slice(0, 4) : undefined;
+
+  return {
+    ...(initialMonth ? { initialMonth } : {}),
+    ...(initialYear ? { initialYear } : {}),
+  };
+}
+
 function formatHistoryRange(meta: DeltaHistoryMeta | null): string {
   if (!meta || meta.period === "last_scan") return "Latest completed scan";
   if (!meta.from || !meta.to) return "Selected period";
@@ -171,12 +186,7 @@ export default function TopDeltaDashboardComponent({
           <div className="flex flex-wrap items-end gap-3">
             <DeltaHistoryPeriodSelector
               initialPeriod={historyMeta?.period ?? "last_scan"}
-              {...(historyMeta?.period === "month" && historyMeta.from
-                ? { initialMonth: historyMeta.from.slice(0, 7) }
-                : {})}
-              {...(historyMeta?.period === "year" && historyMeta.from
-                ? { initialYear: historyMeta.from.slice(0, 4) }
-                : {})}
+              {...getHistoryPeriodInitialValues(historyMeta)}
             />
           </div>
           {scanId ? (

@@ -1,5 +1,22 @@
 import { describe, expect, test } from "bun:test";
-import { buildDeltaHistoryHref } from "../lib/delta/historyQuery";
+import {
+  buildDeltaHistoryHref,
+  buildDeltaHistorySearchParams,
+} from "../lib/delta/historyQuery";
+
+describe("buildDeltaHistorySearchParams", () => {
+  test("uses the same period and calendar parameters for both endpoints", () => {
+    const params = buildDeltaHistorySearchParams(
+      { period: "month", month: "2026-12" },
+      { organizationId: "42" },
+    );
+
+    expect(params.get("organizationId")).toBe("42");
+    expect(params.get("period")).toBe("month");
+    expect(params.get("month")).toBe("2026-12");
+    expect(params.get("year")).toBeNull();
+  });
+});
 
 describe("buildDeltaHistoryHref", () => {
   test("selects last_scan and clears previous scan and calendar selectors", () => {

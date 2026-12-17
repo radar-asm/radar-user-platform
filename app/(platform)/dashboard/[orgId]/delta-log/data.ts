@@ -2,6 +2,7 @@ import type { ScanFilterOptions, ScanPagination } from "@/app/types";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
 import { parseScanResponse } from "@/components/(platform)/dashboard/scannerContracts";
 import { apiUrl } from "@/helpers/dictionary";
+import { buildDeltaHistorySearchParams } from "@/lib/delta/historyQuery";
 import {
   DeltaDetailsRequestSchema,
   DeltaDetailsResponseSchema,
@@ -108,12 +109,7 @@ async function fetchDeltaHistory(
   token: string,
   query: DeltaHistoryQuery,
 ): Promise<DeltaHistoryResponse> {
-  const params = new URLSearchParams({
-    domain,
-    period: query.period,
-  });
-  if (query.period === "month") params.set("month", query.month);
-  if (query.period === "year") params.set("year", query.year);
+  const params = buildDeltaHistorySearchParams(query, { domain });
 
   const response = await fetch(
     `${apiUrl}/api/delta/historic?${params.toString()}`,
@@ -155,12 +151,9 @@ async function fetchDeltaSummary(
   token: string,
   query: DeltaHistoryQuery,
 ): Promise<DeltaInfrastructureSummary> {
-  const params = new URLSearchParams({
+  const params = buildDeltaHistorySearchParams(query, {
     organizationId: String(organizationId),
-    period: query.period,
   });
-  if (query.period === "month") params.set("month", query.month);
-  if (query.period === "year") params.set("year", query.year);
 
   const response = await fetch(
     `${apiUrl}/api/delta/summary?${params.toString()}`,

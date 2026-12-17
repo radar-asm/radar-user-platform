@@ -155,14 +155,16 @@ describe("delta response contracts", () => {
 });
 
 describe("delta history query contract", () => {
-  test("accepts last_scan, week, calendar month, and calendar year selections", () => {
-    expect(
-      DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success,
-    ).toBe(true);
-      expect(DeltaHistoryQuerySchema.safeParse({ period: "week" }).success).toBe(
-        true,
-      );
-    expect(
+  test(
+    "accepts last_scan, week, calendar month, and calendar year selections",
+    () => {
+      expect(
+        DeltaHistoryQuerySchema.safeParse({ period: "last_scan" }).success,
+      ).toBe(true);
+      expect(
+        DeltaHistoryQuerySchema.safeParse({ period: "week" }).success,
+      ).toBe(true);
+      expect(
         DeltaHistoryQuerySchema.safeParse({
           period: "month",
           month: "2026-12",
@@ -174,7 +176,8 @@ describe("delta history query contract", () => {
           year: "2026",
         }).success,
       ).toBe(true);
-  });
+    },
+  );
 
   test("rejects ambiguous or incomplete period selections", () => {
     expect(DeltaHistoryQuerySchema.safeParse({ period: "month" }).success).toBe(
@@ -194,7 +197,6 @@ describe("delta history query contract", () => {
     ).toBe(false);
   });
 });
-
 describe("delta infrastructure summary contract", () => {
   test("accepts the lifetime summary response", () => {
     expect(

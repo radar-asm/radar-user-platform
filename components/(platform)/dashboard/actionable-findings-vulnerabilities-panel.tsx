@@ -48,7 +48,9 @@ export function VulnerabilitiesPanel({
       count={data.summary.uniqueCvesTotal}
     >
       {data.cves.length === 0 ? (
-        <EmptyFindingsState label="No CVEs identified in the latest completed scan." />
+        <EmptyFindingsState
+          label="No CVEs identified in the latest completed scan."
+        />
       ) : (
         <div className="divide-y divide-slate-100">
           {data.cves.map((vulnerability) => (

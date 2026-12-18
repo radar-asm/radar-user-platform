@@ -77,7 +77,9 @@ export function HighExposureSubdomainsPanel({
       count={data.summary.exposedSubdomainsTotal}
     >
       {data.exposedSubdomains.length === 0 ? (
-        <EmptyFindingsState label="No high-priority subdomains in the latest completed scan." />
+        <EmptyFindingsState
+          label="No high-priority subdomains in the latest completed scan."
+        />
       ) : (
         <div className="divide-y divide-slate-100">
           {data.exposedSubdomains.map((subdomain) => (

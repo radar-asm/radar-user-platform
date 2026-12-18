@@ -1,12 +1,10 @@
 import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import type { ActionableFindingsCollection } from "./actionable-findings-api";
-import {
-  ExposedServicesPanel,
-  HighExposureSubdomainsPanel,
-  IpDistributionPanel,
-  RelevantChangesPanel,
-  VulnerabilitiesPanel,
-} from "./actionable-findings-panels";
+import { ExposedServicesPanel } from "./actionable-findings-services-panel";
+import { HighExposureSubdomainsPanel } from "./actionable-findings-subdomains-panel";
+import { IpDistributionPanel } from "./actionable-findings-ip-panel";
+import { RelevantChangesPanel } from "./actionable-findings-changes-panel";
+import { VulnerabilitiesPanel } from "./actionable-findings-vulnerabilities-panel";
 
 function ActionableFindingsSummary({
   summary,
@@ -48,19 +46,13 @@ export function ActionableFindingsOverview({
   onPageChange,
 }: {
   data: ActionableFindingsResponse;
-  onPageChange: (
-    collection: ActionableFindingsCollection,
-    page: number,
-  ) => void;
+  onPageChange: ActionableFindingsPageChange;
 }) {
   return (
     <div className="space-y-4">
       <ActionableFindingsSummary summary={data.summary} />
       <div className="grid gap-4 xl:grid-cols-2">
-        <HighExposureSubdomainsPanel
-          data={data}
-          onPageChange={onPageChange}
-        />
+        <HighExposureSubdomainsPanel data={data} onPageChange={onPageChange} />
         <ExposedServicesPanel data={data} onPageChange={onPageChange} />
         <VulnerabilitiesPanel data={data} />
         <IpDistributionPanel data={data} onPageChange={onPageChange} />

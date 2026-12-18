@@ -28,6 +28,11 @@ export function EmptyFindingsState({ label }: { label: string }) {
   return <p className="py-5 text-center text-xs text-slate-400">{label}</p>;
 }
 
+export type ActionableFindingsPageChange = (
+  collection: ActionableFindingsCollection,
+  page: number,
+) => void;
+
 export function CollectionPager({
   collection,
   pagination,

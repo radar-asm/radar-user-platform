@@ -44,6 +44,7 @@ const invalidPageData: DeltaPageData = {
   hosts: [],
   history: [],
   historyMeta: null,
+  summaryPeriod: "last_scan",
   summary: null,
   deltaDetails: [],
   isPremiumLocked: false,
@@ -65,7 +66,7 @@ async function getDeltaPageData(
   if (!parsedOrgId.success) return invalidPageData;
 
   const queryParams = await searchParams;
-  const rawPeriod = firstSearchParam(queryParams["period"]) ?? "week";
+  const rawPeriod = firstSearchParam(queryParams["period"]) ?? "last_scan";
   const rawMonth = firstSearchParam(queryParams["month"]);
   const rawYear = firstSearchParam(queryParams["year"]);
   const historyQuery = DeltaHistoryQuerySchema.safeParse({
@@ -116,6 +117,7 @@ export default async function DeltaPage({
     filters,
     history,
     historyMeta,
+    summaryPeriod,
     summary,
     deltaDetails,
     isError,
@@ -145,7 +147,10 @@ export default async function DeltaPage({
 
           <DeltaDetails data={deltaDetails} />
         </div>
-        <DeltaInfrastructureSummaryCard summary={summary ?? EMPTY_SUMMARY} />
+        <DeltaInfrastructureSummaryCard
+          summary={summary ?? EMPTY_SUMMARY}
+          period={summaryPeriod}
+        />
         {isEmpty ? (
           <div className="flex min-h-32 w-full flex-col items-center justify-center border border-slate-200 bg-white p-6 text-center">
             <h2 className="text-sm font-semibold text-slate-800">

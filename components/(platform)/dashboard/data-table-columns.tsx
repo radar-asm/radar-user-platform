@@ -1,15 +1,17 @@
 "use client";
 
-import type { HostAsset } from "./utils";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getCloudProvider,
   getHttpIntel,
   getWebTechBadges,
 } from "@/helpers/badgeInfo";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import type { HostAsset } from "./utils";
 
 interface TableCellViewerProps {
   item: HostAsset;
@@ -161,12 +163,17 @@ function OpenPortsCell({
 }
 
 function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
+  const params = useParams();
+  const orgId =
+    typeof params["orgId"] === "string" ? params["orgId"] : undefined;
+
   if (row.getIsGrouped()) return null;
 
   const vulnerabilities = row.original.vulnerabilities;
   const criticalCount = vulnerabilities.filter(
     (item) => item.severity === "CRITICAL",
   ).length;
+
   if (vulnerabilities.length === 0) {
     return <span className="text-slate-400 text-xs">—</span>;
   }
@@ -181,7 +188,21 @@ function VulnerabilityCell({ row }: { row: Row<HostAsset> }) {
             : "border-slate-200 bg-slate-50 text-slate-600"
         }
       >
-        {vulnerabilities.length} {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+        {orgId ? (
+          <Link
+            prefetch
+            href={`/dashboard/${orgId}/cve-inventory`}
+            className="text-[10px] font-semibold"
+          >
+            {vulnerabilities.length}{" "}
+            {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+          </Link>
+        ) : (
+          <span className="text-[10px] font-semibold">
+            {vulnerabilities.length}{" "}
+            {vulnerabilities.length === 1 ? "CVE" : "CVEs"}
+          </span>
+        )}
       </Badge>
       {criticalCount > 0 ? (
         <span className="text-[10px] font-semibold text-rose-600">
@@ -213,26 +234,12 @@ function TechBadges({ badges }: { badges: string[] }) {
   return (
     <div className="flex flex-wrap gap-1 max-w-[220px]">
       {badges.map((tech) => {
-        const cleaned = tech
-          .replace(/[\/\(\)]/g, " ")
-          .replace(/\b(CentOS|Ubuntu|Debian|RedHat|Linux)\b/gi, "")
-          .replace(/\s+/g, " ")
-          .trim();
-        const cveUrl = `https://nvd.nist.gov/vuln/search?keyword=${encodeURIComponent(cleaned)}&resultType=records`;
-
         return (
           <Badge
             key={tech}
             className="text-[10px] px-1.5 py-0.5 border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <a
-              href={cveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 cursor-pointer"
-            >
-              {tech}
-            </a>
+            {tech}
           </Badge>
         );
       })}

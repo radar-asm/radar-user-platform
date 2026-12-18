@@ -54,6 +54,7 @@ export function DashboardClientComponentContainer({
       />
       <ActionableFindingsSection
         organizationId={organizationId}
+        scanId={view.activeScanForWorkspace?.scanId ?? null}
         scanActive={view.activeScanForWorkspace?.status === "running"}
       />
       <DashboardTableSection

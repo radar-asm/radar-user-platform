@@ -42,7 +42,9 @@ function DrawerContentBody({
   if (loading) return <LoadingSpinner />;
   if (error) {
     return (
-      <div className="flex justify-center items-center h-full w-full text-rose-600 font-sans text-xs">
+      <div
+        className="flex justify-center items-center h-full w-full text-rose-600 font-sans text-xs"
+      >
         {error}
       </div>
     );
@@ -64,7 +66,11 @@ type ActionableHostDetailItem = Pick<
   "id" | "host" | "webserver" | "vulnerabilities"
 >;
 
-export default function TableCellViewer({ item }: { item: ActionableHostDetailItem }) {
+export default function TableCellViewer({
+  item,
+}: {
+  item: ActionableHostDetailItem;
+}) {
   const isMobile = useIsMobile();
   const { payload, loading, error, loadDetails, prefetchDetails } =
     useHostDetail(item.id);
@@ -87,7 +93,9 @@ export default function TableCellViewer({ item }: { item: ActionableHostDetailIt
           {item.host}
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="bg-white border-l border-slate-200 text-[#1a1f26] md:max-w-xl ml-auto h-full flex flex-col font-sans p-0 shadow-2xl">
+      <DrawerContent
+        className="bg-white border-l border-slate-200 text-[#1a1f26] md:max-w-xl ml-auto h-full flex flex-col font-sans p-0 shadow-2xl"
+      >
         {target ? null : (
           <DrawerTitle className="sr-only">Inspect {item.host}</DrawerTitle>
         )}

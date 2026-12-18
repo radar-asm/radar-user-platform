@@ -181,7 +181,9 @@ function ActionableFindingsContent({
             key={String(label)}
             className="border border-slate-200 bg-white p-4 shadow-sm"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <p
+              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+            >
               {String(label)}
             </p>
             <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
@@ -197,7 +199,9 @@ function ActionableFindingsContent({
           count={data.summary.exposedSubdomainsTotal}
         >
           {data.exposedSubdomains.length === 0 ? (
-            <EmptyState label="No high-priority subdomains in the latest completed scan." />
+            <EmptyState
+              label="No high-priority subdomains in the latest completed scan."
+            />
           ) : (
             <div className="divide-y divide-slate-100">
               {data.exposedSubdomains.map((subdomain) => (
@@ -214,7 +218,10 @@ function ActionableFindingsContent({
                         vulnerabilities: [],
                       }}
                     />
-                    <Badge variant="outline" className="shrink-0 border-rose-200 bg-rose-50 text-rose-700">
+                    <Badge
+                      variant="outline"
+                      className="shrink-0 border-rose-200 bg-rose-50 text-rose-700"
+                    >
                       HIGH
                     </Badge>
                   </div>
@@ -255,7 +262,10 @@ function ActionableFindingsContent({
           ) : (
             <div className="divide-y divide-slate-100">
               {data.exposedPorts.map((port) => (
-                <div key={`${port.port}-${port.protocol ?? "unknown"}-${port.service ?? "unknown"}`} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                <div
+                  key={`${port.port}-${port.protocol ?? "unknown"}-${port.service ?? "unknown"}`}
+                  className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-medium text-slate-800">
                       {port.port}{port.service ? ` · ${port.service}` : ""}
@@ -284,18 +294,28 @@ function ActionableFindingsContent({
           ) : (
             <div className="divide-y divide-slate-100">
               {data.cves.map((cve) => (
-                <div key={cve.cveId} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                <div
+                  key={cve.cveId}
+                  className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0">
-                    <p className="font-mono text-xs font-semibold text-slate-800">{cve.cveId}</p>
+                    <p className="font-mono text-xs font-semibold text-slate-800">
+                      {cve.cveId}
+                    </p>
                     <p className="text-[11px] text-slate-400">
                       {cve.affectedSubdomains} affected subdomains
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {cve.score !== null ? (
-                      <span className="font-mono text-xs text-slate-600">{cve.score.toFixed(1)}</span>
+                      <span className="font-mono text-xs text-slate-600">
+                        {cve.score.toFixed(1)}
+                      </span>
                     ) : null}
-                    <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700">
+                    <Badge
+                      variant="outline"
+                      className="border-slate-200 bg-slate-50 text-slate-700"
+                    >
                       {cve.severity}
                     </Badge>
                   </div>
@@ -312,7 +332,9 @@ function ActionableFindingsContent({
             <div className="divide-y divide-slate-100">
               {data.ipDistribution.map((entry) => (
                 <div key={entry.ip} className="py-3 first:pt-0 last:pb-0">
-                  <p className="font-mono text-xs font-semibold text-slate-800">{entry.ip}</p>
+                  <p className="font-mono text-xs font-semibold text-slate-800">
+                    {entry.ip}
+                  </p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
                     <span>{entry.subdomainsTotal} subdomains</span>
                     <span>{entry.subdomainsWithFindings} with findings</span>
@@ -331,27 +353,49 @@ function ActionableFindingsContent({
         </FindingsPanel>
 
         <div className="xl:col-span-2">
-          <FindingsPanel title="Relevant changes" count={data.summary.relevantChangesTotal}>
+          <FindingsPanel
+            title="Relevant changes"
+            count={data.summary.relevantChangesTotal}
+          >
             {data.changes.length === 0 ? (
-              <EmptyState label="No relevant changes recorded for the latest completed scan." />
+              <EmptyState
+                label="No relevant changes recorded for the latest completed scan."
+              />
             ) : (
               <div className="divide-y divide-slate-100">
                 {data.changes.map((change, index) => (
-                  <div key={`${change.hostname}-${change.field ?? change.changeType}-${index}`} className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(140px,0.7fr)_minmax(0,1.3fr)]">
+                  <div
+                    key={`${change.hostname}-${change.field ?? change.changeType}-${index}`}
+                    className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(140px,0.7fr)_minmax(0,1.3fr)]"
+                  >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-slate-800">{change.hostname}</p>
+                      <p className="truncate text-xs font-semibold text-slate-800">
+                        {change.hostname}
+                      </p>
                       <p className="text-[11px] text-slate-400">
-                        {change.changeType === 1 ? "New subdomain" : change.changeType === 2 ? "Removed subdomain" : change.field ?? "Changed"}
+                        {change.changeType === 1
+                          ? "New subdomain"
+                          : change.changeType === 2
+                            ? "Removed subdomain"
+                            : change.field ?? "Changed"}
                       </p>
                     </div>
                     <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                       <div className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">Previous</span>
-                        <p className="break-words text-xs text-slate-600">{formatDeltaValue(change.previousValue)}</p>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          Previous
+                        </span>
+                        <p className="break-words text-xs text-slate-600">
+                          {formatDeltaValue(change.previousValue)}
+                        </p>
                       </div>
                       <div className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">New</span>
-                        <p className="break-words text-xs text-slate-700">{formatDeltaValue(change.newValue)}</p>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          New
+                        </span>
+                        <p className="break-words text-xs text-slate-700">
+                          {formatDeltaValue(change.newValue)}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -474,10 +518,7 @@ export const ActionableFindingsSection = memo(function ActionableFindingsSection
           Prioritized exposure and relevant changes from the latest completed scan.
         </p>
       </div>
-      <ActionableFindingsContent
-        data={data}
-        onPageChange={changePage}
-      />
+      <ActionableFindingsContent data={data} onPageChange={changePage} />
     </section>
   );
 });

@@ -31,7 +31,7 @@ export const ActionableFindingsResponseSchema = z.object({
           service: z.string().nullable(),
           version: z.string().nullable(),
         }),
-      ),
+      ).max(10),
     }),
   ).max(10),
   exposedSubdomainsPagination: PaginationSchema,

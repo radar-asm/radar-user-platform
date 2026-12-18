@@ -43,7 +43,12 @@ function formatDeltaValue(value: string | null): string {
               : "Detected item";
           }
           if (typeof item === "object" && item !== null && "cveId" in item) {
-            return typeof item.cveId === "string" ? item.cveId : "Changed CVE";
+            const cveId = typeof item.cveId === "string" ? item.cveId : "Changed CVE";
+            const severity =
+              "severity" in item && typeof item.severity === "string"
+                ? ` (${item.severity})`
+                : "";
+            return `${cveId}${severity}`;
           }
           if (typeof item === "object" && item !== null && "name" in item) {
             const name = item.name;

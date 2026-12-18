@@ -35,7 +35,7 @@ function DrawerContentBody({
   loading: boolean;
   error: string;
   payload: HostDetailPayload | null;
-  item: ActionableHostDetailItem;
+  item: HostAsset;
   missingHeaders: string[];
   affectedLabel: string;
 }) {
@@ -53,18 +53,13 @@ function DrawerContentBody({
     <DrawerDetailCard
       payload={payload}
       missingHeaders={missingHeaders}
-      vulnerabilities={payload.target.vulnerabilities ?? item.vulnerabilities}
+      vulnerabilities={item.vulnerabilities}
       affectedLabel={affectedLabel}
     />
   );
 }
 
-type ActionableHostDetailItem = Pick<
-  HostAsset,
-  "id" | "host" | "webserver" | "vulnerabilities"
->;
-
-export default function TableCellViewer({ item }: { item: ActionableHostDetailItem }) {
+export default function TableCellViewer({ item }: { item: HostAsset }) {
   const isMobile = useIsMobile();
   const { payload, loading, error, loadDetails, prefetchDetails } =
     useHostDetail(item.id);

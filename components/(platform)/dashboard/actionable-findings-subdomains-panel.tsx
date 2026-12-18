@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import dynamic from "next/dynamic";
 import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import { getActionablePortKey } from "./actionable-findings-formatters";
+import { HostAssetSchema } from "./utils";
 import {
   CollectionPager,
   EmptyFindingsState,
@@ -21,19 +22,25 @@ const ActionableTargetDrawer = dynamic(
 
 function ActionableSubdomainRow({
   subdomain,
+  scanId,
 }: {
   subdomain: ActionableFindingsResponse["exposedSubdomains"][number];
+  scanId: number | null;
 }) {
+  const drawerItem = HostAssetSchema.parse({
+    id: subdomain.subdomainId,
+    scanId: scanId ?? 0,
+    host: subdomain.hostname,
+    status: "DONE",
+    webserver: null,
+    vulnerabilities: [],
+  });
+
   return (
     <div className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-3">
         <ActionableTargetDrawer
-          item={{
-            id: subdomain.subdomainId,
-            host: subdomain.hostname,
-            webserver: null,
-            vulnerabilities: [],
-          }}
+          item={drawerItem}
         />
         <Badge
           variant="outline"
@@ -85,6 +92,7 @@ export function HighExposureSubdomainsPanel({
           {data.exposedSubdomains.map((subdomain) => (
             <ActionableSubdomainRow
               key={subdomain.subdomainId}
+              scanId={data.scanId}
               subdomain={subdomain}
             />
           ))}

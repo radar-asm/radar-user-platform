@@ -4,10 +4,7 @@ import {
 } from "./actionableFindingsContracts";
 
 export type ActionableFindingsCollection =
-  | "subdomains"
-  | "ports"
-  | "ips"
-  | "changes";
+  "subdomains" | "ports" | "ips" | "changes";
 
 export interface ActionableFindingsPages {
   subdomains: number;

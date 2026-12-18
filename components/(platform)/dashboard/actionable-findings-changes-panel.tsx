@@ -20,12 +20,10 @@ function RelevantChangeRow({
       ? "New subdomain"
       : change.changeType === 2
         ? "Removed subdomain"
-        : change.field ?? "Changed";
+        : (change.field ?? "Changed");
 
   return (
-    <div
-      className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(140px,0.7fr)_minmax(0,1.3fr)]"
-    >
+    <div className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(140px,0.7fr)_minmax(0,1.3fr)]">
       <div className="min-w-0">
         <p className="truncate text-xs font-semibold text-slate-800">
           {change.hostname}
@@ -67,9 +65,7 @@ export function RelevantChangesPanel({
       count={data.summary.relevantChangesTotal}
     >
       {data.changes.length === 0 ? (
-        <EmptyFindingsState
-          label="No relevant changes recorded for the latest completed scan."
-        />
+        <EmptyFindingsState label="No relevant changes recorded for the latest completed scan." />
       ) : (
         <div className="divide-y divide-slate-100">
           {data.changes.map((change, index) => (

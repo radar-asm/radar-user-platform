@@ -1,9 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
-import {
-  EmptyFindingsState,
-  FindingsPanel,
-} from "./actionable-findings-ui";
+import { EmptyFindingsState, FindingsPanel } from "./actionable-findings-ui";
 
 function VulnerabilityRow({
   vulnerability,
@@ -43,14 +40,9 @@ export function VulnerabilitiesPanel({
   data: ActionableFindingsResponse;
 }) {
   return (
-    <FindingsPanel
-      title="Vulnerabilities"
-      count={data.summary.uniqueCvesTotal}
-    >
+    <FindingsPanel title="Vulnerabilities" count={data.summary.uniqueCvesTotal}>
       {data.cves.length === 0 ? (
-        <EmptyFindingsState
-          label="No CVEs identified in the latest completed scan."
-        />
+        <EmptyFindingsState label="No CVEs identified in the latest completed scan." />
       ) : (
         <div className="divide-y divide-slate-100">
           {data.cves.map((vulnerability) => (

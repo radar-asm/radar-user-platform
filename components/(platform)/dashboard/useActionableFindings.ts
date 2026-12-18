@@ -59,11 +59,10 @@ function useActionableFindingsPages(contextKey: string | null) {
   return { pages, changePage };
 }
 
-function useActionableFindingsRequest(
-  query: ActionableFindingsQuery | null,
-) {
-  const [resource, setResource] =
-    useState<ActionableFindingsResource | null>(null);
+function useActionableFindingsRequest(query: ActionableFindingsQuery | null) {
+  const [resource, setResource] = useState<ActionableFindingsResource | null>(
+    null,
+  );
 
   useEffect(() => {
     if (query === null) return;
@@ -96,10 +95,8 @@ function useActionableFindingsRequest(
       : null;
 
   return {
-    data:
-      currentResource?.status === "success" ? currentResource.data : null,
-    error:
-      currentResource?.status === "error" ? currentResource.message : null,
+    data: currentResource?.status === "success" ? currentResource.data : null,
+    error: currentResource?.status === "error" ? currentResource.message : null,
     loading: query !== null && currentResource === null,
   };
 }

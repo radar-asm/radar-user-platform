@@ -36,9 +36,7 @@ export function IpDistributionPanel({
   return (
     <FindingsPanel title="IP distribution" count={data.summary.totalIps}>
       {data.ipDistribution.length === 0 ? (
-        <EmptyFindingsState
-          label="No IP addresses available in the latest completed scan."
-        />
+        <EmptyFindingsState label="No IP addresses available in the latest completed scan." />
       ) : (
         <div className="divide-y divide-slate-100">
           {data.ipDistribution.map((entry) => (

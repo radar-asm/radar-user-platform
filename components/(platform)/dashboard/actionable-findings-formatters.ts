@@ -23,9 +23,7 @@ function formatDeltaItem(item: unknown): string {
   const cveId = item["cveId"];
   if (typeof cveId === "string") {
     const severity = item["severity"];
-    return typeof severity === "string"
-      ? `${cveId} (${severity})`
-      : cveId;
+    return typeof severity === "string" ? `${cveId} (${severity})` : cveId;
   }
 
   const technology = item["name"];
@@ -79,9 +77,5 @@ export function getActionableChangeKey(
   changeType: number,
   index: number,
 ): string {
-  return [
-    hostname,
-    field ?? String(changeType),
-    String(index),
-  ].join(":");
+  return [hostname, field ?? String(changeType), String(index)].join(":");
 }

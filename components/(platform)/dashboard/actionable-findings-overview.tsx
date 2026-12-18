@@ -1,7 +1,6 @@
 import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import type { ActionableFindingsPageChange } from "./actionable-findings-ui";
 import { ExposedServicesPanel } from "./actionable-findings-services-panel";
-import { HighExposureSubdomainsPanel } from "./actionable-findings-subdomains-panel";
 import { IpDistributionPanel } from "./actionable-findings-ip-panel";
 import { RelevantChangesPanel } from "./actionable-findings-changes-panel";
 import { VulnerabilitiesPanel } from "./actionable-findings-vulnerabilities-panel";
@@ -52,7 +51,6 @@ export function ActionableFindingsOverview({
     <div className="space-y-4">
       <ActionableFindingsSummary summary={data.summary} />
       <div className="grid gap-4 xl:grid-cols-2">
-        <HighExposureSubdomainsPanel data={data} onPageChange={onPageChange} />
         <ExposedServicesPanel data={data} onPageChange={onPageChange} />
         <VulnerabilitiesPanel data={data} />
         <IpDistributionPanel data={data} onPageChange={onPageChange} />

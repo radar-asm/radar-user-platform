@@ -52,7 +52,9 @@ export function CollectionPager({
       <button
         type="button"
         disabled={!pagination.hasPrevious}
-        onClick={() => onPageChange(collection, pagination.page - 1)}
+        onClick={() => {
+          onPageChange(collection, pagination.page - 1);
+        }}
         className="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600 disabled:opacity-40"
       >
         Previous
@@ -63,7 +65,9 @@ export function CollectionPager({
       <button
         type="button"
         disabled={!pagination.hasNext}
-        onClick={() => onPageChange(collection, pagination.page + 1)}
+        onClick={() => {
+          onPageChange(collection, pagination.page + 1);
+        }}
         className="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600 disabled:opacity-40"
       >
         Next

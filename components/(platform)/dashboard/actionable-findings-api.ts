@@ -4,10 +4,9 @@ import {
 } from "./actionableFindingsContracts";
 
 export type ActionableFindingsCollection =
-  "subdomains" | "ports" | "ips" | "changes";
+  "ports" | "ips" | "changes";
 
 export interface ActionableFindingsPages {
-  subdomains: number;
   ports: number;
   ips: number;
   changes: number;
@@ -25,7 +24,6 @@ export async function fetchActionableFindings(
 ): Promise<ActionableFindingsResponse> {
   const searchParams = new URLSearchParams({
     orgId: String(query.organizationId),
-    subdomainsPage: String(query.pages.subdomains),
     portsPage: String(query.pages.ports),
     ipsPage: String(query.pages.ips),
     changesPage: String(query.pages.changes),

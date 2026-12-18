@@ -162,7 +162,6 @@ function EmptyState({ label }: { label: string }) {
 
 function ActionableFindingsContent({
   data,
-  pages,
   onPageChange,
 }: {
   data: ActionableFindingsResponse;

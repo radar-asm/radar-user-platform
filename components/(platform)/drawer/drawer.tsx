@@ -65,7 +65,7 @@ function DrawerContentBody({
 export interface ActionableHostDetailItem {
   id: number | bigint;
   host: string;
-  webserver?: string | null;
+  webserver: string | null | undefined;
   vulnerabilities: VulnerabilityRecord[];
 }
 

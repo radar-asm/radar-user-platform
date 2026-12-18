@@ -4,6 +4,7 @@ import type { InitialHosts } from "@/app/types";
 import { useScanner } from "@/context/ScannerProvider";
 import { useEffect } from "react";
 import { DashboardMetricCards } from "./dashboard-metrics";
+import { ActionableFindingsSection } from "./actionable-findings-section";
 import {
   DashboardTableSection,
   useDashboardScanView,
@@ -50,6 +51,10 @@ export function DashboardClientComponentContainer({
         summary={view.cardsSummary}
         loading={view.cardsLoading}
         faded={view.tableLoading}
+      />
+      <ActionableFindingsSection
+        organizationId={organizationId}
+        scanActive={view.activeScanForWorkspace?.status === "running"}
       />
       <DashboardTableSection
         organizationId={organizationId}

@@ -1,7 +1,10 @@
 "use client";
 
-import type { HostAsset } from "../dashboard/utils";
-import type { HostDetailPayload, TargetData } from "@/app/types";
+import type {
+  HostDetailPayload,
+  TargetData,
+  VulnerabilityRecord,
+} from "@/app/types";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -35,7 +38,7 @@ function DrawerContentBody({
   loading: boolean;
   error: string;
   payload: HostDetailPayload | null;
-  item: HostAsset;
+  item: ActionableHostDetailItem;
   missingHeaders: string[];
   affectedLabel: string;
 }) {
@@ -53,13 +56,20 @@ function DrawerContentBody({
     <DrawerDetailCard
       payload={payload}
       missingHeaders={missingHeaders}
-      vulnerabilities={item.vulnerabilities}
+      vulnerabilities={payload.target.vulnerabilities ?? item.vulnerabilities}
       affectedLabel={affectedLabel}
     />
   );
 }
 
-export default function TableCellViewer({ item }: { item: HostAsset }) {
+export interface ActionableHostDetailItem {
+  id: number | bigint;
+  host: string;
+  webserver?: string | null;
+  vulnerabilities: VulnerabilityRecord[];
+}
+
+export default function TableCellViewer({ item }: { item: ActionableHostDetailItem }) {
   const isMobile = useIsMobile();
   const { payload, loading, error, loadDetails, prefetchDetails } =
     useHostDetail(item.id);

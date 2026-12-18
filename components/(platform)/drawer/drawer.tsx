@@ -1,10 +1,7 @@
 "use client";
 
-import type {
-  HostDetailPayload,
-  TargetData,
-  VulnerabilityRecord,
-} from "@/app/types";
+import type { HostDetailPayload, TargetData } from "@/app/types";
+import type { HostAsset } from "../dashboard/utils";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -62,12 +59,10 @@ function DrawerContentBody({
   );
 }
 
-export interface ActionableHostDetailItem {
-  id: number | bigint;
-  host: string;
-  webserver: string | null | undefined;
-  vulnerabilities: VulnerabilityRecord[];
-}
+type ActionableHostDetailItem = Pick<
+  HostAsset,
+  "id" | "host" | "webserver" | "vulnerabilities"
+>;
 
 export default function TableCellViewer({ item }: { item: ActionableHostDetailItem }) {
   const isMobile = useIsMobile();

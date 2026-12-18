@@ -14,6 +14,11 @@ import { useHostDetail } from "./useHostDetail";
 import { DrawerDetailCard } from "./drawer-detail-card";
 import { LoadingSpinner } from "./drawer-detail-ui";
 
+type ActionableHostDetailItem = Pick<
+  HostAsset,
+  "id" | "host" | "webserver" | "vulnerabilities"
+>;
+
 function getMissingSecurityHeaders(target: TargetData | undefined): string[] {
   if (!target) return [];
 
@@ -35,7 +40,7 @@ function DrawerContentBody({
   loading: boolean;
   error: string;
   payload: HostDetailPayload | null;
-  item: HostAsset;
+  item: ActionableHostDetailItem;
   missingHeaders: string[];
   affectedLabel: string;
 }) {
@@ -59,7 +64,11 @@ function DrawerContentBody({
   );
 }
 
-export default function TableCellViewer({ item }: { item: HostAsset }) {
+export default function TableCellViewer({
+  item,
+}: {
+  item: ActionableHostDetailItem;
+}) {
   const isMobile = useIsMobile();
   const { payload, loading, error, loadDetails, prefetchDetails } =
     useHostDetail(item.id);

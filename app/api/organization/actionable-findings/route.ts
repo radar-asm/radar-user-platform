@@ -6,7 +6,6 @@ import type { NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 const PAGINATION_KEYS = [
-  "subdomainsPage",
   "portsPage",
   "ipsPage",
   "changesPage",

@@ -20,25 +20,6 @@ export const ActionableFindingsResponseSchema = z.object({
     totalIps: z.number().int().nonnegative(),
     relevantChangesTotal: z.number().int().nonnegative(),
   }),
-  exposedSubdomains: z
-    .array(
-      z.object({
-        subdomainId: z.number().int().positive(),
-        hostname: z.string().min(1),
-        ports: z
-          .array(
-            z.object({
-              port: z.number().int().min(1).max(65535),
-              protocol: z.number().int().nullable(),
-              service: z.string().nullable(),
-              version: z.string().nullable(),
-            }),
-          )
-          .max(10),
-      }),
-    )
-    .max(10),
-  exposedSubdomainsPagination: PaginationSchema,
   exposedPorts: z
     .array(
       z.object({

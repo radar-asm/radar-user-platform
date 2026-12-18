@@ -8,7 +8,6 @@ import {
 import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 
 const INITIAL_PAGES: ActionableFindingsPages = {
-  subdomains: 1,
   ports: 1,
   ips: 1,
   changes: 1,

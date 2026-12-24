@@ -49,7 +49,7 @@ export function InfrastructureWorldMap({
                   }}
                   title={
                     item
-                      ? `${item.country}: ${item.totalIPs} IPs · ${item.totalHosts} hosts`
+                      ? `${item.country}: ${item.totalIPs} IPs · ${item.totalHosts} hosts · ${item.totalASNs} ASNs · ${item.cloudIPs} cloud · ${item.proxyIPs} proxy · ${item.hostsWithFindings} hosts with findings`
                       : name
                   }
                   style={{

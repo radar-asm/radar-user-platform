@@ -72,7 +72,7 @@ function InfrastructureMapBreakdown({
   const metrics = [
     { label: "Hosting", value: data.summary.hostingIPs },
     { label: "Reverse proxies", value: data.summary.proxyIPs },
-    { label: "Direct infrastructure", value: data.summary.directIPs },
+    { label: "No cloud / hosting / proxy flags", value: data.summary.directIPs },
     { label: "Unknown classification", value: data.summary.unknownClassificationIPs },
   ];
   return (

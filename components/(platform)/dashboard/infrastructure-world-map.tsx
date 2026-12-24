@@ -26,7 +26,7 @@ function createCountryTooltip(item: CountryMetrics | undefined, name: string) {
     item.cloudIPs.toLocaleString() + " cloud",
     item.hostingIPs.toLocaleString() + " hosting",
     item.proxyIPs.toLocaleString() + " proxy",
-    item.directIPs.toLocaleString() + " direct",
+    item.directIPs.toLocaleString() + " no cloud/hosting/proxy flags",
     item.unknownClassificationIPs.toLocaleString() + " unknown",
     item.hostsWithFindings.toLocaleString() + " hosts with findings",
   ].join(" · ");

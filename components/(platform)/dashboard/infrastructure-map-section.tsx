@@ -174,10 +174,10 @@ export function InfrastructureMapSection({
       <section className="space-y-2">
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">Infrastructure intelligence</h2>
-          <p className="text-xs text-slate-500">The inventory is refreshed after the scan and enrichment process completes.</p>
+          <p className="text-xs text-slate-500">The inventory refreshes only after a scan completes successfully.</p>
         </div>
         <div className="flex min-h-36 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-500">
-          <LoaderCircle className="size-4 animate-spin" /> Waiting for scan completion
+          <LoaderCircle className="size-4 animate-spin" /> Waiting for a completed scan
         </div>
       </section>
     );

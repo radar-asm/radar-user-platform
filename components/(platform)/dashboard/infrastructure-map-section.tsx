@@ -47,16 +47,16 @@ function InfrastructureMapFilters({
   const selectClass = "h-9 max-w-64 rounded-lg border border-slate-600 bg-[#17263a] px-3 text-xs text-slate-200 outline-none transition focus:border-sky-400";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select aria-label="Filter by ASN" value={filters.asn} onChange={(event) => onChange("asn", event.target.value)} className={selectClass}>
+      <select aria-label="Filter by ASN" value={filters.asn} onChange={(event) => { onChange("asn", event.target.value); }} className={selectClass}>
         <option value="">All ASNs</option>
         {data.asns.map((item) => <option key={item.asn} value={item.asn}>{item.asn} · {item.asnOwner ?? item.asname ?? "Unknown"}</option>)}
       </select>
-      <select aria-label="Filter by server fingerprint" value={filters.server} onChange={(event) => onChange("server", event.target.value)} className={selectClass}>
+      <select aria-label="Filter by server fingerprint" value={filters.server} onChange={(event) => { onChange("server", event.target.value); }} className={selectClass}>
         <option value="">All server fingerprints</option>
         {data.servers.map((item) => <option key={item.fingerprint} value={item.fingerprint}>{item.fingerprint}</option>)}
       </select>
       {filters.country || filters.asn || filters.server ? (
-        <button type="button" onClick={onClear} className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100">
+        <button type="button" onClick={() => { onClear(); }} className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100">
           <FilterX className="size-3.5" /> Clear filters
         </button>
       ) : null}
@@ -121,14 +121,14 @@ function InfrastructureMapContent({
         <InfrastructureWorldMap
           countries={data.countries}
           selectedCountry={filters.country}
-          onSelectCountry={(country) => onChange("country", filters.country === country ? "" : country)}
+          onSelectCountry={(country) => { onChange("country", filters.country === country ? "" : country); }}
         />
       </div>
       <InfrastructureMapBreakdown data={data} />
       <InfrastructureMapRankings
         data={data}
-        onSelectAsn={(asn) => onChange("asn", filters.asn === asn ? "" : asn)}
-        onSelectServer={(server) => onChange("server", filters.server === server ? "" : server)}
+        onSelectAsn={(asn) => { onChange("asn", filters.asn === asn ? "" : asn); }}
+        onSelectServer={(server) => { onChange("server", filters.server === server ? "" : server); }}
       />
       <InfrastructureMapInventory data={data.ipInventory} onPageChange={onPageChange} />
     </section>

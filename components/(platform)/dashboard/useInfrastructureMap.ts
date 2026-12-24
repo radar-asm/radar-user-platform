@@ -56,7 +56,7 @@ export function useInfrastructureMap({
             : "Unable to load infrastructure intelligence.";
         setResource({ key: query.key, status: "error", message });
       });
-    return () => controller.abort();
+    return () => { controller.abort(); };
   }, [query]);
 
   const current = query !== null && resource?.key === query.key ? resource : null;

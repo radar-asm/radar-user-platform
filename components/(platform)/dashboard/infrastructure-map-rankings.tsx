@@ -37,7 +37,7 @@ export function InfrastructureMapRankings({
           <button
             key={item.asn}
             type="button"
-            onClick={() => onSelectAsn(item.asn)}
+            onClick={() => { onSelectAsn(item.asn); }}
             className="flex w-full items-center justify-between gap-3 rounded-lg text-left transition hover:bg-slate-800/60"
           >
             <span className="min-w-0 py-1">
@@ -54,7 +54,7 @@ export function InfrastructureMapRankings({
           <button
             key={item.fingerprint}
             type="button"
-            onClick={() => onSelectServer(item.fingerprint)}
+            onClick={() => { onSelectServer(item.fingerprint); }}
             className="flex w-full items-center justify-between gap-3 rounded-lg text-left transition hover:bg-slate-800/60"
           >
             <span className="min-w-0 truncate py-1 text-sm font-medium text-slate-100">{item.fingerprint}</span>

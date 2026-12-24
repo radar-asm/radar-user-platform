@@ -6,7 +6,10 @@ import { InfrastructureMapInventory } from "./infrastructure-map-inventory";
 import { InfrastructureWorldMap } from "./infrastructure-world-map";
 import { InfrastructureMapRankings } from "./infrastructure-map-rankings";
 import { InfrastructureMapSummary } from "./infrastructure-map-summary";
-import type { InfrastructureMapFilters } from "./infrastructure-map-contracts";
+import type {
+  InfrastructureMapFilters,
+  InfrastructureMapResponse,
+} from "./infrastructure-map-contracts";
 import { useInfrastructureMap } from "./useInfrastructureMap";
 
 const EMPTY_FILTERS: InfrastructureMapFilters = {
@@ -77,6 +80,70 @@ function InfrastructureMapBreakdown({
   );
 }
 
+
+function InfrastructureMapContent({
+  data,
+  filters,
+  onChange,
+  onClear,
+  page,
+  onPageChange,
+}: {
+  data: InfrastructureMapResponse;
+  filters: InfrastructureMapFilters;
+  onChange: (key: keyof InfrastructureMapFilters, value: string) => void;
+  onClear: () => void;
+  page: number;
+  onPageChange: (page: number) => void;
+}) {
+  const filterOptions = (
+    <InfrastructureMapFilters
+      data={data}
+      filters={filters}
+      onChange={onChange}
+      onClear={onClear}
+    />
+  );
+  return (
+
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">Infrastructure intelligence</h2>
+          <p className="mt-1 text-xs text-slate-500">Geographic footprint, network operators, server fingerprints and IP enrichment.</p>
+        </div>
+        <div className="text-[10px] text-slate-400">Scan #{data.scanId ?? "—"} · Updated {new Date(data.generatedAt).toLocaleString()}</div>
+      </div>
+      <InfrastructureMapSummary summary={data.summary} />
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Global infrastructure footprint</h3>
+            <p className="text-xs text-slate-500">Country-level aggregation of deduplicated IP addresses.</p>
+          </div>
+          {filterOptions}
+        </div>
+        <InfrastructureWorldMap
+          countries={data.countries}
+          selectedCountry={filters.country}
+          onSelectCountry={(country) => updateFilter("country", filters.country === country ? "" : country)}
+        />
+      </div>
+      <InfrastructureMapBreakdown data={data} />
+      <InfrastructureMapRankings
+        data={data}
+        onSelectAsn={(asn) => updateFilter("asn", filters.asn === asn ? "" : asn)}
+        onSelectServer={(server) => updateFilter("server", filters.server === server ? "" : server)}
+      />
+      <InfrastructureMapInventory
+        data={data.ipInventory}
+        onPageChange={setPage}
+      />
+    </section>
+  );
+}
+
+
 export function InfrastructureMapSection({
   organizationId,
   scanId,
@@ -124,50 +191,15 @@ export function InfrastructureMapSection({
   }
   if (result.data === null) return null;
 
-  const data = result.data;
-  const filterOptions = (
-    <InfrastructureMapFilters
-      data={data}
+
+  return (
+    <InfrastructureMapContent
+      data={result.data}
       filters={filters}
       onChange={updateFilter}
       onClear={clearFilters}
+      page={page}
+      onPageChange={setPage}
     />
-  );
-
-  return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">Infrastructure intelligence</h2>
-          <p className="mt-1 text-xs text-slate-500">Geographic footprint, network operators, server fingerprints and IP enrichment.</p>
-        </div>
-        <div className="text-[10px] text-slate-400">Scan #{data.scanId ?? "—"} · Updated {new Date(data.generatedAt).toLocaleString()}</div>
-      </div>
-      <InfrastructureMapSummary summary={data.summary} />
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">Global infrastructure footprint</h3>
-            <p className="text-xs text-slate-500">Country-level aggregation of deduplicated IP addresses.</p>
-          </div>
-          {filterOptions}
-        </div>
-        <InfrastructureWorldMap
-          countries={data.countries}
-          selectedCountry={filters.country}
-          onSelectCountry={(country) => updateFilter("country", filters.country === country ? "" : country)}
-        />
-      </div>
-      <InfrastructureMapBreakdown data={data} />
-      <InfrastructureMapRankings
-        data={data}
-        onSelectAsn={(asn) => updateFilter("asn", filters.asn === asn ? "" : asn)}
-        onSelectServer={(server) => updateFilter("server", filters.server === server ? "" : server)}
-      />
-      <InfrastructureMapInventory
-        data={data.ipInventory}
-        onPageChange={setPage}
-      />
-    </section>
   );
 }

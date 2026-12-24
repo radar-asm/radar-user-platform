@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { FilterX, LoaderCircle } from "lucide-react";
 import { InfrastructureMapInventory } from "./infrastructure-map-inventory";
 import { InfrastructureWorldMap } from "./infrastructure-world-map";
@@ -80,20 +80,17 @@ function InfrastructureMapBreakdown({
   );
 }
 
-
 function InfrastructureMapContent({
   data,
   filters,
   onChange,
   onClear,
-  page,
   onPageChange,
 }: {
   data: InfrastructureMapResponse;
   filters: InfrastructureMapFilters;
   onChange: (key: keyof InfrastructureMapFilters, value: string) => void;
   onClear: () => void;
-  page: number;
   onPageChange: (page: number) => void;
 }) {
   const filterOptions = (
@@ -126,18 +123,18 @@ function InfrastructureMapContent({
         <InfrastructureWorldMap
           countries={data.countries}
           selectedCountry={filters.country}
-          onSelectCountry={(country) => updateFilter("country", filters.country === country ? "" : country)}
+          onSelectCountry={(country) => onChange("country", filters.country === country ? "" : country)}
         />
       </div>
       <InfrastructureMapBreakdown data={data} />
       <InfrastructureMapRankings
         data={data}
-        onSelectAsn={(asn) => updateFilter("asn", filters.asn === asn ? "" : asn)}
-        onSelectServer={(server) => updateFilter("server", filters.server === server ? "" : server)}
+        onSelectAsn={(asn) => onChange("asn", filters.asn === asn ? "" : asn)}
+        onSelectServer={(server) => onChange("server", filters.server === server ? "" : server)}
       />
       <InfrastructureMapInventory
         data={data.ipInventory}
-        onPageChange={setPage}
+        onPageChange={onPageChange}
       />
     </section>
   );
@@ -198,7 +195,6 @@ export function InfrastructureMapSection({
       filters={filters}
       onChange={updateFilter}
       onClear={clearFilters}
-      page={page}
       onPageChange={setPage}
     />
   );

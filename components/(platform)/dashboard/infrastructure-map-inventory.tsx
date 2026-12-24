@@ -8,9 +8,9 @@ function Flag({ value, label }: { value: boolean | null; label: string }) {
   return <span className={color} title={label}>{text}</span>;
 }
 
-function InfrastructureIpRow({ item }: { item: IpItem }) {
+function IpIdentityCells({ item }: { item: IpItem }) {
   return (
-    <tr className="align-top transition hover:bg-slate-800/40">
+    <>
       <td className="px-4 py-3">
         <span className="block font-mono font-semibold text-slate-100">{item.ip}</span>
         <span className="mt-1 block max-w-64 truncate text-slate-500" title={item.reverse ?? ""}>{item.reverse ?? "No reverse DNS"}</span>
@@ -22,17 +22,45 @@ function InfrastructureIpRow({ item }: { item: IpItem }) {
       </td>
       <td className="px-4 py-3 text-slate-300">{[item.region, item.country].filter(Boolean).join(", ") || "Unknown"}</td>
       <td className="px-4 py-3 text-slate-300">{item.org ?? "—"}</td>
-      <td className="px-4 py-3">
-        <span className="block max-w-56 truncate text-slate-300" title={item.servers.join(", ")}>{item.servers.slice(0, 2).join(", ") || "—"}</span>
-        {item.hostsTotal > 0 ? <span className="mt-1 block text-slate-500">{item.hostsTotal.toLocaleString()} hosts</span> : null}
-      </td>
+    </>
+  );
+}
+
+function IpServerCell({ item }: { item: IpItem }) {
+  return (
+    <td className="px-4 py-3">
+      <span className="block max-w-56 truncate text-slate-300" title={item.servers.join(", ")}>{item.servers.slice(0, 2).join(", ") || "—"}</span>
+      {item.hostsTotal > 0 ? <span className="mt-1 block text-slate-500">{item.hostsTotal.toLocaleString()} hosts</span> : null}
+    </td>
+  );
+}
+
+function IpClassificationCells({ item }: { item: IpItem }) {
+  return (
+    <>
       <td className="px-4 py-3"><Flag value={item.hosting} label="Hosting classification" /></td>
       <td className="px-4 py-3"><Flag value={item.isCloud} label="Cloud classification" /></td>
       <td className="px-4 py-3"><Flag value={item.isProxy} label="Proxy classification" /></td>
-      <td className="px-4 py-3">
-        <span className={item.isEnriched ? "text-emerald-400" : "text-amber-400"}>{item.isEnriched ? "Enriched" : "Pending"}</span>
-        {item.enrichedAt ? <span className="mt-1 block text-slate-500">{new Date(item.enrichedAt).toLocaleDateString()}</span> : null}
-      </td>
+    </>
+  );
+}
+
+function IpEnrichmentCell({ item }: { item: IpItem }) {
+  return (
+    <td className="px-4 py-3">
+      <span className={item.isEnriched ? "text-emerald-400" : "text-amber-400"}>{item.isEnriched ? "Enriched" : "Pending"}</span>
+      {item.enrichedAt ? <span className="mt-1 block text-slate-500">{new Date(item.enrichedAt).toLocaleDateString()}</span> : null}
+    </td>
+  );
+}
+
+function InfrastructureIpRow({ item }: { item: IpItem }) {
+  return (
+    <tr className="align-top transition hover:bg-slate-800/40">
+      <IpIdentityCells item={item} />
+      <IpServerCell item={item} />
+      <IpClassificationCells item={item} />
+      <IpEnrichmentCell item={item} />
     </tr>
   );
 }

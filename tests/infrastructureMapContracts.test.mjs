@@ -5,6 +5,7 @@ import {
 import {
   createInfrastructureMapSearchParams,
 } from "../components/(platform)/dashboard/infrastructure-map-api";
+import { normalizeWorldMapCountryName } from "../components/(platform)/dashboard/infrastructure-map-formatters";
 
 const emptyResponse = {
   success: true,
@@ -31,6 +32,11 @@ const emptyResponse = {
 };
 
 describe("infrastructure map API contract", () => {
+  test("normalizes country names used by the world map dataset", () => {
+    expect(normalizeWorldMapCountryName("United States")).toBe("united states of america");
+    expect(normalizeWorldMapCountryName("Argentina")).toBe("argentina");
+  });
+
   test("accepts a complete empty inventory response", () => {
     expect(InfrastructureMapResponseSchema.safeParse(emptyResponse).success).toBe(true);
   });

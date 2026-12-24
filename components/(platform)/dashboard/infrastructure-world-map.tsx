@@ -6,6 +6,7 @@ import {
   Geography,
 } from "react-simple-maps";
 import type { InfrastructureMapResponse } from "./infrastructure-map-contracts";
+import { normalizeWorldMapCountryName } from "./infrastructure-map-formatters";
 
 const GEO_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -20,7 +21,7 @@ export function InfrastructureWorldMap({
   onSelectCountry: (country: string) => void;
 }) {
   const byCountry = new Map(
-    countries.map((item) => [item.country.toLocaleLowerCase(), item]),
+    countries.map((item) => [normalizeWorldMapCountryName(item.country), item]),
   );
   const maxIPs = Math.max(1, ...countries.map((item) => item.totalIPs));
 
@@ -37,9 +38,26 @@ export function InfrastructureWorldMap({
           {({ geographies }) =>
             geographies.map((geography) => {
               const name = String(geography.properties["name"] ?? "");
-              const item = byCountry.get(name.toLocaleLowerCase());
+              const item = byCountry.get(normalizeWorldMapCountryName(name));
               const intensity = item ? item.totalIPs / maxIPs : 0;
               const selected = item?.country === selectedCountry;
+              const tooltip = item
+                ? [
+                    item.country,
+                    `${item.totalIPs.toLocaleString()} IPs`,
+                    `${item.totalHosts.toLocaleString()} hosts`,
+                    `${item.totalASNs.toLocaleString()} ASNs`,
+                    `${item.totalProviders.toLocaleString()} providers`,
+                    `${item.totalServers.toLocaleString()} server fingerprints`,
+                    `${item.cloudIPs.toLocaleString()} cloud`,
+                    `${item.hostingIPs.toLocaleString()} hosting`,
+                    `${item.proxyIPs.toLocaleString()} proxy`,
+                    `${item.directIPs.toLocaleString()} direct`,
+                    `${item.unknownClassificationIPs.toLocaleString()} unknown`,
+                    `${item.hostsWithFindings.toLocaleString()} hosts with findings`,
+                  ].join(" · ")
+                : name;
+
               return (
                 <Geography
                   key={geography.rsmKey}
@@ -47,11 +65,7 @@ export function InfrastructureWorldMap({
                   onClick={() => {
                     if (item) onSelectCountry(item.country);
                   }}
-                  title={
-                    item
-                      ? `${item.country}: ${item.totalIPs} IPs · ${item.totalHosts} hosts · ${item.totalASNs} ASNs · ${item.cloudIPs} cloud · ${item.proxyIPs} proxy · ${item.hostsWithFindings} hosts with findings`
-                      : name
-                  }
+                  title={tooltip}
                   style={{
                     default: {
                       fill: selected

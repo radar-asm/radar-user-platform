@@ -56,7 +56,7 @@ export function DashboardClientComponentContainer({
       <InfrastructureMapSection
         organizationId={organizationId}
         scanId={view.activeScanForWorkspace?.scanId ?? null}
-        scanActive={view.activeScanForWorkspace !== null && view.activeScanForWorkspace.status !== "completed"}
+        scanActive={view.activeScanForWorkspace?.status === "running"}
       />
       <ActionableFindingsSection
         organizationId={organizationId}

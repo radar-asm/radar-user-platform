@@ -187,32 +187,32 @@ function DataTableView({
         showLoadingIndicator={dataState.filteredData.length === 0}
         showResultsCount={!grouping.includes("ip")}
       />
-      {grouping.includes("ip") && scanId !== undefined ? (
+      {grouping.includes("ip") && scanId !== undefined && scanId !== 0 && scanId !== "" ? (
         <IpGroupedDataTable
           scanId={scanId}
           includeFilters={filters.includeFilters}
           excludeFilters={filters.excludeFilters}
         />
       ) : (
-      <VirtualizedTables
-        data={dataState.filteredData}
-        loading={loading}
-        dataIds={dataIds}
-        columns={columns}
-        grouping={grouping}
-        setGrouping={setGrouping}
-        pageInfo={dataState.pageInfo}
-        pageLoading={dataState.pageLoading}
-        pageError={dataState.pageError}
-        canLoadPrevious={dataState.firstLoadedPage > 1}
-        canLoadNext={
-          dataState.pageInfo !== undefined &&
-          dataState.lastLoadedPage < dataState.pageInfo.totalPages
-        }
-        firstLoadedPage={dataState.firstLoadedPage}
-        lastLoadedPage={dataState.lastLoadedPage}
-        onPageChange={dataState.loadPage}
-      />
+        <VirtualizedTables
+          data={dataState.filteredData}
+          loading={loading}
+          dataIds={dataIds}
+          columns={columns}
+          grouping={grouping}
+          setGrouping={setGrouping}
+          pageInfo={dataState.pageInfo}
+          pageLoading={dataState.pageLoading}
+          pageError={dataState.pageError}
+          canLoadPrevious={dataState.firstLoadedPage > 1}
+          canLoadNext={
+            dataState.pageInfo !== undefined &&
+            dataState.lastLoadedPage < dataState.pageInfo.totalPages
+          }
+          firstLoadedPage={dataState.firstLoadedPage}
+          lastLoadedPage={dataState.lastLoadedPage}
+          onPageChange={dataState.loadPage}
+        />
       )}
     </div>
   );

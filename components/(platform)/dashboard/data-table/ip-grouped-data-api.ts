@@ -6,13 +6,13 @@ import {
 import { parseScanIpGroupsResponse, parseScanResponse } from "@/components/(platform)/dashboard/scannerContracts";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
 
-interface IpGroup {
+export interface IpGroup {
   ip: string;
   subdomainCount: number;
   asn: string | null;
 }
 
-interface ChildPageState {
+export interface ChildPageState {
   pagination: ScanPagination;
   error: string | null;
 }
@@ -23,7 +23,7 @@ interface IpGroupedDataTableProps {
   excludeFilters: FilterSelections;
 }
 
-const PAGE_LIMIT = 50;
+export const PAGE_LIMIT = 50;
 
 function getErrorMessage(value: unknown, fallback: string): string {
   if (
@@ -62,7 +62,7 @@ function buildQuery(
   return params.toString();
 }
 
-async function readIpGroups(
+export async function readIpGroups(
   scanId: number | string,
   page: number,
   includeFilters: FilterSelections,
@@ -82,7 +82,7 @@ async function readIpGroups(
   return parseScanIpGroupsResponse(body);
 }
 
-async function readIpHosts(
+export async function readIpHosts(
   scanId: number | string,
   ip: string,
   page: number,

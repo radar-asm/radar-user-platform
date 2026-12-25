@@ -18,6 +18,12 @@ import {
 } from "@tanstack/react-table";
 import * as React from "react";
 
+interface IpGroupedDataTableProps {
+  scanId: number | string;
+  includeFilters: FilterSelections;
+  excludeFilters: FilterSelections;
+}
+
 export function IpGroupedDataTable({
   scanId,
   includeFilters,
@@ -43,6 +49,7 @@ export function IpGroupedDataTable({
   );
   const loadingIpsRef = React.useRef(new Set<string>());
   const rootRequestIdRef = React.useRef(0);
+  const childGenerationRef = React.useRef(0);
   const filterKey = JSON.stringify([includeFilters, excludeFilters]);
 
   const loadRootPage = React.useCallback(
@@ -87,6 +94,7 @@ export function IpGroupedDataTable({
 
   React.useEffect(() => {
     rootRequestIdRef.current += 1;
+    childGenerationRef.current += 1;
     loadingIpsRef.current.clear();
     setGroups([]);
     setRootPagination(null);
@@ -100,6 +108,7 @@ export function IpGroupedDataTable({
   const loadChildren = React.useCallback(
     async (ip: string, page: number) => {
       if (loadingIpsRef.current.has(ip)) return;
+      const generation = childGenerationRef.current;
       loadingIpsRef.current.add(ip);
       setLoadingIps((current) => new Set(current).add(ip));
       setChildPages((current) => ({
@@ -122,6 +131,7 @@ export function IpGroupedDataTable({
           includeFilters,
           excludeFilters,
         );
+        if (generation !== childGenerationRef.current) return;
         setHostsByIp((current) => {
           const existing = current[ip] ?? [];
           const knownHosts = new Set(existing.map((host) => host.host));
@@ -142,6 +152,7 @@ export function IpGroupedDataTable({
           }));
         }
       } catch (error) {
+        if (generation !== childGenerationRef.current) return;
         setChildPages((current) => ({
           ...current,
           [ip]: {
@@ -160,6 +171,7 @@ export function IpGroupedDataTable({
           },
         }));
       } finally {
+        if (generation !== childGenerationRef.current) return;
         loadingIpsRef.current.delete(ip);
         setLoadingIps((current) => {
           const next = new Set(current);

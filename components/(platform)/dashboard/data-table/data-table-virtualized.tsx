@@ -13,8 +13,9 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import * as React from "react";
+
+import type { HostAsset } from "../utils";
 import { VirtualizedTable } from "./data-table-renderer";
-import type { HostAsset } from "./utils";
 
 type PageDirection = "previous" | "next";
 

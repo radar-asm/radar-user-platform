@@ -38,7 +38,10 @@ export async function fetchInfrastructureMap(
   }
   const parsed = InfrastructureMapResponseSchema.safeParse(body);
   if (!parsed.success) {
-    console.error("[Infrastructure Map] Response validation failed:", parsed.error.issues);
+    console.error(
+      "[Infrastructure Map] Response validation failed:",
+      parsed.error.issues,
+    );
     throw new Error("The infrastructure map response is invalid.");
   }
   return parsed.data;

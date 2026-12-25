@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchActionableFindings,
   type ActionableFindingsCollection,
   type ActionableFindingsPages,
   type ActionableFindingsQuery,
-} from "./actionable-findings-api";
-import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
+} from "@/components/(platform)/dashboard/actionable-finding/actionable-findings-api";
+import type { ActionableFindingsResponse } from "@/components/(platform)/dashboard/actionable-finding/actionableFindingsContracts";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const INITIAL_PAGES: ActionableFindingsPages = {
   ports: 1,

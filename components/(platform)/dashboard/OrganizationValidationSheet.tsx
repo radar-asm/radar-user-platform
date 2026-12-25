@@ -11,7 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ShieldCheck } from "lucide-react";
-import type { OrganizationValidationMethod } from "./useOrganizationValidation";
+import type { OrganizationValidationMethod } from "../../../hooks/useOrganizationValidation";
 
 interface ValidationInstructionsProps {
   domain: string;

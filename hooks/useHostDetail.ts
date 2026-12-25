@@ -1,8 +1,8 @@
 "use client";
 
 import type { HostDetailPayload } from "@/app/types";
+import { parseHostDetailResponse } from "@/components/(platform)/drawer/contracts";
 import * as React from "react";
-import { parseHostDetailResponse } from "./contracts";
 
 const detailCache = new Map<number | bigint, HostDetailPayload>();
 const detailPromises = new Map<

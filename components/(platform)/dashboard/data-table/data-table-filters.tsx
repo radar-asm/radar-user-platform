@@ -1,8 +1,8 @@
 "use client";
 
 import type { ScanFilterOptions, ScanPagination } from "@/app/types";
-import { Layers, List, X } from "lucide-react";
 import type { GroupingState } from "@tanstack/react-table";
+import { Layers, List, X } from "lucide-react";
 import * as React from "react";
 import { FilterDropdown } from "./data-table-filter-dropdown";
 import {

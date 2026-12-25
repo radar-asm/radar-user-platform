@@ -3,12 +3,17 @@
 import type { ScanFilterOptions, ScanPagination } from "@/app/types";
 import type { GroupingState } from "@tanstack/react-table";
 import * as React from "react";
+import { TopActionBar, useDataTableFilters } from "./data-table-filters";
+
 import { getColumns } from "./data-table-columns";
 import { matchesScanFilters } from "./data-table-filter-model";
-import { TopActionBar, useDataTableFilters } from "./data-table-filters";
+
+import {
+  useScanPageData,
+  useSettledPageFilters,
+} from "@/hooks/useScanPageData";
+import type { HostAsset } from "../utils";
 import { VirtualizedTables } from "./data-table-virtualized";
-import { useScanPageData, useSettledPageFilters } from "./useScanPageData";
-import type { HostAsset } from "./utils";
 
 interface DataTableProps {
   data: HostAsset[];

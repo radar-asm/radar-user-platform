@@ -26,7 +26,7 @@ const TopDeltaDashboardComponent = dynamic(
 
 const DataTable = dynamic(
   () =>
-    import("@/components/(platform)/dashboard/data-table").then(
+    import("@/components/(platform)/dashboard/data-table/data-table").then(
       (mod) => mod.DataTable,
     ),
   {

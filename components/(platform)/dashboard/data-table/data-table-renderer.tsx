@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  flexRender,
-  type ColumnDef,
-  type HeaderGroup,
-  type Row,
-} from "@tanstack/react-table";
-import type { VirtualItem } from "@tanstack/react-virtual";
-import type { UniqueIdentifier } from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   TableBody,
   TableCell,
@@ -19,9 +8,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { HostAsset } from "./utils";
+import type { UniqueIdentifier } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+  flexRender,
+  type ColumnDef,
+  type HeaderGroup,
+  type Row,
+} from "@tanstack/react-table";
+import type { VirtualItem } from "@tanstack/react-virtual";
 import * as React from "react";
+import type { HostAsset } from "../utils";
 
 interface VirtualizedTableBodyProps {
   rows: Row<HostAsset>[];

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { fetchInfrastructureMap } from "./infrastructure-map-api";
+import { fetchInfrastructureMap } from "@/components/(platform)/dashboard/infrastructure-map/infrastructure-map-api";
 import type {
   InfrastructureMapFilters,
   InfrastructureMapResponse,
-} from "./infrastructure-map-contracts";
+} from "@/components/(platform)/dashboard/infrastructure-map/infrastructure-map-contracts";
+import { useEffect, useMemo, useState } from "react";
 
 type Resource =
   | { key: string; status: "success"; data: InfrastructureMapResponse }

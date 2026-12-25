@@ -1,6 +1,6 @@
 import type { ScanFilterOptions } from "@/app/types";
 import { getHttpIntel } from "@/helpers/badgeInfo";
-import type { HostAsset } from "./utils";
+import type { HostAsset } from "../utils";
 
 export type ScanFilterName = "asn" | "httpStatus" | "ports" | "webTechStack";
 export type FilterMode = "include" | "exclude";

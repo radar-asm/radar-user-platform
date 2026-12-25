@@ -11,14 +11,14 @@ import type { ColumnDef, Row } from "@tanstack/react-table";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { HostAsset } from "./utils";
+import type { HostAsset } from "../utils";
 
 interface TableCellViewerProps {
   item: HostAsset;
 }
 
 const TableCellViewer = dynamic<TableCellViewerProps>(
-  () => import("../drawer/drawer").then((module) => module.default),
+  () => import("../../drawer/drawer").then((module) => module.default),
   {
     ssr: false,
     loading: () => (

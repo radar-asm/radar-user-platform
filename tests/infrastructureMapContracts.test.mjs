@@ -9,9 +9,19 @@ const emptyResponse = {
   scanId: 7,
   generatedAt: "2026-12-24T12:00:00.000Z",
   summary: {
-    totalHosts: 0, totalIPs: 0, totalCountries: 0, totalRegions: 0,
-    totalASNs: 0, totalProviders: 0, totalServers: 0, enrichedIPs: 0,
-    nonCloudIPs: 0, cloudIPs: 0, hostingIPs: 0, proxyIPs: 0, directIPs: 0,
+    totalHosts: 0,
+    totalIPs: 0,
+    totalCountries: 0,
+    totalRegions: 0,
+    totalASNs: 0,
+    totalProviders: 0,
+    totalServers: 0,
+    enrichedIPs: 0,
+    nonCloudIPs: 0,
+    cloudIPs: 0,
+    hostingIPs: 0,
+    proxyIPs: 0,
+    directIPs: 0,
     unknownClassificationIPs: 0,
   },
   countries: [],
@@ -41,18 +51,34 @@ describe("infrastructure map API contract", () => {
   });
 
   test("accepts a complete empty inventory response", () => {
-    expect(InfrastructureMapResponseSchema.safeParse(emptyResponse).success).toBe(true);
+    expect(
+      InfrastructureMapResponseSchema.safeParse(emptyResponse).success,
+    ).toBe(true);
   });
 
   test("accepts regional breakdowns with ASN ownership for map tooltips", () => {
     const response = {
       ...emptyResponse,
-      regions: [{
-        country: "Canada", region: "Quebec", totalIPs: 2, totalHosts: 3,
-        asns: [{ asn: "AS64500", asnOwner: "Example Network", asname: "EXAMPLE", totalIPs: 2 }]
-      }],
+      regions: [
+        {
+          country: "Canada",
+          region: "Quebec",
+          totalIPs: 2,
+          totalHosts: 3,
+          asns: [
+            {
+              asn: "AS64500",
+              asnOwner: "Example Network",
+              asname: "EXAMPLE",
+              totalIPs: 2,
+            },
+          ],
+        },
+      ],
     };
-    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(true);
+    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(
+      true,
+    );
   });
 
   test("preserves unknown infrastructure classifications as null", () => {

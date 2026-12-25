@@ -2,17 +2,17 @@ import type { InitialHosts, UseAsyncScannerLogicReturn } from "@/app/types";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+  commitScannerRuntimeState,
+  useScannerEventConnection,
+} from "../components/(platform)/dashboard/scannerConnection";
+import {
   InitialHostsSchema,
   StartScanErrorSchema,
   StartScanRequestSchema,
   StartScanResponseSchema,
-} from "./scannerContracts";
-import {
-  commitScannerRuntimeState,
-  useScannerEventConnection,
-} from "./scannerConnection";
-import { createInitialScannerRuntimeState } from "./scannerEventState";
-import type { ScannerRuntimeState } from "./scannerEventState";
+} from "../components/(platform)/dashboard/scannerContracts";
+import type { ScannerRuntimeState } from "../components/(platform)/dashboard/scannerEventState";
+import { createInitialScannerRuntimeState } from "../components/(platform)/dashboard/scannerEventState";
 
 type StartScanResult =
   { success: false; requiresVerification?: boolean } | { success: true };

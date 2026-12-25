@@ -36,11 +36,10 @@ export function FilterDropdown({
     <details className="group relative">
       <summary
         aria-label={`${title} filters`}
-        className={`flex h-9 min-w-32 list-none items-center gap-2 border px-3 text-xs cursor-pointer rounded-xl font-medium transition-all [&::-webkit-details-marker]:hidden ${
-          mode === "include"
+        className={`flex h-9 min-w-32 list-none items-center gap-2 border px-3 text-xs cursor-pointer rounded-xl font-medium transition-all [&::-webkit-details-marker]:hidden ${mode === "include"
             ? "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100/60"
             : "border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100/60"
-        } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+          } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         onClick={(event) => {
           if (disabled) event.preventDefault();
         }}
@@ -125,11 +124,10 @@ function FilterOption({
 
   return (
     <label
-      className={`flex min-h-8 items-center gap-2 px-2 rounded-lg text-xs transition-colors ${
-        selectedOpposite
+      className={`flex min-h-8 items-center gap-2 px-2 rounded-lg text-xs transition-colors ${selectedOpposite
           ? "cursor-not-allowed text-slate-300"
           : "cursor-pointer text-slate-700 hover:bg-slate-100"
-      }`}
+        }`}
     >
       <input
         type="checkbox"

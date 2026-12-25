@@ -1,4 +1,3 @@
-import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import {
   formatDeltaValue,
   getActionableChangeKey,
@@ -9,6 +8,8 @@ import {
   FindingsPanel,
   type ActionableFindingsPageChange,
 } from "./actionable-findings-ui";
+
+import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 
 function RelevantChangeRow({
   change,

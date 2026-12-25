@@ -1,6 +1,5 @@
 "use client";
 
-import type { HostAsset } from "../dashboard/utils";
 import type { HostDetailPayload, TargetData } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +9,9 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useHostDetail } from "./useHostDetail";
+import type { HostAsset } from "../dashboard/utils";
+
+import { useHostDetail } from "@/hooks/useHostDetail";
 import { DrawerDetailCard } from "./drawer-detail-card";
 import { LoadingSpinner } from "./drawer-detail-ui";
 

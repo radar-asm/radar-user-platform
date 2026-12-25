@@ -1,4 +1,3 @@
-import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import { getActionablePortKey } from "./actionable-findings-formatters";
 import {
   CollectionPager,
@@ -6,6 +5,7 @@ import {
   FindingsPanel,
   type ActionableFindingsPageChange,
 } from "./actionable-findings-ui";
+import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 
 function ExposedServiceRow({
   port,

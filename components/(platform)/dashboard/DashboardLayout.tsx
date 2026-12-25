@@ -10,9 +10,9 @@ import { History, LayoutGrid, ListChecks, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useParams, usePathname } from "next/navigation";
 import * as React from "react";
-import { DashboardSidebar } from "./DashboardSidebar";
-import type { PlatformNavItem } from "./DashboardSidebarNavigation";
-import SidebarWithNoUser from "./SidebarWithoutUser";
+import { DashboardSidebar } from "./Sidebar/DashboardSidebar";
+import type { PlatformNavItem } from "./Sidebar/DashboardSidebarNavigation";
+import SidebarWithNoUser from "./Sidebar/SidebarWithoutUser";
 
 const OrgValidationModal = dynamic(
   () => import("@/components/(platform)/dashboard/OrgValidationModal"),

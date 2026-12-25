@@ -1,10 +1,10 @@
 "use client";
 
-import * as React from "react";
 import type { OrgValidationModalProps } from "@/app/types";
 import { usePathname, useSearchParams } from "next/navigation";
+import * as React from "react";
+import { useOrganizationValidation } from "../../../hooks/useOrganizationValidation";
 import { OrganizationValidationSheet } from "./OrganizationValidationSheet";
-import { useOrganizationValidation } from "./useOrganizationValidation";
 
 export default function OrgValidationModal({
   open,

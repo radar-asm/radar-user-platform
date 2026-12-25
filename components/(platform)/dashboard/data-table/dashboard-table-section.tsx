@@ -8,7 +8,6 @@ import type {
   ScanSummary,
 } from "@/app/types";
 import { useCallback, useMemo, useState } from "react";
-import { DataTable } from "./data-table";
 import {
   getActiveScanForWorkspace,
   getDashboardTableView,
@@ -16,8 +15,9 @@ import {
   getTableFilterOptions,
   type DashboardTableView,
   type DashboardTableViewSelection,
-} from "./dashboard-view-model";
-import type { HostAsset } from "./utils";
+} from "../dashboard-view-model";
+import type { HostAsset } from "../utils";
+import { DataTable } from "./data-table";
 
 interface DashboardScanData {
   initialHosts: InitialHosts;

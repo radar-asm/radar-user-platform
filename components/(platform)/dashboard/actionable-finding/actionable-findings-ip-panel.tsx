@@ -1,10 +1,10 @@
-import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 import {
   CollectionPager,
   EmptyFindingsState,
   FindingsPanel,
   type ActionableFindingsPageChange,
 } from "./actionable-findings-ui";
+import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 
 function IpDistributionRow({
   entry,

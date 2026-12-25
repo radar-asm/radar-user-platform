@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
+
 import { EmptyFindingsState, FindingsPanel } from "./actionable-findings-ui";
+import type { ActionableFindingsResponse } from "./actionableFindingsContracts";
 
 function VulnerabilityRow({
   vulnerability,

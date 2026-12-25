@@ -1,12 +1,14 @@
 "use client";
 
 import type { ScanPagination } from "@/app/types";
+
+import { parseScanResponse } from "../components/(platform)/dashboard/scannerContracts";
+
 import {
   appendScanFilters,
   type FilterSelections,
-} from "./data-table-filter-model";
-import { parseScanResponse } from "./scannerContracts";
-import type { HostAsset } from "./utils";
+} from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
+import type { HostAsset } from "@/components/(platform)/dashboard/utils";
 import * as React from "react";
 
 export type PageDirection = "previous" | "next" | "replace";

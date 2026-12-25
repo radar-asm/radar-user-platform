@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const FILTER_KEYS = ["country", "asn", "server", "page", "pageSize"] as const;
+const FILTER_KEYS = ["country", "asn", "server"] as const;
 
 export async function GET(request: NextRequest) {
   try {

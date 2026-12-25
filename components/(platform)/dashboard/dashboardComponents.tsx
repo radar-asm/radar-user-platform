@@ -5,6 +5,7 @@ import { useScanner } from "@/context/ScannerProvider";
 import { useEffect } from "react";
 import { DashboardMetricCards } from "./dashboard-metrics";
 import { ActionableFindingsSection } from "./actionable-findings-section";
+import { InfrastructureMapSection } from "./infrastructure-map-section";
 import {
   DashboardTableSection,
   useDashboardScanView,
@@ -51,6 +52,11 @@ export function DashboardClientComponentContainer({
         summary={view.cardsSummary}
         loading={view.cardsLoading}
         faded={view.tableLoading}
+      />
+      <InfrastructureMapSection
+        organizationId={organizationId}
+        scanId={view.activeScanForWorkspace?.scanId ?? null}
+        scanActive={view.activeScanForWorkspace?.status === "running"}
       />
       <ActionableFindingsSection
         organizationId={organizationId}

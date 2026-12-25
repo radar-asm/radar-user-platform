@@ -13,6 +13,7 @@ const BACKEND_ROUTES = new Set([
   "/api/org",
   "/api/org/cve-inventory",
   "/api/org/actionable-findings",
+  "/api/org/infrastructure-map",
   "/api/org/member/add",
   "/api/org/member/update",
   "/api/org/members",

@@ -3,7 +3,7 @@
 import type { ScanPagination } from "@/app/types";
 import type { FilterSelections } from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
-import { readIpHosts, type ChildPageState } from "./ip-grouped-data-api";
+import { PAGE_LIMIT, readIpHosts, type ChildPageState } from "./ip-grouped-data-api";
 import * as React from "react";
 
 interface UseIpGroupHostsOptions {
@@ -20,7 +20,7 @@ interface ChildLoaderOptions extends UseIpGroupHostsOptions {
 
 const emptyPagination: ScanPagination = {
   page: 1,
-  limit: 50,
+  limit: PAGE_LIMIT,
   total: 0,
   totalPages: 0,
   hasNext: false,

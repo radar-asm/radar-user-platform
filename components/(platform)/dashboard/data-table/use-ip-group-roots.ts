@@ -11,6 +11,129 @@ interface UseIpGroupRootsOptions {
   excludeFilters: FilterSelections;
 }
 
+interface RootState {
+  groups: IpGroup[];
+  pagination: ScanPagination | null;
+}
+
+interface RootSetters {
+  setGroups: React.Dispatch<React.SetStateAction<IpGroup[]>>;
+  setPagination: React.Dispatch<React.SetStateAction<ScanPagination | null>>;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setLoadingMore: React.Dispatch<React.SetStateAction<boolean>>;
+  setError: React.Dispatch<React.SetStateAction<string | null>>;
+}
+
+interface RootRequest extends UseIpGroupRootsOptions {
+  requestId: number;
+  requestIdRef: React.RefObject<number>;
+}
+
+function appendUniqueIps(current: IpGroup[], incoming: IpGroup[]): IpGroup[] {
+  const knownIps = new Set(current.map((group) => group.ip));
+  return [
+    ...current,
+    ...incoming.filter((group) => !knownIps.has(group.ip)),
+  ];
+}
+
+async function fetchIpGroupPage(
+  request: RootRequest & RootSetters & { page: number; append: boolean },
+) {
+  const {
+    scanId,
+    includeFilters,
+    excludeFilters,
+    requestId,
+    requestIdRef,
+    page,
+    append,
+    setGroups,
+    setPagination,
+    setLoading,
+    setLoadingMore,
+    setError,
+  } = request;
+
+  if (append) setLoadingMore(true);
+  else setLoading(true);
+  setError(null);
+
+  try {
+    const result = await readIpGroups(
+      scanId,
+      page,
+      includeFilters,
+      excludeFilters,
+    );
+    if (requestId !== requestIdRef.current) return;
+
+    setGroups((current) =>
+      append ? appendUniqueIps(current, result.ips) : result.ips,
+    );
+    setPagination(result.pagination);
+  } catch (cause) {
+    if (requestId !== requestIdRef.current) return;
+    setError(
+      cause instanceof Error ? cause.message : "Unable to load IP groups.",
+    );
+  } finally {
+    if (requestId === requestIdRef.current) {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  }
+}
+
+async function fetchAllIpGroupPages(
+  request: RootRequest &
+    RootSetters &
+    RootState & { pagination: ScanPagination },
+) {
+  const {
+    scanId,
+    includeFilters,
+    excludeFilters,
+    requestId,
+    requestIdRef,
+    setGroups,
+    setPagination,
+    setLoadingMore,
+    setError,
+  } = request;
+  let currentGroups = request.groups;
+  let currentPagination = request.pagination;
+
+  setLoadingMore(true);
+  setError(null);
+
+  try {
+    while (currentPagination.hasNext) {
+      const result = await readIpGroups(
+        scanId,
+        currentPagination.page + 1,
+        includeFilters,
+        excludeFilters,
+      );
+      if (requestId !== requestIdRef.current) return;
+
+      currentGroups = appendUniqueIps(currentGroups, result.ips);
+      currentPagination = result.pagination;
+      setGroups(currentGroups);
+      setPagination(currentPagination);
+    }
+  } catch (cause) {
+    if (requestId !== requestIdRef.current) return;
+    setError(
+      cause instanceof Error
+        ? cause.message
+        : "Unable to load all IP groups.",
+    );
+  } finally {
+    if (requestId === requestIdRef.current) setLoadingMore(false);
+  }
+}
+
 export function useIpGroupRoots({
   scanId,
   includeFilters,
@@ -22,85 +145,38 @@ export function useIpGroupRoots({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const requestIdRef = React.useRef(0);
+  const setters = { setGroups, setPagination, setLoading, setLoadingMore, setError };
 
   const loadPage = React.useCallback(
-    async (page: number, append: boolean) => {
+    (page: number, append: boolean) => {
       const requestId = ++requestIdRef.current;
-      if (append) setLoadingMore(true);
-      else setLoading(true);
-      setError(null);
-
-      try {
-        const result = await readIpGroups(
-          scanId,
-          page,
-          includeFilters,
-          excludeFilters,
-        );
-        if (requestId !== requestIdRef.current) return;
-        setGroups((current) => {
-          if (!append) return result.ips;
-          const knownIps = new Set(current.map((group) => group.ip));
-          return [
-            ...current,
-            ...result.ips.filter((group) => !knownIps.has(group.ip)),
-          ];
-        });
-        setPagination(result.pagination);
-      } catch (cause) {
-        if (requestId !== requestIdRef.current) return;
-        setError(
-          cause instanceof Error ? cause.message : "Unable to load IP groups.",
-        );
-      } finally {
-        if (requestId === requestIdRef.current) {
-          setLoading(false);
-          setLoadingMore(false);
-        }
-      }
+      void fetchIpGroupPage({
+        scanId,
+        includeFilters,
+        excludeFilters,
+        requestId,
+        requestIdRef,
+        page,
+        append,
+        ...setters,
+      });
     },
     [excludeFilters, includeFilters, scanId],
   );
 
-  const loadAll = React.useCallback(async () => {
+  const loadAll = React.useCallback(() => {
     if (!pagination?.hasNext || loadingMore) return;
-
     const requestId = ++requestIdRef.current;
-    setLoadingMore(true);
-    setError(null);
-
-    let currentGroups = groups;
-    let currentPagination = pagination;
-
-    try {
-      while (currentPagination.hasNext) {
-        const result = await readIpGroups(
-          scanId,
-          currentPagination.page + 1,
-          includeFilters,
-          excludeFilters,
-        );
-        if (requestId !== requestIdRef.current) return;
-
-        const knownIps = new Set(currentGroups.map((group) => group.ip));
-        currentGroups = [
-          ...currentGroups,
-          ...result.ips.filter((group) => !knownIps.has(group.ip)),
-        ];
-        currentPagination = result.pagination;
-        setGroups(currentGroups);
-        setPagination(currentPagination);
-      }
-    } catch (cause) {
-      if (requestId !== requestIdRef.current) return;
-      setError(
-        cause instanceof Error ? cause.message : "Unable to load all IP groups.",
-      );
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setLoadingMore(false);
-      }
-    }
+    void fetchAllIpGroupPages({
+      scanId,
+      includeFilters,
+      excludeFilters,
+      requestId,
+      requestIdRef,
+      groups,
+      pagination,
+      ...setters,
+    });
   }, [
     excludeFilters,
     groups,
@@ -111,7 +187,7 @@ export function useIpGroupRoots({
   ]);
 
   React.useEffect(() => {
-    void loadPage(1, false);
+    void Promise.resolve().then(() => loadPage(1, false));
     return () => {
       requestIdRef.current += 1;
     };

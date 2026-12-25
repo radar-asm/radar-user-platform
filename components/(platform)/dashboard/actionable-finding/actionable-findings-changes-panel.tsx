@@ -23,36 +23,54 @@ function RelevantChangeRow({
         ? "Removed subdomain"
         : (change.field ?? "Changed");
 
+  const prevText = formatDeltaValue(change.previousValue);
+  const newText = formatDeltaValue(change.newValue);
+  const isRemoved = !change.newValue && Boolean(change.previousValue);
+  const isAdded = !change.previousValue && Boolean(change.newValue);
+
   return (
-    <div className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[minmax(140px,0.7fr)_minmax(0,1.3fr)]">
-      <div className="min-w-0">
-        <p className="truncate text-xs font-semibold text-slate-800">
+    <div className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="min-w-0 shrink-0 sm:w-52">
+        <p className="truncate font-mono text-xs font-semibold text-slate-800">
           {change.hostname}
         </p>
         <p className="text-[11px] text-slate-400">{changeLabel}</p>
       </div>
-      <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-        <div className="min-w-0">
-          <span className="block text-[10px] uppercase tracking-wider text-slate-400">
-            Previous
-          </span>
-          <p className="break-words text-xs text-slate-600">
-            {formatDeltaValue(change.previousValue)}
-          </p>
-        </div>
-        <div className="min-w-0">
-          <span className="block text-[10px] uppercase tracking-wider text-slate-400">
-            New
-          </span>
-          <p className="break-words text-xs text-slate-700">
-            {formatDeltaValue(change.newValue)}
-          </p>
-        </div>
+
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 font-mono text-[11px]">
+        {isRemoved ? (
+          <>
+            <span className="break-all text-slate-400 line-through">
+              {prevText}
+            </span>
+            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-sans text-[10px] font-medium text-amber-700 ring-1 ring-inset ring-amber-200">
+              Removed / N-I
+            </span>
+          </>
+        ) : isAdded ? (
+          <>
+            <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-sans text-[10px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              Added
+            </span>
+            <span className="break-all rounded bg-emerald-50/70 px-1.5 py-0.5 font-medium text-emerald-800">
+              {newText}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="break-all text-slate-400 line-through">
+              {prevText}
+            </span>
+            <span className="text-slate-300">→</span>
+            <span className="break-all rounded bg-sky-50 px-1.5 py-0.5 font-medium text-sky-800 ring-1 ring-inset ring-sky-200">
+              {newText}
+            </span>
+          </>
+        )}
       </div>
     </div>
   );
 }
-
 export function RelevantChangesPanel({
   data,
   onPageChange,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActionableFindingsCollection } from "./actionable-findings-api";
-import type { ActionablePagination } from "./actionableFindingsContracts";
+import type { ActionablePagination } from './actionableFindingsContracts';
 
 export function FindingsPanel({
   title,
@@ -32,6 +32,7 @@ export type ActionableFindingsPageChange = (
   collection: ActionableFindingsCollection,
   page: number,
 ) => void;
+
 
 export function CollectionPager({
   collection,

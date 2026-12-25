@@ -189,7 +189,9 @@ function AsnTree({
         <button
           type="button"
           aria-expanded={!collapsed}
-          onClick={() => setCollapsed((value) => !value)}
+          onClick={() => {
+            setCollapsed((value) => !value);
+          }}
           className="flex min-h-[112px] w-full items-center gap-3 rounded-xl border border-violet-400/60 bg-gradient-to-br from-violet-950 to-slate-900 p-4 text-left transition hover:border-violet-300"
         >
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-500/20 text-violet-300">
@@ -220,7 +222,9 @@ function AsnTree({
               expanded={expandedIps.has(ip.ip)}
               page={childPages[ip.ip]}
               loading={loadingIps.has(ip.ip)}
-              onToggle={() => onToggleIp(ip.ip)}
+              onToggle={() => {
+                onToggleIp(ip.ip);
+              }}
               onLoadMore={onLoadMore}
             />
           ))}
@@ -228,6 +232,88 @@ function AsnTree({
       ) : null}
     </section>
   );
+}
+
+function TreeToolbar({
+  asnCount,
+  ipCount,
+  visibleAsnCount,
+  visibleIpCount,
+  complete,
+  loading,
+  loadingMore,
+  hasGroups,
+  onCollapseAll,
+  onLoadAll,
+}: {
+  asnCount: number;
+  ipCount: number;
+  visibleAsnCount: number;
+  visibleIpCount: number;
+  complete: boolean;
+  loading: boolean;
+  loadingMore: boolean;
+  hasGroups: boolean;
+  onCollapseAll: () => void;
+  onLoadAll: () => void;
+}) {
+  const summary = complete
+    ? `${String(asnCount)} ASNs · ${String(ipCount)} IPs loaded`
+    : `Vista previa · ${String(visibleAsnCount)} ASNs · ${String(visibleIpCount)} IPs`;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <div>
+        <h3 className="text-sm font-semibold text-white">
+          Flat View <span className="text-slate-400">(ASN → IP → Subdomains)</span>
+        </h3>
+        <p className="mt-1 text-xs text-slate-400">{summary}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onCollapseAll}
+          className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+        >
+          Contraer todo
+        </button>
+        {!complete ? (
+          <button
+            type="button"
+            disabled={loading || loadingMore || !hasGroups}
+            onClick={onLoadAll}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-950/40 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loadingMore ? "Cargando árbol…" : "Mostrar completo"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function TreeLegend() {
+  return (
+    <div className="flex flex-wrap items-center gap-4 border-b border-white/10 px-5 py-3 text-xs text-slate-300">
+      <span className="flex items-center gap-2">
+        <span className="size-2.5 rounded-full bg-violet-500" /> ASN
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="size-2.5 rounded-full bg-blue-500" /> IP
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="size-2.5 rounded-full bg-emerald-500" /> Subdominios
+      </span>
+    </div>
+  );
+}
+
+function getVisibleAsnGroups(groups: AsnGroup[], complete: boolean) {
+  const visibleGroups = complete ? groups : groups.slice(0, 4);
+  return visibleGroups.map((group) => ({
+    ...group,
+    ips: complete ? group.ips : group.ips.slice(0, 3),
+  }));
 }
 
 export function AsnGroupedDataTree({
@@ -246,50 +332,32 @@ export function AsnGroupedDataTree({
   onCollapseAll,
 }: AsnGroupedDataTreeProps) {
   const asnGroups = React.useMemo(() => groupIpGroupsByAsn(groups), [groups]);
-  const visibleGroups = complete ? asnGroups : asnGroups.slice(0, 4);
-  const visibleAsnGroups = visibleGroups.map((group) => ({
-    ...group,
-    ips: complete ? group.ips : group.ips.slice(0, 3),
-  }));
-  const visibleIpCount = visibleAsnGroups.reduce((total, group) => total + group.ips.length, 0);
+  const visibleAsnGroups = getVisibleAsnGroups(asnGroups, complete);
+  const visibleIpCount = visibleAsnGroups.reduce(
+    (total, group) => total + group.ips.length,
+    0,
+  );
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#050d1b] text-white shadow-xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-        <div>
-          <h3 className="text-sm font-semibold text-white">Flat View <span className="text-slate-400">(ASN → IP → Subdomains)</span></h3>
-          <p className="mt-1 text-xs text-slate-400">
-            {complete ? `${asnGroups.length} ASNs · ${groups.length} IPs loaded` : `Vista previa · ${visibleAsnGroups.length} ASNs · ${visibleIpCount} IPs`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onCollapseAll}
-            className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            Contraer todo
-          </button>
-          {!complete ? (
-            <button
-              type="button"
-              disabled={loading || loadingMore || !groups.length}
-              onClick={onLoadAll}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-950/40 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loadingMore ? "Cargando árbol…" : "Mostrar completo"}
-            </button>
-          ) : null}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-4 border-b border-white/10 px-5 py-3 text-xs text-slate-300">
-        <span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-violet-500" /> ASN</span>
-        <span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-blue-500" /> IP</span>
-        <span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-emerald-500" /> Subdominios</span>
-      </div>
+      <TreeToolbar
+        asnCount={asnGroups.length}
+        ipCount={groups.length}
+        visibleAsnCount={visibleAsnGroups.length}
+        visibleIpCount={visibleIpCount}
+        complete={complete}
+        loading={loading}
+        loadingMore={loadingMore}
+        hasGroups={groups.length > 0}
+        onCollapseAll={onCollapseAll}
+        onLoadAll={onLoadAll}
+      />
+      <TreeLegend />
       <div className="space-y-4 overflow-x-auto bg-[radial-gradient(#ffffff0d_0.7px,transparent_0.7px)] [background-size:20px_20px] p-5">
         {loading && groups.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-400">Cargando infraestructura…</p>
+          <p className="py-10 text-center text-sm text-slate-400">
+            Cargando infraestructura…
+          </p>
         ) : null}
         {visibleAsnGroups.map((group) => (
           <AsnTree
@@ -304,12 +372,23 @@ export function AsnGroupedDataTree({
             onLoadMore={onLoadMore}
           />
         ))}
-        {error ? <p role="alert" className="rounded-lg border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-xs text-rose-300">{error}</p> : null}
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-xs text-rose-300"
+          >
+            {error}
+          </p>
+        ) : null}
         {!complete && !loading && !error ? (
-          <p className="text-center text-xs text-slate-500">Se muestran algunos nodos. Cargá el árbol completo para ver todas las IP.</p>
+          <p className="text-center text-xs text-slate-500">
+            Se muestran algunos nodos. Cargá el árbol completo para ver todas las IP.
+          </p>
         ) : null}
         {complete && groups.length === 0 && !loading ? (
-          <p className="py-10 text-center text-sm text-slate-400">No se encontraron IP para esta exploración.</p>
+          <p className="py-10 text-center text-sm text-slate-400">
+            No se encontraron IP para esta exploración.
+          </p>
         ) : null}
       </div>
     </div>

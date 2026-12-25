@@ -145,7 +145,10 @@ export function useIpGroupRoots({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const requestIdRef = React.useRef(0);
-  const setters = { setGroups, setPagination, setLoading, setLoadingMore, setError };
+  const setters = React.useMemo(
+    () => ({ setGroups, setPagination, setLoading, setLoadingMore, setError }),
+    [setGroups, setPagination, setLoading, setLoadingMore, setError],
+  );
 
   const loadPage = React.useCallback(
     (page: number, append: boolean) => {
@@ -161,7 +164,7 @@ export function useIpGroupRoots({
         ...setters,
       });
     },
-    [excludeFilters, includeFilters, scanId],
+    [excludeFilters, includeFilters, scanId, setters],
   );
 
   const loadAll = React.useCallback(() => {
@@ -184,6 +187,7 @@ export function useIpGroupRoots({
     loadingMore,
     pagination,
     scanId,
+    setters,
   ]);
 
   React.useEffect(() => {

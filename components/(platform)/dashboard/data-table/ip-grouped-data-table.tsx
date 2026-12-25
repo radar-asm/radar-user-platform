@@ -9,7 +9,6 @@ import {
   type Row,
 } from "@tanstack/react-table";
 import * as React from "react";
-import type { IpGroup } from "./ip-grouped-data-api";
 import {
   IpGroupedTableBody,
   IpGroupedTableHeader,

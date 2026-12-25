@@ -58,6 +58,95 @@ function HostTableRow({ row }: { row: Row<HostAsset> }) {
   );
 }
 
+function ChildLoadingRow({
+  loading,
+  hasRows,
+  columnCount,
+}: {
+  loading: boolean;
+  hasRows: boolean;
+  columnCount: number;
+}) {
+  if (!loading || hasRows) return null;
+  return (
+    <tr>
+      <td colSpan={columnCount} className="px-10 py-4 text-xs text-slate-400">
+        Loading subdomains…
+      </td>
+    </tr>
+  );
+}
+
+function ChildErrorRow({
+  error,
+  columnCount,
+}: {
+  error: string | null;
+  columnCount: number;
+}) {
+  if (!error) return null;
+  return (
+    <tr>
+      <td colSpan={columnCount} className="px-10 py-3 text-xs text-rose-600" role="alert">
+        {error}
+      </td>
+    </tr>
+  );
+}
+
+function ChildLoadMoreRow({
+  ip,
+  childPage,
+  loading,
+  columnCount,
+  onLoadMore,
+}: {
+  ip: string;
+  childPage: ChildPageState | undefined;
+  loading: boolean;
+  columnCount: number;
+  onLoadMore: (ip: string, page: number) => void;
+}) {
+  if (!childPage?.pagination.hasNext) return null;
+  return (
+    <tr>
+      <td colSpan={columnCount} className="px-10 py-3">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => {
+            onLoadMore(ip, childPage.pagination.page + 1);
+          }}
+          className="text-xs font-medium text-blue-700 hover:text-blue-800 disabled:opacity-50"
+        >
+          {loading ? "Loading…" : "Load more subdomains"}
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+function ChildEmptyRow({
+  rows,
+  loading,
+  error,
+  columnCount,
+}: {
+  rows: Row<HostAsset>[];
+  loading: boolean;
+  error: string | null;
+  columnCount: number;
+}) {
+  if (rows.length > 0 || loading || error) return null;
+  return (
+    <tr>
+      <td colSpan={columnCount} className="px-10 py-3 text-xs text-slate-400">
+        No subdomains found for this IP.
+      </td>
+    </tr>
+  );
+}
+
 function IpGroupChildren({
   ip,
   rows,
@@ -78,43 +167,25 @@ function IpGroupChildren({
       {rows.map((row) => (
         <HostTableRow key={row.id} row={row} />
       ))}
-      {loading && rows.length === 0 ? (
-        <tr>
-          <td colSpan={columnCount} className="px-10 py-4 text-xs text-slate-400">
-            Loading subdomains…
-          </td>
-        </tr>
-      ) : null}
-      {childPage?.error ? (
-        <tr>
-          <td colSpan={columnCount} className="px-10 py-3 text-xs text-rose-600" role="alert">
-            {childPage.error}
-          </td>
-        </tr>
-      ) : null}
-      {childPage?.pagination.hasNext ? (
-        <tr>
-          <td colSpan={columnCount} className="px-10 py-3">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                onLoadMore(ip, childPage.pagination.page + 1);
-              }}
-              className="text-xs font-medium text-blue-700 hover:text-blue-800 disabled:opacity-50"
-            >
-              {loading ? "Loading…" : "Load more subdomains"}
-            </button>
-          </td>
-        </tr>
-      ) : null}
-      {rows.length === 0 && !loading && !childPage?.error ? (
-        <tr>
-          <td colSpan={columnCount} className="px-10 py-3 text-xs text-slate-400">
-            No subdomains found for this IP.
-          </td>
-        </tr>
-      ) : null}
+      <ChildLoadingRow
+        loading={loading}
+        hasRows={rows.length > 0}
+        columnCount={columnCount}
+      />
+      <ChildErrorRow error={childPage?.error ?? null} columnCount={columnCount} />
+      <ChildLoadMoreRow
+        ip={ip}
+        childPage={childPage}
+        loading={loading}
+        columnCount={columnCount}
+        onLoadMore={onLoadMore}
+      />
+      <ChildEmptyRow
+        rows={rows}
+        loading={loading}
+        error={childPage?.error ?? null}
+        columnCount={columnCount}
+      />
     </>
   );
 }

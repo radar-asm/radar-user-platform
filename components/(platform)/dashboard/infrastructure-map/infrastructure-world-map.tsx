@@ -105,6 +105,91 @@ function InfrastructureCountry({
   );
 }
 
+interface HoverTooltipProps {
+  hover: HoverState;
+  hoveredCountry: CountryMetrics | undefined;
+  regionsByCountry: Map<string, RegionMetrics[]>;
+  ipsByCountry: Map<string, IpItem[]>;
+}
+
+function HoverTooltipComponent({
+  hover,
+  hoveredCountry,
+  regionsByCountry,
+  ipsByCountry,
+}: HoverTooltipProps) {
+  const hoveredRegions = regionsByCountry.get(hover.countryKey) ?? [];
+  const hoveredIps = ipsByCountry.get(hover.countryKey) ?? [];
+
+  return (
+    <div
+      className="pointer-events-none absolute z-20 w-72 rounded-lg border border-grey-200 bg-white p-3 text-xs text-grey-100 shadow-lg"
+      style={{
+        left: Math.min(hover.x + 12, 480),
+        top: Math.max(hover.y - 12, 8),
+      }}
+    >
+      {hoveredCountry ? (
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2 border-b border-grey-700 pb-1.5">
+            <span className="font-semibold text-white">
+              {hoveredCountry.country}
+            </span>
+            <span className="tabular-nums text-[11px] text-sky-300">
+              {hoveredCountry.hostsWithFindings} w/ findings
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px] text-grey-300">
+            <span>IPs: {hoveredCountry.totalIPs}</span>
+            <span>Hosts: {hoveredCountry.totalHosts}</span>
+            <span>Cloud: {hoveredCountry.cloudIPs}</span>
+            <span>Direct: {hoveredCountry.directIPs}</span>
+          </div>
+
+          {hoveredRegions.length > 0 ? (
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-grey-400">
+                Regions
+              </p>
+              <ul className="mt-1 space-y-0.5 text-[11px] tabular-nums">
+                {hoveredRegions.slice(0, 4).map((r) => (
+                  <li key={r.region} className="flex justify-between gap-2">
+                    <span className="truncate text-grey-200">{r.region}</span>
+                    <span className="text-grey-400">{r.totalIPs} IPs</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-grey-400">
+              IPs loaded ({hoveredIps.length}/{hoveredCountry.totalIPs})
+            </p>
+            {hoveredIps.length > 0 ? (
+              <ul className="mt-1 space-y-0.5 font-mono text-[10px] text-grey-200">
+                {hoveredIps.slice(0, 6).map((ipRow) => (
+                  <li key={ipRow.ip} className="truncate">
+                    {ipRow.ip}
+                    {ipRow.reverse ? ` · ${ipRow.reverse}` : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-0.5 text-[10px] text-grey-400">
+                No IPs for this country on current page.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
+        <span className="text-grey-300">{hover.fallbackName || "Unknown"}</span>
+      )}
+    </div>
+  );
+}
+
 export function InfrastructureWorldMap({
   countries,
   regions,
@@ -156,12 +241,6 @@ export function InfrastructureWorldMap({
 
   const maxIPs = Math.max(1, ...countries.map((item) => item.totalIPs));
 
-  const hoveredCountry = hover ? byCountry.get(hover.countryKey) : undefined;
-  const hoveredRegions = hover
-    ? (regionsByCountry.get(hover.countryKey) ?? [])
-    : [];
-  const hoveredIps = hover ? (ipsByCountry.get(hover.countryKey) ?? []) : [];
-
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-grey-200/80 bg-white p-2">
       <ComposableMap
@@ -200,77 +279,13 @@ export function InfrastructureWorldMap({
           }
         </Geographies>
       </ComposableMap>
-
       {hover ? (
-        <div
-          className="pointer-events-none absolute z-20 w-72 rounded-lg border border-grey-200 bg-grey-900/95 p-3 text-xs text-grey-100 shadow-lg"
-          style={{
-            left: Math.min(hover.x + 12, 480),
-            top: Math.max(hover.y - 12, 8),
-          }}
-        >
-          {hoveredCountry ? (
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2 border-b border-grey-700 pb-1.5">
-                <span className="font-semibold text-white">
-                  {hoveredCountry.country}
-                </span>
-                <span className="tabular-nums text-[11px] text-sky-300">
-                  {hoveredCountry.hostsWithFindings} w/ findings
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px] text-grey-300">
-                <span>IPs: {hoveredCountry.totalIPs}</span>
-                <span>Hosts: {hoveredCountry.totalHosts}</span>
-                <span>Cloud: {hoveredCountry.cloudIPs}</span>
-                <span>Direct: {hoveredCountry.directIPs}</span>
-              </div>
-
-              {hoveredRegions.length > 0 ? (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-grey-400">
-                    Regions
-                  </p>
-                  <ul className="mt-1 space-y-0.5 text-[11px] tabular-nums">
-                    {hoveredRegions.slice(0, 4).map((r) => (
-                      <li key={r.region} className="flex justify-between gap-2">
-                        <span className="truncate text-grey-200">
-                          {r.region}
-                        </span>
-                        <span className="text-grey-400">{r.totalIPs} IPs</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-grey-400">
-                  IPs loaded ({hoveredIps.length}/{hoveredCountry.totalIPs})
-                </p>
-                {hoveredIps.length > 0 ? (
-                  <ul className="mt-1 space-y-0.5 font-mono text-[10px] text-grey-200">
-                    {hoveredIps.slice(0, 6).map((ipRow) => (
-                      <li key={ipRow.ip} className="truncate">
-                        {ipRow.ip}
-                        {ipRow.reverse ? ` · ${ipRow.reverse}` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-0.5 text-[10px] text-grey-400">
-                    No IPs for this country on current page.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <span className="text-grey-300">
-              {hover.fallbackName || "Unknown"}
-            </span>
-          )}
-        </div>
+        <HoverTooltipComponent
+          hover={hover}
+          hoveredCountry={byCountry.get(hover.countryKey)}
+          regionsByCountry={regionsByCountry}
+          ipsByCountry={ipsByCountry}
+        />
       ) : null}
 
       <div className="flex items-center justify-between gap-3 px-3 pb-2 text-[10px] text-grey-500">

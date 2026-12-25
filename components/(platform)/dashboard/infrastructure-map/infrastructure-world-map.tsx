@@ -171,6 +171,10 @@ function HoverTooltipComponent({
   );
 }
 
+function getMaxCountryIPs(countries: CountryMetrics[]): number {
+  return Math.max(1, ...countries.map((item) => item.totalIPs));
+}
+
 function WorldMapFooter() {
   return (
     <div className="flex items-center justify-between gap-3 px-3 pb-2 text-[10px] text-grey-500">
@@ -215,7 +219,7 @@ export function InfrastructureWorldMap({
     return map;
   }, [regions]);
 
-  const maxIPs = Math.max(1, ...countries.map((item) => item.totalIPs));
+  const maxIPs = getMaxCountryIPs(countries);
 
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-grey-200/80 bg-white p-2">

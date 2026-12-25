@@ -14,6 +14,7 @@ import {
 } from "@/hooks/useScanPageData";
 import type { HostAsset } from "../utils";
 import { VirtualizedTables } from "./data-table-virtualized";
+import { IpGroupedDataTable } from "./ip-grouped-data-table";
 
 interface DataTableProps {
   data: HostAsset[];
@@ -137,6 +138,7 @@ function useDataTableData({
 }
 
 interface DataTableViewProps {
+  scanId?: number | string | undefined;
   columns: ReturnType<typeof getColumns>;
   dataState: ReturnType<typeof useDataTableData>;
   filterOptions?: ScanFilterOptions | undefined;
@@ -149,6 +151,7 @@ interface DataTableViewProps {
 }
 
 function DataTableView({
+  scanId,
   columns,
   dataState,
   filterOptions,
@@ -182,7 +185,15 @@ function DataTableView({
         pageInfo={dataState.pageInfo}
         loading={loading}
         showLoadingIndicator={dataState.filteredData.length === 0}
+        showResultsCount={!grouping.includes("ip")}
       />
+      {grouping.includes("ip") && scanId !== undefined ? (
+        <IpGroupedDataTable
+          scanId={scanId}
+          includeFilters={filters.includeFilters}
+          excludeFilters={filters.excludeFilters}
+        />
+      ) : (
       <VirtualizedTables
         data={dataState.filteredData}
         loading={loading}
@@ -202,6 +213,7 @@ function DataTableView({
         lastLoadedPage={dataState.lastLoadedPage}
         onPageChange={dataState.loadPage}
       />
+      )}
     </div>
   );
 }
@@ -222,12 +234,13 @@ function DataTableContent({
   const dataState = useDataTableData({
     data,
     filters,
-    initialPagination,
+    initialPagination: grouping.includes("ip") ? undefined : initialPagination,
     scanId,
   });
 
   return (
     <DataTableView
+      scanId={scanId}
       columns={columns}
       dataState={dataState}
       filterOptions={filterOptions}

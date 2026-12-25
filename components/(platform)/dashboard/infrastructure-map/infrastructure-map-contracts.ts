@@ -87,35 +87,6 @@ export const InfrastructureMapResponseSchema = z.object({
       asns: CountSchema,
     }),
   ),
-  ipInventory: z.object({
-    items: z.array(
-      z.object({
-        ip: z.string().min(1),
-        asn: z.string().nullable(),
-        asnOwner: z.string().nullable(),
-        asname: z.string().nullable(),
-        org: z.string().nullable(),
-        reverse: z.string().nullable(),
-        country: z.string().nullable(),
-        region: z.string().nullable(),
-        hosting: z.boolean().nullable(),
-        isCloud: z.boolean().nullable(),
-        isProxy: z.boolean().nullable(),
-        isEnriched: z.boolean(),
-        enrichedAt: z.string().nullable(),
-        hostsTotal: CountSchema,
-        servers: z.array(z.string()),
-      }),
-    ),
-    pagination: z.object({
-      page: CountSchema,
-      pageSize: CountSchema,
-      totalItems: CountSchema,
-      totalPages: CountSchema,
-      hasNext: z.boolean(),
-      hasPrevious: z.boolean(),
-    }),
-  }),
 });
 
 export type InfrastructureMapResponse = z.infer<
@@ -130,8 +101,6 @@ export interface InfrastructureMapFilters {
 
 export interface InfrastructureMapQuery {
   organizationId: number;
-  page: number;
-  pageSize: number;
   filters: InfrastructureMapFilters;
   key: string;
 }

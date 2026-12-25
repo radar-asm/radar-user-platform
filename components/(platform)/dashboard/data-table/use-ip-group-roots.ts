@@ -22,8 +22,6 @@ export function useIpGroupRoots({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const requestIdRef = React.useRef(0);
-  const filterKey = JSON.stringify([includeFilters, excludeFilters]);
-
   const loadPage = React.useCallback(
     async (page: number, append: boolean) => {
       const requestId = ++requestIdRef.current;
@@ -65,7 +63,7 @@ export function useIpGroupRoots({
 
   React.useEffect(() => {
     void loadPage(1, false);
-  }, [filterKey, loadPage]);
+  }, [loadPage]);
 
   return { groups, pagination, loading, loadingMore, error, loadPage };
 }

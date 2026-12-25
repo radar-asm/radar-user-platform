@@ -220,7 +220,6 @@ export function InfrastructureWorldMap({
   }, [regions]);
 
   const maxIPs = getMaxCountryIPs(countries);
-
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-grey-200/80 bg-white p-2">
       <ComposableMap

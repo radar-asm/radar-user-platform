@@ -3,11 +3,10 @@ import {
   type ActionableFindingsResponse,
 } from "./actionableFindingsContracts";
 
-export type ActionableFindingsCollection = "ports" | "ips" | "changes";
+export type ActionableFindingsCollection = "ports" | "changes";
 
 export interface ActionableFindingsPages {
   ports: number;
-  ips: number;
   changes: number;
 }
 
@@ -17,17 +16,22 @@ export interface ActionableFindingsQuery {
   pages: ActionableFindingsPages;
 }
 
+export function createActionableFindingsSearchParams(
+  query: Pick<ActionableFindingsQuery, "organizationId" | "pages">,
+): URLSearchParams {
+  return new URLSearchParams({
+    orgId: String(query.organizationId),
+    portsPage: String(query.pages.ports),
+    changesPage: String(query.pages.changes),
+    pageSize: "10",
+  });
+}
+
 export async function fetchActionableFindings(
   query: ActionableFindingsQuery,
   signal: AbortSignal,
 ): Promise<ActionableFindingsResponse> {
-  const searchParams = new URLSearchParams({
-    orgId: String(query.organizationId),
-    portsPage: String(query.pages.ports),
-    ipsPage: String(query.pages.ips),
-    changesPage: String(query.pages.changes),
-    pageSize: "10",
-  });
+  const searchParams = createActionableFindingsSearchParams(query);
 
   const response = await fetch(
     `/api/organization/actionable-findings?${searchParams.toString()}`,

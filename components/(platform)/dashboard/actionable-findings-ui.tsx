@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { ActionablePagination } from "./actionableFindingsContracts";
 import type { ActionableFindingsCollection } from "./actionable-findings-api";
+import type { ActionablePagination } from "./actionableFindingsContracts";
 
 export function FindingsPanel({
   title,
@@ -12,7 +12,7 @@ export function FindingsPanel({
   children: ReactNode;
 }) {
   return (
-    <section className="min-w-0 border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="min-w-0 border border-slate-200 bg-white p-4 shadow-sm rounded-lg max-h-[calc(100vh-16rem)] overflow-y-auto">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
           {title}

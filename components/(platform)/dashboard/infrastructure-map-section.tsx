@@ -96,7 +96,9 @@ function InfrastructureMapContent({
           countries={data.countries}
           regions={data.regions}
           selectedCountry={filters.country}
-          onSelectCountry={(country) => { onChange("country", filters.country === country ? "" : country); }}
+          onSelectCountry={(country) => {
+            onChange("country", filters.country === country ? "" : country);
+          }}
         />
       </div>
       <InfrastructureMapRankings

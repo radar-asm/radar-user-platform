@@ -12,6 +12,22 @@ import {
   ChildLoadingRow,
 } from "./ip-grouped-data-child-rows";
 
+interface AsnGroupedDataTreeProps {
+  groups: IpGroup[];
+  rowsByIp: Map<string, Row<HostAsset>[]>;
+  expandedIps: Set<string>;
+  childPages: Record<string, ChildPageState>;
+  loadingIps: Set<string>;
+  loading: boolean;
+  loadingMore: boolean;
+  error: string | null;
+  complete: boolean;
+  onToggleIp: (ip: string) => void;
+  onLoadMore: (ip: string, page: number) => void;
+  onLoadAll: () => void;
+  onCollapseAll: () => void;
+}
+
 function HostDetails({
   rows,
   page,

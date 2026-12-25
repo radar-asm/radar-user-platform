@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { createInfrastructureMapSearchParams } from "../components/(platform)/dashboard/infrastructure-map-api";
-import { InfrastructureMapResponseSchema } from "../components/(platform)/dashboard/infrastructure-map-contracts";
-import { normalizeWorldMapCountryName } from "../components/(platform)/dashboard/infrastructure-map-formatters";
+import { createInfrastructureMapSearchParams } from "../components/(platform)/dashboard/infrastructure-map/infrastructure-map-api";
+import { InfrastructureMapResponseSchema } from "../components/(platform)/dashboard/infrastructure-map/infrastructure-map-contracts";
+import { normalizeWorldMapCountryName } from "../components/(platform)/dashboard/infrastructure-map/infrastructure-map-formatters";
 
 const emptyResponse = {
   success: true,
@@ -29,17 +29,6 @@ const emptyResponse = {
   asns: [],
   servers: [],
   providers: [],
-  ipInventory: {
-    items: [],
-    pagination: {
-      page: 1,
-      pageSize: 50,
-      totalItems: 0,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    },
-  },
 };
 
 describe("infrastructure map API contract", () => {
@@ -50,10 +39,13 @@ describe("infrastructure map API contract", () => {
     expect(normalizeWorldMapCountryName("Argentina")).toBe("argentina");
   });
 
-  test("accepts a complete empty inventory response", () => {
-    expect(
-      InfrastructureMapResponseSchema.safeParse(emptyResponse).success,
-    ).toBe(true);
+  test("accepts the aggregate response without an IP inventory", () => {
+    const parsed = InfrastructureMapResponseSchema.safeParse(emptyResponse);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data).not.toHaveProperty("ipInventory");
+      expect(parsed.data.summary.totalIPs).toBe(0);
+    }
   });
 
   test("accepts regional breakdowns with ASN ownership for map tooltips", () => {
@@ -81,78 +73,14 @@ describe("infrastructure map API contract", () => {
     );
   });
 
-  test("preserves unknown infrastructure classifications as null", () => {
-    const response = {
-      ...emptyResponse,
-      ipInventory: {
-        ...emptyResponse.ipInventory,
-        items: [
-          {
-            ip: "192.0.2.1",
-            asn: null,
-            asnOwner: null,
-            asname: null,
-            org: null,
-            reverse: null,
-            country: null,
-            region: null,
-            hosting: null,
-            isCloud: null,
-            isProxy: null,
-            isEnriched: false,
-            enrichedAt: null,
-            hostsTotal: 1,
-            servers: [],
-          },
-        ],
-      },
-    };
-    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(
-      true,
-    );
-  });
-
-  test("rejects malformed IP enrichment values", () => {
-    const response = {
-      ...emptyResponse,
-      ipInventory: {
-        ...emptyResponse.ipInventory,
-        items: [
-          {
-            ip: "192.0.2.1",
-            asn: null,
-            asnOwner: null,
-            asname: null,
-            org: null,
-            reverse: null,
-            country: null,
-            region: null,
-            hosting: null,
-            isCloud: "unknown",
-            isProxy: null,
-            isEnriched: false,
-            enrichedAt: null,
-            hostsTotal: 1,
-            servers: [],
-          },
-        ],
-      },
-    };
-    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(
-      false,
-    );
-  });
-
-  test("builds the proxy query with organization and only active filters", () => {
+  test("builds proxy query with organization and active filters only", () => {
     const params = createInfrastructureMapSearchParams({
       organizationId: 3,
-      page: 2,
-      pageSize: 50,
       filters: { country: "Argentina", asn: "AS16509", server: "" },
       key: "test",
     });
     expect(params.toString()).toBe(
-      "orgId=3&page=2&pageSize=50&country=Argentina&asn=AS16509",
+      "orgId=3&country=Argentina&asn=AS16509",
     );
   });
 });

@@ -155,10 +155,6 @@ export function useIpGroupHosts(options: UseIpGroupHostsOptions) {
     setLoadingIps,
   });
 
-  React.useEffect(() => {
-    setExpandedIps(new Set());
-  }, [options.includeFilters, options.excludeFilters]);
-
   const toggleIp = React.useCallback(
     (ip: string) => {
       const isExpanded = expandedIps.has(ip);

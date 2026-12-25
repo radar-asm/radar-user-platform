@@ -4,7 +4,6 @@ import {
   type FilterSelections,
 } from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
 import { parseScanIpGroupsResponse, parseScanResponse } from "@/components/(platform)/dashboard/scannerContracts";
-import type { HostAsset } from "@/components/(platform)/dashboard/utils";
 
 export interface IpGroup {
   ip: string;
@@ -15,12 +14,6 @@ export interface IpGroup {
 export interface ChildPageState {
   pagination: ScanPagination;
   error: string | null;
-}
-
-interface IpGroupedDataTableProps {
-  scanId: number | string;
-  includeFilters: FilterSelections;
-  excludeFilters: FilterSelections;
 }
 
 export const PAGE_LIMIT = 50;

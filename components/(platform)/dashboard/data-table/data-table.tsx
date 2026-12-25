@@ -150,6 +150,7 @@ interface DataTableViewProps {
   loading: boolean;
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>;
   toggleIpGrouping: () => void;
+  useApiGrouping: boolean;
 }
 
 function DataTableView({

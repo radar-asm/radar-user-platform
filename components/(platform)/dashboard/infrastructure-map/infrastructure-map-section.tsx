@@ -162,7 +162,6 @@ export function InfrastructureMapSection({
     scanId,
     scanActive,
     filters,
-    page: 1,
   });
   const updateFilter = (key: keyof InfrastructureMapFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }));

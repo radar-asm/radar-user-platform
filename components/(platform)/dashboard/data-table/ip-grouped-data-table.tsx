@@ -1,5 +1,6 @@
 "use client";
 
+import type { ScanPagination } from "@/app/types";
 import type { FilterSelections } from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
 import { getColumns } from "@/components/(platform)/dashboard/data-table/data-table-columns";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";

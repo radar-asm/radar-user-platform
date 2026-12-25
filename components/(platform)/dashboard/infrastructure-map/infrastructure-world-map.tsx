@@ -32,6 +32,19 @@ function getRelativeCoords(e: MouseEvent<SVGGElement>) {
   };
 }
 
+function getCountryFill(
+  selected: boolean,
+  isHovered: boolean,
+  hasData: boolean,
+  intensity: number,
+): string {
+  if (selected) return "#0284c7";
+  if (isHovered) return hasData ? "#7dd3fc" : "#e2e8f0";
+  return hasData
+    ? `rgba(14, 116, 144, ${String(0.2 + intensity * 0.65)})`
+    : "#f1f5f9";
+}
+
 function InfrastructureCountry({
   geography,
   item,
@@ -73,15 +86,7 @@ function InfrastructureCountry({
         }}
         style={{
           default: {
-            fill: selected
-              ? "#0284c7"
-              : isHovered
-                ? item
-                  ? "#7dd3fc"
-                  : "#e2e8f0"
-                : item
-                  ? `rgba(14, 116, 144, ${String(0.2 + intensity * 0.65)})`
-                  : "#f1f5f9",
+            fill: getCountryFill(selected, isHovered, Boolean(item), intensity),
             stroke: isHovered ? "#64748b" : "#cbd5e1",
             strokeWidth: isHovered ? 0.9 : 0.55,
             outline: "none",
@@ -162,6 +167,15 @@ function HoverTooltipComponent({
       ) : (
         <span className="text-grey-300">{hover.fallbackName || "Unknown"}</span>
       )}
+    </div>
+  );
+}
+
+function WorldMapFooter() {
+  return (
+    <div className="flex items-center justify-between gap-3 px-3 pb-2 text-[10px] text-grey-500">
+      <span>Estimated IP geolocation · not physical server location</span>
+      <span>Hover for regional breakdown · click to filter</span>
     </div>
   );
 }
@@ -249,10 +263,7 @@ export function InfrastructureWorldMap({
         />
       ) : null}
 
-      <div className="flex items-center justify-between gap-3 px-3 pb-2 text-[10px] text-grey-500">
-        <span>Estimated IP geolocation · not physical server location</span>
-        <span>Hover for regional breakdown · click to filter</span>
-      </div>
+      <WorldMapFooter />
     </div>
   );
 }

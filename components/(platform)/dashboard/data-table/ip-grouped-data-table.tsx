@@ -4,20 +4,21 @@ import type { ScanPagination } from "@/app/types";
 import type { FilterSelections } from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
 import { getColumns } from "@/components/(platform)/dashboard/data-table/data-table-columns";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
-import {
-  PAGE_LIMIT,
-  readIpGroups,
-  readIpHosts,
-  type ChildPageState,
-  type IpGroup,
-} from "./ip-grouped-data-api";
 import { Badge } from "@/components/ui/badge";
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
+  type Row,
 } from "@tanstack/react-table";
 import * as React from "react";
+import {
+  PAGE_LIMIT,
+  type ChildPageState,
+  type IpGroup,
+} from "./ip-grouped-data-api";
+import { useIpGroupHosts } from "./use-ip-group-hosts";
+import { useIpGroupRoots } from "./use-ip-group-roots";
 
 interface IpGroupedDataTableProps {
   scanId: number | string;
@@ -25,184 +26,197 @@ interface IpGroupedDataTableProps {
   excludeFilters: FilterSelections;
 }
 
+function groupRowsByIp(rows: Row<HostAsset>[]) {
+  const rowsByIp = new Map<string, Row<HostAsset>[]>();
+  for (const row of rows) {
+    const ip = typeof row.original.ip === "string" ? row.original.ip : "";
+    const current = rowsByIp.get(ip) ?? [];
+    current.push(row);
+    rowsByIp.set(ip, current);
+  }
+  return rowsByIp;
+}
+
+function IpGroupHeader({
+  group,
+  expanded,
+  onToggle,
+}: {
+  group: IpGroup;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <tr className="border-y border-amber-100 bg-amber-50/70">
+      <td colSpan={6} className="px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={onToggle}
+            className="flex min-w-0 items-center gap-2 text-left text-xs font-semibold text-slate-800 hover:text-blue-700"
+          >
+            <span aria-hidden="true" className="w-4 text-center text-amber-700">
+              {expanded ? "−" : "+"}
+            </span>
+            <span className="font-mono">{group.ip}</span>
+          </button>
+          <Badge className="border border-amber-200 bg-white text-[10px] text-amber-800">
+            {group.subdomainCount} subdomains
+          </Badge>
+          {group.asn ? (
+            <span className="text-[10px] text-slate-500">{group.asn}</span>
+          ) : null}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function HostTableRow({ row }: { row: Row<HostAsset> }) {
+  return (
+    <tr className="border-b border-slate-100 transition-colors hover:bg-slate-50/80">
+      {row.getVisibleCells().map((cell) => (
+        <td key={cell.id} className="px-4 py-3 text-xs text-slate-700">
+          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+function IpGroupChildren({
+  ip,
+  rows,
+  childPage,
+  loading,
+  onLoadMore,
+}: {
+  ip: string;
+  rows: Row<HostAsset>[];
+  childPage: ChildPageState | undefined;
+  loading: boolean;
+  onLoadMore: (ip: string, page: number) => void;
+}) {
+  return (
+    <>
+      {rows.map((row) => (
+        <HostTableRow key={row.id} row={row} />
+      ))}
+      {loading && rows.length === 0 ? (
+        <tr>
+          <td colSpan={6} className="px-10 py-4 text-xs text-slate-400">
+            Loading subdomains…
+          </td>
+        </tr>
+      ) : null}
+      {childPage?.error ? (
+        <tr>
+          <td colSpan={6} className="px-10 py-3 text-xs text-rose-600" role="alert">
+            {childPage.error}
+          </td>
+        </tr>
+      ) : null}
+      {childPage?.pagination.hasNext ? (
+        <tr>
+          <td colSpan={6} className="px-10 py-3">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                onLoadMore(ip, childPage.pagination.page + 1);
+              }}
+              className="text-xs font-medium text-blue-700 hover:text-blue-800 disabled:opacity-50"
+            >
+              {loading ? "Loading…" : "Load more subdomains"}
+            </button>
+          </td>
+        </tr>
+      ) : null}
+      {rows.length === 0 && !loading && !childPage?.error ? (
+        <tr>
+          <td colSpan={6} className="px-10 py-3 text-xs text-slate-400">
+            No subdomains found for this IP.
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
+function IpGroupSection({
+  group,
+  rows,
+  expanded,
+  childPage,
+  loading,
+  onToggle,
+  onLoadMore,
+}: {
+  group: IpGroup;
+  rows: Row<HostAsset>[];
+  expanded: boolean;
+  childPage: ChildPageState | undefined;
+  loading: boolean;
+  onToggle: (ip: string) => void;
+  onLoadMore: (ip: string, page: number) => void;
+}) {
+  return (
+    <>
+      <IpGroupHeader
+        group={group}
+        expanded={expanded}
+        onToggle={() => {
+          onToggle(group.ip);
+        }}
+      />
+      {expanded ? (
+        <IpGroupChildren
+          ip={group.ip}
+          rows={rows}
+          childPage={childPage}
+          loading={loading}
+          onLoadMore={onLoadMore}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function RootPagination({
+  pagination,
+  loading,
+  onLoadMore,
+}: {
+  pagination: ScanPagination | null;
+  loading: boolean;
+  onLoadMore: () => void;
+}) {
+  if (!pagination?.hasNext) return null;
+  return (
+    <div className="flex justify-center">
+      <button
+        type="button"
+        disabled={loading}
+        onClick={onLoadMore}
+        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+      >
+        {loading ? "Loading IP groups…" : "Load more IP groups"}
+      </button>
+    </div>
+  );
+}
+
 export function IpGroupedDataTable({
   scanId,
   includeFilters,
   excludeFilters,
 }: IpGroupedDataTableProps) {
-  const [groups, setGroups] = React.useState<IpGroup[]>([]);
-  const [rootPagination, setRootPagination] =
-    React.useState<ScanPagination | null>(null);
-  const [rootLoading, setRootLoading] = React.useState(true);
-  const [rootLoadingMore, setRootLoadingMore] = React.useState(false);
-  const [rootError, setRootError] = React.useState<string | null>(null);
-  const [expandedIps, setExpandedIps] = React.useState<Set<string>>(
-    () => new Set(),
-  );
-  const [hostsByIp, setHostsByIp] = React.useState<Record<string, HostAsset[]>>(
-    {},
-  );
-  const [childPages, setChildPages] = React.useState<
-    Record<string, ChildPageState>
-  >({});
-  const [loadingIps, setLoadingIps] = React.useState<Set<string>>(
-    () => new Set(),
-  );
-  const loadingIpsRef = React.useRef(new Set<string>());
-  const rootRequestIdRef = React.useRef(0);
-  const childGenerationRef = React.useRef(0);
-  const filterKey = JSON.stringify([includeFilters, excludeFilters]);
-
-  const loadRootPage = React.useCallback(
-    async (page: number, append: boolean) => {
-      const requestId = ++rootRequestIdRef.current;
-      if (append) setRootLoadingMore(true);
-      else setRootLoading(true);
-      setRootError(null);
-
-      try {
-        const result = await readIpGroups(
-          scanId,
-          page,
-          includeFilters,
-          excludeFilters,
-        );
-        if (requestId !== rootRequestIdRef.current) return;
-
-        setGroups((current) => {
-          if (!append) return result.ips;
-          const knownIps = new Set(current.map((group) => group.ip));
-          return [
-            ...current,
-            ...result.ips.filter((group) => !knownIps.has(group.ip)),
-          ];
-        });
-        setRootPagination(result.pagination);
-      } catch (error) {
-        if (requestId !== rootRequestIdRef.current) return;
-        setRootError(
-          error instanceof Error ? error.message : "Unable to load IP groups.",
-        );
-      } finally {
-        if (requestId === rootRequestIdRef.current) {
-          setRootLoading(false);
-          setRootLoadingMore(false);
-        }
-      }
-    },
-    [excludeFilters, includeFilters, scanId],
-  );
-
-  React.useEffect(() => {
-    rootRequestIdRef.current += 1;
-    childGenerationRef.current += 1;
-    loadingIpsRef.current.clear();
-    setGroups([]);
-    setRootPagination(null);
-    setExpandedIps(new Set());
-    setHostsByIp({});
-    setChildPages({});
-    setLoadingIps(new Set());
-    void loadRootPage(1, false);
-  }, [filterKey, loadRootPage]);
-
-  const loadChildren = React.useCallback(
-    async (ip: string, page: number) => {
-      if (loadingIpsRef.current.has(ip)) return;
-      const generation = childGenerationRef.current;
-      loadingIpsRef.current.add(ip);
-      setLoadingIps((current) => new Set(current).add(ip));
-      setChildPages((current) => ({
-        ...current,
-        [ip]: { pagination: current[ip]?.pagination ?? {
-          page: 1,
-          limit: PAGE_LIMIT,
-          total: 0,
-          totalPages: 0,
-          hasNext: false,
-          hasPrevious: false,
-        }, error: null },
-      }));
-
-      try {
-        const result = await readIpHosts(
-          scanId,
-          ip,
-          page,
-          includeFilters,
-          excludeFilters,
-        );
-        if (generation !== childGenerationRef.current) return;
-        setHostsByIp((current) => {
-          const existing = current[ip] ?? [];
-          const knownHosts = new Set(existing.map((host) => host.host));
-          const nextHosts =
-            page === 1
-              ? result.hosts
-              : [
-                  ...existing,
-                  ...result.hosts.filter((host) => !knownHosts.has(host.host)),
-                ];
-          return { ...current, [ip]: nextHosts };
-        });
-        const pagination = result.pagination;
-        if (pagination) {
-          setChildPages((current) => ({
-            ...current,
-            [ip]: { pagination, error: null },
-          }));
-        }
-      } catch (error) {
-        if (generation !== childGenerationRef.current) return;
-        setChildPages((current) => ({
-          ...current,
-          [ip]: {
-            pagination: current[ip]?.pagination ?? {
-              page: 1,
-              limit: PAGE_LIMIT,
-              total: 0,
-              totalPages: 0,
-              hasNext: false,
-              hasPrevious: false,
-            },
-            error:
-              error instanceof Error
-                ? error.message
-                : "Unable to load subdomains.",
-          },
-        }));
-      } finally {
-        if (generation !== childGenerationRef.current) return;
-        loadingIpsRef.current.delete(ip);
-        setLoadingIps((current) => {
-          const next = new Set(current);
-          next.delete(ip);
-          return next;
-        });
-      }
-    },
-    [excludeFilters, includeFilters, scanId],
-  );
-
-  const toggleIp = React.useCallback(
-    (ip: string) => {
-      const isExpanded = expandedIps.has(ip);
-      setExpandedIps((current) => {
-        const next = new Set(current);
-        if (next.has(ip)) next.delete(ip);
-        else next.add(ip);
-        return next;
-      });
-      if (!isExpanded && !hostsByIp[ip] && !loadingIpsRef.current.has(ip)) {
-        void loadChildren(ip, 1);
-      }
-    },
-    [expandedIps, hostsByIp, loadChildren],
-  );
-
+  const roots = useIpGroupRoots({ scanId, includeFilters, excludeFilters });
+  const children = useIpGroupHosts({ scanId, includeFilters, excludeFilters });
   const allHosts = React.useMemo(
-    () => Object.values(hostsByIp).flat(),
-    [hostsByIp],
+    () => Object.values(children.hostsByIp).flat(),
+    [children.hostsByIp],
   );
   const columns = React.useMemo(() => getColumns(false), []);
   const table = useReactTable({
@@ -211,215 +225,83 @@ export function IpGroupedDataTable({
     getCoreRowModel: getCoreRowModel(),
     getRowId: (host) => host.host,
   });
-  const rowsByIp = React.useMemo(() => {
-    const rows = new Map<string, ReturnType<typeof table.getRowModel>["rows"]>();
-    for (const row of table.getRowModel().rows) {
-      const ip = typeof row.original.ip === "string" ? row.original.ip : "";
-      const current = rows.get(ip) ?? [];
-      rows.set(ip, [...current, row]);
-    }
-    return rows;
-  }, [table, allHosts]);
+  const rowsByIp = groupRowsByIp(table.getRowModel().rows);
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span>
-          {rootPagination
-            ? `${String(rootPagination.total)} IP groups · ${String(allHosts.length)} subdomains loaded`
+          {roots.pagination
+            ? `${roots.pagination.total} IP groups · ${allHosts.length} subdomains loaded`
             : "Loading IP groups…"}
         </span>
-        {rootPagination ? (
+        {roots.pagination ? (
           <span>
-            Page {rootPagination.page} of {String(rootPagination.totalPages)}
+            Page {roots.pagination.page} of {String(roots.pagination.totalPages)}
           </span>
         ) : null}
       </div>
-
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className="h-11 px-4 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500"
-                  >
+                  <th key={header.id} className="h-11 px-4 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     {header.isPlaceholder
                       ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
                 ))}
               </tr>
             ))}
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {groups.map((group) => {
-              const isExpanded = expandedIps.has(group.ip);
-              const rows = rowsByIp.get(group.ip) ?? [];
-              const childPage = childPages[group.ip];
-              const childLoading = loadingIps.has(group.ip);
-
-              return (
-                <React.Fragment key={group.ip}>
-                  <tr className="border-y border-amber-100 bg-amber-50/70">
-                    <td colSpan={columns.length} className="px-4 py-3">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          onClick={() => toggleIp(group.ip)}
-                          className="flex min-w-0 items-center gap-2 text-left text-xs font-semibold text-slate-800 hover:text-blue-700"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="w-4 text-center text-amber-700"
-                          >
-                            {isExpanded ? "−" : "+"}
-                          </span>
-                          <span className="font-mono">{group.ip}</span>
-                        </button>
-                        <Badge className="border border-amber-200 bg-white text-[10px] text-amber-800">
-                          {group.subdomainCount} subdomains
-                        </Badge>
-                        {group.asn ? (
-                          <span className="text-[10px] text-slate-500">
-                            {group.asn}
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                  {isExpanded ? (
-                    <>
-                      {rows.map((row) => (
-                        <tr
-                          key={row.id}
-                          className="border-b border-slate-100 transition-colors hover:bg-slate-50/80"
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <td
-                              key={cell.id}
-                              className="px-4 py-3 text-xs text-slate-700"
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                      {childLoading && rows.length === 0 ? (
-                        <tr>
-                          <td
-                            colSpan={columns.length}
-                            className="px-10 py-4 text-xs text-slate-400"
-                          >
-                            Loading subdomains…
-                          </td>
-                        </tr>
-                      ) : null}
-                      {childPage?.error ? (
-                        <tr>
-                          <td
-                            colSpan={columns.length}
-                            className="px-10 py-3 text-xs text-rose-600"
-                            role="alert"
-                          >
-                            {childPage.error}
-                          </td>
-                        </tr>
-                      ) : null}
-                      {childPage?.pagination.hasNext ? (
-                        <tr>
-                          <td colSpan={columns.length} className="px-10 py-3">
-                            <button
-                              type="button"
-                              disabled={childLoading}
-                              onClick={() =>
-                                void loadChildren(
-                                  group.ip,
-                                  childPage.pagination.page + 1,
-                                )
-                              }
-                              className="text-xs font-medium text-blue-700 hover:text-blue-800 disabled:opacity-50"
-                            >
-                              {childLoading
-                                ? "Loading…"
-                                : "Load more subdomains"}
-                            </button>
-                          </td>
-                        </tr>
-                      ) : null}
-                      {rows.length === 0 && !childLoading && !childPage?.error ? (
-                        <tr>
-                          <td
-                            colSpan={columns.length}
-                            className="px-10 py-3 text-xs text-slate-400"
-                          >
-                            No subdomains found for this IP.
-                          </td>
-                        </tr>
-                      ) : null}
-                    </>
-                  ) : null}
-                </React.Fragment>
-              );
-            })}
-            {rootLoading && groups.length === 0 ? (
+            {roots.groups.map((group) => (
+              <IpGroupSection
+                key={group.ip}
+                group={group}
+                rows={rowsByIp.get(group.ip) ?? []}
+                expanded={children.expandedIps.has(group.ip)}
+                childPage={children.childPages[group.ip]}
+                loading={children.loadingIps.has(group.ip)}
+                onToggle={children.toggleIp}
+                onLoadMore={children.loadChildren}
+              />
+            ))}
+            {roots.loading && roots.groups.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-10 text-center text-xs text-slate-400"
-                >
+                <td colSpan={columns.length} className="px-4 py-10 text-center text-xs text-slate-400">
                   Loading IP groups…
                 </td>
               </tr>
             ) : null}
-            {!rootLoading && groups.length === 0 && !rootError ? (
+            {!roots.loading && roots.groups.length === 0 && !roots.error ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-10 text-center text-xs text-slate-400"
-                >
+                <td colSpan={columns.length} className="px-4 py-10 text-center text-xs text-slate-400">
                   No IP groups found for this scan.
                 </td>
               </tr>
             ) : null}
-            {rootError ? (
+            {roots.error ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-3 text-xs text-rose-600"
-                  role="alert"
-                >
-                  {rootError}
+                <td colSpan={columns.length} className="px-4 py-3 text-xs text-rose-600" role="alert">
+                  {roots.error}
                 </td>
               </tr>
             ) : null}
           </tbody>
         </table>
       </div>
-
-      {rootPagination?.hasNext ? (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            disabled={rootLoadingMore}
-            onClick={() =>
-              void loadRootPage(rootPagination.page + 1, true)
-            }
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            {rootLoadingMore ? "Loading IP groups…" : "Load more IP groups"}
-          </button>
-        </div>
-      ) : null}
+      <RootPagination
+        pagination={roots.pagination}
+        loading={roots.loadingMore}
+        onLoadMore={() => {
+          if (roots.pagination) {
+            void roots.loadPage(roots.pagination.page + 1, true);
+          }
+        }}
+      />
     </div>
   );
 }

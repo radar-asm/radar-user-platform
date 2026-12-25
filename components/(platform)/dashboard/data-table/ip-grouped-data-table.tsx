@@ -9,14 +9,11 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
+  type HeaderGroup,
   type Row,
 } from "@tanstack/react-table";
 import * as React from "react";
-import {
-  PAGE_LIMIT,
-  type ChildPageState,
-  type IpGroup,
-} from "./ip-grouped-data-api";
+import type { ChildPageState, IpGroup } from "./ip-grouped-data-api";
 import { useIpGroupHosts } from "./use-ip-group-hosts";
 import { useIpGroupRoots } from "./use-ip-group-roots";
 
@@ -40,15 +37,17 @@ function groupRowsByIp(rows: Row<HostAsset>[]) {
 function IpGroupHeader({
   group,
   expanded,
+  columnCount,
   onToggle,
 }: {
   group: IpGroup;
   expanded: boolean;
+  columnCount: number;
   onToggle: () => void;
 }) {
   return (
     <tr className="border-y border-amber-100 bg-amber-50/70">
-      <td colSpan={6} className="px-4 py-3">
+      <td colSpan={columnCount} className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -90,12 +89,14 @@ function IpGroupChildren({
   rows,
   childPage,
   loading,
+  columnCount,
   onLoadMore,
 }: {
   ip: string;
   rows: Row<HostAsset>[];
   childPage: ChildPageState | undefined;
   loading: boolean;
+  columnCount: number;
   onLoadMore: (ip: string, page: number) => void;
 }) {
   return (
@@ -105,21 +106,21 @@ function IpGroupChildren({
       ))}
       {loading && rows.length === 0 ? (
         <tr>
-          <td colSpan={6} className="px-10 py-4 text-xs text-slate-400">
+          <td colSpan={columnCount} className="px-10 py-4 text-xs text-slate-400">
             Loading subdomains…
           </td>
         </tr>
       ) : null}
       {childPage?.error ? (
         <tr>
-          <td colSpan={6} className="px-10 py-3 text-xs text-rose-600" role="alert">
+          <td colSpan={columnCount} className="px-10 py-3 text-xs text-rose-600" role="alert">
             {childPage.error}
           </td>
         </tr>
       ) : null}
       {childPage?.pagination.hasNext ? (
         <tr>
-          <td colSpan={6} className="px-10 py-3">
+          <td colSpan={columnCount} className="px-10 py-3">
             <button
               type="button"
               disabled={loading}
@@ -135,7 +136,7 @@ function IpGroupChildren({
       ) : null}
       {rows.length === 0 && !loading && !childPage?.error ? (
         <tr>
-          <td colSpan={6} className="px-10 py-3 text-xs text-slate-400">
+          <td colSpan={columnCount} className="px-10 py-3 text-xs text-slate-400">
             No subdomains found for this IP.
           </td>
         </tr>
@@ -150,6 +151,7 @@ function IpGroupSection({
   expanded,
   childPage,
   loading,
+  columnCount,
   onToggle,
   onLoadMore,
 }: {
@@ -158,6 +160,7 @@ function IpGroupSection({
   expanded: boolean;
   childPage: ChildPageState | undefined;
   loading: boolean;
+  columnCount: number;
   onToggle: (ip: string) => void;
   onLoadMore: (ip: string, page: number) => void;
 }) {
@@ -166,6 +169,7 @@ function IpGroupSection({
       <IpGroupHeader
         group={group}
         expanded={expanded}
+        columnCount={columnCount}
         onToggle={() => {
           onToggle(group.ip);
         }}
@@ -176,6 +180,7 @@ function IpGroupSection({
           rows={rows}
           childPage={childPage}
           loading={loading}
+          columnCount={columnCount}
           onLoadMore={onLoadMore}
         />
       ) : null}
@@ -207,6 +212,119 @@ function RootPagination({
   );
 }
 
+function IpGroupedTableHeader({
+  headerGroups,
+}: {
+  headerGroups: HeaderGroup<HostAsset>[];
+}) {
+  return (
+    <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm">
+      {headerGroups.map((headerGroup) => (
+        <tr key={headerGroup.id}>
+          {headerGroup.headers.map((header) => (
+            <th
+              key={header.id}
+              className="h-11 px-4 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+            >
+              {header.isPlaceholder
+                ? null
+                : flexRender(header.column.columnDef.header, header.getContext())}
+            </th>
+          ))}
+        </tr>
+      ))}
+    </thead>
+  );
+}
+
+interface IpGroupedTableBodyProps {
+  groups: IpGroup[];
+  rowsByIp: Map<string, Row<HostAsset>[]>;
+  expandedIps: Set<string>;
+  childPages: Record<string, ChildPageState>;
+  loadingIps: Set<string>;
+  loading: boolean;
+  error: string | null;
+  columnCount: number;
+  onToggle: (ip: string) => void;
+  onLoadMore: (ip: string, page: number) => void;
+}
+
+function IpGroupedTableBody({
+  groups,
+  rowsByIp,
+  expandedIps,
+  childPages,
+  loadingIps,
+  loading,
+  error,
+  columnCount,
+  onToggle,
+  onLoadMore,
+}: IpGroupedTableBodyProps) {
+  return (
+    <tbody className="divide-y divide-slate-100">
+      {groups.map((group) => (
+        <IpGroupSection
+          key={group.ip}
+          group={group}
+          rows={rowsByIp.get(group.ip) ?? []}
+          expanded={expandedIps.has(group.ip)}
+          childPage={childPages[group.ip]}
+          loading={loadingIps.has(group.ip)}
+          columnCount={columnCount}
+          onToggle={onToggle}
+          onLoadMore={onLoadMore}
+        />
+      ))}
+      {loading && groups.length === 0 ? (
+        <tr>
+          <td colSpan={columnCount} className="px-4 py-10 text-center text-xs text-slate-400">
+            Loading IP groups…
+          </td>
+        </tr>
+      ) : null}
+      {!loading && groups.length === 0 && !error ? (
+        <tr>
+          <td colSpan={columnCount} className="px-4 py-10 text-center text-xs text-slate-400">
+            No IP groups found for this scan.
+          </td>
+        </tr>
+      ) : null}
+      {error ? (
+        <tr>
+          <td colSpan={columnCount} className="px-4 py-3 text-xs text-rose-600" role="alert">
+            {error}
+          </td>
+        </tr>
+      ) : null}
+    </tbody>
+  );
+}
+
+function RootStatus({
+  pagination,
+  loadedHosts,
+}: {
+  pagination: ScanPagination | null;
+  loadedHosts: number;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>
+        {pagination
+          ? `${pagination.total} IP groups · ${loadedHosts} subdomains loaded`
+          : "Loading IP groups…"}
+      </span>
+      {pagination ? (
+        <span>
+          Page {pagination.page} of {String(pagination.totalPages)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function IpGroupedDataTable({
   scanId,
   includeFilters,
@@ -226,71 +344,26 @@ export function IpGroupedDataTable({
     getRowId: (host) => host.host,
   });
   const rowsByIp = groupRowsByIp(table.getRowModel().rows);
+  const columnCount = columns.length;
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span>
-          {roots.pagination
-            ? `${roots.pagination.total} IP groups · ${allHosts.length} subdomains loaded`
-            : "Loading IP groups…"}
-        </span>
-        {roots.pagination ? (
-          <span>
-            Page {roots.pagination.page} of {String(roots.pagination.totalPages)}
-          </span>
-        ) : null}
-      </div>
+      <RootStatus pagination={roots.pagination} loadedHosts={allHosts.length} />
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="h-11 px-4 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {roots.groups.map((group) => (
-              <IpGroupSection
-                key={group.ip}
-                group={group}
-                rows={rowsByIp.get(group.ip) ?? []}
-                expanded={children.expandedIps.has(group.ip)}
-                childPage={children.childPages[group.ip]}
-                loading={children.loadingIps.has(group.ip)}
-                onToggle={children.toggleIp}
-                onLoadMore={children.loadChildren}
-              />
-            ))}
-            {roots.loading && roots.groups.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="px-4 py-10 text-center text-xs text-slate-400">
-                  Loading IP groups…
-                </td>
-              </tr>
-            ) : null}
-            {!roots.loading && roots.groups.length === 0 && !roots.error ? (
-              <tr>
-                <td colSpan={columns.length} className="px-4 py-10 text-center text-xs text-slate-400">
-                  No IP groups found for this scan.
-                </td>
-              </tr>
-            ) : null}
-            {roots.error ? (
-              <tr>
-                <td colSpan={columns.length} className="px-4 py-3 text-xs text-rose-600" role="alert">
-                  {roots.error}
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
+          <IpGroupedTableHeader headerGroups={table.getHeaderGroups()} />
+          <IpGroupedTableBody
+            groups={roots.groups}
+            rowsByIp={rowsByIp}
+            expandedIps={children.expandedIps}
+            childPages={children.childPages}
+            loadingIps={children.loadingIps}
+            loading={roots.loading}
+            error={roots.error}
+            columnCount={columnCount}
+            onToggle={children.toggleIp}
+            onLoadMore={children.loadChildren}
+          />
         </table>
       </div>
       <RootPagination

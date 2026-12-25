@@ -22,6 +22,7 @@ export function useIpGroupRoots({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const requestIdRef = React.useRef(0);
+
   const loadPage = React.useCallback(
     async (page: number, append: boolean) => {
       const requestId = ++requestIdRef.current;
@@ -61,9 +62,68 @@ export function useIpGroupRoots({
     [excludeFilters, includeFilters, scanId],
   );
 
+  const loadAll = React.useCallback(async () => {
+    if (!pagination?.hasNext || loadingMore) return;
+
+    const requestId = ++requestIdRef.current;
+    setLoadingMore(true);
+    setError(null);
+
+    let currentGroups = groups;
+    let currentPagination = pagination;
+
+    try {
+      while (currentPagination.hasNext) {
+        const result = await readIpGroups(
+          scanId,
+          currentPagination.page + 1,
+          includeFilters,
+          excludeFilters,
+        );
+        if (requestId !== requestIdRef.current) return;
+
+        const knownIps = new Set(currentGroups.map((group) => group.ip));
+        currentGroups = [
+          ...currentGroups,
+          ...result.ips.filter((group) => !knownIps.has(group.ip)),
+        ];
+        currentPagination = result.pagination;
+        setGroups(currentGroups);
+        setPagination(currentPagination);
+      }
+    } catch (cause) {
+      if (requestId !== requestIdRef.current) return;
+      setError(
+        cause instanceof Error ? cause.message : "Unable to load all IP groups.",
+      );
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoadingMore(false);
+      }
+    }
+  }, [
+    excludeFilters,
+    groups,
+    includeFilters,
+    loadingMore,
+    pagination,
+    scanId,
+  ]);
+
   React.useEffect(() => {
     void loadPage(1, false);
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [loadPage]);
 
-  return { groups, pagination, loading, loadingMore, error, loadPage };
+  return {
+    groups,
+    pagination,
+    loading,
+    loadingMore,
+    error,
+    loadPage,
+    loadAll,
+  };
 }

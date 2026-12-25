@@ -94,7 +94,7 @@ function useDataTableData({
   ]);
   useSettledPageFilters(
     filterKey,
-    Boolean(scanId && pageState.pageInfo),
+    Boolean(scanId && initialPagination && pageState.pageInfo),
     pageState.pageLoading,
     pageState.loadPage,
   );

@@ -64,7 +64,7 @@ function IpGroupedDataTableContent({
       onToggleIp={children.toggleIp}
       onLoadMore={children.loadChildren}
       onLoadAll={() => {
-        void roots.loadAll();
+        roots.loadAll();
       }}
       onCollapseAll={children.collapseAll}
     />

@@ -49,7 +49,7 @@ function HostDetails({
   const columnCount = rows[0]?.getVisibleCells().length ?? 1;
 
   return (
-    <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="relative mt-2 ml-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full border-collapse text-left text-xs">
         <tbody className="divide-y divide-slate-100">
           {rows.map((row) => (
@@ -92,6 +92,7 @@ function IpNode({
   expanded,
   page,
   loading,
+  isLast,
   onToggle,
   onLoadMore,
 }: {
@@ -100,6 +101,7 @@ function IpNode({
   expanded: boolean;
   page: ChildPageState | undefined;
   loading: boolean;
+  isLast: boolean;
   onToggle: () => void;
   onLoadMore: (ip: string, page: number) => void;
 }) {
@@ -107,14 +109,15 @@ function IpNode({
     <div className="relative pl-6">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-6 h-px w-4 bg-slate-300"
+        className={`pointer-events-none absolute left-0 top-0 w-4 border-b border-l border-slate-300 ${isLast ? "h-6 rounded-bl-sm" : "h-full"
+          }`}
       />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_160px]">
+      <div className="grid max-w-3xl grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_136px]">
         <button
           type="button"
           aria-expanded={expanded}
           onClick={onToggle}
-          className="flex items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 text-left transition hover:border-sky-300 hover:bg-sky-50"
+          className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50/40 px-3.5 py-2 text-left transition hover:border-sky-300 hover:bg-sky-50"
         >
           <span className="min-w-0">
             <span className="block truncate font-mono text-xs font-semibold text-slate-900">
@@ -124,12 +127,10 @@ function IpNode({
               {ip.subdomainCount} subdomains
             </span>
           </span>
-          <span className="text-sm text-slate-400">{expanded ? "▾" : "›"}</span>
+          <span className="shrink-0 text-sm text-slate-400">
+            {expanded ? "▾" : "›"}
+          </span>
         </button>
-
-        <div className="flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2 font-mono text-xs font-medium tabular-nums text-emerald-800">
-          {ip.subdomainCount} subs
-        </div>
       </div>
 
       {expanded ? (
@@ -168,36 +169,47 @@ function AsnTree({
   onToggleIp: (ip: string) => void;
   onLoadMore: (ip: string, page: number) => void;
 }) {
-  const totalSubdomains = group.ips.reduce(
-    (total, ip) => total + ip.subdomainCount,
-    0,
+  const totalSubdomains = React.useMemo(
+    () => group.ips.reduce((total, ip) => total + ip.subdomainCount, 0),
+    [group.ips],
   );
 
   return (
-    <section className="grid grid-cols-1 gap-4 p-3.5 md:grid-cols-[220px_minmax(0,1fr)] md:items-start">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={onToggleAsn}
-        className="flex flex-col items-start rounded-lg border border-violet-200 bg-violet-50/50 p-3.5 text-left transition hover:border-violet-300 hover:bg-violet-50"
-      >
-        <div className="flex w-full items-center justify-between gap-2">
-          <span className="truncate font-mono text-xs font-semibold text-violet-950">
-            {group.asn ?? "ASN desconocido"}
+    <section className="relative grid grid-cols-1 gap-4 p-3.5 md:grid-cols-[220px_minmax(0,1fr)] md:items-start">
+      <div className="relative">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={onToggleAsn}
+          className="flex w-full flex-col items-start rounded-lg border border-orange-200 bg-orange-50/50 p-3.5 text-left transition hover:border-orange-300 hover:bg-orange-50"
+        >
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="truncate font-mono text-xs font-semibold text-orange-950">
+              {group.asn ?? "Unknown ASN"}
+            </span>
+            <span className="text-xs text-orange-700">
+              {expanded ? "▾" : "▸"}
+            </span>
+          </div>
+          <span className="mt-1.5 text-[11px] tabular-nums text-slate-600">
+            {group.ips.length} {complete ? "IPs" : "visible IPs"}
           </span>
-          <span className="text-xs text-violet-700">{expanded ? "▾" : "▸"}</span>
-        </div>
-        <span className="mt-1.5 text-[11px] tabular-nums text-slate-600">
-          {group.ips.length} {complete ? "IPs" : "IPs visibles"}
-        </span>
-        <span className="text-[11px] tabular-nums text-slate-500">
-          {totalSubdomains} {complete ? "subdomains" : "subdomains visibles"}
-        </span>
-      </button>
+          <span className="text-[11px] tabular-nums text-slate-500">
+            {totalSubdomains} {complete ? "subdomains" : "visibles subdomains "}
+          </span>
+        </button>
+
+        {expanded ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none hidden md:block md:absolute md:-right-4 md:top-7 md:h-px md:w-4 md:bg-slate-300"
+          />
+        ) : null}
+      </div>
 
       {expanded ? (
-        <div className="relative space-y-2 border-l border-slate-200 py-0.5">
-          {group.ips.map((ip) => (
+        <div className="relative space-y-2 py-0.5">
+          {group.ips.map((ip, index) => (
             <IpNode
               key={ip.ip}
               ip={ip}
@@ -205,7 +217,8 @@ function AsnTree({
               expanded={expandedIps.has(ip.ip)}
               page={childPages[ip.ip]}
               loading={loadingIps.has(ip.ip)}
-              onToggle={() => onToggleIp(ip.ip)}
+              isLast={index === group.ips.length - 1}
+              onToggle={() => { onToggleIp(ip.ip); }}
               onLoadMore={onLoadMore}
             />
           ))}
@@ -215,7 +228,7 @@ function AsnTree({
   );
 }
 
-function getVisibleAsnGroups(groups: AsnGroup[], complete: boolean) {
+function buildVisibleAsnGroups(groups: AsnGroup[], complete: boolean) {
   const visibleGroups = complete ? groups : groups.slice(0, 4);
   return visibleGroups.map((group) => ({
     ...group,
@@ -239,10 +252,13 @@ export function AsnGroupedDataTree({
   onCollapseAll,
 }: AsnGroupedDataTreeProps) {
   const asnGroups = React.useMemo(() => groupIpGroupsByAsn(groups), [groups]);
-  const visibleAsnGroups = getVisibleAsnGroups(asnGroups, complete);
-  const visibleIpCount = visibleAsnGroups.reduce(
-    (total, group) => total + group.ips.length,
-    0,
+  const visibleAsnGroups = React.useMemo(
+    () => buildVisibleAsnGroups(asnGroups, complete),
+    [asnGroups, complete],
+  );
+  const visibleIpCount = React.useMemo(
+    () => visibleAsnGroups.reduce((total, group) => total + group.ips.length, 0),
+    [visibleAsnGroups],
   );
 
   const [openAsns, setOpenAsns] = React.useState<Set<string>>(() => new Set());
@@ -263,27 +279,27 @@ export function AsnGroupedDataTree({
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-3.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-semibold text-slate-900">
             Flat View{" "}
             <span className="font-normal text-slate-500">
               (ASN → IP → Subdomains)
             </span>
           </h3>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 truncate text-xs text-slate-500">
             {complete
               ? `${String(asnGroups.length)} ASNs · ${String(groups.length)} IPs loaded`
-              : `Vista previa · ${String(visibleAsnGroups.length)} ASNs · ${String(visibleIpCount)} IPs`}
+              : `Preview · ${String(visibleAsnGroups.length)} ASNs · ${String(visibleIpCount)} IPs`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleCollapseAll}
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            Contraer todo
+            Collapse all
           </button>
           {!complete ? (
             <button
@@ -292,7 +308,7 @@ export function AsnGroupedDataTree({
               onClick={onLoadAll}
               className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loadingMore ? "Cargando árbol…" : "Mostrar completo"}
+              {loadingMore ? "Loading tree…" : "Show All"}
             </button>
           ) : null}
         </div>
@@ -300,20 +316,20 @@ export function AsnGroupedDataTree({
 
       <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-2 text-xs text-slate-600">
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-violet-500" /> ASN
+          <span className="size-2 rounded-full bg-orange-400" /> ASN
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-sky-500" /> IP
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-emerald-500" /> Subdominios
+          <span className="size-2 rounded-full bg-emerald-500" /> Subdomains
         </span>
       </div>
 
       <div className="max-h-[640px] space-y-3 overflow-y-auto bg-slate-50/40 p-4">
         {loading && groups.length === 0 ? (
           <p className="py-10 text-center text-sm text-slate-500">
-            Cargando infraestructura…
+            Loading Infrastructure
           </p>
         ) : null}
         {visibleAsnGroups.map((group, index) => {
@@ -323,7 +339,7 @@ export function AsnGroupedDataTree({
               key={asnKey}
               group={group}
               expanded={openAsns.has(asnKey)}
-              onToggleAsn={() => toggleAsn(asnKey)}
+              onToggleAsn={() => { toggleAsn(asnKey); }}
               complete={complete}
               rowsByIp={rowsByIp}
               expandedIps={expandedIps}
@@ -344,12 +360,12 @@ export function AsnGroupedDataTree({
         ) : null}
         {!complete && !loading && !error ? (
           <p className="text-center text-xs text-slate-400">
-            Vista previa acotada. Cargá el árbol completo para ver todas las IPs.
+            Limited preview. Load the full tree to view all IPs.
           </p>
         ) : null}
         {complete && groups.length === 0 && !loading ? (
           <p className="py-10 text-center text-sm text-slate-500">
-            No se encontraron IPs para esta exploración.
+            No IPs found for this scan.
           </p>
         ) : null}
       </div>

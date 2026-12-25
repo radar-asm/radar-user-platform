@@ -4,54 +4,13 @@ import type { HostAsset } from "@/components/(platform)/dashboard/utils";
 import type { Row } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 import * as React from "react";
-import type { ChildPageState, IpGroup } from "./ip-grouped-data-api";
+import { groupIpGroupsByAsn, type AsnGroup, type ChildPageState, type IpGroup } from "./ip-grouped-data-api";
 import {
   ChildEmptyRow,
   ChildErrorRow,
   ChildLoadMoreRow,
   ChildLoadingRow,
 } from "./ip-grouped-data-child-rows";
-
-interface AsnGroup {
-  asn: string | null;
-  ips: IpGroup[];
-}
-
-interface AsnGroupedDataTreeProps {
-  groups: IpGroup[];
-  rowsByIp: Map<string, Row<HostAsset>[]>;
-  expandedIps: Set<string>;
-  childPages: Record<string, ChildPageState>;
-  loadingIps: Set<string>;
-  loading: boolean;
-  loadingMore: boolean;
-  error: string | null;
-  complete: boolean;
-  onToggleIp: (ip: string) => void;
-  onLoadMore: (ip: string, page: number) => void;
-  onLoadAll: () => void;
-  onCollapseAll: () => void;
-}
-
-function groupIpsByAsn(ips: IpGroup[]): AsnGroup[] {
-  const groupsByAsn = new Map<string, AsnGroup>();
-
-  for (const ip of ips) {
-    const key = ip.asn ?? "unknown";
-    const current = groupsByAsn.get(key);
-    if (current) {
-      current.ips.push(ip);
-      continue;
-    }
-
-    groupsByAsn.set(key, {
-      asn: ip.asn,
-      ips: [ip],
-    });
-  }
-
-  return Array.from(groupsByAsn.values());
-}
 
 function HostDetails({
   rows,
@@ -268,7 +227,7 @@ export function AsnGroupedDataTree({
   onLoadAll,
   onCollapseAll,
 }: AsnGroupedDataTreeProps) {
-  const asnGroups = React.useMemo(() => groupIpsByAsn(groups), [groups]);
+  const asnGroups = React.useMemo(() => groupIpGroupsByAsn(groups), [groups]);
   const visibleGroups = complete ? asnGroups : asnGroups.slice(0, 4);
   const visibleAsnGroups = visibleGroups.map((group) => ({
     ...group,

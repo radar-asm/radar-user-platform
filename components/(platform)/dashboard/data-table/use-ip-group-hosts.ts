@@ -74,10 +74,11 @@ async function fetchChildPage(
       ...current,
       [ip]: mergeHosts(current[ip] ?? [], result.hosts, page),
     }));
-    if (result.pagination) {
+    const pagination = result.pagination;
+    if (pagination) {
       setChildPages((current) => ({
         ...current,
-        [ip]: { pagination: result.pagination, error: null },
+        [ip]: { pagination, error: null },
       }));
     }
   } catch (cause) {

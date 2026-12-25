@@ -23,6 +23,7 @@ interface DataTableProps {
   pagination?: ScanPagination | undefined;
   filterOptions?: ScanFilterOptions | undefined;
   filtersLoading?: boolean | undefined;
+  groupingSource?: "api" | "memory" | undefined;
 }
 
 interface UseDataTableDataOptions {
@@ -38,6 +39,7 @@ interface DataTableContentProps extends DataTableProps {
   grouping: GroupingState;
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>;
   toggleIpGrouping: () => void;
+  useApiGrouping: boolean;
 }
 
 function getTableIdentity(
@@ -161,6 +163,7 @@ function DataTableView({
   loading,
   setGrouping,
   toggleIpGrouping,
+  useApiGrouping,
 }: DataTableViewProps) {
   const dataIds = React.useMemo(
     () => dataState.filteredData.map((item) => item.host),
@@ -187,7 +190,7 @@ function DataTableView({
         showLoadingIndicator={dataState.filteredData.length === 0}
         showResultsCount={!grouping.includes("ip")}
       />
-      {grouping.includes("ip") && scanId !== undefined && scanId !== 0 && scanId !== "" ? (
+      {grouping.includes("ip") && useApiGrouping && scanId !== undefined && scanId !== 0 && scanId !== "" ? (
         <IpGroupedDataTable
           scanId={scanId}
           includeFilters={filters.includeFilters}
@@ -230,6 +233,7 @@ function DataTableContent({
   grouping,
   setGrouping,
   toggleIpGrouping,
+  groupingSource,
 }: DataTableContentProps) {
   const dataState = useDataTableData({
     data,
@@ -250,6 +254,7 @@ function DataTableContent({
       loading={loading}
       setGrouping={setGrouping}
       toggleIpGrouping={toggleIpGrouping}
+      useApiGrouping={groupingSource !== "memory"}
     />
   );
 }
@@ -261,6 +266,7 @@ export function DataTable({
   pagination,
   filterOptions,
   filtersLoading = false,
+  groupingSource = "api",
 }: DataTableProps) {
   const filters = useDataTableFilters();
   const columns = React.useMemo(() => getColumns(loading), [loading]);
@@ -280,6 +286,7 @@ export function DataTable({
       pagination={pagination}
       filterOptions={filterOptions}
       filtersLoading={filtersLoading}
+      groupingSource={groupingSource}
       columns={columns}
       filters={filters}
       grouping={grouping}

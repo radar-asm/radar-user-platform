@@ -191,7 +191,7 @@ export function useIpGroupRoots({
   ]);
 
   React.useEffect(() => {
-    void Promise.resolve().then(() => loadPage(1, false));
+    void Promise.resolve().then(() => { loadPage(1, false); });
     return () => {
       requestIdRef.current += 1;
     };

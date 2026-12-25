@@ -218,7 +218,7 @@ function AsnTree({
               page={childPages[ip.ip]}
               loading={loadingIps.has(ip.ip)}
               isLast={index === group.ips.length - 1}
-              onToggle={() => onToggleIp(ip.ip)}
+              onToggle={() => { onToggleIp(ip.ip); }}
               onLoadMore={onLoadMore}
             />
           ))}
@@ -339,7 +339,7 @@ export function AsnGroupedDataTree({
               key={asnKey}
               group={group}
               expanded={openAsns.has(asnKey)}
-              onToggleAsn={() => toggleAsn(asnKey)}
+              onToggleAsn={() => { toggleAsn(asnKey); }}
               complete={complete}
               rowsByIp={rowsByIp}
               expandedIps={expandedIps}

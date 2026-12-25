@@ -147,6 +147,7 @@ function IpNode({
 
 function AsnTree({
   group,
+  complete,
   rowsByIp,
   expandedIps,
   childPages,
@@ -155,6 +156,7 @@ function AsnTree({
   onLoadMore,
 }: {
   group: AsnGroup;
+  complete: boolean;
   rowsByIp: Map<string, Row<HostAsset>[]>;
   expandedIps: Set<string>;
   childPages: Record<string, ChildPageState>;
@@ -182,8 +184,8 @@ function AsnTree({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold text-white">{group.asn ?? "ASN desconocido"}</span>
-            <span className="mt-2 block text-xs text-slate-300">{group.ips.length} IPs</span>
-            <span className="mt-1 block text-xs text-slate-400">{totalSubdomains} subdomains</span>
+            <span className="mt-2 block text-xs text-slate-300">{group.ips.length} {complete ? "IPs" : "IPs visibles"}</span>
+            <span className="mt-1 block text-xs text-slate-400">{totalSubdomains} {complete ? "subdomains" : "subdomains visibles"}</span>
           </span>
           <span className="text-slate-400">{collapsed ? "›" : "⌄"}</span>
         </button>
@@ -277,6 +279,7 @@ export function AsnGroupedDataTree({
           <AsnTree
             key={group.asn ?? "unknown"}
             group={group}
+            complete={complete}
             rowsByIp={rowsByIp}
             expandedIps={expandedIps}
             childPages={childPages}

@@ -35,7 +35,7 @@ function groupRowsByIp(rows: Row<HostAsset>[]) {
   return rowsByIp;
 }
 
-export function IpGroupedDataTable({
+function IpGroupedDataTableContent({
   scanId,
   includeFilters,
   excludeFilters,
@@ -87,4 +87,12 @@ export function IpGroupedDataTable({
       />
     </div>
   );
+}
+
+export function IpGroupedDataTable(props: IpGroupedDataTableProps) {
+  const filterKey = JSON.stringify([
+    props.includeFilters,
+    props.excludeFilters,
+  ]);
+  return <IpGroupedDataTableContent key={filterKey} {...props} />;
 }

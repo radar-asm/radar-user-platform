@@ -64,9 +64,6 @@ export function useIpGroupRoots({
   );
 
   React.useEffect(() => {
-    requestIdRef.current += 1;
-    setGroups([]);
-    setPagination(null);
     void loadPage(1, false);
   }, [filterKey, loadPage]);
 

@@ -23,8 +23,8 @@ function createCountryTooltip(
   if (!item) return fallbackName;
   const lines = [
     item.country,
-    `${item.totalIPs.toLocaleString()} unique IPs · ${item.totalHosts.toLocaleString()} hosts`,
-    `${item.totalASNs.toLocaleString()} ASNs · ${item.totalProviders.toLocaleString()} providers`,
+    String(item.totalIPs.toLocaleString()) + " unique IPs · " + String(item.totalHosts.toLocaleString()) + " hosts",
+    String(item.totalASNs.toLocaleString()) + " ASNs · " + String(item.totalProviders.toLocaleString()) + " providers",
   ];
 
   if (regions.length > 0) {

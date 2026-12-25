@@ -142,7 +142,7 @@ function shouldUseApiGrouping(
   grouping: GroupingState,
   useApiGrouping: boolean,
   scanId: number | string | undefined,
-): boolean {
+): scanId is number | string {
   return (
     grouping.includes("ip") &&
     useApiGrouping &&

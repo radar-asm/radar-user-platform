@@ -102,25 +102,29 @@ async function fetchChildPage(
 }
 
 function useChildPageLoader(options: ChildLoaderOptions) {
+  const { scanId, includeFilters, excludeFilters } = options;
+  const { setHostsByIp, setChildPages, setLoadingIps } = options;
   const generationRef = React.useRef(0);
   const loadingIpsRef = React.useRef(new Set<string>());
-  const filterKey = JSON.stringify([
-    options.includeFilters,
-    options.excludeFilters,
-  ]);
+  const filterKey = JSON.stringify([includeFilters, excludeFilters]);
 
   React.useEffect(() => {
     generationRef.current += 1;
     loadingIpsRef.current.clear();
-    options.setHostsByIp({});
-    options.setChildPages({});
-    options.setLoadingIps(new Set());
-  }, [filterKey, options.setChildPages, options.setHostsByIp, options.setLoadingIps]);
+    setHostsByIp({});
+    setChildPages({});
+    setLoadingIps(new Set());
+  }, [filterKey, setChildPages, setHostsByIp, setLoadingIps]);
 
   return React.useCallback(
     (ip: string, page: number) => {
       void fetchChildPage({
-        ...options,
+        scanId,
+        includeFilters,
+        excludeFilters,
+        setHostsByIp,
+        setChildPages,
+        setLoadingIps,
         ip,
         page,
         generation: generationRef.current,
@@ -128,7 +132,7 @@ function useChildPageLoader(options: ChildLoaderOptions) {
         loadingIpsRef,
       });
     },
-    [options],
+    [excludeFilters, includeFilters, scanId, setChildPages, setHostsByIp, setLoadingIps],
   );
 }
 

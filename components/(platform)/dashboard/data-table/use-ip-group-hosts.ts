@@ -107,15 +107,13 @@ function useChildPageLoader(options: ChildLoaderOptions) {
   const { setHostsByIp, setChildPages, setLoadingIps } = options;
   const generationRef = React.useRef(0);
   const loadingIpsRef = React.useRef(new Set<string>());
-  const filterKey = JSON.stringify([includeFilters, excludeFilters]);
-
-  React.useEffect(() => {
-    generationRef.current += 1;
-    loadingIpsRef.current.clear();
-    setHostsByIp({});
-    setChildPages({});
-    setLoadingIps(new Set());
-  }, [filterKey, setChildPages, setHostsByIp, setLoadingIps]);
+  React.useEffect(
+    () => () => {
+      generationRef.current += 1;
+      loadingIpsRef.current.clear();
+    },
+    [],
+  );
 
   return React.useCallback(
     (ip: string, page: number) => {

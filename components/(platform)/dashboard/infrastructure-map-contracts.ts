@@ -16,6 +16,7 @@ export const InfrastructureMapResponseSchema = z.object({
     totalProviders: CountSchema,
     totalServers: CountSchema,
     enrichedIPs: CountSchema,
+    nonCloudIPs: CountSchema,
     cloudIPs: CountSchema,
     hostingIPs: CountSchema,
     proxyIPs: CountSchema,
@@ -35,6 +36,18 @@ export const InfrastructureMapResponseSchema = z.object({
     directIPs: CountSchema,
     unknownClassificationIPs: CountSchema,
     hostsWithFindings: CountSchema,
+  })),
+  regions: z.array(z.object({
+    country: z.string().min(1),
+    region: z.string().min(1),
+    totalIPs: CountSchema,
+    totalHosts: CountSchema,
+    asns: z.array(z.object({
+      asn: z.string().min(1),
+      asnOwner: z.string().nullable(),
+      asname: z.string().nullable(),
+      totalIPs: CountSchema,
+    })),
   })),
   asns: z.array(z.object({
     asn: z.string().min(1),

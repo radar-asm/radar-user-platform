@@ -5,6 +5,7 @@ import {
   LatestScanResponseSchema,
   StartScanResponseSchema,
   parseScanResponse,
+  parseScanIpGroupsResponse,
   parseScannerHost,
   parseScannerSseMessage,
 } from "../components/(platform)/dashboard/scannerContracts";
@@ -299,6 +300,57 @@ describe("start scan response contract", () => {
         organizationId: 9,
         status: "running",
         createdAt: "2026-11-26T12:30:00.000Z",
+      }),
+    ).toThrow();
+  });
+});
+
+
+describe("Flat View IP groups contract", () => {
+  test("parses paginated IP roots from the authenticated API envelope", () => {
+    const parsed = parseScanIpGroupsResponse({
+      success: true,
+      data: {
+        scanId: 7,
+        ips: [
+          { ip: "192.0.2.10", subdomainCount: 12, asn: "AS64500" },
+          { ip: "192.0.2.2", subdomainCount: 4, asn: null },
+        ],
+        pagination: {
+          page: 1,
+          limit: 50,
+          total: 2,
+          totalPages: 1,
+          hasNext: false,
+          hasPrevious: false,
+        },
+      },
+    });
+
+    expect(parsed.scanId).toBe(7);
+    expect(parsed.ips).toEqual([
+      { ip: "192.0.2.10", subdomainCount: 12, asn: "AS64500" },
+      { ip: "192.0.2.2", subdomainCount: 4, asn: null },
+    ]);
+    expect(parsed.pagination.total).toBe(2);
+  });
+
+  test("rejects IP roots with invalid counts or malformed pagination", () => {
+    expect(() =>
+      parseScanIpGroupsResponse({
+        success: true,
+        data: {
+          scanId: 7,
+          ips: [{ ip: "192.0.2.10", subdomainCount: -1, asn: null }],
+          pagination: {
+            page: 1,
+            limit: 50,
+            total: 1,
+            totalPages: 1,
+            hasNext: false,
+            hasPrevious: false,
+          },
+        },
       }),
     ).toThrow();
   });

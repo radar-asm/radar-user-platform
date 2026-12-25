@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 const PAGINATION_KEYS = [
   "portsPage",
-  "ipsPage",
   "changesPage",
   "pageSize",
 ] as const;

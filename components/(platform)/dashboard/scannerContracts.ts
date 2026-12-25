@@ -38,6 +38,23 @@ const ScanPaginationSchema = z.object({
   hasPrevious: z.boolean(),
 }) satisfies z.ZodType<ScanPagination>;
 
+const ScanIpGroupsDataSchema = z
+  .object({
+    scanId: PositiveIdSchema,
+    ips: z.array(
+      z.object({
+        ip: z.string().min(1),
+        subdomainCount: z.number().int().nonnegative(),
+        asn: z.string().nullable(),
+      }).loose(),
+    ),
+    pagination: ScanPaginationSchema,
+  })
+  .loose();
+
+export type ScanIpGroup = z.infer<typeof ScanIpGroupsDataSchema>["ips"][number];
+
+
 const ScanFilterOptionsSchema = z.object({
   httpStatus: z.array(z.number().int()),
   Ports: z.array(z.number().int()),
@@ -92,6 +109,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function getScanResponseData(value: unknown): unknown {
   return isRecord(value) && "data" in value ? value["data"] : value;
+}
+
+export function parseScanIpGroupsResponse(value: unknown) {
+  return ScanIpGroupsDataSchema.parse(getScanResponseData(value));
 }
 
 export function parseScanResponse(value: unknown): ParsedScanResponse {

@@ -7,7 +7,8 @@ import type {
   ScanPagination,
   ScanSummary,
 } from "@/app/types";
-import { useAsyncScannerLogic } from "@/components/(platform)/dashboard/useScanner";
+
+import { useAsyncScannerLogic } from "@/hooks/useScanner";
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { useOrganization } from "./organizationProvider";
 

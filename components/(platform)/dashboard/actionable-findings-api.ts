@@ -3,8 +3,7 @@ import {
   type ActionableFindingsResponse,
 } from "./actionableFindingsContracts";
 
-export type ActionableFindingsCollection =
-  "ports" | "ips" | "changes";
+export type ActionableFindingsCollection = "ports" | "ips" | "changes";
 
 export interface ActionableFindingsPages {
   ports: number;

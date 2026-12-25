@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  InfrastructureMapResponseSchema,
-} from "../components/(platform)/dashboard/infrastructure-map-contracts";
-import {
-  createInfrastructureMapSearchParams,
-} from "../components/(platform)/dashboard/infrastructure-map-api";
+import { InfrastructureMapResponseSchema } from "../components/(platform)/dashboard/infrastructure-map-contracts";
+import { createInfrastructureMapSearchParams } from "../components/(platform)/dashboard/infrastructure-map-api";
 import { normalizeWorldMapCountryName } from "../components/(platform)/dashboard/infrastructure-map-formatters";
 
 const emptyResponse = {
@@ -13,9 +9,18 @@ const emptyResponse = {
   scanId: 7,
   generatedAt: "2026-12-24T12:00:00.000Z",
   summary: {
-    totalHosts: 0, totalIPs: 0, totalCountries: 0, totalRegions: 0,
-    totalASNs: 0, totalProviders: 0, totalServers: 0, enrichedIPs: 0,
-    cloudIPs: 0, hostingIPs: 0, proxyIPs: 0, directIPs: 0,
+    totalHosts: 0,
+    totalIPs: 0,
+    totalCountries: 0,
+    totalRegions: 0,
+    totalASNs: 0,
+    totalProviders: 0,
+    totalServers: 0,
+    enrichedIPs: 0,
+    cloudIPs: 0,
+    hostingIPs: 0,
+    proxyIPs: 0,
+    directIPs: 0,
     unknownClassificationIPs: 0,
   },
   countries: [],
@@ -25,20 +30,28 @@ const emptyResponse = {
   ipInventory: {
     items: [],
     pagination: {
-      page: 1, pageSize: 50, totalItems: 0, totalPages: 0,
-      hasNext: false, hasPrevious: false,
+      page: 1,
+      pageSize: 50,
+      totalItems: 0,
+      totalPages: 0,
+      hasNext: false,
+      hasPrevious: false,
     },
   },
 };
 
 describe("infrastructure map API contract", () => {
   test("normalizes country names used by the world map dataset", () => {
-    expect(normalizeWorldMapCountryName("United States")).toBe("united states of america");
+    expect(normalizeWorldMapCountryName("United States")).toBe(
+      "united states of america",
+    );
     expect(normalizeWorldMapCountryName("Argentina")).toBe("argentina");
   });
 
   test("accepts a complete empty inventory response", () => {
-    expect(InfrastructureMapResponseSchema.safeParse(emptyResponse).success).toBe(true);
+    expect(
+      InfrastructureMapResponseSchema.safeParse(emptyResponse).success,
+    ).toBe(true);
   });
 
   test("preserves unknown infrastructure classifications as null", () => {
@@ -46,15 +59,30 @@ describe("infrastructure map API contract", () => {
       ...emptyResponse,
       ipInventory: {
         ...emptyResponse.ipInventory,
-        items: [{
-          ip: "192.0.2.1", asn: null, asnOwner: null, asname: null,
-          org: null, reverse: null, country: null, region: null,
-          hosting: null, isCloud: null, isProxy: null, isEnriched: false,
-          enrichedAt: null, hostsTotal: 1, servers: [],
-        }],
+        items: [
+          {
+            ip: "192.0.2.1",
+            asn: null,
+            asnOwner: null,
+            asname: null,
+            org: null,
+            reverse: null,
+            country: null,
+            region: null,
+            hosting: null,
+            isCloud: null,
+            isProxy: null,
+            isEnriched: false,
+            enrichedAt: null,
+            hostsTotal: 1,
+            servers: [],
+          },
+        ],
       },
     };
-    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(true);
+    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(
+      true,
+    );
   });
 
   test("rejects malformed IP enrichment values", () => {
@@ -62,15 +90,30 @@ describe("infrastructure map API contract", () => {
       ...emptyResponse,
       ipInventory: {
         ...emptyResponse.ipInventory,
-        items: [{
-          ip: "192.0.2.1", asn: null, asnOwner: null, asname: null,
-          org: null, reverse: null, country: null, region: null,
-          hosting: null, isCloud: "unknown", isProxy: null, isEnriched: false,
-          enrichedAt: null, hostsTotal: 1, servers: [],
-        }],
+        items: [
+          {
+            ip: "192.0.2.1",
+            asn: null,
+            asnOwner: null,
+            asname: null,
+            org: null,
+            reverse: null,
+            country: null,
+            region: null,
+            hosting: null,
+            isCloud: "unknown",
+            isProxy: null,
+            isEnriched: false,
+            enrichedAt: null,
+            hostsTotal: 1,
+            servers: [],
+          },
+        ],
       },
     };
-    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(false);
+    expect(InfrastructureMapResponseSchema.safeParse(response).success).toBe(
+      false,
+    );
   });
 
   test("builds the proxy query with organization and only active filters", () => {
@@ -81,6 +124,8 @@ describe("infrastructure map API contract", () => {
       filters: { country: "Argentina", asn: "AS16509", server: "" },
       key: "test",
     });
-    expect(params.toString()).toBe("orgId=3&page=2&pageSize=50&country=Argentina&asn=AS16509");
+    expect(params.toString()).toBe(
+      "orgId=3&page=2&pageSize=50&country=Argentina&asn=AS16509",
+    );
   });
 });

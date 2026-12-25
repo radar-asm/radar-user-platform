@@ -1,6 +1,6 @@
 const WORLD_MAP_COUNTRY_ALIASES: Record<string, string> = {
   "united states": "united states of america",
-  "usa": "united states of america",
+  usa: "united states of america",
   "czech republic": "czechia",
   "south korea": "south korea",
   "north korea": "north korea",

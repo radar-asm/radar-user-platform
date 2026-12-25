@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  fetchInfrastructureMap,
-} from "./infrastructure-map-api";
+import { fetchInfrastructureMap } from "./infrastructure-map-api";
 import type {
   InfrastructureMapFilters,
   InfrastructureMapResponse,
@@ -56,10 +54,13 @@ export function useInfrastructureMap({
             : "Unable to load infrastructure intelligence.";
         setResource({ key: query.key, status: "error", message });
       });
-    return () => { controller.abort(); };
+    return () => {
+      controller.abort();
+    };
   }, [query]);
 
-  const current = query !== null && resource?.key === query.key ? resource : null;
+  const current =
+    query !== null && resource?.key === query.key ? resource : null;
   return {
     data: current?.status === "success" ? current.data : null,
     error: current?.status === "error" ? current.message : null,

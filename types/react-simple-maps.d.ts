@@ -21,9 +21,7 @@ declare module "react-simple-maps" {
 
   export function Geographies(props: {
     geography: string | object;
-    children: (props: {
-      geographies: GeographyFeature[];
-    }) => ReactNode;
+    children: (props: { geographies: GeographyFeature[] }) => ReactNode;
   }): ReactNode;
 
   export function Geography(props: {

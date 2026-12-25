@@ -22,64 +22,74 @@ export const InfrastructureMapResponseSchema = z.object({
     directIPs: CountSchema,
     unknownClassificationIPs: CountSchema,
   }),
-  countries: z.array(z.object({
-    country: z.string().min(1),
-    totalIPs: CountSchema,
-    totalHosts: CountSchema,
-    totalASNs: CountSchema,
-    totalProviders: CountSchema,
-    totalServers: CountSchema,
-    cloudIPs: CountSchema,
-    hostingIPs: CountSchema,
-    proxyIPs: CountSchema,
-    directIPs: CountSchema,
-    unknownClassificationIPs: CountSchema,
-    hostsWithFindings: CountSchema,
-  })),
-  asns: z.array(z.object({
-    asn: z.string().min(1),
-    asnOwner: z.string().nullable(),
-    asname: z.string().nullable(),
-    totalIPs: CountSchema,
-    totalHosts: CountSchema,
-    countries: CountSchema,
-    providers: z.array(z.string()),
-    cloudIPs: CountSchema,
-    hostingIPs: CountSchema,
-    proxyIPs: CountSchema,
-  })),
-  servers: z.array(z.object({
-    fingerprint: z.string().min(1),
-    totalIPs: CountSchema,
-    totalHosts: CountSchema,
-    countries: CountSchema,
-    asns: CountSchema,
-  })),
-  providers: z.array(z.object({
-    provider: z.string().min(1),
-    totalIPs: CountSchema,
-    totalHosts: CountSchema,
-    countries: CountSchema,
-    asns: CountSchema,
-  })),
-  ipInventory: z.object({
-    items: z.array(z.object({
-      ip: z.string().min(1),
-      asn: z.string().nullable(),
+  countries: z.array(
+    z.object({
+      country: z.string().min(1),
+      totalIPs: CountSchema,
+      totalHosts: CountSchema,
+      totalASNs: CountSchema,
+      totalProviders: CountSchema,
+      totalServers: CountSchema,
+      cloudIPs: CountSchema,
+      hostingIPs: CountSchema,
+      proxyIPs: CountSchema,
+      directIPs: CountSchema,
+      unknownClassificationIPs: CountSchema,
+      hostsWithFindings: CountSchema,
+    }),
+  ),
+  asns: z.array(
+    z.object({
+      asn: z.string().min(1),
       asnOwner: z.string().nullable(),
       asname: z.string().nullable(),
-      org: z.string().nullable(),
-      reverse: z.string().nullable(),
-      country: z.string().nullable(),
-      region: z.string().nullable(),
-      hosting: z.boolean().nullable(),
-      isCloud: z.boolean().nullable(),
-      isProxy: z.boolean().nullable(),
-      isEnriched: z.boolean(),
-      enrichedAt: z.string().nullable(),
-      hostsTotal: CountSchema,
-      servers: z.array(z.string()),
-    })),
+      totalIPs: CountSchema,
+      totalHosts: CountSchema,
+      countries: CountSchema,
+      providers: z.array(z.string()),
+      cloudIPs: CountSchema,
+      hostingIPs: CountSchema,
+      proxyIPs: CountSchema,
+    }),
+  ),
+  servers: z.array(
+    z.object({
+      fingerprint: z.string().min(1),
+      totalIPs: CountSchema,
+      totalHosts: CountSchema,
+      countries: CountSchema,
+      asns: CountSchema,
+    }),
+  ),
+  providers: z.array(
+    z.object({
+      provider: z.string().min(1),
+      totalIPs: CountSchema,
+      totalHosts: CountSchema,
+      countries: CountSchema,
+      asns: CountSchema,
+    }),
+  ),
+  ipInventory: z.object({
+    items: z.array(
+      z.object({
+        ip: z.string().min(1),
+        asn: z.string().nullable(),
+        asnOwner: z.string().nullable(),
+        asname: z.string().nullable(),
+        org: z.string().nullable(),
+        reverse: z.string().nullable(),
+        country: z.string().nullable(),
+        region: z.string().nullable(),
+        hosting: z.boolean().nullable(),
+        isCloud: z.boolean().nullable(),
+        isProxy: z.boolean().nullable(),
+        isEnriched: z.boolean(),
+        enrichedAt: z.string().nullable(),
+        hostsTotal: CountSchema,
+        servers: z.array(z.string()),
+      }),
+    ),
     pagination: z.object({
       page: CountSchema,
       pageSize: CountSchema,
@@ -91,7 +101,9 @@ export const InfrastructureMapResponseSchema = z.object({
   }),
 });
 
-export type InfrastructureMapResponse = z.infer<typeof InfrastructureMapResponseSchema>;
+export type InfrastructureMapResponse = z.infer<
+  typeof InfrastructureMapResponseSchema
+>;
 
 export interface InfrastructureMapFilters {
   country: string;

@@ -55,9 +55,7 @@ export function ActionableFindingsOverview({
         <VulnerabilitiesPanel data={data} />
         <IpDistributionPanel data={data} onPageChange={onPageChange} />
         <RelevantChangesPanel data={data} onPageChange={onPageChange} />
-        <div className="xl:col-span-2">
-
-        </div>
+        <div className="xl:col-span-2"></div>
       </div>
     </div>
   );

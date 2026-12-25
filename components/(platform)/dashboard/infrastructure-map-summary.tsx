@@ -44,7 +44,7 @@ export function InfrastructureMapSummary({ summary }: { summary: Summary }) {
     {
       label: "Enrichment coverage",
       value: `${enrichmentCoverage}%`,
-      detail: `${summary.enrichedIPs.toLocaleString()} of ${summary.totalIPs.toLocaleString()} IPs enriched`,
+      detail: String(summary.enrichedIPs.toLocaleString()) + " of " + String(summary.totalIPs.toLocaleString()) + " IPs enriched",
       icon: <ShieldCheck className="size-4" />,
     },
     { label: "Cloud IPs", value: summary.cloudIPs, icon: <Cloud className="size-4" /> },

@@ -3,14 +3,19 @@
 import type { ScanPagination } from "@/app/types";
 import type { FilterSelections } from "@/components/(platform)/dashboard/data-table/data-table-filter-model";
 import type { HostAsset } from "@/components/(platform)/dashboard/utils";
-import { readIpHosts } from "./ip-grouped-data-api";
+import { readIpHosts, type ChildPageState } from "./ip-grouped-data-api";
 import * as React from "react";
-import type { ChildPageState } from "./ip-grouped-data-api";
 
 interface UseIpGroupHostsOptions {
   scanId: number | string;
   includeFilters: FilterSelections;
   excludeFilters: FilterSelections;
+}
+
+interface ChildLoaderOptions extends UseIpGroupHostsOptions {
+  setHostsByIp: React.Dispatch<React.SetStateAction<Record<string, HostAsset[]>>>;
+  setChildPages: React.Dispatch<React.SetStateAction<Record<string, ChildPageState>>>;
+  setLoadingIps: React.Dispatch<React.SetStateAction<Set<string>>>;
 }
 
 const emptyPagination: ScanPagination = {
@@ -29,17 +34,105 @@ function mergeHosts(
 ): HostAsset[] {
   if (page === 1) return incoming;
   const knownHosts = new Set(current.map((host) => host.host));
-  return [
-    ...current,
-    ...incoming.filter((host) => !knownHosts.has(host.host)),
-  ];
+  return [...current, ...incoming.filter((host) => !knownHosts.has(host.host))];
 }
 
-export function useIpGroupHosts({
-  scanId,
-  includeFilters,
-  excludeFilters,
-}: UseIpGroupHostsOptions) {
+async function fetchChildPage(
+  options: ChildLoaderOptions & {
+    ip: string;
+    page: number;
+    generation: number;
+    generationRef: React.RefObject<number>;
+    loadingIpsRef: React.RefObject<Set<string>>;
+  },
+) {
+  const {
+    scanId,
+    ip,
+    page,
+    includeFilters,
+    excludeFilters,
+    generation,
+    generationRef,
+    loadingIpsRef,
+    setHostsByIp,
+    setChildPages,
+    setLoadingIps,
+  } = options;
+  if (loadingIpsRef.current.has(ip)) return;
+  loadingIpsRef.current.add(ip);
+  setLoadingIps((current) => new Set(current).add(ip));
+  setChildPages((current) => ({
+    ...current,
+    [ip]: { pagination: current[ip]?.pagination ?? emptyPagination, error: null },
+  }));
+
+  try {
+    const result = await readIpHosts(scanId, ip, page, includeFilters, excludeFilters);
+    if (generation !== generationRef.current) return;
+    setHostsByIp((current) => ({
+      ...current,
+      [ip]: mergeHosts(current[ip] ?? [], result.hosts, page),
+    }));
+    if (result.pagination) {
+      setChildPages((current) => ({
+        ...current,
+        [ip]: { pagination: result.pagination, error: null },
+      }));
+    }
+  } catch (cause) {
+    if (generation !== generationRef.current) return;
+    setChildPages((current) => ({
+      ...current,
+      [ip]: {
+        pagination: current[ip]?.pagination ?? emptyPagination,
+        error: cause instanceof Error ? cause.message : "Unable to load subdomains.",
+      },
+    }));
+  } finally {
+    if (generation === generationRef.current) {
+      loadingIpsRef.current.delete(ip);
+      setLoadingIps((current) => {
+        const next = new Set(current);
+        next.delete(ip);
+        return next;
+      });
+    }
+  }
+}
+
+function useChildPageLoader(options: ChildLoaderOptions) {
+  const generationRef = React.useRef(0);
+  const loadingIpsRef = React.useRef(new Set<string>());
+  const filterKey = JSON.stringify([
+    options.includeFilters,
+    options.excludeFilters,
+  ]);
+
+  React.useEffect(() => {
+    generationRef.current += 1;
+    loadingIpsRef.current.clear();
+    options.setHostsByIp({});
+    options.setChildPages({});
+    options.setLoadingIps(new Set());
+  }, [filterKey, options.setChildPages, options.setHostsByIp, options.setLoadingIps]);
+
+  return React.useCallback(
+    (ip: string, page: number) => {
+      void fetchChildPage({
+        ...options,
+        ip,
+        page,
+        generation: generationRef.current,
+        generationRef,
+        loadingIpsRef,
+      });
+    },
+    [options],
+  );
+}
+
+export function useIpGroupHosts(options: UseIpGroupHostsOptions) {
   const [expandedIps, setExpandedIps] = React.useState<Set<string>>(
     () => new Set(),
   );
@@ -52,74 +145,16 @@ export function useIpGroupHosts({
   const [loadingIps, setLoadingIps] = React.useState<Set<string>>(
     () => new Set(),
   );
-  const loadingIpsRef = React.useRef(new Set<string>());
-  const generationRef = React.useRef(0);
-  const filterKey = JSON.stringify([includeFilters, excludeFilters]);
+  const loadChildren = useChildPageLoader({
+    ...options,
+    setHostsByIp,
+    setChildPages,
+    setLoadingIps,
+  });
 
   React.useEffect(() => {
-    generationRef.current += 1;
-    loadingIpsRef.current.clear();
     setExpandedIps(new Set());
-    setHostsByIp({});
-    setChildPages({});
-    setLoadingIps(new Set());
-  }, [filterKey]);
-
-  const loadChildren = React.useCallback(
-    async (ip: string, page: number) => {
-      if (loadingIpsRef.current.has(ip)) return;
-      const generation = generationRef.current;
-      loadingIpsRef.current.add(ip);
-      setLoadingIps((current) => new Set(current).add(ip));
-      setChildPages((current) => ({
-        ...current,
-        [ip]: { pagination: current[ip]?.pagination ?? emptyPagination, error: null },
-      }));
-
-      try {
-        const result = await readIpHosts(
-          scanId,
-          ip,
-          page,
-          includeFilters,
-          excludeFilters,
-        );
-        if (generation !== generationRef.current) return;
-        setHostsByIp((current) => ({
-          ...current,
-          [ip]: mergeHosts(current[ip] ?? [], result.hosts, page),
-        }));
-        if (result.pagination) {
-          setChildPages((current) => ({
-            ...current,
-            [ip]: { pagination: result.pagination, error: null },
-          }));
-        }
-      } catch (cause) {
-        if (generation !== generationRef.current) return;
-        setChildPages((current) => ({
-          ...current,
-          [ip]: {
-            pagination: current[ip]?.pagination ?? emptyPagination,
-            error:
-              cause instanceof Error
-                ? cause.message
-                : "Unable to load subdomains.",
-          },
-        }));
-      } finally {
-        if (generation === generationRef.current) {
-          loadingIpsRef.current.delete(ip);
-          setLoadingIps((current) => {
-            const next = new Set(current);
-            next.delete(ip);
-            return next;
-          });
-        }
-      }
-    },
-    [excludeFilters, includeFilters, scanId],
-  );
+  }, [options.includeFilters, options.excludeFilters]);
 
   const toggleIp = React.useCallback(
     (ip: string) => {
@@ -130,11 +165,11 @@ export function useIpGroupHosts({
         else next.add(ip);
         return next;
       });
-      if (!isExpanded && !hostsByIp[ip] && !loadingIpsRef.current.has(ip)) {
-        void loadChildren(ip, 1);
+      if (!isExpanded && !hostsByIp[ip] && !loadingIps.has(ip)) {
+        loadChildren(ip, 1);
       }
     },
-    [expandedIps, hostsByIp, loadChildren],
+    [expandedIps, hostsByIp, loadingIps, loadChildren],
   );
 
   return { expandedIps, hostsByIp, childPages, loadingIps, loadChildren, toggleIp };

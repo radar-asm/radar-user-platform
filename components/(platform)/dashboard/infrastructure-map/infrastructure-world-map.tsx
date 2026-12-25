@@ -15,7 +15,6 @@ const GEO_URL =
 
 type CountryMetrics = InfrastructureMapResponse["countries"][number];
 type RegionMetrics = InfrastructureMapResponse["regions"][number];
-type IpItem = InfrastructureMapResponse["ipInventory"]["items"][number];
 
 interface HoverState {
   countryKey: string;
@@ -109,17 +108,14 @@ interface HoverTooltipProps {
   hover: HoverState;
   hoveredCountry: CountryMetrics | undefined;
   regionsByCountry: Map<string, RegionMetrics[]>;
-  ipsByCountry: Map<string, IpItem[]>;
 }
 
 function HoverTooltipComponent({
   hover,
   hoveredCountry,
   regionsByCountry,
-  ipsByCountry,
 }: HoverTooltipProps) {
   const hoveredRegions = regionsByCountry.get(hover.countryKey) ?? [];
-  const hoveredIps = ipsByCountry.get(hover.countryKey) ?? [];
 
   return (
     <div
@@ -173,13 +169,11 @@ function HoverTooltipComponent({
 export function InfrastructureWorldMap({
   countries,
   regions,
-  ipItems = [],
   selectedCountry,
   onSelectCountry,
 }: {
   countries: InfrastructureMapResponse["countries"];
   regions: InfrastructureMapResponse["regions"];
-  ipItems?: IpItem[];
   selectedCountry: string;
   onSelectCountry: (country: string) => void;
 }) {
@@ -206,18 +200,6 @@ export function InfrastructureWorldMap({
     }
     return map;
   }, [regions]);
-
-  const ipsByCountry = useMemo(() => {
-    const map = new Map<string, IpItem[]>();
-    for (const entry of ipItems) {
-      if (!entry.country) continue;
-      const key = normalizeWorldMapCountryName(entry.country);
-      const current = map.get(key) ?? [];
-      current.push(entry);
-      map.set(key, current);
-    }
-    return map;
-  }, [ipItems]);
 
   const maxIPs = Math.max(1, ...countries.map((item) => item.totalIPs));
 
@@ -264,13 +246,12 @@ export function InfrastructureWorldMap({
           hover={hover}
           hoveredCountry={byCountry.get(hover.countryKey)}
           regionsByCountry={regionsByCountry}
-          ipsByCountry={ipsByCountry}
         />
       ) : null}
 
       <div className="flex items-center justify-between gap-3 px-3 pb-2 text-[10px] text-grey-500">
         <span>Estimated IP geolocation · not physical server location</span>
-        <span>Hover for regions, ASNs & loaded IPs · click to filter</span>
+        <span>Hover for regional breakdown · click to filter</span>
       </div>
     </div>
   );

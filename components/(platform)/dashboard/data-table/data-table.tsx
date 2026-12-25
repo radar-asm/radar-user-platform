@@ -39,7 +39,6 @@ interface DataTableContentProps extends DataTableProps {
   grouping: GroupingState;
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>;
   toggleIpGrouping: () => void;
-  useApiGrouping: boolean;
 }
 
 function getTableIdentity(

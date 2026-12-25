@@ -11,6 +11,28 @@ export interface IpGroup {
   asn: string | null;
 }
 
+export interface AsnGroup {
+  asn: string | null;
+  ips: IpGroup[];
+}
+
+export function groupIpGroupsByAsn(ips: IpGroup[]): AsnGroup[] {
+  const groupsByAsn = new Map<string, AsnGroup>();
+
+  for (const ip of ips) {
+    const key = ip.asn ?? "unknown";
+    const current = groupsByAsn.get(key);
+    if (current) {
+      current.ips.push(ip);
+      continue;
+    }
+
+    groupsByAsn.set(key, { asn: ip.asn, ips: [ip] });
+  }
+
+  return Array.from(groupsByAsn.values());
+}
+
 export interface ChildPageState {
   pagination: ScanPagination;
   error: string | null;

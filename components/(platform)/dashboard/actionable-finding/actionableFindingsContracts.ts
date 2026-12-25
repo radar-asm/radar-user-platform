@@ -41,20 +41,6 @@ export const ActionableFindingsResponseSchema = z.object({
       }),
     )
     .max(3),
-  ipDistribution: z
-    .array(
-      z.object({
-        ip: z.string().min(1),
-        subdomainsTotal: z.number().int().nonnegative(),
-        subdomainsWithFindings: z.number().int().nonnegative(),
-        delta: z.object({
-          added: z.number().int().nonnegative(),
-          removed: z.number().int().nonnegative(),
-        }),
-      }),
-    )
-    .max(10),
-  ipDistributionPagination: PaginationSchema,
   changes: z
     .array(
       z.object({

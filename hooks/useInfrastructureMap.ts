@@ -16,25 +16,21 @@ export function useInfrastructureMap({
   scanId,
   scanActive,
   filters,
-  page,
 }: {
   organizationId: number | undefined;
   scanId: number | null;
   scanActive: boolean;
   filters: InfrastructureMapFilters;
-  page: number;
 }) {
   const query = useMemo(() => {
     if (organizationId === undefined || scanActive) return null;
-    const key = JSON.stringify([organizationId, scanId, filters, page]);
+    const key = JSON.stringify([organizationId, scanId, filters]);
     return {
       organizationId,
-      page,
-      pageSize: 50,
       filters,
       key,
     };
-  }, [organizationId, scanId, scanActive, filters, page]);
+  }, [organizationId, scanId, scanActive, filters]);
   const [resource, setResource] = useState<Resource | null>(null);
 
   useEffect(() => {

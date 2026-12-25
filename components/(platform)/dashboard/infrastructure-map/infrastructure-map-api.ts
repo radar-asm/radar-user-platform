@@ -9,8 +9,6 @@ export function createInfrastructureMapSearchParams(
 ): URLSearchParams {
   const params = new URLSearchParams({
     orgId: String(query.organizationId),
-    page: String(query.page),
-    pageSize: String(query.pageSize),
   });
   if (query.filters.country) params.set("country", query.filters.country);
   if (query.filters.asn) params.set("asn", query.filters.asn);

@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 const INITIAL_PAGES: ActionableFindingsPages = {
   ports: 1,
-  ips: 1,
   changes: 1,
 };
 

@@ -138,6 +138,20 @@ function useDataTableData({
   return { ...pageState, visibleData, filteredData };
 }
 
+function shouldUseApiGrouping(
+  grouping: GroupingState,
+  useApiGrouping: boolean,
+  scanId: number | string | undefined,
+): boolean {
+  return (
+    grouping.includes("ip") &&
+    useApiGrouping &&
+    scanId !== undefined &&
+    scanId !== 0 &&
+    scanId !== ""
+  );
+}
+
 interface DataTableViewProps {
   scanId?: number | string | undefined;
   columns: ReturnType<typeof getColumns>;
@@ -190,7 +204,7 @@ function DataTableView({
         showLoadingIndicator={dataState.filteredData.length === 0}
         showResultsCount={!grouping.includes("ip")}
       />
-      {grouping.includes("ip") && useApiGrouping && scanId !== undefined && scanId !== 0 && scanId !== "" ? (
+      {shouldUseApiGrouping(grouping, useApiGrouping, scanId) ? (
         <IpGroupedDataTable
           scanId={scanId}
           includeFilters={filters.includeFilters}

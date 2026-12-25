@@ -155,6 +155,10 @@ export function useIpGroupHosts(options: UseIpGroupHostsOptions) {
     setLoadingIps,
   });
 
+  const collapseAll = React.useCallback(() => {
+    setExpandedIps(new Set());
+  }, []);
+
   const toggleIp = React.useCallback(
     (ip: string) => {
       const isExpanded = expandedIps.has(ip);
@@ -171,5 +175,5 @@ export function useIpGroupHosts(options: UseIpGroupHostsOptions) {
     [expandedIps, hostsByIp, loadingIps, loadChildren],
   );
 
-  return { expandedIps, hostsByIp, childPages, loadingIps, loadChildren, toggleIp };
+  return { expandedIps, hostsByIp, childPages, loadingIps, loadChildren, toggleIp, collapseAll };
 }

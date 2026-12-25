@@ -85,6 +85,7 @@ interface TopActionBarProps {
   pageInfo?: ScanPagination | undefined;
   loading: boolean;
   showLoadingIndicator: boolean;
+  showResultsCount?: boolean;
 }
 
 export function TopActionBar({
@@ -103,6 +104,7 @@ export function TopActionBar({
   pageInfo,
   loading,
   showLoadingIndicator,
+  showResultsCount = true,
 }: TopActionBarProps) {
   return (
     <>
@@ -130,12 +132,14 @@ export function TopActionBar({
             <div className="hidden md:block" />
           )}
         </div>
-        <ResultsCount
-          filteredCount={filteredCount}
-          dataCount={dataCount}
-          totalCount={totalCount}
-          pageInfo={pageInfo}
-        />
+        {showResultsCount ? (
+          <ResultsCount
+            filteredCount={filteredCount}
+            dataCount={dataCount}
+            totalCount={totalCount}
+            pageInfo={pageInfo}
+          />
+        ) : null}
       </div>
       {loading && showLoadingIndicator ? <LoadingIndicator /> : null}
     </>

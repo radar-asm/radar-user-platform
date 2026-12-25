@@ -224,6 +224,7 @@ export function DashboardTableSection({
         data={view.tableHosts}
         loading={view.tableLoading}
         scanId={view.tableScanId}
+        groupingSource={view.showingLiveScan ? "memory" : "api"}
         pagination={view.tablePagination}
         filterOptions={view.tableFilterOptions}
         filtersLoading={view.tableLoading}

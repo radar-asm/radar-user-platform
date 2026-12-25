@@ -14,6 +14,7 @@ import {
 } from "@/hooks/useScanPageData";
 import type { HostAsset } from "../utils";
 import { VirtualizedTables } from "./data-table-virtualized";
+import { IpGroupedDataTable } from "./ip-grouped-data-table";
 
 interface DataTableProps {
   data: HostAsset[];
@@ -22,6 +23,7 @@ interface DataTableProps {
   pagination?: ScanPagination | undefined;
   filterOptions?: ScanFilterOptions | undefined;
   filtersLoading?: boolean | undefined;
+  groupingSource?: "api" | "memory" | undefined;
 }
 
 interface UseDataTableDataOptions {
@@ -93,7 +95,7 @@ function useDataTableData({
   ]);
   useSettledPageFilters(
     filterKey,
-    Boolean(scanId && pageState.pageInfo),
+    Boolean(scanId && initialPagination && pageState.pageInfo),
     pageState.pageLoading,
     pageState.loadPage,
   );
@@ -136,7 +138,22 @@ function useDataTableData({
   return { ...pageState, visibleData, filteredData };
 }
 
+function shouldUseApiGrouping(
+  grouping: GroupingState,
+  useApiGrouping: boolean,
+  scanId: number | string | undefined,
+): scanId is number | string {
+  return (
+    grouping.includes("ip") &&
+    useApiGrouping &&
+    scanId !== undefined &&
+    scanId !== 0 &&
+    scanId !== ""
+  );
+}
+
 interface DataTableViewProps {
+  scanId?: number | string | undefined;
   columns: ReturnType<typeof getColumns>;
   dataState: ReturnType<typeof useDataTableData>;
   filterOptions?: ScanFilterOptions | undefined;
@@ -146,9 +163,11 @@ interface DataTableViewProps {
   loading: boolean;
   setGrouping: React.Dispatch<React.SetStateAction<GroupingState>>;
   toggleIpGrouping: () => void;
+  useApiGrouping: boolean;
 }
 
 function DataTableView({
+  scanId,
   columns,
   dataState,
   filterOptions,
@@ -158,6 +177,7 @@ function DataTableView({
   loading,
   setGrouping,
   toggleIpGrouping,
+  useApiGrouping,
 }: DataTableViewProps) {
   const dataIds = React.useMemo(
     () => dataState.filteredData.map((item) => item.host),
@@ -182,26 +202,35 @@ function DataTableView({
         pageInfo={dataState.pageInfo}
         loading={loading}
         showLoadingIndicator={dataState.filteredData.length === 0}
+        showResultsCount={!grouping.includes("ip")}
       />
-      <VirtualizedTables
-        data={dataState.filteredData}
-        loading={loading}
-        dataIds={dataIds}
-        columns={columns}
-        grouping={grouping}
-        setGrouping={setGrouping}
-        pageInfo={dataState.pageInfo}
-        pageLoading={dataState.pageLoading}
-        pageError={dataState.pageError}
-        canLoadPrevious={dataState.firstLoadedPage > 1}
-        canLoadNext={
-          dataState.pageInfo !== undefined &&
-          dataState.lastLoadedPage < dataState.pageInfo.totalPages
-        }
-        firstLoadedPage={dataState.firstLoadedPage}
-        lastLoadedPage={dataState.lastLoadedPage}
-        onPageChange={dataState.loadPage}
-      />
+      {shouldUseApiGrouping(grouping, useApiGrouping, scanId) ? (
+        <IpGroupedDataTable
+          scanId={scanId}
+          includeFilters={filters.includeFilters}
+          excludeFilters={filters.excludeFilters}
+        />
+      ) : (
+        <VirtualizedTables
+          data={dataState.filteredData}
+          loading={loading}
+          dataIds={dataIds}
+          columns={columns}
+          grouping={grouping}
+          setGrouping={setGrouping}
+          pageInfo={dataState.pageInfo}
+          pageLoading={dataState.pageLoading}
+          pageError={dataState.pageError}
+          canLoadPrevious={dataState.firstLoadedPage > 1}
+          canLoadNext={
+            dataState.pageInfo !== undefined &&
+            dataState.lastLoadedPage < dataState.pageInfo.totalPages
+          }
+          firstLoadedPage={dataState.firstLoadedPage}
+          lastLoadedPage={dataState.lastLoadedPage}
+          onPageChange={dataState.loadPage}
+        />
+      )}
     </div>
   );
 }
@@ -218,16 +247,18 @@ function DataTableContent({
   grouping,
   setGrouping,
   toggleIpGrouping,
+  groupingSource,
 }: DataTableContentProps) {
   const dataState = useDataTableData({
     data,
     filters,
-    initialPagination,
+    initialPagination: grouping.includes("ip") ? undefined : initialPagination,
     scanId,
   });
 
   return (
     <DataTableView
+      scanId={scanId}
       columns={columns}
       dataState={dataState}
       filterOptions={filterOptions}
@@ -237,6 +268,7 @@ function DataTableContent({
       loading={loading}
       setGrouping={setGrouping}
       toggleIpGrouping={toggleIpGrouping}
+      useApiGrouping={groupingSource !== "memory"}
     />
   );
 }
@@ -248,6 +280,7 @@ export function DataTable({
   pagination,
   filterOptions,
   filtersLoading = false,
+  groupingSource = "api",
 }: DataTableProps) {
   const filters = useDataTableFilters();
   const columns = React.useMemo(() => getColumns(loading), [loading]);
@@ -267,6 +300,7 @@ export function DataTable({
       pagination={pagination}
       filterOptions={filterOptions}
       filtersLoading={filtersLoading}
+      groupingSource={groupingSource}
       columns={columns}
       filters={filters}
       grouping={grouping}
